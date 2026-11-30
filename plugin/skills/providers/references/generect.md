@@ -47,7 +47,7 @@ Filters (database):
 | `headcounts` | exactly: `1-10`, `11-50`, `51-200`, `201-500`, `501-1000`, `1001-5000`, `5001-10000`, `10 000+` (note the space) |
 | `company_types` | case-sensitive, exactly: `Privately Held`, `Public Company`, `Partnership`, `Self Employed`, `Self Owned`, `Non Profit`, `Educational`, `Government Agency` |
 | `exclude_domains`, `exclude_names`, `exclude_ids` | applied whole (50,000 values accepted), case-folded; the count applies them too |
-| `limit_by` 1–10,000, `offset_by` 0–9,999 | the walk stops at 10,000 rows per filter |
+| `limit_by` 1–10,000, `offset_by` 0–9,999 | the walk stops at 10,000 rows per filter. A lead row is about 20 KB: keep a people page to 1,000 rows or fewer. The engine refuses an answer over 64 MB (`answer_too_large`) and books it at the whole page's price |
 
 **Industry names** are LinkedIn's (its industry taxonomy V2), spelled exactly: a wrong one answers
 `400 "Object with name=<value> does not exist."` — free on the count endpoint, so try names there

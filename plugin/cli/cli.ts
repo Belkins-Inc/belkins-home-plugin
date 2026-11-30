@@ -4351,7 +4351,11 @@ async function main(argv: string[]): Promise<void> {
           `# the rest arrives later, to the engine: bh call show ${answer.callId} lists it under deliveries\n`,
         )
       if (answer.notice) process.stderr.write(`# ${answer.notice}\n`)
-      out(answer.body)
+      // An answer that is not JSON (a CSV, a page) is printed as the provider sent it, not as a
+      // JSON string of it.
+      if (typeof answer.body === 'string')
+        process.stdout.write(answer.body.endsWith('\n') ? answer.body : `${answer.body}\n`)
+      else out(answer.body)
       if (answer.status >= 400) process.exitCode = 1
       return
     }
