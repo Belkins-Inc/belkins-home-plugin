@@ -32,7 +32,7 @@ import {
   withImages,
 } from './input.ts'
 import { DEFAULT_API, openInBrowser, startLogin, waitForLogin } from './login.ts'
-import { OPTIONS } from './options.ts'
+import { ARGUMENTS, OPTIONS } from './options.ts'
 import { setup } from './setup.ts'
 import { hasProjectToken, withProjectId } from './sql.ts'
 
@@ -114,7 +114,8 @@ hidden at a terminal, so it stays out of the shell's history.
                                          and why. Each session keeps its own and none is ever defaulted;
                                          outside a session, --project or BH_PROJECT; either beats bh use.
                                          Subagents share their session's pick: once it picked two projects,
-                                         every command must name its own (--project or BH_PROJECT)
+                                         every command must name its own (--project or BH_PROJECT). A slug as a
+                                         word (bh brief acme) is refused, never dropped for the pick
   whoami | health
   projects [--org <slug>] [--all] | project create <slug> --name <name> [--timezone <tz>] [--org <slug>] [--owner <user-id>]
        [--legal-name <n> --website … --email <e> …]   with its client's company, as company-details set takes it:
@@ -329,7 +330,7 @@ hidden at a terminal, so it stays out of the shell's history.
   persona retire <id> | persona activate <id>   a retired persona is hidden from bh personas (--all shows it)
                                          and goes on no ladder and no enroll again; its leads keep it. One on the
                                          ladder of a strategy that is not archived is taken off first
-  strategies | strategy create --file <json> | strategy update <id> --file <json> | strategy show <id|first 8+ characters>
+  strategies | strategy create --file <json> | strategy update <id> --file <json> | strategy show <id|first 8+ characters> [--project <slug>]
                                          "greeting": the line its emails open with, one name slot: "Hey {first},",
                                          "Guten Tag {full},", "Добрий день, {name}!" ({name}: as the language writes it);
                                          null: the house's "Hi {first},"
@@ -1523,6 +1524,25 @@ function takesOnly(o: Record<string, unknown>, command: string, flags: string[])
     )
 }
 
+/** Words past those a command reads (ARGUMENTS, options.ts): refused, never dropped. */
+function strayWords(pos: readonly string[], most: number): BhError {
+  const said = pos.slice(0, most).join(' ')
+  const usage = usageOf(pos[0], pos[1])
+  return new BhError(
+    `bh ${said} does not take ${pos
+      .slice(most)
+      .map((w) => JSON.stringify(w))
+      .join(' ')}`,
+    {
+      hint: [
+        ...(usage.length ? [usage.join(' | ')] : []),
+        'the project is named with --project <slug> or BH_PROJECT',
+      ].join('; '),
+    },
+    2,
+  )
+}
+
 /**
  * A secret given as a flag's value, or `-`: read from stdin, or asked with the typing hidden at a
  * terminal, so it stays out of the shell's history.
@@ -1820,6 +1840,9 @@ function need(file: string | undefined): string {
   return file
 }
 
+/** Where a project the session's `bh use` picked is said to come from. */
+const PICKED = 'bh use, this session'
+
 /**
  * Where the project comes from, first found wins: --project, BH_PROJECT, then this Claude Code
  * session's `bh use`. Nothing is ever defaulted: a default is whatever someone picked last, and
@@ -1836,7 +1859,7 @@ function currentProject(
   if (!session) return null
   return {
     slug: session.slug,
-    from: 'bh use, this session',
+    from: PICKED,
     ...(session.picked.length > 1 ? { several: session.picked } : {}),
   }
 }
@@ -2219,6 +2242,10 @@ async function main(argv: string[]): Promise<void> {
       ...((named ? reads[sub] : sub === undefined ? reads[''] : undefined) ?? []),
     ])
   }
+  // And only the words it reads: `bh brief amplify360` once ran the session's `bh use` pick, the
+  // slug dropped, and an agent read another client's brief (#1153).
+  const most = cmd && !o.help ? ARGUMENTS[cmd] : undefined
+  if (most !== undefined && pos.length > most) throw strayWords(pos, most)
   // --api and --token go over BH_API, BH_TOKEN and the saved login, for every request this run makes.
   if (o.token === '-') o.token = await secret('-', 'Token: ')
   const config: BhConfig = {
@@ -2690,7 +2717,13 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'PATCH', `/strategies/${seg(arg)}`, await readInput(need(o.file))),
         )
-      if (sub === 'show') return out(await call(config, 'GET', `/strategies/${seg(arg)}`))
+      if (sub === 'show') {
+        // A project named on the command (not the session's pick) scopes the id: a start of one
+        // matches that project's strategies alone, a whole one of another project is refused (#1129).
+        const named = current && current.from !== PICKED ? current.slug : undefined
+        const scope = named ? `?${new URLSearchParams({ project: named })}` : ''
+        return out(await call(config, 'GET', `/strategies/${seg(arg)}${scope}`))
+      }
       if (sub === 'exclude' || sub === 'include') {
         if (o.file)
           return out(
