@@ -222,7 +222,11 @@ it may not (the app lacks the billing role) or Microsoft refuses — the task sa
 - DMARC: a bought domain starts at `p=none`. A person raises it with `bh domain dmarc <name> --policy
 quarantine` (or `reject`) once it sends only through our mailboxes — for example when the client
   sells security or IT and its sending domains must not look weaker than what it pitches. The
-  engine keeps the chosen policy; `bh domains` shows it as `dmarcPolicy`.
+  engine keeps the chosen policy; `bh domains` shows it as `dmarcPolicy`. A client that needs more
+  than the policy (`sp=`, `fo=`, its own report address) gets the whole record: `bh domain dmarc
+  <name> --record "v=DMARC1; p=quarantine; sp=quarantine; fo=1"`. Our report address stays first in
+  `rua=`, and the engine puts that record back, not its own; `--record none --policy <p>` returns to
+  ours.
 - `bh domain release <name>` lets a domain lapse at expiry (a person only; refused while a mailbox
   sends from it). Domains renew by themselves otherwise — a lapsed domain can be registered by
   anyone, who then receives the replies our leads send to it, so releasing is always a person's

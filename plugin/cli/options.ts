@@ -255,7 +255,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     approve: ['closeout', 'max-cents', 'platform', 'redirect', 'tenant'],
     closeouts: ['age-min', 'limit', 'names', 'price-max-cents', 'query', 'tld'],
     dkim: ['record', 'selector'],
-    dmarc: ['dry-run', 'policy'],
+    dmarc: ['dry-run', 'policy', 'record'],
     dns: ['content', 'host', 'priority', 'ttl', 'type'],
     move: ['confirm', 'tenant', 'with-mailboxes'],
     platform: [],

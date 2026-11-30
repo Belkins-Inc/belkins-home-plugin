@@ -921,6 +921,10 @@ hidden at a terminal, so it stays out of the shell's history.
                                          what receivers do with mail failing DMARC (a person only): bought
                                          domains start at none; raise it once the reports show only our mail.
                                          The engine keeps it: a record it puts back comes back with this policy
+  domain dmarc <name> --record "v=DMARC1; p=…; sp=…; fo=1" [--policy …] [--dry-run]
+                                         the whole record, for tags beyond the policy (sp, np, rua, ruf, adkim,
+                                         aspf, fo, pct, ri); our report address stays first in rua=, and the
+                                         engine keeps the record. --record none --policy p: back to ours
   system-mail domains                    the agency's system mail domains at Resend: status and records
   system-mail domain add <name>          connect a domain to Resend (a person only); the engine writes its
                                          records when our registrar holds it, otherwise answers what to add.
@@ -5250,15 +5254,18 @@ async function main(argv: string[]): Promise<void> {
         )
       }
       if (sub === 'dmarc') {
-        if (!o.policy)
+        if (!o.policy && !o.record)
           throw new BhError(
             'Which policy?',
-            { hint: `bh domain dmarc ${arg ?? '<name>'} --policy quarantine` },
+            {
+              hint: `bh domain dmarc ${arg ?? '<name>'} --policy quarantine, or --record "v=DMARC1; p=quarantine; sp=quarantine"`,
+            },
             2,
           )
         return out(
           await call(config, 'PUT', `/domains/${await domainId(arg)}/dmarc`, {
             policy: o.policy,
+            record: o.record === 'none' ? null : o.record,
             dryRun: Boolean(o['dry-run']),
           }),
         )
