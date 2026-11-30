@@ -1278,7 +1278,13 @@ hidden at a terminal, so it stays out of the shell's history.
                                          was written to or copied, such as a colleague the lead introduced in an
                                          email of its own. --to alone: under the newest message naming them;
                                          --in-reply-to alone: to whoever wrote it. Copies default to the rest of
-                                         that message (the lead who introduced them)
+                                         that message (the lead who introduced them). The thread's lead may
+                                         always be named, even where only our outreach went
+       [--mailbox <address> | --sender <id>] [--reason <why>]   from another of the project's mailboxes than
+                                         the thread's (its sender is off the project, its mailbox should not
+                                         write): a thread there carries on this one, answering the lead's message
+                                         (--sender: that sender's mailbox on the thread's domain, else their only
+                                         one); the move and why go to the approver and the record (a person only)
   reply draft --contact <id> --subject <s> --body <text> | --body-file <path> [--mailbox <address>]
        [--note …] [--send-at …] [--approve-by …] [--reviewer …] [--cc …] [--bcc …]
                                          a first email to a lead we have no email thread with (met on a call,
@@ -4737,6 +4743,8 @@ async function main(argv: string[]): Promise<void> {
             ...(o['send-at'] ? { sendAt: o['send-at'] } : {}),
             ...(o['approve-by'] ? { approveBy: o['approve-by'] } : {}),
             ...(o.sender ? { senderId: o.sender } : {}),
+            ...(o.mailbox ? { mailbox: o.mailbox } : {}),
+            ...(o.reason ? { reason: o.reason } : {}),
             ...(o.reviewer ? { reviewer: o.reviewer } : {}),
             ...(o.to ? { to: o.to } : {}),
             ...(o['in-reply-to'] ? { inReplyTo: o['in-reply-to'] } : {}),

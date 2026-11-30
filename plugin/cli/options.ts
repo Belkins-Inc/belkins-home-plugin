@@ -699,6 +699,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'mailbox',
       'no-attach',
       'note',
+      'reason',
       'reviewer',
       'send-at',
       'sender',

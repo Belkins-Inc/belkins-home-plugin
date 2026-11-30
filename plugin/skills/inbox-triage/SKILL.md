@@ -133,7 +133,11 @@ there are many:
    names someone else, and `bh reply assign <id> --reviewer <email>` hands a waiting draft over.
    A project's `--reply-cc` (bh project update) is copied on every answer unless `--cc` says
    otherwise; plan steps never carry it.
-   `--sender` signs it as another sender than the lead's. A LinkedIn thread takes replies the
+   An answer goes from the thread's mailbox. When it must not (its sender is off the project, the
+   client forbids their name), `--mailbox <address>` or `--sender <id>` answers from another of the
+   project's mailboxes, in a thread there that carries on this one (a person only; `--reason
+   "<why>"` for the approver). `--to <lead's own address>` is fine even where only our outreach
+   went. A LinkedIn thread takes replies the
    same way: the approved answer goes into the same chat from the thread's LinkedIn account, as
    plain text with no signature, so write it as a chat message (short, no greeting block, no
    sign-off). Nobody pastes it into LinkedIn by hand. A Telegram thread is the same: the answer
