@@ -115,7 +115,6 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   calls: {
     '': [],
     '*': [],
-    add: ['allow-repeat', 'file'],
     briefs: ['file'],
     create: ['allow-repeat', 'attempts', 'caller', 'file', 'name', 'note', 'open-days', 'spacing'],
     outcome: ['contact', 'note', 'outcome'],
@@ -486,7 +485,6 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     transcript: [],
     uncancel: [],
     update: ['feedback', 'lead-timezone', 'notes', 'outcome', 'status', 'thread'],
-    void: ['reason'],
   },
   meetings: {
     '*': ['upcoming'],

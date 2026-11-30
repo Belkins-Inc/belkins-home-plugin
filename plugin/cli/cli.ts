@@ -80,9 +80,7 @@ async function labelTargets(o: { company?: string; contact?: string; file?: stri
   if (!companies.length && !contacts.length)
     throw new BhError(
       'Name a company or a contact',
-      {
-        hint: 'bh label add Partner --company acme.com --contact ann@acme.com, or --file',
-      },
+      { hint: 'bh label add Partner --company acme.com --contact ann@acme.com, or --file' },
       2,
     )
   return { companies, contacts }
@@ -531,12 +529,7 @@ hidden at a terminal, so it stays out of the shell's history.
                                          on the list; null clears one, a field left out stays; a list the dialer has gets it
                                          at once ("dialer": scripts and briefs sent, who it has no lead for, an error to send again)
   calls show <list-id> [--out <file.csv>]   its people in call order; --out writes the caller's CSV
-  calls add <list-id> --file <json|jsonl|-> [--allow-repeat]   [{"contactId","phone","reason","script"}] people added
-                                         after the ones on the list, checked as calls create checks them, all or nothing;
-                                         a list the dialer has gets them at once ("dialer", as calls push answers); not a
-                                         strategy's call-step list (a person only)
-  calls rename <list-id> --name <n>     the list's name only, in the dialer too for a list it has (callers see the new
-                                         name); the same name again sends it to the dialer once more
+  calls rename <list-id> --name <n>     the list's name only; one already with the dialer keeps its name there
   calls outcome <list-id> --contact <contact-id> --outcome no_answer|voicemail|wrong_number|not_interested|call_back|meeting|other|none [--note <t>]
   goals | goal set <YYYY-MM> --target <meetings> [--counts qualified|held] | goal done <YYYY-MM> --done <n>   (a person only)
   goal remove <YYYY-MM>                  the month has no goal, as though none were set (a person only)
@@ -814,9 +807,6 @@ hidden at a terminal, so it stays out of the shell's history.
                                          outside Home moves in our books only, after it was moved there
   meeting cancel <id> [--reason <t>]     after 60 s, on the calendar too; the lead is told (a person only)
   meeting uncancel <id>                  keep it: within the 60 s after cancel
-  meeting void <id> --reason <t>         a meeting recorded by mistake (the wrong project, never a meeting): off in our
-                                         books and out of every count, nobody told, no calendar change; one whose
-                                         invitation the lead holds for a time to come is cancelled instead (a person only)
   meeting retry <id>                     write the event again after a calendar error (found, not doubled)
   meeting reinvite <id>                  send the invitation again, the time unchanged, as things are now: the
                                          calendar's owner and salesperson, the project's recording (a person only)
@@ -1609,9 +1599,7 @@ function defaultPool(value: string | undefined): { defaultPool?: boolean } {
 }
 
 /** `--role clients|network`: what a tenant is for — clients' domains, or a pod's network companies. */
-function tenantRole(value: string | undefined): {
-  role?: 'clients' | 'network'
-} {
+function tenantRole(value: string | undefined): { role?: 'clients' | 'network' } {
   if (value === undefined) return {}
   if (value === 'clients' || value === 'network') return { role: value }
   throw new BhError(`--role takes clients or network, not ${value}`, {}, 2)
@@ -1621,9 +1609,7 @@ function tenantRole(value: string | undefined): {
  * The Pax8 subscription a Microsoft tenant bought through Pax8 holds its seats in, so the engine
  * buys them there; `none` puts it back on its Azure bill.
  */
-function pax8Subscription(o: Record<string, unknown>): {
-  pax8Subscription?: string | null
-} {
+function pax8Subscription(o: Record<string, unknown>): { pax8Subscription?: string | null } {
   const given = o['pax8-subscription']
   if (typeof given !== 'string') return {}
   return { pax8Subscription: given === 'none' ? null : given }
@@ -1733,18 +1719,12 @@ async function company(
           },
           2,
         )
-      const made = (await call(config, 'POST', base, fields())) as {
-        id: string
-        name: string
-      }
+      const made = (await call(config, 'POST', base, fields())) as { id: string; name: string }
       return out({ ...made, ...(await egress(made.id)) })
     }
     case 'update': {
       const { status } = o
-      const body = {
-        ...fields(),
-        ...(typeof status === 'string' ? { status } : {}),
-      }
+      const body = { ...fields(), ...(typeof status === 'string' ? { status } : {}) }
       const changed = Object.keys(body).length
         ? ((await call(config, 'PATCH', one(), body)) as { id: string })
         : ((await call(config, 'GET', one())) as { id: string })
@@ -1912,10 +1892,7 @@ function severalProjects(picked: string[]): BhError {
 
 /** The one organisation the caller belongs to that pays from a wallet; asks for --org otherwise. */
 async function onlyMeteredOrg(config: Parameters<typeof call>[0]): Promise<string> {
-  const orgs = (await call(config, 'GET', '/orgs')) as {
-    slug: string
-    billing: string
-  }[]
+  const orgs = (await call(config, 'GET', '/orgs')) as { slug: string; billing: string }[]
   const metered = orgs.filter((x) => x.billing === 'metered')
   if (metered.length !== 1) throw new BhError('Name the organisation: --org <slug>', {}, 2)
   return metered[0]!.slug
@@ -2324,15 +2301,10 @@ async function main(argv: string[]): Promise<void> {
       if (!skip)
         throw new BhError(
           'Which step?',
-          {
-            hint: 'bh project setup skip <step> [--undo]; bh project setup lists the steps',
-          },
+          { hint: 'bh project setup skip <step> [--undo]; bh project setup lists the steps' },
           2,
         )
-      await call(config, 'PUT', `/projects/${p()}/setup/skip`, {
-        step: skip,
-        skipped: !o.undo,
-      })
+      await call(config, 'PUT', `/projects/${p()}/setup/skip`, { step: skip, skipped: !o.undo })
     }
     return call(config, 'GET', `/projects/${p()}/setup`)
   }
@@ -2349,11 +2321,7 @@ async function main(argv: string[]): Promise<void> {
       const saved = await loadSavedConfig()
       if (o.token) {
         // Saved only once the engine takes it: a token pasted wrong must not replace a working one.
-        const next = {
-          ...saved,
-          api: config.api ?? DEFAULT_API,
-          token: o.token,
-        }
+        const next = { ...saved, api: config.api ?? DEFAULT_API, token: o.token }
         const me = await call(next, 'GET', '/me')
         await saveConfig(next)
         return out({ saved: CONFIG_PATH, api: next.api, me })
@@ -2362,22 +2330,14 @@ async function main(argv: string[]): Promise<void> {
         const pending = await startLogin(o.api ?? saved.api ?? DEFAULT_API, !o['no-browser'])
         const minutes = Math.round((new Date(pending.expiresAt).getTime() - Date.now()) / 60_000)
         if (!process.stdout.isTTY)
-          return out({
-            open: pending.link,
-            expiresInMinutes: minutes,
-            next: 'bh login --wait',
-          })
+          return out({ open: pending.link, expiresInMinutes: minutes, next: 'bh login --wait' })
         process.stderr.write(
           `Open this link, sign in and approve (valid ${minutes} minutes):\n\n  ${pending.link}\n\nWaiting…\n`,
         )
       }
       const { email: _, ...next } = await waitForLogin(saved)
       await saveConfig(next)
-      return out({
-        saved: CONFIG_PATH,
-        api: next.api,
-        me: await call(next, 'GET', '/me'),
-      })
+      return out({ saved: CONFIG_PATH, api: next.api, me: await call(next, 'GET', '/me') })
     }
     case 'use': {
       if (!sub) {
@@ -2394,10 +2354,7 @@ async function main(argv: string[]): Promise<void> {
         project: found,
         for: 'this session',
         ...(picked.length > 1
-          ? {
-              but: `${SEVERAL}. Name it on every command: --project ${sub}`,
-              picked,
-            }
+          ? { but: `${SEVERAL}. Name it on every command: --project ${sub}`, picked }
           : {}),
       })
     }
@@ -2428,11 +2385,7 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       if (sub === 'move')
-        return out(
-          await call(config, 'PUT', `/projects/${seg(arg)}/organisation`, {
-            org: o.org,
-          }),
-        )
+        return out(await call(config, 'PUT', `/projects/${seg(arg)}/organisation`, { org: o.org }))
       if (sub === 'copy')
         return out(
           await call(config, 'POST', `/projects/${seg(arg)}/copy`, {
@@ -2552,9 +2505,7 @@ async function main(argv: string[]): Promise<void> {
       // @project stands for the current project's id: no shell expands it, and SQL has no use for it.
       // Only as a token of its own: inside quotes or comments it is left as written.
       if (hasProjectToken(query)) {
-        const found = (await call(config, 'GET', `/projects/${p()}`)) as {
-          id: string
-        }
+        const found = (await call(config, 'GET', `/projects/${p()}`)) as { id: string }
         query = withProjectId(query, found.id)
       }
       return out(
@@ -2698,9 +2649,7 @@ async function main(argv: string[]): Promise<void> {
     case 'session':
       if (sub === 'end')
         return out(
-          await call(config, 'POST', `/projects/${p()}/sessions/end`, {
-            summary: o.summary,
-          }),
+          await call(config, 'POST', `/projects/${p()}/sessions/end`, { summary: o.summary }),
         )
       break
     case 'segments':
@@ -2739,10 +2688,7 @@ async function main(argv: string[]): Promise<void> {
       }
       if (sub === 'upsert')
         return out(
-          await call(config, 'POST', `/projects/${p()}/personas`, {
-            name: o.name,
-            ...fields,
-          }),
+          await call(config, 'POST', `/projects/${p()}/personas`, { name: o.name, ...fields }),
         )
       if (sub === 'update' || sub === 'retire' || sub === 'activate') {
         if (!arg)
@@ -2912,9 +2858,7 @@ async function main(argv: string[]): Promise<void> {
         if (!arg || !pos[3])
           throw new BhError(
             'Which company, and its right domain?',
-            {
-              hint: 'bh companies domain <company-id|wrong-domain> <right-domain>',
-            },
+            { hint: 'bh companies domain <company-id|wrong-domain> <right-domain>' },
             2,
           )
         return out(
@@ -3027,11 +2971,7 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       if (sub === 'asked')
-        return out(
-          await call(config, 'PATCH', `/questions/${seg(arg)}`, {
-            status: 'asked',
-          }),
-        )
+        return out(await call(config, 'PATCH', `/questions/${seg(arg)}`, { status: 'asked' }))
       if (sub === 'answer')
         return out(
           await call(config, 'PATCH', `/questions/${seg(arg)}`, {
@@ -3040,11 +2980,7 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       if (sub === 'drop')
-        return out(
-          await call(config, 'PATCH', `/questions/${seg(arg)}`, {
-            status: 'dropped',
-          }),
-        )
+        return out(await call(config, 'PATCH', `/questions/${seg(arg)}`, { status: 'dropped' }))
       break
     case 'hypothesis': {
       // "none" clears a link; an id sets it.
@@ -3118,20 +3054,9 @@ async function main(argv: string[]): Promise<void> {
             contacts: await readRows(need(o.file)),
           }),
         )
-      if (sub === 'add')
-        return out(
-          await call(config, 'POST', `/call-lists/${seg(arg)}/contacts`, {
-            allowRepeat: o['allow-repeat'] ?? false,
-            contacts: await readRows(need(o.file)),
-          }),
-        )
       if (sub === 'rename') {
         if (!o.name) throw new BhError('What is it called now?', { hint: '--name <n>' }, 2)
-        return out(
-          await call(config, 'PATCH', `/call-lists/${seg(arg)}`, {
-            name: o.name,
-          }),
-        )
+        return out(await call(config, 'PATCH', `/call-lists/${seg(arg)}`, { name: o.name }))
       }
       if (sub === 'show') {
         if (o.out) {
@@ -3205,17 +3130,10 @@ async function main(argv: string[]): Promise<void> {
         if (!arg || !['operator', 'manager', 'admin'].includes(role ?? ''))
           throw new BhError(
             'Whose role, and which?',
-            {
-              hint: 'bh dialer role <email> operator|manager|admin --project <project>',
-            },
+            { hint: 'bh dialer role <email> operator|manager|admin --project <project>' },
             2,
           )
-        return out(
-          await call(config, 'PUT', `/projects/${p()}/dialer/role`, {
-            email: arg,
-            role,
-          }),
-        )
+        return out(await call(config, 'PUT', `/projects/${p()}/dialer/role`, { email: arg, role }))
       }
       if (sub === 'invite') {
         if (!arg)
@@ -3314,21 +3232,13 @@ async function main(argv: string[]): Promise<void> {
       return out(await call(config, 'GET', '/dialer'))
     case 'client-access':
       if (sub === 'add')
-        return out(
-          await call(config, 'POST', `/projects/${p()}/client-access`, {
-            email: arg,
-          }),
-        )
+        return out(await call(config, 'POST', `/projects/${p()}/client-access`, { email: arg }))
       if (sub === 'remove')
         return out(await call(config, 'DELETE', `/projects/${p()}/client-access/${seg(arg)}`))
       return out(await call(config, 'GET', `/projects/${p()}/client-access`))
     case 'billing':
       if (sub === 'link')
-        return out(
-          await call(config, 'PUT', `/projects/${p()}/subscription`, {
-            customerId: arg,
-          }),
-        )
+        return out(await call(config, 'PUT', `/projects/${p()}/subscription`, { customerId: arg }))
       return out(await call(config, 'GET', `/projects/${p()}/subscription`))
     case 'google-orgs': {
       if (!sub) return out(await call(config, 'GET', '/google-orgs'))
@@ -3434,9 +3344,7 @@ async function main(argv: string[]): Promise<void> {
               : {}),
             ...(o['max-orgs'] !== undefined ? { maxOrgs: Number(o['max-orgs']) } : {}),
             ...(o['max-orgs-day'] !== undefined
-              ? {
-                  maxOrgsDay: o['max-orgs-day'] === 'none' ? null : Number(o['max-orgs-day']),
-                }
+              ? { maxOrgsDay: o['max-orgs-day'] === 'none' ? null : Number(o['max-orgs-day']) }
               : {}),
             ...(o['max-licences'] !== undefined ? { maxLicences: Number(o['max-licences']) } : {}),
           }),
@@ -3618,18 +3526,13 @@ async function main(argv: string[]): Promise<void> {
           if (!current)
             throw new BhError(
               'Which organisation?',
-              {
-                hint: 'bh org protections <slug>, or name a project: --project <slug>',
-              },
+              { hint: 'bh org protections <slug>, or name a project: --project <slug>' },
               2,
             )
           const project = (await call(config, 'GET', `/projects/${p()}`)) as {
             organisation_id: string
           }
-          const orgs = (await call(config, 'GET', '/orgs')) as {
-            id: string
-            slug: string
-          }[]
+          const orgs = (await call(config, 'GET', '/orgs')) as { id: string; slug: string }[]
           const found = orgs.find((x) => x.id === project.organisation_id)
           if (!found)
             throw new BhError(
@@ -3644,9 +3547,7 @@ async function main(argv: string[]): Promise<void> {
       if ((sub === 'autopause' || sub === 'lead-cap') && pos[3] === undefined)
         throw new BhError(
           'Which organisation, and what value?',
-          {
-            hint: `bh org ${sub} <slug> ${sub === 'autopause' ? 'on|off' : '<n>|off'}`,
-          },
+          { hint: `bh org ${sub} <slug> ${sub === 'autopause' ? 'on|off' : '<n>|off'}` },
           2,
         )
       if (sub === 'autopause') {
@@ -3663,9 +3564,7 @@ async function main(argv: string[]): Promise<void> {
         if (cap !== null && !(Number.isInteger(cap) && cap > 0))
           throw new BhError(`lead-cap takes a whole number above 0 or off, not ${pos[3]}`, {}, 2)
         return out(
-          await call(config, 'PUT', `/orgs/${seg(arg)}/protections`, {
-            dailyLeadCap: cap,
-          }),
+          await call(config, 'PUT', `/orgs/${seg(arg)}/protections`, { dailyLeadCap: cap }),
         )
       }
       if (sub === 'approve') return out(await call(config, 'POST', `/orgs/${seg(arg)}/approve`))
@@ -3712,9 +3611,7 @@ async function main(argv: string[]): Promise<void> {
         }
         return out(
           o.price
-            ? await call(config, 'POST', `/orgs/${seg(arg)}/tier`, {
-                priceId: o.price,
-              })
+            ? await call(config, 'POST', `/orgs/${seg(arg)}/tier`, { priceId: o.price })
             : await call(config, 'GET', `/orgs/${seg(arg)}/tier`),
         )
       }
@@ -3800,9 +3697,7 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'domains') return out(await call(config, 'GET', `/orgs/${seg(arg)}/domains`))
       if (sub === 'quote')
         return out(
-          await call(config, 'POST', `/orgs/${seg(arg)}/domains/quote`, {
-            domains: pos.slice(3),
-          }),
+          await call(config, 'POST', `/orgs/${seg(arg)}/domains/quote`, { domains: pos.slice(3) }),
         )
       if (sub === 'closeouts')
         return out(
@@ -3848,13 +3743,7 @@ async function main(argv: string[]): Promise<void> {
           })
         const mailboxes = o.file
           ? await readRows(o.file)
-          : [
-              {
-                firstName: o['first-name'],
-                lastName: o['last-name'],
-                username: o.username,
-              },
-            ]
+          : [{ firstName: o['first-name'], lastName: o['last-name'], username: o.username }]
         return out(
           await call(config, 'POST', `/domains/${seg(domain.id)}/mailboxes`, {
             mailboxes,
@@ -3940,9 +3829,7 @@ async function main(argv: string[]): Promise<void> {
         if (!arg)
           throw new BhError(
             'Which contact?',
-            {
-              hint: 'bh contacts employer <id> [--confirm --note <how you know>]',
-            },
+            { hint: 'bh contacts employer <id> [--confirm --note <how you know>]' },
             2,
           )
         return out(
@@ -3982,9 +3869,7 @@ async function main(argv: string[]): Promise<void> {
         if (!arg || !o.number || !o.source)
           throw new BhError(
             'Which contact, which number, found where?',
-            {
-              hint: 'bh phones add <contact-id> --number +12015550100 --source apollo, or --file',
-            },
+            { hint: 'bh phones add <contact-id> --number +12015550100 --source apollo, or --file' },
             2,
           )
         return batch(`/projects/${p()}/phones`, [
@@ -4128,9 +4013,7 @@ async function main(argv: string[]): Promise<void> {
         if (!values.length)
           throw new BhError(
             'Which addresses or domains?',
-            {
-              hint: 'bh dnc check ann@acme.com acme.com, or bh dnc check --file <csv>',
-            },
+            { hint: 'bh dnc check ann@acme.com acme.com, or bh dnc check --file <csv>' },
             2,
           )
         const parts: string[][] = []
@@ -4229,11 +4112,7 @@ async function main(argv: string[]): Promise<void> {
             { hint: 'bh copy test <message-id> --to you@company.com' },
             2,
           )
-        return out(
-          await call(config, 'POST', `/messages/${seg(arg)}/test`, {
-            to: o.to,
-          }),
-        )
+        return out(await call(config, 'POST', `/messages/${seg(arg)}/test`, { to: o.to }))
       }
       if (sub === 'samples') {
         if (!arg) throw new BhError('Which strategy?', { hint: 'bh copy samples <strategy-id>' }, 2)
@@ -4243,9 +4122,7 @@ async function main(argv: string[]): Promise<void> {
         if (!arg)
           throw new BhError(
             'Which strategy?',
-            {
-              hint: 'bh copy sample <strategy-id> --file samples.json [--replace]',
-            },
+            { hint: 'bh copy sample <strategy-id> --file samples.json [--replace]' },
             2,
           )
         return out(
@@ -4341,23 +4218,14 @@ async function main(argv: string[]): Promise<void> {
         if (o.auto !== undefined) {
           if (o.auto !== 'on' && o.auto !== 'off')
             throw new BhError('On or off?', { hint: 'bh crm sync hubspot --auto on' }, 2)
-          return out(
-            await call(config, 'PUT', `${base()}/activity`, {
-              auto: o.auto === 'on',
-            }),
-          )
+          return out(await call(config, 'PUT', `${base()}/activity`, { auto: o.auto === 'on' }))
         }
         const body = {
           ...(o.since ? { since: o.since } : {}),
           ...(o.limit ? { limit: Number(o.limit) } : {}),
         }
         if (o['dry-run'])
-          return out(
-            await call(config, 'POST', `${base()}/activity`, {
-              ...body,
-              dryRun: true,
-            }),
-          )
+          return out(await call(config, 'POST', `${base()}/activity`, { ...body, dryRun: true }))
         // Pass after pass until nothing is left: each writes up to its budget.
         type Pass = {
           contacts: { found: number; created: number; updated?: number }
@@ -4460,9 +4328,7 @@ async function main(argv: string[]): Promise<void> {
       if (!name || !method || path === undefined)
         throw new BhError(
           'Which call?',
-          {
-            hint: "bh call generect POST /search/database/companies/ --body '{…}'",
-          },
+          { hint: "bh call generect POST /search/database/companies/ --body '{…}'" },
           2,
         )
       const raw = o['body-file']
@@ -4712,17 +4578,12 @@ async function main(argv: string[]): Promise<void> {
         if (!ids)
           throw new BhError(
             'Which conversations?',
-            {
-              hint: '--ids <id,…>, --file <ids.txt>, or filters such as --from <domain>',
-            },
+            { hint: '--ids <id,…>, --file <ids.txt>, or filters such as --from <domain>' },
             2,
           )
         if (!ids.length) return out({ closed: 0, threads: [] })
         return out(
-          await call(config, 'POST', `/projects/${p()}/threads/close`, {
-            ids,
-            note: o.note,
-          }),
+          await call(config, 'POST', `/projects/${p()}/threads/close`, { ids, note: o.note }),
         )
       }
       return out(await call(config, 'GET', `/projects/${p()}/threads?${filters.toString()}`))
@@ -4732,9 +4593,7 @@ async function main(argv: string[]): Promise<void> {
         if (!arg || !o.to)
           throw new BhError(
             'Which thread, and to whom?',
-            {
-              hint: 'bh thread forward <thread-id> --to <team address> [--messages <id,…>]',
-            },
+            { hint: 'bh thread forward <thread-id> --to <team address> [--messages <id,…>]' },
             2,
           )
         return out(
@@ -4753,11 +4612,7 @@ async function main(argv: string[]): Promise<void> {
             },
             2,
           )
-        return out(
-          await call(config, 'POST', `/threads/${seg(arg)}/close`, {
-            note: o.note,
-          }),
-        )
+        return out(await call(config, 'POST', `/threads/${seg(arg)}/close`, { note: o.note }))
       }
       if (sub === 'reopen')
         return out(await call(config, 'POST', `/threads/${seg(arg)}/reopen`, {}))
@@ -4765,9 +4620,7 @@ async function main(argv: string[]): Promise<void> {
         if (!arg)
           throw new BhError(
             'Which thread?',
-            {
-              hint: 'bh thread pause-colleagues <thread-id>; bh thread <thread-id> lists them',
-            },
+            { hint: 'bh thread pause-colleagues <thread-id>; bh thread <thread-id> lists them' },
             2,
           )
         return out(
@@ -4810,9 +4663,7 @@ async function main(argv: string[]): Promise<void> {
         if (!arg || !stage)
           throw new BhError(
             'Which thread, and which stage?',
-            {
-              hint: 'bh thread stage <thread-id> opportunity|proposal|won|lost|none',
-            },
+            { hint: 'bh thread stage <thread-id> opportunity|proposal|won|lost|none' },
             2,
           )
         return out(
@@ -4838,9 +4689,7 @@ async function main(argv: string[]): Promise<void> {
       if (!sub)
         throw new BhError(
           'Which strategy?',
-          {
-            hint: 'bh reply-templates <strategy-id>; bh strategies lists them',
-          },
+          { hint: 'bh reply-templates <strategy-id>; bh strategies lists them' },
           2,
         )
       return out(await call(config, 'GET', `/strategies/${seg(sub)}/reply-templates`))
@@ -4849,9 +4698,7 @@ async function main(argv: string[]): Promise<void> {
         if (!arg)
           throw new BhError(
             'Which strategy?',
-            {
-              hint: 'bh reply-template approve <strategy-id> --class … --body-file …',
-            },
+            { hint: 'bh reply-template approve <strategy-id> --class … --body-file …' },
             2,
           )
         if (!o.class)
@@ -4902,9 +4749,7 @@ async function main(argv: string[]): Promise<void> {
         if (arg)
           throw new BhError(
             'A thread or a contact, not both',
-            {
-              hint: 'bh reply draft <thread-id> answers in it; --contact <id> writes first',
-            },
+            { hint: 'bh reply draft <thread-id> answers in it; --contact <id> writes first' },
             2,
           )
         if (!o.subject)
@@ -4971,9 +4816,7 @@ async function main(argv: string[]): Promise<void> {
         if (!o.mailbox)
           throw new BhError(
             'Which mailbox should it go from?',
-            {
-              hint: '--mailbox <address>: another of the project’s mailboxes (bh mailboxes)',
-            },
+            { hint: '--mailbox <address>: another of the project’s mailboxes (bh mailboxes)' },
             2,
           )
         if (!o.reason)
@@ -5027,11 +4870,7 @@ async function main(argv: string[]): Promise<void> {
         )
       }
       if (sub === 'rewrite')
-        return out(
-          await call(config, 'POST', `/replies/${seg(arg)}/rewrite`, {
-            ask: need(o.ask),
-          }),
-        )
+        return out(await call(config, 'POST', `/replies/${seg(arg)}/rewrite`, { ask: need(o.ask) }))
       if (sub === 'ask' || sub === 'agent')
         return out(
           await call(config, 'POST', `/threads/${seg(arg)}/draft`, o.ask ? { ask: o.ask } : {}),
@@ -5044,11 +4883,7 @@ async function main(argv: string[]): Promise<void> {
       return out(await call(config, 'GET', `/projects/${p()}/senders`))
     case 'sender':
       if (sub === 'move')
-        return out(
-          await call(config, 'POST', `/senders/${seg(arg)}/move`, {
-            project: o.to,
-          }),
-        )
+        return out(await call(config, 'POST', `/senders/${seg(arg)}/move`, { project: o.to }))
       if (sub === 'remove') return out(await call(config, 'DELETE', `/senders/${seg(arg)}`))
       if (sub === 'share')
         return out(
@@ -5108,12 +4943,7 @@ async function main(argv: string[]): Promise<void> {
           config,
           'GET',
           `/projects/${p()}/senders/${seg(arg)}/signature`,
-        )) as {
-          name: string
-          text: string | null
-          html: string | null
-          rendered: string | null
-        }
+        )) as { name: string; text: string | null; html: string | null; rendered: string | null }
         if (o.out) {
           await writeFile(o.out, signaturePage(signature))
           return out({ ...signature, rendered: undefined, written: o.out })
@@ -5149,9 +4979,7 @@ async function main(argv: string[]): Promise<void> {
         return out(await call(config, 'POST', `/enrollments/${seg(arg)}/unpause`, {}))
       if (sub === 'stop')
         return out(
-          await call(config, 'POST', `/enrollments/${seg(arg)}/stop`, {
-            reason: o.reason,
-          }),
+          await call(config, 'POST', `/enrollments/${seg(arg)}/stop`, { reason: o.reason }),
         )
       if (sub === 'restart') {
         const ids = o.file
@@ -5162,9 +4990,7 @@ async function main(argv: string[]): Promise<void> {
         if (!ids.length)
           throw new BhError(
             'Which leads?',
-            {
-              hint: 'bh lead restart <enrollment-id>..., or --file [{"enrollmentId"}]',
-            },
+            { hint: 'bh lead restart <enrollment-id>..., or --file [{"enrollmentId"}]' },
             2,
           )
         return out(
@@ -5243,9 +5069,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.sender ? { senderId: o.sender } : {}),
             ...(o.name ? { name: o.name } : {}),
             ...(o['sales-email']
-              ? {
-                  salesEmail: o['sales-email'] === 'none' ? null : o['sales-email'],
-                }
+              ? { salesEmail: o['sales-email'] === 'none' ? null : o['sales-email'] }
               : {}),
             ...rules,
           }),
@@ -5313,14 +5137,6 @@ async function main(argv: string[]): Promise<void> {
     case 'meeting':
       if (sub === 'uncancel')
         return out(await call(config, 'POST', `/meetings/${seg(arg)}/uncancel`, {}))
-      if (sub === 'void') {
-        if (!o.reason) throw new BhError('Why was it a mistake?', { hint: '--reason <t>' }, 2)
-        return out(
-          await call(config, 'POST', `/meetings/${seg(arg)}/void`, {
-            reason: o.reason,
-          }),
-        )
-      }
       if (sub === 'transcript')
         return out(await call(config, 'GET', `/meetings/${seg(arg)}/record`))
       if (sub === 'book')
@@ -5348,11 +5164,7 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       if (sub === 'move')
-        return out(
-          await call(config, 'POST', `/meetings/${seg(arg)}/move`, {
-            at: o.at,
-          }),
-        )
+        return out(await call(config, 'POST', `/meetings/${seg(arg)}/move`, { at: o.at }))
       if (sub === 'cancel')
         return out(
           await call(
@@ -5412,11 +5224,7 @@ async function main(argv: string[]): Promise<void> {
     case 'domain': {
       const names = pos.slice(2)
       if (sub === 'quote')
-        return out(
-          await call(config, 'POST', `/projects/${p()}/domains/quote`, {
-            domains: names,
-          }),
-        )
+        return out(await call(config, 'POST', `/projects/${p()}/domains/quote`, { domains: names }))
       if (sub === 'closeouts')
         return out(
           await call(config, 'GET', `/projects/${p()}/domains/closeouts?${closeoutQuery(o)}`),
@@ -5483,9 +5291,7 @@ async function main(argv: string[]): Promise<void> {
         if (!url)
           throw new BhError(
             'Where to?',
-            {
-              hint: 'bh domain redirect getacme.com https://acme.com, or none to remove it',
-            },
+            { hint: 'bh domain redirect getacme.com https://acme.com, or none to remove it' },
             2,
           )
         return out(
@@ -5656,9 +5462,7 @@ async function main(argv: string[]): Promise<void> {
         if (!refs.length)
           throw new BhError(
             'Which mailbox?',
-            {
-              hint: 'its id or address; bh tenants cleanup names the archived ones',
-            },
+            { hint: 'its id or address; bh tenants cleanup names the archived ones' },
             2,
           )
         // One at a time: a mailbox refused must not stop the rest.
@@ -5676,11 +5480,7 @@ async function main(argv: string[]): Promise<void> {
             )
           } catch (error) {
             if (!(error instanceof BhError)) throw error
-            refused.push({
-              mailbox: ref,
-              error: error.message,
-              detail: error.payload,
-            })
+            refused.push({ mailbox: ref, error: error.message, detail: error.payload })
           }
         }
         out({ ...(o.confirm ? {} : { dryRun: true }), users, refused })
@@ -5706,12 +5506,7 @@ async function main(argv: string[]): Promise<void> {
             )
           } catch (error) {
             if (!(error instanceof BhError)) throw error
-            refused.push({
-              row,
-              sender: one.sender,
-              error: error.message,
-              detail: error.payload,
-            })
+            refused.push({ row, sender: one.sender, error: error.message, detail: error.payload })
           }
         }
         out({ imported, refused })
@@ -5731,13 +5526,7 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'order') {
         const mailboxes = o.file
           ? await readRows(o.file)
-          : [
-              {
-                firstName: o['first-name'],
-                lastName: o['last-name'],
-                username: o.username,
-              },
-            ]
+          : [{ firstName: o['first-name'], lastName: o['last-name'], username: o.username }]
         return out(
           await call(config, 'POST', `/domains/${await domainId(arg)}/mailboxes`, {
             mailboxes,
@@ -5769,9 +5558,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.status ? { status: o.status } : {}),
             ...(o.sender ? { senderId: o.sender } : {}),
             ...(o.recipients
-              ? {
-                  recipientEsps: o.recipients === 'any' ? null : list(o.recipients),
-                }
+              ? { recipientEsps: o.recipients === 'any' ? null : list(o.recipients) }
               : {}),
             ...(o.intake === undefined
               ? {}
@@ -5806,11 +5593,7 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'cancel')
         return out(await call(config, 'POST', `/agent-runs/${seg(arg)}/cancel`, {}))
       if (sub === 'on' || sub === 'off')
-        return out(
-          await call(config, 'PUT', `/projects/${p()}/agent`, {
-            enabled: sub === 'on',
-          }),
-        )
+        return out(await call(config, 'PUT', `/projects/${p()}/agent`, { enabled: sub === 'on' }))
       break
     case 'placement': {
       if (!sub || sub === 'status')
@@ -5828,9 +5611,7 @@ async function main(argv: string[]): Promise<void> {
         if (!o['max-seeds'])
           throw new BhError(
             'How many seeds at most?',
-            {
-              hint: `--max-seeds <n> lets the engine grow ${arg} to n seeds; --off stops it`,
-            },
+            { hint: `--max-seeds <n> lets the engine grow ${arg} to n seeds; --off stops it` },
             2,
           )
         return out(
@@ -5847,11 +5628,7 @@ async function main(argv: string[]): Promise<void> {
               { hint: '--env google, m365, m365_defender or m365_proofpoint' },
               2,
             )
-          return out(
-            await call(config, 'POST', '/placement/seeds/connect', {
-              environment: o.env,
-            }),
-          )
+          return out(await call(config, 'POST', '/placement/seeds/connect', { environment: o.env }))
         }
         if (arg === 'add') {
           if (!pos[3])
@@ -5867,17 +5644,10 @@ async function main(argv: string[]): Promise<void> {
               2,
             )
           return out(
-            await call(config, 'POST', '/placement/seeds', {
-              environment: o.env,
-              address: pos[3],
-            }),
+            await call(config, 'POST', '/placement/seeds', { environment: o.env, address: pos[3] }),
           )
         }
-        const status = {
-          activate: 'active',
-          suspect: 'suspect',
-          archive: 'archived',
-        }[arg ?? '']
+        const status = { activate: 'active', suspect: 'suspect', archive: 'archived' }[arg ?? '']
         if (!status)
           throw new BhError(
             `bh placement seed has no ${arg ?? 'action'}`,
@@ -5885,11 +5655,7 @@ async function main(argv: string[]): Promise<void> {
             2,
           )
         if (!pos[3]) throw new BhError('Which seed?', { hint: 'bh placement seeds lists them' }, 2)
-        return out(
-          await call(config, 'PATCH', `/placement/seeds/${seg(pos[3])}`, {
-            status,
-          }),
-        )
+        return out(await call(config, 'PATCH', `/placement/seeds/${seg(pos[3])}`, { status }))
       }
       if (sub === 'test') {
         if (!arg) throw new BhError('From which mailbox?', { hint: 'bh mailboxes lists them' }, 2)
@@ -5917,15 +5683,10 @@ async function main(argv: string[]): Promise<void> {
         if (!o['message-id'])
           throw new BhError(
             'Which message?',
-            {
-              hint: '--message-id <Message-ID>; bh copy test prints it; or --from <address>',
-            },
+            { hint: '--message-id <Message-ID>; bh copy test prints it; or --from <address>' },
             2,
           )
-        const q = new URLSearchParams({
-          seed: arg,
-          messageId: String(o['message-id']),
-        })
+        const q = new URLSearchParams({ seed: arg, messageId: String(o['message-id']) })
         return out(await call(config, 'GET', `/placement/look?${q}`))
       }
       if (sub === 'digests') {
@@ -5941,9 +5702,7 @@ async function main(argv: string[]): Promise<void> {
         if (!arg)
           throw new BhError(
             sub === 'mailbox' ? 'Which mailbox?' : 'Which domain?',
-            {
-              hint: sub === 'mailbox' ? 'bh mailboxes lists them' : 'bh domains lists them',
-            },
+            { hint: sub === 'mailbox' ? 'bh mailboxes lists them' : 'bh domains lists them' },
             2,
           )
         const q = new URLSearchParams({
@@ -5980,9 +5739,7 @@ async function main(argv: string[]): Promise<void> {
         if (!o.meaning || !o.confidence)
           throw new BhError(
             'What does it mean, and how sure is it?',
-            {
-              hint: '--meaning <text> --confidence documented|inferred|unknown',
-            },
+            { hint: '--meaning <text> --confidence documented|inferred|unknown' },
             2,
           )
         return out(
@@ -6000,9 +5757,7 @@ async function main(argv: string[]): Promise<void> {
       }
       throw new BhError(
         `bh placement has no ${sub}`,
-        {
-          hint: 'status, seeds, seed, test, show, look, digests, mailbox, codes or code',
-        },
+        { hint: 'status, seeds, seed, test, show, look, digests, mailbox, codes or code' },
         2,
       )
     }
@@ -6033,15 +5788,11 @@ async function main(argv: string[]): Promise<void> {
         if (!arg)
           throw new BhError(
             'Which egress?',
-            {
-              hint: 'bh egress seeds <id> [off] (bh egress list prints the ids)',
-            },
+            { hint: 'bh egress seeds <id> [off] (bh egress list prints the ids)' },
             2,
           )
         return out(
-          await call(config, 'PATCH', `/egresses/${seg(arg)}`, {
-            forSeeds: pos[3] !== 'off',
-          }),
+          await call(config, 'PATCH', `/egresses/${seg(arg)}`, { forSeeds: pos[3] !== 'off' }),
         )
       }
       if (sub === 'regions') return out(await call(config, 'GET', '/egresses/regions'))
@@ -6050,9 +5801,7 @@ async function main(argv: string[]): Promise<void> {
         if (!arg || !region)
           throw new BhError(
             'Which egress, and which region?',
-            {
-              hint: 'bh egress region <id> us-east-1 (or none); bh egress list prints the ids',
-            },
+            { hint: 'bh egress region <id> us-east-1 (or none); bh egress list prints the ids' },
             2,
           )
         return out(
@@ -6069,11 +5818,7 @@ async function main(argv: string[]): Promise<void> {
             { hint: 'bh egress quota us-east-1 25' },
             2,
           )
-        return out(
-          await call(config, 'PUT', `/egresses/regions/${seg(arg)}`, {
-            ipQuota: quota,
-          }),
-        )
+        return out(await call(config, 'PUT', `/egresses/regions/${seg(arg)}`, { ipQuota: quota }))
       }
       const status = { active: 'active', spare: 'spare', retire: 'retired' }[sub]
       if (status) {
@@ -6102,9 +5847,7 @@ async function main(argv: string[]): Promise<void> {
       }
       throw new BhError(
         `bh egress has no ${sub}`,
-        {
-          hint: 'list, add, active, spare, retire, region, regions, quota or assign',
-        },
+        { hint: 'list, add, active, spare, retire, region, regions, quota or assign' },
         2,
       )
     }
@@ -6189,27 +5932,15 @@ async function main(argv: string[]): Promise<void> {
             }),
           )
         if (o['max-orgs'] === undefined)
-          return out(
-            (
-              (await call(config, 'GET', '/warmup/seeds')) as {
-                growth: unknown
-              }
-            ).growth,
-          )
-        return out(
-          await call(config, 'PUT', '/warmup/growth', {
-            maxOrgs: Number(o['max-orgs']),
-          }),
-        )
+          return out(((await call(config, 'GET', '/warmup/seeds')) as { growth: unknown }).growth)
+        return out(await call(config, 'PUT', '/warmup/growth', { maxOrgs: Number(o['max-orgs']) }))
       }
       // Folderly's lent seed organisations leaving the pool, step by step.
       if (sub === 'phase-out')
         return out(
           o['per-day'] === undefined
             ? await call(config, 'GET', '/warmup/phase-out')
-            : await call(config, 'PUT', '/warmup/phase-out', {
-                perDay: Number(o['per-day']),
-              }),
+            : await call(config, 'PUT', '/warmup/phase-out', { perDay: Number(o['per-day']) }),
         )
       // A higher daily cap for our own seeds, tried on some organisations beside a control.
       if (sub === 'cap-trial') {
@@ -6219,9 +5950,7 @@ async function main(argv: string[]): Promise<void> {
           if (o.cap === undefined || o.count === undefined)
             throw new BhError(
               'How high a cap, and on how many organisations?',
-              {
-                hint: 'bh warmup cap-trial start --cap 25 --count 10 [--days 14]',
-              },
+              { hint: 'bh warmup cap-trial start --cap 25 --count 10 [--days 14]' },
               2,
             )
           return out(
@@ -6467,9 +6196,7 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'PUT', `${account()}/warmup`, {
             ...(likes !== undefined
-              ? {
-                  likesADay: String(likes) === 'default' ? null : Number(likes),
-                }
+              ? { likesADay: String(likes) === 'default' ? null : Number(likes) }
               : {}),
             ...(comments !== undefined ? { commentsADay: Number(comments) } : {}),
             ...(topics !== undefined
@@ -6546,21 +6273,13 @@ async function main(argv: string[]): Promise<void> {
             },
             2,
           )
-        return out(
-          await call(config, 'PUT', `${account()}/mailbox`, {
-            workplace: true,
-          }),
-        )
+        return out(await call(config, 'PUT', `${account()}/mailbox`, { workplace: true }))
       }
       if (sub === 'owner') {
         const who = pos[3]
         if (!who)
           throw new BhError('Given to whom?', { hint: 'bh linkedin owner <id> <user id|none>' }, 2)
-        return out(
-          await call(config, 'PUT', `${account()}/owner`, {
-            ownerId: orNone(who),
-          }),
-        )
+        return out(await call(config, 'PUT', `${account()}/owner`, { ownerId: orNone(who) }))
       }
       if (sub === 'archive')
         return out(await call(config, 'POST', `${account()}/archive${o.undo ? '/undo' : ''}`, {}))
@@ -6581,27 +6300,17 @@ async function main(argv: string[]): Promise<void> {
             )
           const [secret] = await readSecrets(['Their password (12 characters or more): '])
           return out(
-            await call(config, 'POST', base, {
-              email: o.email,
-              name: o.name,
-              password: secret,
-            }),
+            await call(config, 'POST', base, { email: o.email, name: o.name, password: secret }),
           )
         }
         if (!who) throw new BhError('Which member?', { hint: `bh linkedin member list ${org}` }, 2)
         if (verb === 'password') {
           const [secret] = await readSecrets(['New password (12 characters or more): '])
-          return out(
-            await call(config, 'PUT', `${base}/${who}/password`, {
-              password: secret,
-            }),
-          )
+          return out(await call(config, 'PUT', `${base}/${who}/password`, { password: secret }))
         }
         if (verb === 'disable' || verb === 'enable')
           return out(
-            await call(config, 'PATCH', `${base}/${who}`, {
-              disabled: verb === 'disable',
-            }),
+            await call(config, 'PATCH', `${base}/${who}`, { disabled: verb === 'disable' }),
           )
       }
       if (sub === 'update')
@@ -6718,9 +6427,7 @@ async function main(argv: string[]): Promise<void> {
         )
       if (sub === 'disable' || sub === 'enable')
         return out(
-          await call(config, 'PATCH', `/users/${seg(arg)}`, {
-            disabled: sub === 'disable',
-          }),
+          await call(config, 'PATCH', `/users/${seg(arg)}`, { disabled: sub === 'disable' }),
         )
       break
     case 'users':
@@ -6743,10 +6450,7 @@ async function main(argv: string[]): Promise<void> {
         if (!arg) throw new BhError('Whom?', { hint: 'bh admin remove <user-id|email>' }, 2)
         let id = arg
         if (arg.includes('@')) {
-          const admins = (await call(config, 'GET', '/admins')) as {
-            id: string
-            email: string
-          }[]
+          const admins = (await call(config, 'GET', '/admins')) as { id: string; email: string }[]
           const found = admins.find((a) => a.email === arg.toLowerCase())
           if (!found) throw new BhError(`${arg} is not a platform admin`, { hint: 'bh admins' }, 2)
           id = found.id
@@ -6762,11 +6466,7 @@ async function main(argv: string[]): Promise<void> {
         if (!name)
           throw new BhError('Which domain?', { hint: 'bh system-mail domain add <name>' }, 2)
         if (arg === 'add')
-          return out(
-            await call(config, 'POST', '/system-mail/domains', {
-              domain: name,
-            }),
-          )
+          return out(await call(config, 'POST', '/system-mail/domains', { domain: name }))
         if (arg === 'verify')
           return out(
             await call(
@@ -6813,9 +6513,7 @@ async function main(argv: string[]): Promise<void> {
         if (to !== 'on' && to !== 'off')
           throw new BhError(
             'On or off?',
-            {
-              hint: 'bh slack client-channel briefs-only <on|off> --project <slug>',
-            },
+            { hint: 'bh slack client-channel briefs-only <on|off> --project <slug>' },
             2,
           )
         return out(
@@ -6947,12 +6645,7 @@ async function addPasswordMailboxes(
       added.push(await call(config, 'POST', path, { ...one, ...extra }))
     } catch (error) {
       if (!(error instanceof BhError)) throw error
-      refused.push({
-        row,
-        address: one.address,
-        error: error.message,
-        detail: error.payload,
-      })
+      refused.push({ row, address: one.address, error: error.message, detail: error.payload })
     }
   }
   out({ added, refused })
