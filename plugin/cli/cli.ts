@@ -1162,6 +1162,12 @@ hidden at a terminal, so it stays out of the shell's history.
   linkedin checkpoint <id> [--code <c>]  the code LinkedIn asked for; no code waits for an approval in the app
   linkedin code|password <id>            its authenticator code now, or its password (both recorded)
   linkedin created|verified <id> [--owner <user id|none>] [--undo]   marks it made on LinkedIn, or through its checks
+  linkedin chats <id>                    (a managed account) the chats where someone who is not its lead wrote last
+                                         (two weeks at most), with who they are and the latest messages, and the
+                                         answers left today (three a day) — to warm it up
+  linkedin answer <id> --chat <chat-id> --text <t>
+                                         answers in a chat bh linkedin chats showed: in its working hours, within its
+                                         answers a day, 2-500 characters, no link, hashtag or mention
   linkedin profile-posts <id> on|off     (a person) posts on its owner's own profile allowed, or not: off, it posts
                                          only as the pages they manage
   linkedin warmup <id> [--likes-a-day <0-10|default>] [--comments-a-day <0-3>] [--topics "<a, b>"]
@@ -2041,6 +2047,7 @@ const FLAGS = {
   'comments-a-day': { type: 'string' },
   topics: { type: 'string' },
   post: { type: 'string' },
+  chat: { type: 'string' },
   text: { type: 'string' },
   author: { type: 'string' },
   'domain-cap': { type: 'string' },
@@ -6160,6 +6167,18 @@ async function main(argv: string[]): Promise<void> {
             text: String(o.text),
             ...(o.url ? { url: String(o.url) } : {}),
             ...(o.author ? { author: String(o.author) } : {}),
+          }),
+        )
+      }
+      if (sub === 'chats') return out(await call(config, 'GET', `${account()}/chats`))
+      if (sub === 'answer') {
+        if (!o.chat)
+          throw new BhError('In which chat?', { hint: `bh linkedin chats ${arg} lists them` }, 2)
+        if (!o.text) throw new BhError('What does it say?', { hint: '--text "<answer>"' }, 2)
+        return out(
+          await call(config, 'POST', `${account()}/chat-answers`, {
+            chatId: String(o.chat),
+            text: String(o.text),
           }),
         )
       }

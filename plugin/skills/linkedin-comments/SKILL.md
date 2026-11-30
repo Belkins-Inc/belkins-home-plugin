@@ -1,6 +1,6 @@
 ---
 name: linkedin-comments
-description: Your own Claude writes the warm-up comments of the managed LinkedIn accounts set to comment — one short, fitting comment under a post in each account's feed, as many a day as the account is set to (`bh linkedin warmup`) — on a schedule in the Claude desktop app. The engine likes posts and accepts invitations by itself but never writes a comment. Use when the scheduled task fires, when asked to comment for an account, and to set the schedule up on a new computer.
+description: Your own Claude writes the warm-up words of the managed LinkedIn accounts — one short, fitting comment under a post in each account's feed, as many a day as the account is set to (`bh linkedin warmup`), and a neutral answer to people who wrote to the account and are not its leads (`bh linkedin chats`, three a day) — on a schedule in the Claude desktop app. The engine likes posts and accepts invitations by itself but never writes a comment or an answer. Use when the scheduled task fires, when asked to comment or answer messages for an account, and to set the schedule up on a new computer.
 ---
 
 # LinkedIn comments
@@ -22,7 +22,8 @@ the scheduled-tasks tool (`create_scheduled_task`), or in the app's Scheduled ta
 - the working directory: the person's Belkins Home workspace (`~/work/belkins-home`, whose
   `.claude/settings.json` allows `Bash(bh *)`), so the run asks for no permission;
 - `prompt`: `Use the belkins-home:linkedin-comments skill: comment for every account that has
-  comments left today. End with one line: who commented on what.`
+  comments left today, and answer the people waiting for an answer. End with one line: who
+  commented on what and who answered whom.`
 
 ## A pass
 
@@ -49,3 +50,29 @@ the scheduled-tasks tool (`create_scheduled_task`), or in the app's Scheduled ta
    account rests by itself).
 
 End with one line per account: the author and the first words of what was said, or why nothing was.
+
+## Answering people who wrote to the account
+
+The engine answers only leads, through the inbox. Anyone else who writes to a managed account (a
+networker asking what it works on, a new connection saying hello) waits for you: a profile that
+never answers reads as a script. Only managed accounts (on an IP of ours: the ones `bh linkedin
+accounts <org>` lists as `managed`); an account its owner connected is never answered for.
+
+1. For each active managed account, `bh linkedin chats <id>`. `answersLeft` 0, `open` false or
+   `quietUntil` set → next account. One look a pass: it spends a few of the account's requests.
+2. For each chat in `chats`, read the whole conversation (`messages`, oldest first; `them` is the
+   other person) and who they are (`with`, `headline`). Answer what they actually asked or said:
+   their question gets a short, true-enough answer in the account person's line of work, said
+   plainly; a greeting gets a greeting and, at most, one light question back.
+3. Keep it neutral: one to three short sentences in their language, friendly and unhurried, no
+   emoji or one at most. Never a pitch, a price, what the account's company sells, a call or
+   meeting, a link, an email address or a phone number; never agree to a deal, a job, an investment
+   or anything that commits the person; never share personal details beyond what the profile shows.
+   When they pitch something, thank them and say it is not a fit right now. A message that is plain
+   spam, a scam, crypto or a request for money, or anything you would need to guess at → write
+   nothing; leave the chat.
+4. `bh linkedin answer <id> --chat <chatId> --text "<answer>"`. A refusal says why; fix the text
+   when it is the text, else leave the chat for the next pass. One answer a chat a pass, never two
+   in a row in the same chat.
+
+End with one line per account: whom it answered and the first words, or why nobody.
