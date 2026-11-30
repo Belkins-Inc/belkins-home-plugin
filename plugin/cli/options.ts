@@ -260,6 +260,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     move: ['confirm', 'tenant', 'with-mailboxes'],
     platform: [],
     quote: [],
+    reclaim: ['record'],
     redirect: [],
     release: [],
     retry: [],
