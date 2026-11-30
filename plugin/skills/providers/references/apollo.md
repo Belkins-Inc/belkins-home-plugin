@@ -55,8 +55,14 @@ bh call apollo POST /people/bulk_match --strategy <id> --body '{"details":[…],
 - **The engine puts them on the contacts** (`bh phones <contact-id>`): each person Apollo matched
   is found among the project's contacts by the LinkedIn profile you asked with (or Apollo's) —
   scheme, `www`, case, a trailing slash and percent-encoding (`j%C3%B6rg` and `jörg`) do not matter —
-  else by Apollo's email, else it is the `--contact` of a one-person call. So upsert the contacts
-  before the call. The raw delivery stays readable with `bh call show <call-id>`:
+  else by the address you asked with (or Apollo's), else it is the `--contact` of a one-person call.
+- **Only for contacts.** The engine refuses a phone search, before Apollo is paid, when anyone in
+  it is no contact of the project — asked by Apollo `id` or by name alone, or by a profile or
+  address no contact has: `409 not_contacts`, naming the rows (`details.rows`). Upsert them first
+  (`bh contacts upsert`) and ask by the `linkedin_url` or `email` they were saved with, or one
+  person at a time with `--contact <id>`. (2026-11: ~9,000 people's numbers were bought by Apollo id
+  for people nobody had saved, and landed on nobody.) The raw delivery stays readable with
+  `bh call show <call-id>`:
   `deliveries[].response.people[]` is
   `{id, phone_numbers: [{sanitized_number, type_cd, confidence_cd, status_cd, dnc_status_cd}]}`,
   `people[].id` joined to `matches[].id` of the answer; a person with empty `phone_numbers` has none.
@@ -180,6 +186,10 @@ about 32¢ per enrolled lead on that project's Generect company-first path.
    `industry`, `country`, `founded_year`, `linkedin_url`).
 3. Judge each company against the segment (`bh companies judge` with the search as its source)
    before its person stands, then Bouncer on each address (email-finding).
+4. Phones, when a person wants them, only after the people who stand are upserted as contacts:
+   a second `bulk_match` by their `linkedin_url` with `reveal_phone_number` (above). Never add
+   `reveal_phone_number` to step 2's match by id — the engine refuses it, for the numbers would
+   reach nobody.
 
 Its traps, from that run:
 

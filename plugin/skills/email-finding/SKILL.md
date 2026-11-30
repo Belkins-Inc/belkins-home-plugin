@@ -275,10 +275,11 @@ new BetterContact search is a person's session.
 1. **Apollo first**: the same `bulk_match` with `"reveal_phone_number": true` — the emails come at
    once, the phones later (seconds once, ten minutes or more since 2026-11-10; apollo.md) to the
    engine, **which puts them on the contacts itself** (by the LinkedIn profile you asked with,
-   however it is spelled or percent-encoded, else Apollo's address) and puts a number on the Do Not Call registry
-   on do-not-contact. Check with `bh phones <contact-id>`; a person who is not yet a contact keeps
-   their numbers only in `bh call show <call-id>` (`deliveries`, apollo.md) — upsert the contact,
-   then add them by hand (3). Five credits ($0.032) per person a number was found for.
+   however it is spelled or percent-encoded, else the address) and puts a number on the Do Not Call registry
+   on do-not-contact. Check with `bh phones <contact-id>`. **Only contacts**: upsert the people
+   first; a call that asks phones for anyone who is no contact (by Apollo id, by name alone) is
+   refused before it is paid (`not_contacts`, apollo.md). Five credits ($0.032) per person a
+   number was found for.
 2. **BetterContact for whom Apollo found none** (`enrich_phone_number: true`, about $0.50 a number),
    and nothing after it (FullEnrich is off).
 3. **Write** a number that did not come from Apollo with `bh phones add` (`contactId`, `number` with
