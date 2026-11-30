@@ -29,7 +29,9 @@ everything except out_of_office; a question that also shows clear interest ("wha
 cost? our returns are a mess") is interested. An away note stays out_of_office even when it names
 someone to contact meanwhile; a person who writes that they will be away but also answers
 ("interested, let's talk after my holiday") takes the class of the answer. A note that the address
-is no longer read is wrong_person. Booking through an assistant is meeting.
+is no longer read is wrong_person, unless it gives the same person's own new address
+("this address has changed, use … going forward"): that is other — the engine holds the lead, and
+`bh address replace <contact-id> --address <the new one>` moves them there with no check. Booking through an assistant is meeting.
 
 Dates (YYYY-MM-DD, resolved against the reply's date given below):
 

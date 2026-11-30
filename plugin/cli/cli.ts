@@ -360,7 +360,8 @@ hidden at a terminal, so it stays out of the shell's history.
                                          the wrong person once they are known to be at the company (a person only)
   lead pause <enrollment-id> [--until <YYYY-MM-DD>] [--note <why>] | lead unpause <enrollment-id>   hold a lead by
                                          hand, and let it go on (a person only; unpause also lets go one paused with
-                                         thread pause-colleagues); with --until the engine lets it go on when that day
+                                         thread pause-colleagues, or one held for a new address its lead gave);
+                                         with --until the engine lets it go on when that day
                                          begins (UTC), as after an out-of-office; pausing it again changes the date;
                                          a lead held for an away note is held longer with a later --until and --note
   lead stop <enrollment-id> --reason <t> end a lead for good; frees the contact for another strategy (a person only)
@@ -1372,7 +1373,9 @@ hidden at a terminal, so it stays out of the shell's history.
   address checks <contact-id> | address collect      collect: Scrubby's answers for the project
   address replace <contact-id> --address <a> [--reason <why>]   a confirmed address: the bounced step goes again to it;
                                          without a bounce (a lead who named another address), the plan and the
-                                         answers in their thread go to it from now on; --reason is kept with the change
+                                         answers in their thread go to it from now on; --reason is kept with the change;
+                                         the new address the contact's own note gave needs no check, and a lead held
+                                         for it goes on
   reengage <message-id> [--on <yyyy-mm-dd>]           write again from that day; the id is the reply's, from bh inbox (a person only)
   refer <message-id> --email <e> [--first-name <n>] [--last-name <n>] [--title <t>]   the colleague they named (a person; the server agent only from a lead's referral, to a checked valid address);
                                          names given set theirs on a contact already held; the lead's whole plan is
