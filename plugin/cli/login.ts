@@ -59,7 +59,7 @@ export async function startLogin(api: string, openBrowser: boolean): Promise<Pen
   }
   await mkdir(dirname(PENDING_PATH), { recursive: true })
   await writeFile(PENDING_PATH, `${JSON.stringify(pending)}\n`, { mode: 0o600 })
-  if (openBrowser) openInBrowser(pending.link)
+  if (openBrowser) open(pending.link)
   return pending
 }
 
@@ -109,7 +109,7 @@ export async function waitForLogin(config: BhConfig): Promise<BhConfig & { email
 }
 
 /** Opens the link in the person's browser where there is one; a failure is only a missed shortcut. */
-export function openInBrowser(link: string) {
+function open(link: string) {
   const [command, ...args] =
     process.platform === 'darwin'
       ? ['open']

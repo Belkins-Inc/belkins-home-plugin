@@ -196,12 +196,9 @@ When something stops:
 
 - **`failed`, with a task naming the cause.** A tenant refusing a domain another Google account
   still holds, a name taken between quote and purchase, a refusal by the registrar. Fix the cause
-  (the task says how), then `bh domain retry <name>` — nothing is bought again. A domain another
-  Google account holds is freed with `bh domain reclaim <name>`: it gives Google's domain-in-use
-  form with the name and the person's email filled in, which a person finishes (asked whether they
-  signed up with the domain before: No) (it has a CAPTCHA — never fill it yourself);
-  `bh domain reclaim <name> --record "<value>"` with the TXT the form gives puts it in DNS, and the
-  engine asks Google for the domain hourly until it lets go. A failed purchase is
+  (the task says how; for a domain another Google account holds, Google's recovery tool gives a
+  TXT record, added with `bh domain dns <name> add --type TXT --host @ --content "<value>"`), then
+  `bh domain retry <name>` — nothing is bought again. A failed purchase is
   approved again with `bh domain approve`, which places a new order.
 - **Google mailboxes waiting for a licence.** Google refused the tenant a new user ("Domain user
   limit reached", "Insufficient licenses"): `bh tenants` shows `fullAt` (an admin sees Google's
