@@ -31,7 +31,7 @@ import {
   readText,
   withImages,
 } from './input.ts'
-import { DEFAULT_API, startLogin, waitForLogin } from './login.ts'
+import { DEFAULT_API, openInBrowser, startLogin, waitForLogin } from './login.ts'
 import { OPTIONS } from './options.ts'
 import { setup } from './setup.ts'
 import { hasProjectToken, withProjectId } from './sql.ts'
@@ -117,6 +117,9 @@ hidden at a terminal, so it stays out of the shell's history.
                                          every command must name its own (--project or BH_PROJECT)
   whoami | health
   projects [--org <slug>] [--all] | project create <slug> --name <name> [--timezone <tz>] [--org <slug>] [--owner <user-id>]
+       [--legal-name <n> --website … --email <e> …]   with its client's company, as company-details set takes it:
+                                         a new project sends from a Google organisation and a Microsoft tenant of its own,
+                                         made under that company with its first domains of each
   project members | project member <user-id> [--role owner|member] | project member remove <user-id>
   project move <slug> --org <org>        move a project and all it owns to another organisation (platform admin)
   project copy <from> <to> [--name <name>] [--dry-run]
@@ -156,10 +159,12 @@ hidden at a terminal, so it stays out of the shell's history.
   wallet top-up <dollars> [--org <slug>]   a Checkout link that adds to the wallet once paid (its admin)
   wallet credit <dollars> --org <slug> --note <text>   money into the wallet with no payment, the note shown to the
                                          organisation in its history (platform admin; a partner's credit)
-  company-details [--org <slug>]        the company behind a signed-up organisation, as Google and Pax8 (Microsoft) are told
+  company-details [--org <slug> | --project <slug>]   the company behind a signed-up organisation, or a project's client
+                                         (its own tenants are made under it), as Google and Pax8 (Microsoft) are told
                                          when they make its tenants; what each still needs, which are made with them (fixed)
   company-details set --legal-name <n> --website <acme.com> --phone <p> --address <street[; line 2]> --city <c>
-       [--region <r>] --postal-code <p> --country <US> --first <n> --last <n> --email <e> [--contact-phone <p>] [--org <slug>]
+       [--region <r>] --postal-code <p> --country <US> --first <n> --last <n> --email <e> [--contact-phone <p>]
+       [--org <slug> | --project <slug>]
                                          given once for both providers, until a provider's tenant is made with them; the
                                          contact receives the providers' notices: not on a domain being bought (its admin)
   google-org [--org <slug>]             its own Google Workspace organisation, where bought Google mailboxes live:
@@ -913,8 +918,13 @@ hidden at a terminal, so it stays out of the shell's history.
                                          the cause is fixed; nothing is bought again (a person only)
   domain redirect <name> <url>|none      where its website goes: a 301 from the apex and every subdomain to the
                                          client's own site, or none (a person only)
+  domain reclaim <name> [--record <TXT value>]   a bought domain another Google account holds: without
+                                         --record, Google's domain-in-use form with it and your email filled in
+                                         (opened at a terminal; you pass its CAPTCHA); with the TXT record the
+                                         form gives, it goes into DNS and the engine asks Google for the domain
+                                         every hour until it lets go, then carries on (a person only)
   domain dns <name>                      its DNS records and redirects at the registrar (also on a bought domain
-                                         that failed on its way into a tenant: add the TXT Google asks for)
+                                         that failed on its way into a tenant)
   domain dns <name> add --type A|AAAA|CNAME|ALIAS|TXT|CAA|MX|SRV|TLSA|HTTPS|SVCB|SSHFP --host <@|sub> --content <value> [--ttl <s>] [--priority <n>]
   domain dns <name> delete <record id>   (a person only; NS is refused, and on our domains the apex's MX, SPF, DMARC and DKIM)
   domain dmarc <name> --policy none|quarantine|reject [--dry-run]
@@ -2337,6 +2347,8 @@ async function main(argv: string[]): Promise<void> {
             ...(o.timezone ? { timezone: o.timezone } : {}),
             ...(o.org ? { org: o.org } : {}),
             ...(o.owner ? { ownerId: o.owner } : {}),
+            // The client's company, which the project's own tenants are made under.
+            ...(o['legal-name'] ? { companyDetails: companyDetailsOf(o) } : {}),
           }),
         )
       if (sub === 'move')
@@ -3366,33 +3378,13 @@ async function main(argv: string[]): Promise<void> {
       )
     }
     case 'company-details': {
-      const org = o.org ?? (await onlyMeteredOrg(config))
-      if (sub === 'set')
-        return out(
-          await call(config, 'PUT', `/orgs/${seg(org)}/company-details`, {
-            legalName: o['legal-name'],
-            website: o.website,
-            phone: o.phone,
-            address: {
-              lines: (o.address ?? '')
-                .split(';')
-                .map((line) => line.trim())
-                .filter(Boolean),
-              city: o.city,
-              ...(o.region ? { region: o.region } : {}),
-              postalCode: o['postal-code'],
-              country: o.country,
-            },
-            contact: {
-              firstName: o.first,
-              lastName: o.last,
-              email: o.email,
-              ...(o['contact-phone'] ? { phone: o['contact-phone'] } : {}),
-            },
-          }),
-        )
+      // A project's own: its client's company, which its own tenants are made under.
+      const path = o.project
+        ? `/projects/${seg(o.project)}/company-details`
+        : `/orgs/${seg(o.org ?? (await onlyMeteredOrg(config)))}/company-details`
+      if (sub === 'set') return out(await call(config, 'PUT', path, companyDetailsOf(o)))
       if (sub) throw new BhError('bh company-details [set …]', {}, 2)
-      return out(await call(config, 'GET', `/orgs/${seg(org)}/company-details`))
+      return out(await call(config, 'GET', path))
     }
     case 'google-org': {
       if (sub === 'record') {
@@ -5216,6 +5208,16 @@ async function main(argv: string[]): Promise<void> {
         return out(await call(config, 'POST', `/domains/${await domainId(arg)}/transfer`, {}))
       if (sub === 'retry')
         return out(await call(config, 'POST', `/domains/${await domainId(arg)}/retry`, {}))
+      if (sub === 'reclaim') {
+        const done = (await call(
+          config,
+          'POST',
+          `/domains/${await domainId(arg)}/reclaim`,
+          o.record ? { record: o.record } : {},
+        )) as { form?: string }
+        if (done.form && process.stdout.isTTY) openInBrowser(done.form)
+        return out(done)
+      }
       if (sub === 'platform') {
         const platform = pos[3]
         if (platform !== 'google' && platform !== 'microsoft')
@@ -6605,5 +6607,31 @@ async function addPasswordMailboxes(
   if (refused.length) {
     process.stderr.write(`refused: ${refused.length} of ${rows.length}, see "refused"\n`)
     process.exitCode = 1
+  }
+}
+
+/** A company's details from `--legal-name` and the rest, as Google and Pax8 are told them. */
+function companyDetailsOf(values: Record<string, unknown>) {
+  const o = values as Record<string, string | undefined>
+  return {
+    legalName: o['legal-name'],
+    website: o.website,
+    phone: o.phone,
+    address: {
+      lines: (o.address ?? '')
+        .split(';')
+        .map((line) => line.trim())
+        .filter(Boolean),
+      city: o.city,
+      ...(o.region ? { region: o.region } : {}),
+      postalCode: o['postal-code'],
+      country: o.country,
+    },
+    contact: {
+      firstName: o.first,
+      lastName: o.last,
+      email: o.email,
+      ...(o['contact-phone'] ? { phone: o['contact-phone'] } : {}),
+    },
   }
 }
