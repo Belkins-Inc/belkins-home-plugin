@@ -277,7 +277,6 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     dnc: ['dry-run', 'no-domains', 'no-emails', 'no-phones'],
     export: ['json', 'out', 'per-person', 'project', 'since'],
     settings: ['body', 'body-file'],
-    stops: ['body', 'body-file', 'dry-run'],
     sync: ['auto', 'dry-run', 'limit', 'people', 'since'],
   },
   dialer: {
