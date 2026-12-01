@@ -143,7 +143,7 @@ history.
   project remove <slug> [--dry-run]      delete a project that never worked for anyone, with its senders, mailboxes,
                                          placement tests, tasks and events, and the domains only it used (platform admin)
   orgs | org create <slug> --name <name> [--billing external|metered]   organisations you belong to (the platform admin: all); metered: a Dylan organisation of our own, for testing
-  org billing <slug> external|stripe   external: billed outside the platform (the agencies); stripe is retired (platform admin)
+  org billing <slug> external          billed outside the platform, as the agencies are (platform admin)
   org rename <slug> [--slug <new>] [--name <new>]   a new slug or name (platform admin)
   org delete <slug> [--to <org>] [--dry-run]   delete an organisation its projects left, for good; its issues and
                                          erasures move to --to; --dry-run only counts (platform admin)
@@ -269,13 +269,10 @@ history.
                                          call lists go there and are attached to the queue, its own one made there
                                          when --queue is left out; --take claims one another app's externalRef holds
                                          (platform admin)
-  billing [--project <slug>]           the project's Stripe subscription, as Stripe last said it
-  billing link <cus_…>                 link the project to its Stripe customer (a stripe organisation's project only)
   client-access | client-access add <email> | client-access remove <user-id>   who watches the project in the
-                                         client app (a Stripe-billed organisation's projects only; a person only);
+                                         client app (an organisation billed outside the platform; a person only);
                                          clientApp.url is where the client signs in with a code mailed to them, and
-                                         clientApp.signInMail says when that code would not be sent. Free for the
-                                         client until Stripe is connected; then add needs an active subscription
+                                         clientApp.signInMail says when that code would not be sent
   org members <org> | org add <org> --email <e> [--name <n>] [--role admin|member] [--no-invite] | org role <org> <user-id> --role admin|member | org remove <org> <user-id>
                                          someone new to it is mailed where and how to sign in (invited.sent; reason
                                          when it could not go: tell them by hand); --no-invite mails nothing
@@ -3542,14 +3539,6 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'remove')
         return out(await call(config, 'DELETE', `/projects/${p()}/client-access/${seg(arg)}`))
       return out(await call(config, 'GET', `/projects/${p()}/client-access`))
-    case 'billing':
-      if (sub === 'link')
-        return out(
-          await call(config, 'PUT', `/projects/${p()}/subscription`, {
-            customerId: arg,
-          }),
-        )
-      return out(await call(config, 'GET', `/projects/${p()}/subscription`))
     case 'google-orgs': {
       if (!sub) return out(await call(config, 'GET', '/google-orgs'))
       if (sub === 'make' && (o.for === 'seeds' || o.for === 'sending' || o.for === 'network'))
