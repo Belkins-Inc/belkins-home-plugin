@@ -156,10 +156,12 @@ read the file from disk wherever it was saved (`~/Downloads` included).
 3. A new list: `bh calls create --name <n> --file rows.json [--note <t>]` (a person only). In a
    project linked to a dialer workspace the list goes to the dialer with the scripts and briefs,
    and only if its callers will reach everyone on it before the list closes: `bh calls queue`
-   answers `room` (read it before choosing the people and finding their phones), and a list past
+   answers `room` (read it before choosing the people and finding their phones; with
+   `--caller <email>`, that caller's own queue, where a list given to them goes), and a list past
    it is refused with `call_queue_full` (`details.room` fit). Make it smaller, or tell the person:
    waiting, taking back a list nobody needs (`bh calls remove`) or `--allow-backlog` is theirs to
-   choose. `bh calls add` checks the same.
+   choose. The dialer calls a new list first, so priority (signal) leads made anyway are dialled
+   first and people already waiting go unheard instead. `bh calls add` checks the same.
    Several callers on one project share every list and its retries on the project's queue; to keep
    a list's people to one caller, add `--caller <their email>` (their own queue, made the first
    time; `bh behaviour dialer`, "A call list given to one caller"). `bh calls push <list-id>

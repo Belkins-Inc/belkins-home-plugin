@@ -520,7 +520,8 @@ history.
                                          testing: a person only, with --metric and --threshold;
                                          confirmed and rejected carry --verdict
   calls                                 the project's call lists: who was handed to callers, and how far they got
-  calls queue [--open-days <1-90>]       the project's dialer queue: people waiting on its dialer lists (waiting), those
+  calls queue [--open-days <1-90>] [--caller <email>]   the project's dialer queue, or with --caller that caller's
+                                         own (where a list given to them goes): people waiting on its lists (waiting), those
                                          dialled first from a list in the last 14 days (dialled, perDay), and how many more a
                                          list open --open-days (14) would see dialled (room; null with no calls to judge by):
                                          read it before finding phones for a list
@@ -3289,7 +3290,10 @@ async function main(argv: string[]): Promise<void> {
           await call(
             config,
             'GET',
-            `/projects/${p()}/call-queue${o['open-days'] ? `?openDays=${encodeURIComponent(o['open-days'])}` : ''}`,
+            `/projects/${p()}/call-queue?${new URLSearchParams({
+              ...(o['open-days'] ? { openDays: o['open-days'] } : {}),
+              ...(o.caller ? { caller: o.caller } : {}),
+            })}`,
           ),
         )
       if (!arg) throw new BhError('Which call list?', { hint: 'bh calls' }, 2)
@@ -7192,7 +7196,11 @@ try {
   }
 }
 
-const stale = await freshness
+// A flag or a command bh does not know (exit 2) is most often one a newer bh has: a hint or a skill
+// from a newer plugin named it (#1202). Whether this bh is behind is asked then, not hours later.
+const stale =
+  (await freshness) ??
+  (process.exitCode === 2 ? await checkFreshness({ always: true }).catch(() => null) : null)
 if (stale) process.stderr.write(stale)
 
 // Every answer is written out before bh ends, however slowly the pipe reads it: a pipe's writes are

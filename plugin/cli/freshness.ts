@@ -85,6 +85,11 @@ export type FreshnessDeps = {
   claudeDir: string
   fetch: typeof fetch
   now: Date
+  /**
+   * Asks now, whenever it last asked: bh refused a flag or a command it does not know, which a
+   * hint or a skill from a newer plugin names (#1202), so whether it is behind is the question.
+   */
+  always?: boolean
 }
 
 const defaults = (): FreshnessDeps => ({
@@ -99,19 +104,21 @@ const defaults = (): FreshnessDeps => ({
  * A note when bh or the installed skills are behind the published plugin, else null. Checked only
  * from a published plugin, once every CHECK_EVERY_MS, and never in the way: a network that does not
  * answer in two seconds, or anything else that fails, says nothing. BH_NO_UPDATE_CHECK turns it off.
+ * With `always` it asks whatever the time of the last check.
  */
 export async function checkFreshness(deps: Partial<FreshnessDeps> = {}): Promise<string | null> {
   if (process.env.BH_NO_UPDATE_CHECK) return null
   const d = { ...defaults(), ...deps }
   const own = await stampAt(d.stampFile)
   if (own === null) return null
-  try {
-    const last = JSON.parse(await readFile(d.stateFile, 'utf8')) as { checkedAt?: string }
-    const at = last.checkedAt ? Date.parse(last.checkedAt) : NaN
-    if (d.now.getTime() - at < CHECK_EVERY_MS) return null
-  } catch {
-    // Never checked here.
-  }
+  if (!d.always)
+    try {
+      const last = JSON.parse(await readFile(d.stateFile, 'utf8')) as { checkedAt?: string }
+      const at = last.checkedAt ? Date.parse(last.checkedAt) : NaN
+      if (d.now.getTime() - at < CHECK_EVERY_MS) return null
+    } catch {
+      // Never checked here.
+    }
   try {
     // Kept before asking, so a check that fails is not tried again on every command.
     await mkdir(dirname(d.stateFile), { recursive: true })
