@@ -35,36 +35,64 @@ export function parseCsv(text: string): string[][] {
 }
 
 export type DncRow = {
-  kind: 'email' | 'domain' | 'phone' | 'linkedin'
+  kind: 'email' | 'domain' | 'phone' | 'linkedin' | 'person'
   value: string
   reason?: string
   note?: string
 }
 
 const HEADERS = ['email', 'domain', 'phone', 'linkedin', 'value', 'kind', 'reason', 'note']
-const KINDS = new Set(['email', 'domain', 'phone', 'linkedin'])
+const KINDS = new Set(['email', 'domain', 'phone', 'linkedin', 'person'])
+/** The columns a person entry is made of (#1094), as a CRM's export names them. */
+const FIRST = ['first_name', 'firstname', 'first']
+const LAST = ['last_name', 'lastname', 'last']
+const COMPANY_DOMAIN = ['company_domain', 'company_domain_name', 'company_website', 'website']
+const COMPANY = ['company', 'company_name', 'organization', 'organisation', 'account']
+
+/** Words before an `@`, which no address has: a person at a company (`Ann Lee @ acme.com`). */
+const isPerson = (value: string) => {
+  const at = value.lastIndexOf('@')
+  return at > 0 && /[\s,]/.test(value.slice(0, at).trim())
+}
 
 /**
  * The entries in a dnc CSV: a column `email`, `domain`, `phone` or `linkedin` (or several), or
- * `value` with an optional `kind` — a linkedin.com URL is a profile, a value with `@` an address,
- * one of digits and punctuation a phone number, else a domain; `reason` and `note` columns are kept. A file with no header row is one value per
- * line.
+ * `value` with an optional `kind` — a linkedin.com URL is a profile, words before an `@` a person
+ * at a company, a value with `@` an address, one of digits and punctuation a phone number, else a
+ * domain; columns `first_name`, `last_name` and `company` (or `company_domain`) make a person entry
+ * as well (`Last, First @ company`); `reason` and `note` columns are kept. A file with no header
+ * row is one value per line.
  */
 export async function readDncCsv(path: string): Promise<DncRow[]> {
   const rows = parseCsv((await readText(path)).replace(/^\uFEFF/, ''))
   const [first, ...rest] = rows
   if (!first) return []
-  const header = first.map((h) => h.trim().toLowerCase())
+  const header = first.map((h) =>
+    h
+      .trim()
+      .toLowerCase()
+      .replace(/[\s-]+/g, '_'),
+  )
   const at = (name: string) => header.indexOf(name)
+  const atAny = (names: string[]) => names.map(at).find((i) => i >= 0) ?? -1
   const inferred = (value: string): DncRow['kind'] =>
     /linkedin\.com\//i.test(value)
       ? 'linkedin'
-      : value.includes('@')
-        ? 'email'
-        : /^\+?[\d\s().\-/]{7,}$/.test(value)
-          ? 'phone'
-          : 'domain'
-  if (!header.some((h) => HEADERS.includes(h))) {
+      : isPerson(value)
+        ? 'person'
+        : value.includes('@')
+          ? 'email'
+          : /^\+?[\d\s().\-/]{7,}$/.test(value)
+            ? 'phone'
+            : 'domain'
+  const [firstName, lastName, companyDomain, company] = [
+    atAny(FIRST),
+    atAny(LAST),
+    atAny(COMPANY_DOMAIN),
+    atAny(COMPANY),
+  ]
+  const persons = firstName >= 0 && lastName >= 0 && (companyDomain >= 0 || company >= 0)
+  if (!persons && !header.some((h) => HEADERS.includes(h))) {
     if (first.length > 1)
       throw new BhError(
         `${path}: no column named email, domain, phone, linkedin or value`,
@@ -86,10 +114,12 @@ export async function readDncCsv(path: string): Promise<DncRow[]> {
     at('reason'),
     at('note'),
   ]
-  if (email < 0 && domain < 0 && phone < 0 && linkedin < 0 && value < 0)
+  if (!persons && email < 0 && domain < 0 && phone < 0 && linkedin < 0 && value < 0)
     throw new BhError(
       `${path}: no column named email, domain, phone, linkedin or value`,
-      { hint: 'a header row: email | domain | phone | linkedin | value[,kind][,reason][,note]' },
+      {
+        hint: 'a header row: email | domain | phone | linkedin | value[,kind][,reason][,note], or first_name, last_name and company (or company_domain)',
+      },
       2,
     )
   return rest.flatMap((r) => {
@@ -103,6 +133,14 @@ export async function readDncCsv(path: string): Promise<DncRow[]> {
     if (cell(domain)) out.push({ kind: 'domain', value: cell(domain), ...extra })
     if (cell(phone)) out.push({ kind: 'phone', value: cell(phone), ...extra })
     if (cell(linkedin)) out.push({ kind: 'linkedin', value: cell(linkedin), ...extra })
+    // The person by name at their company, whatever address they turn up with (#1094).
+    const employer = cell(companyDomain) || cell(company)
+    if (persons && cell(firstName) && cell(lastName) && employer)
+      out.push({
+        kind: 'person',
+        value: `${cell(lastName).replace(/[,@]/g, ' ')}, ${cell(firstName).replace(/[,@]/g, ' ')} @ ${employer}`,
+        ...extra,
+      })
     if (cell(value)) {
       const k = cell(kind).toLowerCase()
       out.push({

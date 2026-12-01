@@ -244,7 +244,7 @@ history.
                                          one of its own (an organisation made now gets one by itself) (platform admin)
   dialer | dialer snapshot <dialer-org-id>   the dialer's link, journals and inbox; a new journal mark after an expiry (platform admin)
   dialer users <dialer-org-id>          its people, their roles and workspaces: who can work a queue (platform admin)
-  dialer queue <name> [--hours 08:00-18:00] --project <p>   makes the project's queue in its workspace and attaches its lists (platform admin)
+  dialer queue <name> [--hours 08:00-18:00] --project <p>   makes the project's queue in its workspace and attaches its lists (its organisation's admin)
   dialer key <dialer-org-id>            what our key opens there: scopes, writes, workspaces, expiry (platform admin)
   dialer read <dialer-org-id> <path[?query]>   reads what the dialer holds there, e.g. workspaces/<id>/numbers, coverage (platform admin)
   dialer invite <email,…> [--role operator|manager|admin] --project <p>   invites people to the project's dialer workspace
@@ -265,8 +265,9 @@ history.
   dialer orgs                           the dialer organizations our key can see, and the organisation linked to each (platform admin)
   dialer workspaces <dialer-org-id>     its workspaces and their queues, and the project linked to each (platform admin)
   dialer link <workspace-id> [--queue <queue-id>] [--take] | dialer link none   link the project to a dialer workspace: its new
-                                         call lists go there and are attached to the queue; --take claims one another
-                                         app's externalRef holds (platform admin)
+                                         call lists go there and are attached to the queue, its own one made there
+                                         when --queue is left out; --take claims one another app's externalRef holds
+                                         (platform admin)
   billing [--project <slug>]           the project's Stripe subscription, as Stripe last said it
   billing link <cus_…>                 link the project to its Stripe customer (a stripe organisation's project only)
   client-access | client-access add <email> | client-access remove <user-id>   who watches the project in the
@@ -587,6 +588,13 @@ history.
                                          the merge is refused, suggesting the one to stop (fewer sent, later start)
   contacts depart <id> --reason <how you know> [--undo]   they left the company: never enrolled again; a live
                                          lead is named, not stopped
+  contacts archive <id>… --note <why> [--undo]   take contacts out of the project (a person only): off every
+                                         list, never enrolled, live leads stopped, off call lists; nothing deleted,
+                                         --undo puts them back. A person who asked not to be written to: bh dnc add;
+                                         to be forgotten: bh org erase
+  contacts move <id> --company <domain|company-id> [--note <t>]   to its real company record (a careers site,
+                                         a domain saved by mistake); a domain with no company yet makes one; a live
+                                         lead is named, not stopped (a person only)
   contacts employer <id> [--confirm --note <how you know>]   whether they work at their company, read now
                                          from their LinkedIn profile ($0.0045, free when read lately), as the
                                          engine does before a first step; --confirm records that you know they
@@ -616,22 +624,26 @@ history.
                                          number is marked dead, a landline or VoIP one goes last in the dial order
   esp                                    how many companies and contacts are on each email provider (MX:
                                          google, microsoft, proofpoint, mimecast…; pending = not looked up yet)
-  dnc [list] [--q <text>] [--kind email|domain|phone|linkedin] [--reason <r>]
+  dnc [list] [--q <text>] [--kind email|domain|phone|linkedin|person] [--reason <r>]
                                          the project's entries and the every-project ones, newest first: id, kind,
                                          value, reason, note, who added it; --q matches the value or the note
-  dnc add --kind email|domain|phone|linkedin --value <v> --reason <r> [--note <t>] [--every-project] | dnc remove <id>
+  dnc add --kind email|domain|phone|linkedin|person --value <v> --reason <r> [--note <t>] [--every-project] | dnc remove <id>
                                          --every-project blocks it for every project of every organisation (the
                                          platform admin's alone); linkedin: a profile URL (kept as its key: the /in/
-                                         name), for someone reached there alone. A value already there keeps its entry;
-                                         another reason or note corrects it (updated: from, to)
+                                         name), for someone reached there alone; person: "First Last @ <domain or
+                                         company name>" ("Last, First @ …" for a last name of several words), the
+                                         person at that company whatever address they turn up with, short first
+                                         names read as one (Chris, Christopher). A value already there keeps its
+                                         entry; another reason or note corrects it (updated: from, to)
                                          --reason: unsubscribed|complaint|bounced|competitor|existing_customer|client_request|registry|crm|other
                                          (say more in --note)
   dnc import <file.csv|-> [--reason <r>] [--note <t>] [--every-project]
                                          a column email, domain, phone and/or linkedin, or value (kind from "@", a
-                                         linkedin.com/in/ URL, digits, or a kind column); reason and note columns win
-                                         over the flags (a reason as for dnc add); no header: one value a line.
+                                         linkedin.com/in/ URL, digits, or a kind column); first_name, last_name and
+                                         company (or company_domain) columns add a person entry too; reason and note
+                                         columns win over the flags (a reason as for dnc add); no header: one value a line.
                                          answers {added, already, refused, invalid}; a refused row exits 1
-  dnc check <address|domain|number|profile URL>… | dnc check --file <csv>
+  dnc check <address|domain|number|profile URL|"First Last @ company">… | dnc check --file <csv>
                                          which of them the list blocks (a domain blocks its subdomains) —
                                          before paying a provider to enrich or find anyone there
   crm                                    the client's CRMs (pipedrive, hubspot) and the project's connection to each
@@ -4130,6 +4142,38 @@ async function main(argv: string[]): Promise<void> {
             ...(o.confirm ? { confirm: true } : {}),
             ...(o.unconfirm ? { unconfirm: true } : {}),
             ...(o['clear-linkedin'] ? { clearLinkedin: true } : {}),
+            ...(o.note ? { note: o.note } : {}),
+          }),
+        )
+      }
+      if (sub === 'archive') {
+        const ids = pos.slice(2)
+        if (!ids.length || !o.note)
+          throw new BhError(
+            'Which contacts, and why?',
+            {
+              hint: 'bh contacts archive <id> [<id>…] --note "asked to remove: two rows nobody can tell apart"',
+            },
+            2,
+          )
+        return out(
+          await call(config, 'POST', `/projects/${p()}/contacts/archive`, {
+            ids,
+            note: o.note,
+            ...(o.undo ? { undo: true } : {}),
+          }),
+        )
+      }
+      if (sub === 'move') {
+        if (!arg || !o.company)
+          throw new BhError(
+            'Which contact, and to which company?',
+            { hint: 'bh contacts move <id> --company doordash.com [--note <t>]' },
+            2,
+          )
+        return out(
+          await call(config, 'POST', `/contacts/${seg(arg)}/move`, {
+            company: o.company,
             ...(o.note ? { note: o.note } : {}),
           }),
         )
