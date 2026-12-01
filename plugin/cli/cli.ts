@@ -1922,11 +1922,9 @@ async function draftToCheck(
   let subject = o.subject
   let body = await textOf('body', o.body, o['body-file'])
   if (body === undefined) {
-    const samples = (await call(config, 'GET', `/strategies/${seg(o.strategy)}/samples`)) as {
-      position: number
-      subject: string
-      body: string
-    }[]
+    const { samples } = (await call(config, 'GET', `/strategies/${seg(o.strategy)}/samples`)) as {
+      samples: { position: number; subject: string; body: string }[]
+    }
     const sample = samples.find((x) => x.position === position)
     if (!sample)
       throw new BhError(
