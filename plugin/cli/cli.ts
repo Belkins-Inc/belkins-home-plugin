@@ -634,11 +634,14 @@ history.
                                          with the person and where they stand (stage); every row tagged
                                          source belkins-home:<project>, activity_id stable; --per-person one row a
                                          person; --json by person; --since keeps what happened from then on
-  crm sync <crm> [--since <date>] [--limit <n>] [--dry-run]
-                                         the same written into the client's CRM (hubspot; a person): every lead
-                                         found by address or added with its Belkins fields, each thing written
-                                         once, a meeting or email whose state changed updated; runs pass after
-                                         pass until done, or until the CRM's day is spent (paused)
+  crm sync <crm> [--since <date>] [--limit <n>] [--people <n>] [--dry-run]
+                                         the same written into the client's CRM (hubspot; a person): the export's
+                                         people (or as the settings widen it) found by address or added with
+                                         their Belkins fields, each thing written once, a meeting or email whose
+                                         state changed updated; runs pass after pass until done, or until the
+                                         CRM's day is spent (paused). --limit <n> (records, a contact counting as
+                                         one) and --people <n> run one pass that writes no more, those with
+                                         activity first; --dry-run counts the same and names whom it would write
   crm sync <crm> --auto on|off           the same every ten minutes by itself, until switched off (a person)
   crm settings <crm> [--body <json> | --body-file <path|->]
                                          what the connection syncs: kinds of activity, every lead or those with
@@ -805,6 +808,10 @@ history.
                   [--name <t>] [--minutes <n>]   (name and minutes: an external calendar's or one of our own)
                   [--hours <spec>] [--buffer <min>] [--notice <min>] [--cap <n>|none] [--window <days>]
                                          (one of our own's rules)
+                  [--shared <calendar id,…>|none]   (a signed-in Outlook calendar: the calendars shared
+                                         into the account that count too; it is busy when any of them is)
+  calendar shared <id>                   a signed-in Outlook calendar's calendars shared into the account
+                                         (their ids, names, owners) and which of them count
                   [--sales-email <address>|none]   the client's salesperson invited to every meeting on it
                                          beside its owner (one of our own); booked ones: bh meeting reinvite
   calendar archive <id>                  out of booking for good; connecting again writes a new row
@@ -2319,6 +2326,8 @@ const FLAGS = {
   since: { type: 'string' },
   json: { type: 'boolean' },
   'per-person': { type: 'boolean' },
+  people: { type: 'string' },
+  shared: { type: 'string' },
   auto: { type: 'string' },
   mine: { type: 'boolean' },
   'fixed-in': { type: 'string' },
@@ -4454,6 +4463,7 @@ async function main(argv: string[]): Promise<void> {
         const body = {
           ...(o.since ? { since: o.since } : {}),
           ...(o.limit ? { limit: Number(o.limit) } : {}),
+          ...(o.people ? { people: Number(o.people) } : {}),
         }
         if (o['dry-run'])
           return out(
@@ -4462,7 +4472,9 @@ async function main(argv: string[]): Promise<void> {
               dryRun: true,
             }),
           )
-        // Pass after pass until nothing is left: each writes up to its budget.
+        // Pass after pass until nothing is left: each writes up to its budget. A limit or a number
+        // of people asked for bounds the run, not each pass: one pass, and it says what is left.
+        const bounded = Boolean(o.limit || o.people)
         type Pass = {
           contacts: { found: number; created: number; updated?: number }
           created: number
@@ -4482,6 +4494,7 @@ async function main(argv: string[]): Promise<void> {
           notes: [] as string[],
           paused: null as Pass['paused'],
           passes: 0,
+          more: false,
         }
         for (;;) {
           const r = (await call(config, 'POST', `${base()}/activity`, body)) as Pass
@@ -4496,7 +4509,8 @@ async function main(argv: string[]): Promise<void> {
           total.notes = r.notes ?? []
           // The CRM's day is spent: the connection waits, and so does this.
           total.paused = r.paused ?? null
-          if (!r.more || r.paused) break
+          total.more = r.more
+          if (!r.more || r.paused || bounded) break
           process.stderr.write(`${total.created + total.updated} written so far…\n`)
         }
         return out(total)
@@ -5352,9 +5366,24 @@ async function main(argv: string[]): Promise<void> {
                   salesEmail: o['sales-email'] === 'none' ? null : o['sales-email'],
                 }
               : {}),
+            ...(o.shared
+              ? {
+                  shared:
+                    o.shared === 'none'
+                      ? []
+                      : o.shared
+                          .split(',')
+                          .map((id) => id.trim())
+                          .filter(Boolean),
+                }
+              : {}),
             ...rules,
           }),
         )
+      if (sub === 'shared') {
+        if (!arg) throw new BhError('Which calendar?', { hint: 'bh calendars' }, 2)
+        return out(await call(config, 'GET', `/calendars/${seg(arg)}/shared`))
+      }
       if (sub === 'archive')
         return out(await call(config, 'POST', `/calendars/${seg(arg)}/archive`, {}))
       break
