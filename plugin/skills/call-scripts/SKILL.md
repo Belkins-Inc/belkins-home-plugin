@@ -134,14 +134,17 @@ listed after, and `bh calls briefs` changes the others.
    Several callers on one project share every list and its retries on the project's queue; to keep
    a list's people to one caller, add `--caller <their email>` (their own queue, made the first
    time; `bh behaviour dialer`, "A call list given to one caller"). `bh calls push <list-id>
-   --caller <email|none>` moves a list, and `--attempts/--spacing/--open-days` change its tries in
-   the dialer (a call-step list's are the strategy's `callPolicy`, a call step's own list the
+   --caller <email|none>` moves a list, `--queue <queue-id|name|none>` puts it on any queue of the
+   project's workspace (`bh dialer queues --project <p>` lists them), and
+   `--attempts/--spacing/--open-days` change its tries in the dialer (a call-step list's are the strategy's `callPolicy`, a call step's own list the
    step's `callPolicy`, set with `bh plan step`).
    A list that exists (a call-step list, one made earlier, scripts to fix):
    `bh calls briefs <list-id> --file rows.json`; `null` clears a field, a field left out stays.
-4. Read the answer's `dialer`: `scripts` and `briefs` sent, `skipped` (people the dialer left out
-   of the list, so there is no lead to write to; `bh calls show` says why per person), `error`
-   (send the same file again: it picks up where it stopped).
+4. Read the answer's `dialer`: `scripts` and `briefs` sent, `held` (the dialer had them already),
+   `skipped` (people the dialer left out of the list, so there is no lead to write to; `bh calls
+   show` says why per person), `pending` (not sent yet: briefs go one at a time at the dialer's
+   pace, and the engine sends the rest within minutes by itself), `error` (why it stopped; sending
+   the same file again sends whatever the dialer has not taken).
 5. `bh calls show <list-id>` shows each person's `reason` and `script` as they stand.
 
 A strategy's call-step list (`<strategy> (call steps)`) gains people as they reach the step, each

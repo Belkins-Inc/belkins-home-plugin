@@ -254,6 +254,9 @@ history.
   dialer role <email> operator|manager|admin --project <p>   the role of someone already in the project's dialer
                                          organization; an admin sees every workspace there (platform admin, a person)
   dialer people --project <p>           who is in the project's dialer workspace, and who works its queue (its organisation's admin)
+  dialer queues --project <p>           the queues of the project's dialer workspace a list can go on (calls push --queue):
+                                         the project's own (project: true), callers' own, any made on the dialer's desktop,
+                                         each with the project's call lists on it
   dialer numbers buy <1-10> [--country US|CA|DE|…] [--type local|mobile] [--region NY] [--area-code 212] [--city <c>] --project <p>   caller numbers for the project's workspace, a month of rent each from the dialer budget; outside the US and Canada only under a bundle the dialer's operator mapped (platform admin, a person)
   dialer agents <email,…> --project <p>  who works the project's queue; replaces the set (its organisation's admin)
   dialer orgs                           the dialer organizations our key can see, and the organisation linked to each (platform admin)
@@ -521,18 +524,21 @@ history.
                                          script: what to say to them (≤10,000, line breaks kept; the dialer's calling script,
                                          shown first on the call); all or nothing: a contact on dnc, outside the project,
                                          with no such number or already on a list is refused (--allow-repeat lets the last through)
-  calls push <list-id> [--attempts …] [--caller <email|none>]   hand the list to the dialer again after a push that
-                                         failed (a person only); --attempts, --spacing, --open-days change the tries of a
-                                         list the dialer already has (what is left out stays as it has it; a strategy's
-                                         call-step list takes them from the strategy's "callPolicy", a call step's own list
-                                         from the step's); --caller moves the
-                                         list to that caller's own queue, none back to the project's
+  calls push <list-id> [--attempts …] [--caller <email|none> | --queue <queue-id|name|none>]   hand the list to the
+                                         dialer again after a push that failed (a person only); --attempts, --spacing,
+                                         --open-days change the tries of a list the dialer already has (what is left out
+                                         stays as it has it; a strategy's call-step list takes them from the strategy's
+                                         "callPolicy", a call step's own list from the step's); --caller moves the list to
+                                         that caller's own queue, --queue to any queue of the project's workspace (bh dialer
+                                         queues), it off the one before; none back to the project's
   calls remove <list-id>                take back a list nobody called from: off the dialer's queue and archived there,
                                          its people's leads on no other live list archived too (leadsArchived),
                                          then gone from Home with its people (a person only)
   calls briefs <list-id> --file <json|jsonl|->   [{"contactId","reason","script"}] change what callers read for people
-                                         on the list; null clears one, a field left out stays; a list the dialer has gets it
-                                         at once ("dialer": scripts and briefs sent, who it has no lead for, an error to send again)
+                                         on the list; null clears one, a field left out stays; a list the dialer has gets it,
+                                         spread over the dialer's rate: "dialer" says scripts and briefs sent, held (the dialer
+                                         had them already), skipped (no lead there), pending (what the engine sends within
+                                         minutes); anything the dialer has not taken goes again with the same file
   calls show <list-id> [--out <file.csv>]   its people in call order; --out writes the caller's CSV
   calls add <list-id> --file <json|jsonl|-> [--allow-repeat]   [{"contactId","phone","reason","script"}] people added
                                          after the ones on the list, checked as calls create checks them, all or nothing;
@@ -3182,6 +3188,7 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'POST', `/call-lists/${seg(arg)}/dialer`, {
             ...attemptsOf(o),
             ...(o.caller ? { caller: o.caller === 'none' ? null : o.caller } : {}),
+            ...(o.queue ? { queue: o.queue === 'none' ? null : o.queue } : {}),
           }),
         )
       if (sub === 'remove') return out(await call(config, 'DELETE', `/call-lists/${seg(arg)}`))
@@ -3340,6 +3347,7 @@ async function main(argv: string[]): Promise<void> {
         )
       }
       if (sub === 'people') return out(await call(config, 'GET', `/projects/${p()}/dialer/people`))
+      if (sub === 'queues') return out(await call(config, 'GET', `/projects/${p()}/dialer/queues`))
       if (sub === 'agents') {
         if (!arg)
           throw new BhError(
