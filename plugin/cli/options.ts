@@ -146,9 +146,10 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   calls: {
     '': ['project'],
     '*': [],
-    add: ['allow-repeat', 'file', 'project'],
+    add: ['allow-backlog', 'allow-repeat', 'file', 'project'],
     briefs: ['file', 'project'],
     create: [
+      'allow-backlog',
       'allow-repeat',
       'attempts',
       'caller',
@@ -161,6 +162,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     ],
     outcome: ['contact', 'note', 'outcome', 'project'],
     push: ['attempts', 'caller', 'open-days', 'project', 'queue', 'spacing'],
+    queue: ['open-days', 'project'],
     remove: ['project'],
     rename: ['name', 'project'],
     show: ['out', 'project'],

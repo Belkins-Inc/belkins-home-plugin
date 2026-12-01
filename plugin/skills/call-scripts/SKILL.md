@@ -130,7 +130,12 @@ listed after, and `bh calls briefs` changes the others.
    `{"contactId","reason","script"}`, with `"phone"` too when making a list and a number other than
    the first live one should be dialled.
 3. A new list: `bh calls create --name <n> --file rows.json [--note <t>]` (a person only). In a
-   project linked to a dialer workspace the list goes to the dialer with the scripts and briefs.
+   project linked to a dialer workspace the list goes to the dialer with the scripts and briefs,
+   and only if its callers will reach everyone on it before the list closes: `bh calls queue`
+   answers `room` (read it before choosing the people and finding their phones), and a list past
+   it is refused with `call_queue_full` (`details.room` fit). Make it smaller, or tell the person:
+   waiting, taking back a list nobody needs (`bh calls remove`) or `--allow-backlog` is theirs to
+   choose. `bh calls add` checks the same.
    Several callers on one project share every list and its retries on the project's queue; to keep
    a list's people to one caller, add `--caller <their email>` (their own queue, made the first
    time; `bh behaviour dialer`, "A call list given to one caller"). `bh calls push <list-id>

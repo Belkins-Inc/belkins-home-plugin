@@ -43,6 +43,9 @@ bh call apollo POST /people/bulk_match --strategy <id> --body '{
 
 ### Phones: add `"reveal_phone_number": true`
 
+Only for people a caller will dial — a call list's, no more than `bh calls queue` gives `room` for,
+or leads of a plan with a call step (email-finding, section D) — never on a batch's sourcing match.
+
 ```sh
 bh call apollo POST /people/bulk_match --strategy <id> --body '{"details":[…], "reveal_personal_emails": false, "reveal_phone_number": true}'
 # apollo 200 · $0.0647 · 10 credits · 10 results · call <call-id>
@@ -190,8 +193,10 @@ about 32¢ per enrolled lead on that project's Generect company-first path.
    `industry`, `country`, `founded_year`, `linkedin_url`).
 3. Judge each company against the segment (`bh companies judge` with the search as its source)
    before its person stands, then Bouncer on each address (email-finding).
-4. Phones, when a person wants them, only after the people who stand are upserted as contacts:
-   a second `bulk_match` by their `linkedin_url` with `reveal_phone_number` (above). Never add
+4. Phones, when a person wants them, only for the people who will be called (a call list's,
+   within `bh calls queue`'s `room`, or leads of a plan with a call step; email-finding, section D),
+   once they are contacts: a second `bulk_match` by their `linkedin_url` with
+   `reveal_phone_number` (above), not one for everyone this search found. Never add
    `reveal_phone_number` to step 2's match by id — the engine refuses it, for the numbers would
    reach nobody.
 

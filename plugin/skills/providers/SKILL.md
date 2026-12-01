@@ -126,7 +126,7 @@ Check it before a large order and mention it in `bh session end`.
 | A person's email address — first try | Apollo `people/bulk_match` (10 a call), $0.0065 per person matched; Bouncer decides | [apollo](references/apollo.md) |
 | A company's LinkedIn page from its domain or name | `bh cache company --domain` (free), then the company's own site (Firecrawl, $0.0009), then Generect realtime companies with `keywords` and `limit_by` 1–3, $0.007/row | [generect](references/generect.md) |
 | A person's email address — second try, for whom Apollo gave nothing Bouncer calls deliverable | BetterContact (async, up to 100 per batch), $0.05 per address found | [bettercontact](references/bettercontact.md) |
-| A phone number (when phones are wanted) | Apollo `bulk_match` with `reveal_phone_number`, $0.032 per number found; BetterContact for whom Apollo has none, ~$0.50 per number | [apollo](references/apollo.md) |
+| A phone number, for the people of a call list the dialer will reach (`bh calls queue`) or leads of a plan with a call step — never a whole sourcing batch | Apollo `bulk_match` with `reveal_phone_number`, $0.032 per number found; BetterContact for whom Apollo has none, ~$0.50 per number | [apollo](references/apollo.md) |
 | A third try for an address or a number | **off** — Apollo and BetterContact only; what they miss goes by LinkedIn | [fullenrich](references/fullenrich.md) |
 | Is this address deliverable, is the domain catch-all | Bouncer, $0.0056/address | [bouncer](references/bouncer.md) |
 | Does this phone number exist, is it a mobile, whose name is it registered to | `bh phones check <phone-id>` (Twilio Lookup), $0.018 | [twilio](references/twilio.md) |

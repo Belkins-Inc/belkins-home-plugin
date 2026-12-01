@@ -522,7 +522,11 @@ history.
                                          testing: a person only, with --metric and --threshold;
                                          confirmed and rejected carry --verdict
   calls                                 the project's call lists: who was handed to callers, and how far they got
-  calls create --name <n> --file <json|jsonl|-> [--note <t>] [--allow-repeat]   (a person only)
+  calls queue [--open-days <1-90>]       the project's dialer queue: people waiting on its dialer lists (waiting), those
+                                         dialled first from a list in the last 14 days (dialled, perDay), and how many more a
+                                         list open --open-days (14) would see dialled (room; null with no calls to judge by):
+                                         read it before finding phones for a list
+  calls create --name <n> --file <json|jsonl|-> [--note <t>] [--allow-repeat] [--allow-backlog]   (a person only)
        [--attempts <1-10>] [--spacing <15-10080 minutes>] [--open-days <1-90>] [--caller <email>]   in a project linked to
                                          a dialer workspace the list goes to the dialer too: tries per person (3), minutes
                                          between them (1440), days it stays open (14); --caller gives it to that caller
@@ -535,6 +539,10 @@ history.
                                          script: what to say to them (≤10,000, line breaks kept; the dialer's calling script,
                                          shown first on the call); all or nothing: a contact on dnc, outside the project,
                                          with no such number or already on a list is refused (--allow-repeat lets the last through)
+                                         In a project linked to the dialer a list its callers would not reach in time is
+                                         refused (call_queue_full): the people waiting on its dialer lists and these, at
+                                         the pace of the last 14 days, past the list's open days; details.room says how
+                                         many fit, --allow-backlog makes it anyway. Find phones for those you list, not before
   calls push <list-id> [--attempts …] [--caller <email|none> | --queue <queue-id|name|none>]   hand the list to the
                                          dialer again after a push that failed (a person only); --attempts, --spacing,
                                          --open-days change the tries of a list the dialer already has (what is left out
@@ -551,8 +559,9 @@ history.
                                          had them already), skipped (no lead there), pending (what the engine sends within
                                          minutes); anything the dialer has not taken goes again with the same file
   calls show <list-id> [--out <file.csv>]   its people in call order; --out writes the caller's CSV
-  calls add <list-id> --file <json|jsonl|-> [--allow-repeat]   [{"contactId","phone","reason","script"}] people added
-                                         after the ones on the list, checked as calls create checks them, all or nothing;
+  calls add <list-id> --file <json|jsonl|-> [--allow-repeat] [--allow-backlog]   [{"contactId","phone","reason","script"}]
+                                         people added after the ones on the list, checked as calls create checks them
+                                         (the dialer's queue included), all or nothing;
                                          a list the dialer has gets them at once ("dialer", as calls push answers); not a
                                          strategy's call-step list (a person only)
   calls withdraw <list-id> --contact <contact-id,…> --reason <t>   takes people off the list, in the dialer's copy too
@@ -2330,6 +2339,7 @@ const FLAGS = {
   window: { type: 'string' },
   outcome: { type: 'string' },
   'allow-repeat': { type: 'boolean' },
+  'allow-backlog': { type: 'boolean' },
   'allow-dnc': { type: 'boolean' },
   attempts: { type: 'string' },
   spacing: { type: 'string' },
@@ -3263,10 +3273,19 @@ async function main(argv: string[]): Promise<void> {
             name: o.name,
             ...(o.note ? { note: o.note } : {}),
             allowRepeat: o['allow-repeat'] ?? false,
+            ...(o['allow-backlog'] ? { allowBacklog: true } : {}),
             ...attemptsOf(o),
             ...(o.caller ? { caller: o.caller } : {}),
             contacts: await readRows(need(o.file)),
           }),
+        )
+      if (sub === 'queue')
+        return out(
+          await call(
+            config,
+            'GET',
+            `/projects/${p()}/call-queue${o['open-days'] ? `?openDays=${encodeURIComponent(o['open-days'])}` : ''}`,
+          ),
         )
       if (!arg) throw new BhError('Which call list?', { hint: 'bh calls' }, 2)
       if (sub === 'push')
@@ -3288,6 +3307,7 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'POST', `/call-lists/${seg(arg)}/contacts`, {
             allowRepeat: o['allow-repeat'] ?? false,
+            ...(o['allow-backlog'] ? { allowBacklog: true } : {}),
             contacts: await readRows(need(o.file)),
           }),
         )

@@ -123,4 +123,5 @@ where e.strategy_id = @strategy and e.status in ('active', 'paused')
 order by e.created_at
 ```
 
-The rows go to `bh calls create` (a person only) with each `contactId` and a `reason`.
+The rows go to `bh calls create` (a person only) with each `contactId` and a `reason`, no more of
+them than `bh calls queue` has `room` for; find numbers only for those (email-finding, section D).

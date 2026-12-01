@@ -102,8 +102,9 @@ tries, emails 4 to 6, five more), give each block's call step its own `"callPoli
 `bh plan set`, or `bh plan step <strategy-id> <step-id> --file` with `{"callPolicy": {...}}`, a
 person): its leads go on that step's own list with those tries, what it leaves out the strategy's,
 and joining it ends the block before; keep `openForDays` short enough that a block ends before the
-next emails (`bh behaviour enrollment-and-plans`, "Calling in blocks between emails"). Find the numbers before that point
-(`bh phones`; a paid phone lookup is quoted to a person before it runs). For leads enrolled before
+next emails (`bh behaviour enrollment-and-plans`, "Calling in blocks between emails"). Find the numbers before that point,
+for the leads of this strategy only (`bh phones`; email-finding, section D; a paid phone lookup is
+quoted to a person before it runs); a strategy with no call step needs none. For leads enrolled before
 the plan had a call step, build the list by hand from "Leads with their first steps sent" in
 [references/queries.md](references/queries.md) with `bh calls create` (a person only).
 

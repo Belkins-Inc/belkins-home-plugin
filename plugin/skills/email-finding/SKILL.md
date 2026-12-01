@@ -278,8 +278,25 @@ new BetterContact search is a person's session.
 
 ## D. Phone numbers (when a person wants phones)
 
-1. **Apollo first**: the same `bulk_match` with `"reveal_phone_number": true` — the emails come at
-   once, the phones later (seconds once, ten minutes or more since 2026-11-10; apollo.md) to the
+**Whose phones.** A number is bought for someone a caller will dial, never for a whole sourcing
+batch: of the 18,900 people Apollo found numbers for in November, a fifth were ever dialled — the
+rest were in email-only strategies, never enrolled, or waited on lists until the dialer gave them up
+(`DEADLINE`). So find phones only for:
+
+- **the people of a call list you are about to make**, and no more of them than the dialer will
+  reach: `bh calls queue` answers `room`, how many more people the project's callers dial before a
+  list's 14 days close (`--open-days` for another window); `bh calls create` and `bh calls add`
+  refuse a list past it (`call_queue_full`, `details.room`). `room` 0 → no new list and no phones:
+  say so to the person, who decides whether to wait, take back a list or pass `--allow-backlog`;
+- **leads of a strategy whose plan has a `call` step**, enrolled, before they reach it (a lead with
+  no number has the step skipped). A strategy that only emails needs no phones.
+
+Not for people who are not enrolled or about to be (no deliverable address, a company judged out)
+and not "in case": a number bought for a list that is never made is paid for nothing.
+
+1. **Apollo first**: a `bulk_match` of those people alone, by the `linkedin_url` they were saved
+   with, with `"reveal_phone_number": true` — never on the sourcing match that finds a batch's
+   addresses. The emails come at once, the phones later (seconds once, ten minutes or more since 2026-11-10; apollo.md) to the
    engine, **which puts them on the contacts itself** (by the LinkedIn profile you asked with,
    however it is spelled or percent-encoded, else the address) and puts a number on the Do Not Call registry
    on do-not-contact. Check with `bh phones <contact-id>`. **Only contacts**: upsert the people
