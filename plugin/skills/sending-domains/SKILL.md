@@ -170,8 +170,9 @@ bh mailbox order getacme.com --sender <id> --file mailboxes.jsonl   # [{"firstNa
 
 - The persona is the sender's: the real person (or the name the client agreed) the copy signs as.
   Pass `--sender` — without it the engine guesses a sender by the mailbox's name.
-- `username` is the local part: lowercase letters and digits, a single `.`, `_` or `-` between
-  (`jane`, `jane.doe`). One sender may have mailboxes on several domains; at most 5 per domain.
+- `username` is the local part: 2 to 40 characters, lowercase letters and digits, a single `.`,
+  `_` or `-` between (`jane`, `jane.doe`; never a single letter like `d`, which the engine refuses
+  and with it the whole order). Check every username in a preview before a person approves it. One sender may have mailboxes on several domains; at most 5 per domain.
 
 ## 5. Follow it to connected
 

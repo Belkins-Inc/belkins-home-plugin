@@ -790,7 +790,8 @@ history.
                                          tenants (default: the oldest in the default pool with room); --company: they
                                          are that company's, in its pod's tenant, and a sending one redirects to its site
   agency order <org> <domain> --sender <agency sender id> --first-name <n> --last-name <n> --username <u> | --file <f>
-                                         a Workspace seat on it for one of its senders (its admin only)
+                                         a Workspace seat on it for one of its senders (its admin only); a username
+                                         is 2 to 40 characters, as mailbox order takes it
   agency orders <org>                    what was ordered on the agency's domains and where each is
   agency retry <org> <domain>            the agency's bought domain that failed goes back on its way into a tenant;
                                          order its mailboxes again with agency order (its admin only)
@@ -818,7 +819,8 @@ history.
   company order <org> <company> --sender <id> --first-name <n> --last-name <n> --username <u> --domains <d1,d2,…>
        | company order <org> <company> --file <json|jsonl|->   [{"senderId","domain","firstName","lastName","username"}]
                                          a person's mailboxes across the company's domains, or the whole company's, in
-                                         one call (a person only): one a domain each, all ordered or none
+                                         one call (a person only): one a domain each, all ordered or none; a username
+                                         is 2 to 40 characters, as mailbox order takes it
   company posts <org> <company> [--status scheduled|publishing|published|failed|cancelled]   its page's posts, by time
   company post <org> <company> --file <json|jsonl|-> [--dry-run]   schedules posts as its LinkedIn page, all or none,
                                          with no client project (its admin only): each on an account of one of its
@@ -1029,7 +1031,8 @@ history.
                                          from a verified system mail domain; at most 50 recipients (a person only)
   mailbox order <domain> [--sender <id>] --first-name <n> --last-name <n> --username <local part> | --file <json|jsonl|->
                                          [{"firstName","lastName","username"}] — a Workspace seat each, made once the
-                                         domain is ready (a person only)
+                                         domain is ready (a person only); a username is 2 to 40 characters, lowercase
+                                         letters and digits with a single . _ or - between (one bad row refuses all)
   mailbox orders                         what was ordered and where each order has got to
   mailbox retry <order-id>               a failed or held order goes back in the queue once its cause is fixed (seats
                                          freed in its tenant); a user already made is not made again (a person only)
