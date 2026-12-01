@@ -444,6 +444,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   lead: {
     '*': [],
+    invited: ['at', 'project'],
     pause: ['note', 'project', 'until'],
     restart: ['dry-run', 'file', 'project'],
     resume: ['project'],
@@ -496,9 +497,10 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     requests: ['day'],
     show: [],
     'sign-in': ['browser'],
-    update: ['delay-max', 'delay-min', 'project', 'ramp', 'status'],
+    update: ['delay-max', 'delay-min', 'project', 'ramp', 'status', 'withdraw-after'],
     verified: ['owner', 'undo'],
     warmup: ['comments-a-day', 'likes-a-day', 'topics'],
+    withdrawals: ['days', 'project'],
   },
   login: {
     '*': ['api', 'no-browser', 'token', 'wait'],

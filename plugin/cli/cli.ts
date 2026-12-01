@@ -378,6 +378,12 @@ history.
                                          one that failed; within the account's limits and pace and the lead's send
                                          window, else refused with why. --checked: one cut off mid-send whose chat
                                          you read and it is not there (a person only)
+  lead invited <message-id> [--at <ISO time>]   the lead's invitation step went by hand from its LinkedIn account
+                                         (when, now unless --at): it counts as sent, the engine sends none and
+                                         watches it for the acceptance as its own, so the messages after it follow;
+                                         steps skipped for want of an invitation are put back; never withdrawn.
+                                         Takes one not sent yet, failed, or skipped as already invited by LinkedIn
+                                         (a person only)
   lead restart <enrollment-id>... [--file <json|jsonl|->] [--dry-run]   send a lead already written to again from step 1
                                          as a new lead of its strategy, its copy kept: on its mailbox while that sends
                                          to it, else on the one of its sender's that would start it soonest; its first
@@ -1219,6 +1225,11 @@ history.
                                          access to the tool; a disconnected account is signed in again
   linkedin update <id> [--invite-limit <n>] [--message-limit <n>] [--delay-min <s>] [--delay-max <s>] [--status active|paused|archived]
        [--ramp yes|no]                   yes: invitations climb again from 5 a day, starting now
+       [--withdraw-after <1-30|off>]     withdraw its invitations still unaccepted after that many days where their
+                                         step sets none (off by default; never one sent by hand; a person only)
+  linkedin withdrawals [<id>] [--days <1-30|off>]   the invitations the engine would withdraw on its next read of
+                                         the account (each of this project's without <id>), asking LinkedIn nothing;
+                                         --days: as if the account were set so
   linkedin pages <id>                    the company pages the account's owner manages: a post can go out as one
   linkedin posts [--status scheduled|publishing|published|failed|cancelled]   this project's posts, by time
   linkedin post --file <json|jsonl|-> [--dry-run]   schedules posts, all or none; the engine publishes each at its
@@ -2334,6 +2345,7 @@ const FLAGS = {
   ref: { type: 'string' },
   invite: { type: 'string' },
   at: { type: 'string' },
+  'withdraw-after': { type: 'string' },
   through: { type: 'string' },
   minutes: { type: 'string' },
   freebusy: { type: 'string' },
@@ -5428,6 +5440,22 @@ async function main(argv: string[]): Promise<void> {
             checked: Boolean(o.checked),
           }),
         )
+      if (sub === 'invited') {
+        if (!arg)
+          throw new BhError(
+            'Which invitation step?',
+            { hint: 'bh lead show <enrollment-id> lists the steps with their ids' },
+            2,
+          )
+        return out(
+          await call(
+            config,
+            'POST',
+            `/messages/${seg(arg)}/invited-by-hand`,
+            o.at ? { at: new Date(String(o.at)).toISOString() } : {},
+          ),
+        )
+      }
       if (sub === 'restart') {
         const ids = o.file
           ? (await readRows(o.file)).map((r) =>
@@ -6919,8 +6947,27 @@ async function main(argv: string[]): Promise<void> {
             ...(o['delay-max'] ? { delayMaxSeconds: Number(o['delay-max']) } : {}),
             ...(o.status ? { status: o.status } : {}),
             ...yesNo('ramp', o.ramp),
+            ...(o['withdraw-after'] !== undefined
+              ? {
+                  withdrawAfterDays:
+                    String(o['withdraw-after']) === 'off' ? null : Number(o['withdraw-after']),
+                }
+              : {}),
           }),
         )
+      if (sub === 'withdrawals') {
+        const q = o.days !== undefined ? `?${new URLSearchParams({ days: String(o.days) })}` : ''
+        if (arg)
+          return out(await call(config, 'GET', `/linkedin-accounts/${seg(arg)}/withdrawals${q}`))
+        const accounts = (await call(config, 'GET', `/projects/${p()}/linkedin-accounts`)) as {
+          id: string
+          status: string
+        }[]
+        const each = []
+        for (const a of accounts.filter((a) => a.status !== 'archived'))
+          each.push(await call(config, 'GET', `/linkedin-accounts/${seg(a.id)}/withdrawals${q}`))
+        return out(each)
+      }
       break
     }
     case 'proxy':

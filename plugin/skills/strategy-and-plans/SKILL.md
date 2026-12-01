@@ -192,6 +192,14 @@ Accepted values:
   again only some weeks later. `bh plan step <strategy-id> <step-id> --file` with
   `{"withdrawAfterDays": 21}` (or `null` to stop) changes a frozen template's invite step (a person
   only), and reaches the invitations already out.
+  A LinkedIn account may set days of its own for the steps that set none (`bh linkedin update <id>
+  --withdraw-after <1-30|off>`, a person only, off by default); `bh linkedin withdrawals [<id>]
+  [--days <n>]` shows what would be withdrawn before anyone sets it. An invitation a person sent by
+  hand is never withdrawn.
+- An invitation a person sent by hand from the lead's account (LinkedIn then refuses the step as
+  already invited, `invited_earlier`, or it is simply not yet due): `bh lead invited <message-id>
+  [--at <time>]` records it (a person only), so the engine watches it for the acceptance and the
+  plan's LinkedIn messages follow it, instead of being skipped as never invited.
 - `guidance`: what this step says and how directly it asks — the copywriter's instruction. It may
   fix the exact question per persona ("Question, word for word: Want the no-show review for three clinics?"; the first email offers
   something free for a yes and the question asks for it); the writer then uses it word for word. Edits the person makes to the
