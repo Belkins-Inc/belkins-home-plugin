@@ -390,6 +390,10 @@ history.
                                          email goes before the mailbox's never-emailed leads; the caps do not count it
                                          again; --file: [{"enrollmentId"}] (a person only)
   strategy unlaunch <id>                 undo a launch or resume within a minute, before anything is sent (a person only)
+  strategy owner <id> --email <e> | strategy owner <id> --clear   whose its leads are: the person mentioned on their
+                                         replies in Slack, whose answers queue and tasks they reach; whoever launched it
+                                         until a person names someone else of ours on the project; --clear gives them
+                                         back to the launcher (a person only)
   strategy respread <id> [--dry-run]     count again the start dates of a launched strategy's leads that sent nothing,
                                          on its send days, colleagues companyStaggerDays apart: earlier as well as
                                          later; a sendDays or companyStaggerDays update does it by itself (a person only)
@@ -2143,6 +2147,7 @@ const FLAGS = {
   'seat-usd': { type: 'string' },
   'pax8-subscription': { type: 'string' },
   remove: { type: 'boolean' },
+  clear: { type: 'boolean' },
   project: { type: 'string' },
   name: { type: 'string' },
   slug: { type: 'string' },
@@ -3023,6 +3028,21 @@ async function main(argv: string[]): Promise<void> {
             ...(o.enrollment ? { enrollments: list(o.enrollment) } : {}),
           }),
         )
+      if (sub === 'owner') {
+        if (!o.email && !o.clear)
+          throw new BhError(
+            'Whose are its leads?',
+            {
+              hint: 'bh strategy owner <id> --email <e>; --clear gives them back to whoever launched it',
+            },
+            2,
+          )
+        return out(
+          await call(config, 'POST', `/strategies/${seg(arg)}/owner`, {
+            owner: o.clear ? null : o.email,
+          }),
+        )
+      }
       if (sub === 'launch')
         return out(await call(config, 'POST', `/strategies/${seg(arg)}/launch`, {}))
       if (sub === 'unlaunch')

@@ -945,6 +945,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     exclude: ['company', 'file', 'project', 'reason'],
     include: ['company', 'file', 'project', 'reason'],
     launch: ['project'],
+    owner: ['clear', 'email', 'project'],
     pause: ['project', 'reason'],
     'repick-mailboxes': [
       'change-sender',

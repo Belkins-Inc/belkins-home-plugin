@@ -248,10 +248,11 @@ nobody followed yet. For each:
    from the run.
 2. `bh contacts upsert` the colleague at the lead's company (`companyDomain`, the name, the title
    the reply gives), then `bh address check <contact-id> --address <e> --reason new_contact`.
-3. Valid: `bh refer <inbound message id> --email <e> [--first-name] [--last-name] [--title]`. The
+3. Valid — or catch-all when the reply wrote that very address itself, from its own domain:
+   `bh refer <inbound message id> --email <e> [--first-name] [--last-name] [--title]`. The
    colleague gets the lead's plan, naming who referred; its copy waits for the person's Claude
    (`bh answers`).
-   Not valid, catch-all, or refused (the error says why: not a referral, written by someone else,
+   Not valid, a catch-all the reply did not write (found or guessed), or refused (the error says why: not a referral, written by someone else,
    the strategy not active, enrolled before): open the "Refer <colleague> from <lead>" task above.
    Refused with `in_thread` (the colleague is already in the conversation): nothing to refer; the
    answer in the thread reaches them. Say so in the summary.
