@@ -697,12 +697,22 @@ history.
                                          state changed updated; runs pass after pass until done, or until the
                                          CRM's day is spent (paused). --limit <n> (records, a contact counting as
                                          one) and --people <n> run one pass that writes no more, those with
-                                         activity first; --dry-run counts the same and names whom it would write
+                                         activity first; --dry-run counts the same and names whom it would write;
+                                         with settings optOuts on, a lead who opted out is marked unsubscribed
+                                         from all email there (counted in optOuts)
   crm sync <crm> --auto on|off           the same every ten minutes by itself, until switched off (a person)
   crm settings <crm> [--body <json> | --body-file <path|->]
                                          what the connection syncs: kinds of activity, every lead or those with
                                          activity, each field's property (null: none), since, owner, dnc read
-                                         back daily; with a body, changes what it names (a person)
+                                         back daily, optOuts (opt-outs as the CRM's unsubscribe), stop (a field
+                                         meaning do-not-contact: {"object":"companies"|"contacts","property",
+                                         "values":[…]}, [] any value; null none); with a body, changes it (a person)
+  crm stops <crm> [--dry-run] [--body <json>]
+                                         the records the settings' stop field marks onto dnc (reason crm: a
+                                         company's domains, a contact's addresses), and those it no longer marks
+                                         taken off — what the engine does every 15 minutes; --dry-run counts and
+                                         names them, writing nothing, and with --body '{"object",…}' tries a field
+                                         before it is set
   enroll <strategy-id> --file <json|jsonl|-> [--dry-run] [--allow-namesakes] [--allow-written-before]    [{"contactId","segmentId","personaId","senderId"?}]
                                          senderId: write as that sender of the strategy (skipped with why when they
                                          cannot carry the plan); each result names its senderId and mailbox;
@@ -4658,6 +4668,7 @@ async function main(argv: string[]): Promise<void> {
           contacts: { found: number; created: number; updated?: number }
           created: number
           updated: number
+          optOuts?: number
           failed: number
           errors: string[]
           more: boolean
@@ -4668,6 +4679,7 @@ async function main(argv: string[]): Promise<void> {
           contacts: { found: 0, created: 0, updated: 0 },
           created: 0,
           updated: 0,
+          optOuts: 0,
           failed: 0,
           errors: [] as string[],
           notes: [] as string[],
@@ -4683,6 +4695,7 @@ async function main(argv: string[]): Promise<void> {
           total.contacts.updated += r.contacts.updated ?? 0
           total.created += r.created
           total.updated += r.updated
+          total.optOuts += r.optOuts ?? 0
           total.failed = r.failed
           total.errors = r.errors
           total.notes = r.notes ?? []
@@ -4737,6 +4750,19 @@ async function main(argv: string[]): Promise<void> {
             path: url.pathname,
             ...(url.search ? { query: Object.fromEntries(url.searchParams) } : {}),
             ...(raw === undefined ? {} : { body: raw }),
+          }),
+        )
+      }
+      if (sub === 'stops') {
+        const stop = o['body-file']
+          ? await readInput(o['body-file'])
+          : o.body
+            ? JSON.parse(o.body)
+            : undefined
+        return out(
+          await call(config, 'POST', `${base()}/stops`, {
+            dryRun: Boolean(o['dry-run']),
+            ...(stop === undefined ? {} : { stop }),
           }),
         )
       }
