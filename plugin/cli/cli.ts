@@ -580,8 +580,9 @@ history.
   calls add <list-id> --file <json|jsonl|-> [--allow-repeat] [--allow-backlog]   [{"contactId","phone","reason","script"}]
                                          people added after the ones on the list, checked as calls create checks them
                                          (the dialer's queue included), all or nothing;
-                                         a list the dialer has gets them at once ("dialer", as calls push answers); not a
-                                         strategy's call-step list (a person only)
+                                         a list the dialer has gets them at once ("dialer", as calls push answers); on a
+                                         strategy's call-step list only someone the engine took off it for a UK number held
+                                         for TPS/CTPS, put back (a person only)
   calls withdraw <list-id> --contact <contact-id,…> --reason <t>   takes people off the list, in the dialer's copy too
                                          (within a minute), with no do-not-call: any list, a call-step list included;
                                          each must be on it, or nothing is done; someone already off is alreadyOff. A lead
