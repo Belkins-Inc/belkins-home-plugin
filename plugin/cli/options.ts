@@ -164,6 +164,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     remove: ['project'],
     rename: ['name', 'project'],
     show: ['out', 'project'],
+    withdraw: ['contact', 'project', 'reason'],
   },
   client: {
     '*': [],
@@ -275,6 +276,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     queue: ['hours', 'project'],
     queues: ['project'],
     read: [],
+    remove: ['project'],
     resend: ['project'],
     role: ['project'],
     snapshot: [],

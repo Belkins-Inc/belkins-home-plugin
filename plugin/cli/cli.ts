@@ -254,6 +254,9 @@ history.
   dialer role <email> operator|manager|admin --project <p>   the role of someone already in the project's dialer
                                          organization; an admin sees every workspace there (platform admin, a person)
   dialer people --project <p>           who is in the project's dialer workspace, and who works its queue (its organisation's admin)
+  dialer remove <email|user-id> --project <p>   takes someone out of the project's dialer workspace and its queues,
+                                         keeping their other workspaces; someone only invited loses it from the
+                                         invitation; ownLists are lists given to them alone (its organisation's admin)
   dialer queues --project <p>           the queues of the project's dialer workspace a list can go on (calls push --queue):
                                          the project's own (project: true), callers' own, any made on the dialer's desktop,
                                          each with the project's call lists on it
@@ -551,6 +554,11 @@ history.
                                          after the ones on the list, checked as calls create checks them, all or nothing;
                                          a list the dialer has gets them at once ("dialer", as calls push answers); not a
                                          strategy's call-step list (a person only)
+  calls withdraw <list-id> --contact <contact-id,…> --reason <t>   takes people off the list, in the dialer's copy too
+                                         (within a minute), with no do-not-call: any list, a call-step list included;
+                                         each must be on it, or nothing is done; someone already off is alreadyOff. A lead
+                                         stopped by a person, a reply or as the wrong person after joining a list leaves
+                                         it by itself (a person only)
   calls rename <list-id> --name <n>     the list's name only, in the dialer too for a list it has (callers see the new
                                          name); the same name again sends it to the dialer once more
   calls outcome <list-id> --contact <contact-id> --outcome no_answer|voicemail|wrong_number|not_interested|call_back|meeting|other|none [--note <t>]
@@ -3271,6 +3279,20 @@ async function main(argv: string[]): Promise<void> {
             contacts: await readRows(need(o.file)),
           }),
         )
+      if (sub === 'withdraw') {
+        if (!o.contact)
+          throw new BhError('Whom to take off?', { hint: '--contact <contact-id,…>' }, 2)
+        if (!o.reason) throw new BhError('Why?', { hint: '--reason <t>' }, 2)
+        return out(
+          await call(config, 'POST', `/call-lists/${seg(arg)}/contacts/withdraw`, {
+            contactIds: o.contact
+              .split(',')
+              .map((c) => c.trim())
+              .filter(Boolean),
+            reason: o.reason,
+          }),
+        )
+      }
       if (sub === 'rename') {
         if (!o.name) throw new BhError('What is it called now?', { hint: '--name <n>' }, 2)
         return out(
@@ -3413,6 +3435,17 @@ async function main(argv: string[]): Promise<void> {
         )
       }
       if (sub === 'people') return out(await call(config, 'GET', `/projects/${p()}/dialer/people`))
+      if (sub === 'remove') {
+        if (!arg)
+          throw new BhError(
+            'Whom to take out?',
+            { hint: 'bh dialer remove <email|user-id> --project <project>' },
+            2,
+          )
+        return out(
+          await call(config, 'DELETE', `/projects/${p()}/dialer/people/${encodeURIComponent(arg)}`),
+        )
+      }
       if (sub === 'queues') return out(await call(config, 'GET', `/projects/${p()}/dialer/queues`))
       if (sub === 'agents') {
         if (!arg)
