@@ -543,7 +543,7 @@ history.
   calls outcome <list-id> --contact <contact-id> --outcome no_answer|voicemail|wrong_number|not_interested|call_back|meeting|other|none [--note <t>]
   goals | goal set <YYYY-MM> --target <meetings> [--counts qualified|held] | goal done <YYYY-MM> --done <n>   (a person only)
   goal remove <YYYY-MM>                  the month has no goal, as though none were set (a person only)
-  contacts upsert --file <json|jsonl|->                [{"email","linkedinUrl","firstName","lastName","title","companyDomain","companyLinkedinUrl","emailStatus","facts",
+  contacts upsert --file <json|jsonl|->                [{"email","linkedinUrl","firstName","lastName","fullName","title","companyDomain","companyLinkedinUrl","emailStatus","facts",
                                           "country","timezone"}]   country: ISO 3166 two letters (PL); timezone: IANA
                                          (Europe/Warsaw) — the lead's send window and meeting times go by them
                                          a contact already at a company stays there and the row is warned; add
@@ -551,6 +551,8 @@ history.
                                          a row whose address is a contact's but whose name or profile is another
                                          person's is refused, the contact kept; "samePerson": true if it is them
                                          a phone number is not a fact: facts.phone is refused, numbers go in with bh phones add
+                                         fullName fills an empty (or initial-only) firstName/lastName: first word, then the rest
+                                         a row with a contact's profile and a new address is refused: bh address check, then replace
   contacts [--q <text>] [--label <name>]   --q: every word in the name, the address or the company's domain
   contacts duplicates                    contacts likely one person, with their live leads: one LinkedIn profile
                                          (match linkedin), or the same full name at one company (match name);

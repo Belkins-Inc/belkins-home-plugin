@@ -69,7 +69,9 @@ Pass the refs you know, so spend lands on the right segment, company or contact:
 
 - A company search: `--segment` and `--source`; then `bh search record` with the call ids (it sets
   `search_id` on the calls and their spend afterwards, so `--search` is rarely needed).
-- A contact search: `--strategy` (and `--company` when searching inside one company).
+- A contact search: `--strategy` (and `--company` when searching inside one company). A people
+  search with `--company` and no `--search` is recorded as a search of that company by the engine
+  itself (a day's pages as one); `bh search record` with the call ids still replaces it with yours.
 - Enrichment, email finding, verification of one record: `--company` or `--contact`.
 
 Before enriching or finding anyone, `bh dnc check <domain|address>…` (or `--file <csv>`): nobody

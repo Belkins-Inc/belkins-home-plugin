@@ -20,8 +20,9 @@ bh address check <contact-id> --address anna.berg@acme.com --reason new_contact
 `bh address check` stores the verdict in `address_checks` (`valid`, `invalid`, `risky`,
 `unknown`). When the address is the contact's own (already its `email`), it also sets the
 contact's `email_status`: `valid`, `invalid`, `catch_all` when Bouncer says `acceptAll: "yes"`,
-`unknown` for other risky. For an address not yet on the contact, use `bh call`, read the answer
-and write the status with `bh contacts upsert`.
+`unknown` for other risky. A `valid` address for a contact that has none becomes its address
+(`addressSet: true`). A better address for a contact that already has one (a catch-all on file,
+a deliverable one found later): check it, then `bh address replace <contact-id> --address <a>`.
 
 URL-encode the address (`@` → `%40`, `+` → `%2B`). Keep `timeout=20`: Bouncer's own deadline, so a
 greylisted address comes back as `unknown` instead of a cut connection.

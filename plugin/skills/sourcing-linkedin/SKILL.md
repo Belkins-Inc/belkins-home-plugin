@@ -163,7 +163,8 @@ Decide before spending, and write the reason in one sentence (a note or the sess
    rung first. People who do not fit are not stored — the search's counts and `dropped` keep the
    record.
 5. **Upsert contacts**: `linkedinUrl` (the vanity `/in/<slug>` form, no query, no trailing slash),
-   `firstName` / `lastName` from `full_name`, `title`, `companyDomain` (or, for an employer with no
+   `firstName` / `lastName` from `full_name` (or pass it as `fullName`: the engine splits it when
+   the parts are empty), `title`, `companyDomain` (or, for an employer with no
    site of its own, `companyLinkedinUrl`: its LinkedIn company page), `country` / `timezone` from
    `location` when plain, `source: "generect"`, `facts` (e.g. how long in role, which persona rung
    the title matched). No email yet — leave `email` and `emailStatus` out. Then mark each kept

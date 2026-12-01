@@ -225,8 +225,10 @@ Scrubby is off for now (the engine refuses its paid calls), so neither is settle
   A Bouncer verdict on the contact's own address — `bh address check`, or `bh call bouncer … --contact
   <id>` asking about the address the contact holds — updates `contacts.email_status` by itself
   (`valid`, `invalid`, `catch_all` when `acceptAll` is yes, `unknown` for other risky); a verdict
-  on any other address does not, and neither do Scrubby's answers from `bh address collect` — write
-  those with the upsert.
+  on any other address does not. A `valid` check for a contact with no address sets it as its
+  address. A better address for a contact that has one: check it, then
+  `bh address replace <contact-id> --address <a>` — an upsert of the profile with the new address is
+  refused, so the person is never saved twice.
 
 **Two spellings on a catch-all domain is not an address.** When two sources give one person two
 addresses at the same domain — our waterfall against the client's list, BetterContact against
