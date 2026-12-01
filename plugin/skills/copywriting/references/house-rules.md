@@ -41,7 +41,8 @@ message; the rest is the writer's to hold. Read your copy against every line, th
    client's brief, offer and free deliverable, and the lead's footprint. `bh copy check` flags copy
    that names another client of the organisation (a problem) and step guidance that does (a
    warning); the lead's own name and their company's never count, so "Hi Larry," greets the lead
-   though another client is called Larry.
+   though another client is called Larry, and nor does a name inside a link's path or query string
+   (a tracking tag the client requires, `?utm_source=...`).
 
 ## The first email: two archetypes (test them with Step-1 `variants`), then the offer as a question
 

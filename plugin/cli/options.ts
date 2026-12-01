@@ -231,7 +231,17 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   copy: {
     '*': [],
-    check: ['file', 'project'],
+    check: [
+      'angle',
+      'body',
+      'body-file',
+      'contact',
+      'file',
+      'position',
+      'project',
+      'strategy',
+      'subject',
+    ],
     clear: ['project'],
     queue: ['all', 'limit', 'offset', 'project'],
     sample: ['file', 'project', 'replace'],

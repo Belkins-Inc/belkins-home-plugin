@@ -671,7 +671,11 @@ history.
   copy check --file <json|jsonl|->      the same file, checked against the house rules and written nowhere;
                                          every problem per messageId, exit 1 when there is one; sent 2,000 at a
                                          time and answered as one (colleagues compared within each 2,000 and
-                                         with copy already written)
+                                         with copy already written); a row may be a draft for a person the
+                                         strategy has not enrolled: {"contactId","strategyId","position",
+                                         "subject","body","angle"}, read against the plan they would get
+  copy check --strategy <id> --contact <id> --position <n> [--subject <s>] [--body <t> | --body-file <path|->] [--angle <a>]
+                                         one such draft; with no body, the strategy's sample of that step
   copy clear <message-id> [<message-id> …]   take a written message's copy back out: it waits for copy again
                                          (needs_copy); not once sent; a person only
   copy sample <strategy-id> --file <json|jsonl|-> [--replace]   [{"position","subject","body","newThread"}]
@@ -1865,6 +1869,60 @@ async function company(
   )
 }
 
+/**
+ * One step's draft for a person a strategy has not enrolled, as `bh copy check` sends it: the copy
+ * given (`--subject`, `--body` or `--body-file`), else the strategy's sample of that step
+ * (`bh copy sample`).
+ */
+async function draftToCheck(
+  config: BhConfig,
+  o: {
+    strategy?: string
+    contact?: string
+    position?: string
+    subject?: string
+    body?: string
+    'body-file'?: string
+    angle?: string
+  },
+) {
+  const position = Number(o.position)
+  if (!o.strategy || !o.contact || !Number.isInteger(position) || position < 1)
+    throw new BhError(
+      'Which strategy, which contact, which step?',
+      {
+        hint: 'bh copy check --strategy <id> --contact <id> --position <n> [--subject <s>] [--body <text> | --body-file <path|->] [--angle <a>]',
+      },
+      2,
+    )
+  let subject = o.subject
+  let body = await textOf('body', o.body, o['body-file'])
+  if (body === undefined) {
+    const samples = (await call(config, 'GET', `/strategies/${seg(o.strategy)}/samples`)) as {
+      position: number
+      subject: string
+      body: string
+    }[]
+    const sample = samples.find((x) => x.position === position)
+    if (!sample)
+      throw new BhError(
+        `No copy to check: no --body, and the strategy has no sample of step ${position}`,
+        { hint: '--body <text> or --body-file <path|->, or bh copy sample' },
+        2,
+      )
+    body = sample.body
+    subject ??= sample.subject
+  }
+  return {
+    strategyId: o.strategy,
+    contactId: o.contact,
+    position,
+    ...(subject !== undefined ? { subject } : {}),
+    body,
+    ...(o.angle ? { angle: o.angle } : {}),
+  }
+}
+
 function need(file: string | undefined): string {
   if (!file)
     throw new BhError(
@@ -2100,6 +2158,8 @@ const FLAGS = {
   from: { type: 'string' },
   to: { type: 'string' },
   subject: { type: 'string' },
+  position: { type: 'string' },
+  angle: { type: 'string' },
   reply: { type: 'boolean' },
   mailbox: { type: 'string' },
   'message-id': { type: 'string' },
@@ -4281,7 +4341,13 @@ async function main(argv: string[]): Promise<void> {
         // A file over what the engine checks at once goes in parts, answered as one; colleagues
         // are then compared within each part and with copy already written, and each part carries
         // the rest of the file's subjects, so a thread's subject is the file's in every part.
-        const messages = await readRows(need(o.file))
+        // Without a file, one step's draft for a person the strategy has not enrolled
+        // (belkins-home-plugin#1163).
+        const messages = o.file
+          ? await readRows(o.file)
+          : o.strategy || o.contact || o.position
+            ? [await draftToCheck(config, o)]
+            : await readRows(need(o.file))
         const answers = []
         for (const body of copyCheckParts(messages, COPY_CHECK_MAX, COPY_CHECK_BYTES))
           answers.push(await call(config, 'POST', '/copy/check', body))
