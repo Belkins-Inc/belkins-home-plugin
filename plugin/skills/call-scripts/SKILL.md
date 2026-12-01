@@ -1,6 +1,6 @@
 ---
 name: call-scripts
-description: How to write a strategy's base calling script (kept on the strategy beside its emails and LinkedIn) and, from it, the script and the brief for every person on a call list (what the caller says to this person, in the language they are called in, and why we call them now), and hand them to the Belkins Dialer with bh strategy update / bh calls create / bh calls briefs. Use when a strategy gets a call step or starts calling, when a call list is being made, when numbers were found for people a caller will dial, when a caller or a client lead asks for call scripts, when a strategy's call-step list gains people, or when a script needs changing.
+description: How to write a strategy's base calling script (kept on the strategy beside its emails and LinkedIn) and, from it, the script and the brief for every person on a call list (what the caller says to this person, in the language they are called in, and why we call them now), and hand them to the Belkins Dialer (BD) with bh strategy update / bh calls create / bh calls briefs. Use when a strategy gets a call step or starts calling, when a call list is being made, when someone asks to import, upload or put a list (an Apollo export, a CSV or spreadsheet, people just researched) into the dialer or BD, when numbers were found for people a caller will dial, when a caller or a client lead asks for call scripts, when a strategy's call-step list gains people, or when a script needs changing.
 ---
 
 # Call scripts
@@ -119,6 +119,30 @@ script written for one person adds. Show the base to the person you work with, t
 then set it: `bh strategy update <strategy-id> --file base.json` with `{"callScript": "..."}`
 (`null` takes it off). Leads already on the call list keep what they have; the base reaches those
 listed after, and `bh calls briefs` changes the others.
+
+## A list from outside: an Apollo export, a CSV, people just researched
+
+"Import this list to the dialer / to BD" means a call list made with `bh`. The Belkins Dialer (BD)
+is fed only through `bh calls create`: the web app has no import button and no dialer page, and
+the dialer's own "Import leads" is not the way, since those leads are not the project's contacts
+(no do-not-contact check, and their calls never come back to Home). Never open a browser for it;
+read the file from disk wherever it was saved (`~/Downloads` included).
+
+1. `bh dialer people --project <p>`: the project is linked (a `workspaceId` and a `queueId`), and
+   whoever will call has `"agent": true`. Nobody with it means the list lands on a queue nobody is
+   served: an admin of the organisation sets the callers with `bh dialer agents <email,…> --project
+   <p>`. A list for one caller only takes `--caller <email>` in step 4 instead.
+2. The people become contacts: `bh contacts upsert --file contacts.json`, one row per person from
+   the file's columns (`firstName`, `lastName`, `email`, `title`, `linkedinUrl`, `companyDomain`,
+   `country`). The answer gives each row's contact `id`; read its refusals and warnings before
+   going on.
+3. Their numbers: `bh phones add --file phones.json` with `{"contactId","number","kind","source"}`
+   per number (`"source": "apollo"` for an Apollo export; `kind` mobile, direct, company or
+   other). A number is never a contact's fact. People with no number stay off the list.
+4. The list: `bh calls create --name <n> --file rows.json` with `{"contactId"}` per person (a
+   `reason` and a `script`, written as below, when the person you work with wants them; both can
+   follow later with `bh calls briefs`). It goes to the dialer by itself and its answer's `dialer` says who went in and
+   who the dialer left out (step 4 of the procedure below).
 
 ## Procedure
 
