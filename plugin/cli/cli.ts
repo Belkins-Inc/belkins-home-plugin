@@ -1033,7 +1033,7 @@ history.
                                          state and issues; pool: what the seed network carries today, and why
                                          it does not grow when short (held)
   warmup seeds                           our own seed organisations, Google and Microsoft 365: seeds held and
-                                         ready, today's notes, spam and tabs (an admin)
+                                         ready, today's notes, the last week's spam and tabs (an admin)
   warmup seeds <admin email> [--count <n>]   adds an organisation lent to us, or tends it again: the engine keeps
                                          n seed users of its own there (default 4), in the home-seeds unit, on its
                                          domains; its Admin console grants the WARMUP_SEED_KEY service account
