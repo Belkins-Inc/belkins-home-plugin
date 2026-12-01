@@ -329,7 +329,8 @@ history.
   task assign <id> --assignee <email> [--note <text>]   hand an open task to someone else; Slack tells them afresh
   session end --summary <text>           the hand-over: done, left, to watch
   segments | segment create --name <n> [--body <definition>] [--criteria <json>] [--estimate <n>]
-  segment update <id> [--name <n>] [--body <definition>] [--criteria <json>] [--estimate <n>] [--status active|paused|exhausted|archived]
+  segment update <id> [--name <n>] [--body <definition>] [--criteria <json>] [--estimate <n|null>] [--status active|paused|exhausted|archived]
+                                         --estimate null clears an estimate set by mistake
   personas [--all] | persona upsert --name <n> [--titles "a|b"] [--excluded-titles "a|b"] [--seniorities "a|b"]
        [--departments "a|b"] [--hints <search hints>] [--body <description>]   a field left out keeps its value
   persona update <id> [--name <n>] [--titles "a|b"] [--excluded-titles "a|b"] [--seniorities "a|b"]
@@ -486,8 +487,9 @@ history.
                                          provider is read again from the new domain
   sources | source add <segment-id> --kind linkedin|trustpilot|web|directory|import --name <n> [--provider <p>]
        [--query <json>] [--body <instructions>] [--estimate <n>]
-  source update <id> [--name <n>] [--status active|paused|exhausted] [--cursor <c>] [--estimate <n>] [--body <instructions>]
-                                         --estimate reads back as estimatedCompanies, in bh segments and bh sources
+  source update <id> [--name <n>] [--status active|paused|exhausted] [--cursor <c>] [--estimate <n|null>] [--body <instructions>]
+                                         --estimate reads back as estimatedCompanies, in bh segments and bh sources;
+                                         --estimate null clears it
   search record --file <json>            {"kind":"companies","sourceId","provider","query","cursor","results","newRecords","duplicates","callIds":[…]}
                                          {"kind":"contacts","strategyId","companyId","provider","query","results","newRecords","duplicates","callIds":[…],
                                           "dropped":{"former","title","over_cap","other_company","duplicate","location","invalid": <n>}}
@@ -614,10 +616,12 @@ history.
                                          platform admin's alone); linkedin: a profile URL (kept as its key: the /in/
                                          name), for someone reached there alone. A value already there keeps its entry;
                                          another reason or note corrects it (updated: from, to)
+                                         --reason: unsubscribed|complaint|bounced|competitor|existing_customer|client_request|registry|crm|other
+                                         (say more in --note)
   dnc import <file.csv|-> [--reason <r>] [--note <t>] [--every-project]
                                          a column email, domain, phone and/or linkedin, or value (kind from "@", a
                                          linkedin.com/in/ URL, digits, or a kind column); reason and note columns win
-                                         over the flags; no header: one value a line.
+                                         over the flags (a reason as for dnc add); no header: one value a line.
                                          answers {added, already, refused, invalid}; a refused row exits 1
   dnc check <address|domain|number|profile URL>… | dnc check --file <csv>
                                          which of them the list blocks (a domain blocks its subdomains) —
@@ -1364,7 +1368,11 @@ history.
   reply assign <id> --reviewer <email>   who approves a draft: its Slack notice goes to them, posted anew
   reply revise <id> --body <text> | --body-file <path> [--note <for the approver>] [--cc …] [--bcc …]
        [--subject <s>] [--send-at <iso|"">] [--approve-by <iso|"">] [--attach <file>]… | [--no-attach]
-                                         a new version of a draft; --cc/--bcc replace its copies ("" for none),
+       [--to <address>] [--in-reply-to <message-id>]
+                                         a new version of a draft; --to/--in-reply-to address it to someone else
+                                         in the thread as reply draft does, copying the rest of that message unless
+                                         --cc says (left out: it goes where it went); --cc/--bcc replace its copies
+                                         ("" for none),
                                          --subject its subject (left out: it keeps it; "" for the lead's own),
                                          --attach its files (left out: it keeps them), --no-attach takes them off;
                                          the same text with a new --note or time keeps the same id
@@ -1522,11 +1530,15 @@ const out = (value: unknown): void => {
   })
 }
 
-/** The web link an answer carries: its own, or the one its rows share. */
+/** The web link an answer carries: its own, or the one its rows share (rows of their own, none). */
 function linkOf(value: unknown): string | null {
-  const first = Array.isArray(value) ? value[0] : value
-  const link = first && typeof first === 'object' ? (first as { link?: unknown }).link : null
-  return typeof link === 'string' && link ? link : null
+  const own = (row: unknown) => {
+    const link = row && typeof row === 'object' ? (row as { link?: unknown }).link : null
+    return typeof link === 'string' && link ? link : null
+  }
+  if (!Array.isArray(value)) return own(value)
+  const links = new Set(value.map(own))
+  return links.size === 1 ? [...links][0]! : null
 }
 
 const addresses = (list: string) =>
@@ -1948,6 +1960,23 @@ async function draftToCheck(
     body,
     ...(o.angle ? { angle: o.angle } : {}),
   }
+}
+
+/**
+ * `--estimate <n>` as the engine takes it: a whole number of companies, or null ("null", "none")
+ * to clear one set by mistake (#1099); left out, nothing.
+ */
+function estimateOf(given: string | undefined): { estimatedCompanies?: number | null } {
+  if (given === undefined) return {}
+  const v = given.trim().toLowerCase()
+  if (v === 'null' || v === 'none') return { estimatedCompanies: null }
+  if (!/^\d+$/.test(v))
+    throw new BhError(
+      `--estimate ${given} is not a number of companies`,
+      { hint: '--estimate 1200, or --estimate null to clear it' },
+      2,
+    )
+  return { estimatedCompanies: Number(v) }
 }
 
 function need(file: string | undefined): string {
@@ -2819,7 +2848,7 @@ async function main(argv: string[]): Promise<void> {
             name: o.name,
             ...(o.body ? { definition: o.body } : {}),
             ...(o.criteria ? { criteria: JSON.parse(o.criteria) } : {}),
-            ...(o.estimate ? { estimatedCompanies: Number(o.estimate) } : {}),
+            ...estimateOf(o.estimate),
           }),
         )
       if (sub === 'update')
@@ -2828,7 +2857,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.name ? { name: o.name } : {}),
             ...(o.body ? { definition: o.body } : {}),
             ...(o.criteria ? { criteria: JSON.parse(o.criteria) } : {}),
-            ...(o.estimate ? { estimatedCompanies: Number(o.estimate) } : {}),
+            ...estimateOf(o.estimate),
             ...(o.status ? { status: o.status } : {}),
           }),
         )
@@ -3052,7 +3081,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.provider ? { provider: o.provider } : {}),
             ...(o.query ? { query: JSON.parse(o.query) } : {}),
             ...(o.body ? { instructions: o.body } : {}),
-            ...(o.estimate ? { estimatedCompanies: Number(o.estimate) } : {}),
+            ...estimateOf(o.estimate),
           }),
         )
       if (sub === 'update')
@@ -3061,7 +3090,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.name ? { name: o.name } : {}),
             ...(o.status ? { status: o.status } : {}),
             ...(o.cursor !== undefined ? { cursor: o.cursor } : {}),
-            ...(o.estimate ? { estimatedCompanies: Number(o.estimate) } : {}),
+            ...estimateOf(o.estimate),
             ...(o.body ? { instructions: o.body } : {}),
           }),
         )
@@ -5149,6 +5178,8 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'POST', `/replies/${seg(arg)}/revise`, {
             body: text,
             ...(o.note ? { note: o.note } : {}),
+            ...(o.to ? { to: o.to } : {}),
+            ...(o['in-reply-to'] ? { inReplyTo: o['in-reply-to'] } : {}),
             ...copies(o),
             ...(o.subject !== undefined ? { subject: o.subject } : {}),
             ...times(o),
