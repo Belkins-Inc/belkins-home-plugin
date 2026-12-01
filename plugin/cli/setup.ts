@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { access, appendFile, cp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { basename, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { BhError } from './client.ts'
@@ -24,28 +24,34 @@ export async function setup(dir?: string) {
     await cp(template, target, { recursive: true })
     workspace = 'created'
   }
-  const settings = await pluginSettings(template, target)
+  const settings = await pluginSettings(template, join(target, '.claude', 'settings.json'))
+  // The person's own settings too: a session started anywhere else (a checkout, a client's folder)
+  // reads only those, and without them the plugin stayed weeks behind what was published.
+  const userSettings = await pluginSettings(template, join(claudeDir(), 'settings.json'))
   const path = process.platform === 'win32' ? windowsPath(bin) : await posixPath(bin)
-  return { workspace: target, [workspace]: true, settings, path, next: 'bh login' }
+  return { workspace: target, [workspace]: true, settings, userSettings, path, next: 'bh login' }
 }
 
 /** The settings keys the template owns: the marketplace, auto-updated, and the plugin in it. */
 const PLUGIN_KEYS = ['extraKnownMarketplaces', 'enabledPlugins'] as const
 
+/** Where Claude Code keeps the person's own settings and plugins. */
+export const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude')
+
 /**
- * The template's plugin entries written into the directory's .claude/settings.json, so Claude Code
- * started there keeps the plugin current by itself. Everything else in the file — permissions a
- * person added — is left as it is.
+ * The template's plugin entries written into a settings file — the working directory's
+ * .claude/settings.json and the person's own ~/.claude/settings.json — so Claude Code started
+ * anywhere keeps the plugin current by itself. Everything else in the file — permissions a person
+ * added — is left as it is.
  */
-async function pluginSettings(template: string, target: string): Promise<'updated' | 'kept'> {
-  const file = join(target, '.claude', 'settings.json')
+async function pluginSettings(template: string, file: string): Promise<'updated' | 'kept'> {
   const wanted = JSON.parse(await readFile(join(template, '.claude', 'settings.json'), 'utf8'))
   const text = await readFile(file, 'utf8').catch(() => '{}')
   const current = JSON.parse(text) as Record<string, Record<string, unknown> | undefined>
   for (const key of PLUGIN_KEYS) current[key] = { ...current[key], ...wanted[key] }
   const next = `${JSON.stringify(current, null, 2)}\n`
   if (next === text) return 'kept'
-  await mkdir(join(target, '.claude'), { recursive: true })
+  await mkdir(dirname(file), { recursive: true })
   await writeFile(file, next)
   return 'updated'
 }

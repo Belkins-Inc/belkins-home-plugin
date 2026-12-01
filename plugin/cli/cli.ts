@@ -11,6 +11,7 @@ import { consoleLogin, meetbotLogin } from './console-login.ts'
 import { linkedinOpen } from './linkedin-chrome.ts'
 import { BhError, call, callFile, callText } from './client.ts'
 import { readDncCsv } from './csv.ts'
+import { checkFreshness } from './freshness.ts'
 import {
   CONFIG_PATH,
   SESSION,
@@ -7165,6 +7166,8 @@ async function main(argv: string[]): Promise<void> {
   throw new BhError(`Unknown command: ${pos.join(' ')}`, { hint: 'bh --help' }, 2)
 }
 
+// Read beside the command, not before it: at most two seconds, a few times a day (freshness.ts).
+const freshness = checkFreshness().catch(() => null)
 try {
   await main(process.argv.slice(2)).catch((error: unknown) => {
     throw error instanceof MissingArgument ? missingArgument(process.argv.slice(2)) : error
@@ -7182,6 +7185,9 @@ try {
     process.exitCode = 1
   }
 }
+
+const stale = await freshness
+if (stale) process.stderr.write(stale)
 
 // Every answer is written out before bh ends, however slowly the pipe reads it: a pipe's writes are
 // asynchronous on macOS, and an answer must never reach a parser cut short (belkins-home-plugin#75).
