@@ -21,6 +21,12 @@ export class BhError extends Error {
   }
 }
 
+/**
+ * The project a command was told to work, sent with each of its requests; the engine's name for it
+ * is apps/engine/src/modules/organisations/access.ts, NAMED_PROJECT_HEADER (bh imports nothing).
+ */
+const NAMED_PROJECT_HEADER = 'x-bh-project'
+
 /** How long bh waits before it asks a read again. */
 const RETRY_AFTER_MS = Number(process.env.BH_RETRY_AFTER_MS ?? 2000)
 
@@ -178,6 +184,8 @@ export async function request(
   const { api, token } = target(config, options.anonymous ?? false)
   const headers: Record<string, string> = { accept: options.accept ?? 'application/json' }
   if (token) headers.authorization = `Bearer ${token}`
+  // The engine refuses an id of another project than the one the command named (#1153).
+  if (config.project && !options.anonymous) headers[NAMED_PROJECT_HEADER] = config.project
   if (options.body !== undefined) headers['content-type'] = 'application/json'
   const what = `${method} ${path}`
   // Joined as text, not new URL(path, api): an absolute path would drop a prefix such as the web

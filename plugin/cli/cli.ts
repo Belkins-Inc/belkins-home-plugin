@@ -102,8 +102,10 @@ const mergeLabelAnswers = (answers: LabelAnswer[]): LabelAnswer => ({
 const USAGE = `bh <command> [options] — JSON out, errors verbatim.
 
 Every command takes --api <url> (or BH_API) and --token <token|-> (or BH_TOKEN) over the saved
-login, and --project <slug>. A secret flag given - is read from stdin, or asked with the typing
-hidden at a terminal, so it stays out of the shell's history.
+login. One that works a project or names a row by its id takes --project <slug> (or BH_PROJECT):
+a row of another project is then refused; elsewhere --project is refused. A secret flag given -
+is read from stdin, or asked with the typing hidden at a terminal, so it stays out of the shell's
+history.
 
   setup [--dir <path>]                  once, after the plugin is installed: the working directory
                                          (~/work/belkins-home) and bh on your terminal's PATH
@@ -1517,8 +1519,12 @@ function times(o: { 'send-at'?: string; 'approve-by'?: string }) {
   }
 }
 
-/** Flags every command reads: which API, whose token, which project; --help prints the usage. */
-const EVERYWHERE = ['api', 'token', 'project', 'help']
+/**
+ * Flags every command reads: which API and whose token; --help prints the usage. --project is read
+ * only by a command that works a project or names a row by its id (options.ts): elsewhere it would
+ * be dropped, so it is refused.
+ */
+const EVERYWHERE = ['api', 'token', 'help']
 
 /** A flag a command does not read is refused, so nobody believes it took effect. */
 function takesOnly(o: Record<string, unknown>, command: string, flags: string[]) {
@@ -2274,13 +2280,15 @@ async function main(argv: string[]): Promise<void> {
   if (most !== undefined && pos.length > most) throw strayWords(pos, most)
   // --api and --token go over BH_API, BH_TOKEN and the saved login, for every request this run makes.
   if (o.token === '-') o.token = await secret('-', 'Token: ')
+  const current = currentProject(o.project, await loadSessionProject())
   const config: BhConfig = {
     ...(await loadConfig()),
     ...(o.api ? { api: o.api } : {}),
     ...(o.token ? { token: o.token } : {}),
+    // A project the command named (not the session's pick) goes with every request: the engine
+    // refuses an id of another project's row under it (#1153).
+    ...(current && current.from !== PICKED ? { project: current.slug } : {}),
   }
-
-  const current = currentProject(o.project, await loadSessionProject())
   const p = () => {
     if (!current) throw noProject()
     if (current.several) throw severalProjects(current.several)
@@ -2774,13 +2782,9 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'PATCH', `/strategies/${seg(arg)}`, await readInput(need(o.file))),
         )
-      if (sub === 'show') {
-        // A project named on the command (not the session's pick) scopes the id: a start of one
-        // matches that project's strategies alone, a whole one of another project is refused (#1129).
-        const named = current && current.from !== PICKED ? current.slug : undefined
-        const scope = named ? `?${new URLSearchParams({ project: named })}` : ''
-        return out(await call(config, 'GET', `/strategies/${seg(arg)}${scope}`))
-      }
+      // A project named on the command scopes the id (config.project): a start of one matches that
+      // project's strategies alone, a whole one of another project is refused (#1129).
+      if (sub === 'show') return out(await call(config, 'GET', `/strategies/${seg(arg)}`))
       if (sub === 'exclude' || sub === 'include') {
         if (o.file)
           return out(

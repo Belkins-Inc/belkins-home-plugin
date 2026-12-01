@@ -26,6 +26,9 @@ previous session did or did not do something — read it.
    **Subagents share the session's pick.** Every subagent of a session runs under its id, so one
    that runs `bh use` changes the project for the session and every other subagent. A subagent never
    runs `bh use`: it passes `--project <slug>` (or `BH_PROJECT=<slug>` before `bh`) on every command.
+   A command that works no project (`bh whoami`, `bh answers`, `bh projects`) refuses `--project`;
+   `BH_PROJECT` it lets be. Under a named project, an id of another project's row is refused
+   (`other_project`, naming its project): check the id, do not drop the flag to get past it.
    When you start subagents for different projects, give each its slug and tell it so. Once a
    session has picked a second project — a subagent's, or the person moving on mid-session — `bh
 use` holds none: every command not naming its project is refused, so name it on each from then

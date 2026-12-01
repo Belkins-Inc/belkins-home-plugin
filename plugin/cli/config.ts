@@ -2,7 +2,12 @@ import { appendFile, chmod, mkdir, readFile, readdir, rm, stat, writeFile } from
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-export type BhConfig = { api?: string; token?: string }
+export type BhConfig = {
+  api?: string
+  token?: string
+  /** The project the command named with --project or BH_PROJECT, sent with its requests; never saved. */
+  project?: string
+}
 
 export const CONFIG_PATH = process.env.BH_CONFIG ?? join(homedir(), '.config', 'bh', 'config.json')
 
