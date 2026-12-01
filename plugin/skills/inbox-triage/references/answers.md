@@ -89,7 +89,9 @@ stands.
 - **not_now**: a one-line thanks naming the time they gave ("I'll write again in January") is
   optional; the re-engagement itself is `bh reengage`, not this reply.
 - **referral**: thank them in one line, and if they named nobody specific ask once for the right
-  person's name. The colleague is written to through `bh refer`, not by cc in this thread.
+  person's name. The colleague is written to through `bh refer`, not by cc in this thread — unless
+  the lead already copied them here: then this answer is theirs too, and nobody is referred
+  (`bh refer` refuses it with `in_thread`).
 - **wrong_person** that points somewhere ("contact our trucking division", "procurement handles
   this", "ask Jane in logistics"): a person who took the time to redirect us gets an answer. Thank
   them in one line and ask once for the name and address of the right person there — never pitch

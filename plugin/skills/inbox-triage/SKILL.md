@@ -153,7 +153,10 @@ there are many:
    - `referral` with a named person: `bh refer <inbound message id> --email <e> [--first-name]
 [--last-name] [--title]` adds the colleague at the same company, enrolled in the same
      strategy, with `referred_by`; their first message names who referred us. Named without an
-     address: find it the usual way (`email-finding` skill), then refer.
+     address: find it the usual way (`email-finding` skill), then refer. A colleague the thread
+     already reaches (the lead copied them, or our waiting answer does) is refused with
+     `in_thread`: answer them in the thread instead, and hold a lead of theirs made before with
+     `bh thread pause-colleagues <thread-id> --only <enrollment-id>`.
    - When the campaign has an approved `out_of_office` / `referral` first email
      (`bh reply-templates <strategy-id>`), the engine writes to the colleague a reply names by
      itself, once Bouncer calls the address valid; `named_colleagues` says where each stands
@@ -250,6 +253,8 @@ nobody followed yet. For each:
    (`bh answers`).
    Not valid, catch-all, or refused (the error says why: not a referral, written by someone else,
    the strategy not active, enrolled before): open the "Refer <colleague> from <lead>" task above.
+   Refused with `in_thread` (the colleague is already in the conversation): nothing to refer; the
+   answer in the thread reaches them. Say so in the summary.
 4. Say in the summary whom each lead pointed to and what became of them.
 
 ## Record
