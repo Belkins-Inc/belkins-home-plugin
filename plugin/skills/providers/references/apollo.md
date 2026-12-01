@@ -80,8 +80,12 @@ bh call apollo POST /people/bulk_match --strategy <id> --body '{"details":[…],
   need to check first whether a phone exists.
 - `type_cd`: `mobile`, `work_direct`, `home`, `other`. The engine ranks a mobile first, then
   `work_direct` (kind `direct`), then the rest.
-- `dnc_status_cd: "found"` — the number is on the US Do Not Call registry: the engine puts it on
-  do-not-contact (reason `registry`) and no call list takes it.
+- `dnc_status_cd: "found"` — the number is on a national do-not-call registry Apollo screens in its
+  country: the US Do Not Call registry, and for a UK (+44) number the TPS or Corporate TPS (Apollo
+  does not say which). The engine puts it on do-not-contact (reason `registry`) and no call list
+  takes it. Only `found` blocks: many numbers come back with no `dnc_status_cd` or with `pending`,
+  which means nobody screened them, not that they are clear. No provider we call screens TPS/CTPS
+  on its own; a number found on it elsewhere goes on the list with `bh dnc add --kind phone`.
 - Only the deployed engine can take a delivery (it needs an https `PUBLIC_URL`); a local one refuses
   the call with `no_callback_url` before anything is paid.
 - Measured 2026-10-07 on Fuel Me's 280 contacts that BetterContact and FullEnrich had searched for
