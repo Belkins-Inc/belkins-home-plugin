@@ -336,12 +336,11 @@ one imported by domain), or one kept by its LinkedIn page because it has no site
 does not exist`).
 
 **Answered from the cache when it can.** Every person and company any Generect answer carried is
-kept across projects. A lead by link whose body is only `url` comes back from the cache when a whole
-profile of that person is kept that LinkedIn showed in the last 30 days — a lead by link bought
-before, or a row a database search bought (judged by the row's `updated_at`, when Generect's index
-last read it, not by when we paid). Such an answer is the `lead` of a by-link answer, a search row's
-fields as they came (`educations`, `skills`… beyond what by link names), `meta.cached.source`
-saying which endpoint bought it. Up to 30 days is older than Generect's own two weeks: when the
+kept across projects. A lead by link whose body is only `url` comes back from the cache when a lead
+by link of that person was bought in the last 30 days. A row a database search bought is never that
+answer, however recent its `updated_at`: the index row is what the search sold, and a lead by link
+is bought to learn where the person works now (#1139). `meta.cached.source` says which endpoint
+bought it. Up to 30 days is older than Generect's own two weeks: when the
 title must be today's (a reply says they moved), `--again`. A company enrichment whose body is only `linkedin_url`
 when the company was kept in the last 365 days (a `realtime` one only from a live row of the last
 30). The answer carries `meta.cached` (`fetched_at`, `source`, `call_id`) and nothing is charged. Look first

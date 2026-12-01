@@ -917,6 +917,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     ],
     respread: ['dry-run', 'project'],
     show: ['project'],
+    titles: ['file', 'project', 'title'],
     unlaunch: ['project'],
     update: ['file', 'project'],
   },

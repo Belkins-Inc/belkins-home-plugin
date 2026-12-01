@@ -663,6 +663,10 @@ history.
                                          youngDomain counts gateway leads placed on a domain under 90 days old;
                                          zoneWarning on a lead timed by the project's zone or a guess at its
                                          country's (US, CA, AU…): set its timezone or the company's hq_state
+  strategy titles <strategy-id> --title <t> | --file <json|jsonl|->   ["<title>", …] or [{"title"}]: the rung of the
+                                         ladder each title fits, or why none (free); a ladder title fits as the role itself,
+                                         not in front of another role ("Principal Accountant") nor behind Vice, Assistant,
+                                         Associate, Deputy, Regional or Junior
   stand <strategy-id> --contact <id> --status candidate|held|rejected [--persona <id>] [--reason <t>]
   stand <strategy-id> --file <json|jsonl|->            [{"contactId","status","personaId","reason"}]
                                          a person live in the strategy stays enrolled (skipped, with why);
@@ -2878,6 +2882,19 @@ async function main(argv: string[]): Promise<void> {
             ...(o.reason ? { reason: o.reason } : {}),
           }),
         )
+      }
+      if (sub === 'titles') {
+        const given = o.file ? await readInput(o.file) : o.title ? [o.title] : null
+        if (given === null)
+          throw new BhError(
+            'Which titles?',
+            { hint: '--title "<title>", or --file <json|jsonl|-> with ["<title>", …]' },
+            2,
+          )
+        const titles = (Array.isArray(given) ? given : [given]).map((t) =>
+          t && typeof t === 'object' && 'title' in t ? (t as { title: unknown }).title : t,
+        )
+        return out(await call(config, 'POST', `/strategies/${seg(arg)}/titles`, { titles }))
       }
       if (sub === 'respread')
         return out(

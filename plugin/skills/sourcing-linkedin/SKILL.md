@@ -158,10 +158,15 @@ Decide before spending, and write the reason in one sentence (a note or the sess
      (already held, or the same person twice), `location` (outside the strategy's region, or in a
      part of it a rule holds out), `invalid` (a fake or placeholder record). They are what answers
      "why was this lead not found".
-4. **Keep only people who fit**: `is_current` not false; title matches a persona (whole words; the
-   first rung that matches is their persona); no excluded title; within `max_per_company`, highest
-   rung first. People who do not fit are not stored — the search's counts and `dropped` keep the
-   record.
+4. **Keep only people who fit**: `is_current` not false; the title fits a rung of the ladder; within
+   `max_per_company`, highest rung first. Ask the engine rather than matching words yourself:
+   `bh strategy titles <strategy-id> --file titles.json` (`["<title>", …]`, free) answers each title
+   with the first rung it fits (`rung`, `personaId`, `matched`) or why it fits none. A ladder title
+   fits only as the role itself — not in front of another role ("Principal Accountant", "Marketing
+   Director Assistant"), not inside what a role is over ("Assistant to the CEO"), not behind Vice,
+   Assistant, Associate, Deputy, Regional, Junior or Former ("Vice President", "Deputy Managing
+   Partner") — and a rung's excluded titles, as whole words, keep the title off that rung (#1166).
+   People who do not fit are not stored — the search's counts and `dropped` keep the record.
 5. **Upsert contacts**: `linkedinUrl` (the vanity `/in/<slug>` form, no query, no trailing slash),
    `firstName` / `lastName` from `full_name` (or pass it as `fullName`: the engine splits it when
    the parts are empty), `title`, `companyDomain` (or, for an employer with no

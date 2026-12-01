@@ -166,6 +166,10 @@ a person at a consumer brand — is not the contact's work address:
 2. Found none → no email for this contact: it goes LinkedIn-only (or nowhere without a profile).
    Record why, so nobody buys it again and someone checks where the person works now:
    `"facts":{"email_search":{"value":"other_domain","source":"apollo","note":"lena@bank.example, not at the company, 2026-11-09"},"employer_check":{"value":"needed","source":"email-finding"}}`.
+   Put the address in the note: the engine's employer check reads its domain, and while only a
+   name ties the person's LinkedIn position to the company (no page, no website) it holds their
+   leads rather than confirming them there (#1180: "President at SOG" was a cannabis grower's, not
+   the knife maker's).
 3. The domain really is the same organisation (you checked: the company's site, its LinkedIn page,
    a group page) → record it on the company first, then write the address:
    `bh companies upsert` with `{"domain":"<company>","facts":{"related_domains":{"value":["<group domain>"],"source":"web","note":"parent group, <url>"}}}`.
