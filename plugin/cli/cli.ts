@@ -1282,8 +1282,10 @@ history.
                                          --bcc without the lead seeing them
                                          (left out: the project's, bh project update --reply-bcc; "" for none)
        [--attach <file>]…                 a file to send with it (repeat for more): only in an answer to a lead who
-                                         wrote in this email thread; PDF, PNG, JPEG, .docx, .xlsx or .pptx, at most
-                                         3 and 2 MB together, no macros, scripts or passwords
+                                         wrote in this email thread (or, attached by a person, who met us, talked
+                                         to us on a call or replied in another thread); never in a plan step;
+                                         PDF, PNG, JPEG, .docx, .xlsx or .pptx, at most 3 and 2 MB together, no
+                                         macros, scripts or passwords
        [--slots <iso,iso> [--calendar <id>]]   the times it offers (from bh slots, or the thread's own): held with
                                          it while it waits and for 72 h once it is sent; dropped, they are let go
        [--to <address>] [--in-reply-to <message-id>]   whom it goes to, under which message of the thread (left
@@ -1300,11 +1302,13 @@ history.
                                          (--sender: that sender's mailbox on the thread's domain, else their only
                                          one); the move and why go to the approver and the record (a person only)
   reply draft --contact <id> --subject <s> --body <text> | --body-file <path> [--mailbox <address>]
-       [--note …] [--send-at …] [--approve-by …] [--reviewer …] [--cc …] [--bcc …]
+       [--note …] [--send-at …] [--approve-by …] [--reviewer …] [--cc …] [--bcc …] [--attach <file>]…
                                          a first email to a lead we have no email thread with (met on a call,
                                          sequence not started): opens a thread on the mailbox their plan writes
                                          from (--mailbox: another of the project's), approved and sent as an
-                                         answer; refused when a thread exists (write in it), no files or times
+                                         answer; refused when a thread exists (write in it); no times. --attach
+                                         (a person only) only to a lead who knows us: a meeting, a call with a
+                                         conversation, or a reply of theirs in any thread; else send a link
   replies [--status draft|approved|sent|failed|discarded]
   reply approve <id> [--body <final text>] [--cc …] [--bcc …] [--subject <s>] [--send-at <iso|"">]
        [--approve-by <iso|"">]           (a person only); --send-at "" sends it as soon as it may
@@ -4930,6 +4934,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o['approve-by'] ? { approveBy: o['approve-by'] } : {}),
             ...(o.reviewer ? { reviewer: o.reviewer } : {}),
             ...copies(o),
+            ...(await attached(o)),
           }),
         )
       }
