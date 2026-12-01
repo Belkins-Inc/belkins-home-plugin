@@ -31,7 +31,9 @@ bh call bettercontact POST / --strategy <strategy-id> --body-file /tmp/bc/batch1
   answer again if the id was lost.)
 - Put the contact id in `custom_fields.contact`: the answers come back keyed by it. The echo comes
   back as a **list** — `"custom_fields": [{"name": "contact", "value": "<id>", "position": 0}]` —
-  read it by `name`, never by position. A row whose key you cannot read is dropped, not guessed.
+  read it by `name`, never by position. **Send it as an object, never as that list**: BetterContact
+  answers a listed `custom_fields` (or an empty `data`) with 500 "An error occured", so the engine
+  refuses one with `body_refused` before sending. A row whose key you cannot read is dropped, not guessed.
   The engine reads the same field (and the row's `linkedin_url`) to stamp each contact as searched
   (`contact_searches`, `pending` until a collect finds the batch `terminated`, then `found` or
   `not_found` per kind), so the next session skips them (email-finding, step A1).
@@ -99,5 +101,10 @@ Every found address is **unverified**. Verify each with Bouncer before it goes t
 
 ## Errors
 
-- 402 (balance), 429, 5xx — "not now"; wait and retry.
+- `body_refused` (400, from the engine) — the batch is one BetterContact cannot read; the message
+  names the row and the hint the shape. Fix the body; nothing was sent.
+- 402 (balance), 429, 5xx — "not now"; wait and retry. A 5xx on a submit comes with a line on
+  stderr saying it is BetterContact's: the batch passed the engine's checks, no batch was made. Find
+  the addresses with Apollo meanwhile, and report it (`bh issue report`) with the call id if it
+  keeps failing.
 - Other 4xx — the request is wrong; read the body.
