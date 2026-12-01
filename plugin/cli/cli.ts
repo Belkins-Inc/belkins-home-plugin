@@ -1400,14 +1400,16 @@ history.
   reply assign <id> --reviewer <email>   who approves a draft: its Slack notice goes to them, posted anew
   reply revise <id> --body <text> | --body-file <path> [--note <for the approver>] [--cc …] [--bcc …]
        [--subject <s>] [--send-at <iso|"">] [--approve-by <iso|"">] [--attach <file>]… | [--no-attach]
-       [--to <address>] [--in-reply-to <message-id>]
+       [--to <address>] [--in-reply-to <message-id>] [--slots <iso,iso|""> [--calendar <id>]]
                                          a new version of a draft; --to/--in-reply-to address it to someone else
                                          in the thread as reply draft does, copying the rest of that message unless
                                          --cc says (left out: it goes where it went); --cc/--bcc replace its copies
                                          ("" for none),
                                          --subject its subject (left out: it keeps it; "" for the lead's own),
                                          --attach its files (left out: it keeps them), --no-attach takes them off;
-                                         the same text with a new --note or time keeps the same id
+                                         the same text with a new --note or time keeps the same id; it keeps
+                                         the times the draft holds for the lead (left out of --slots) and holds
+                                         them once it is sent, --slots replaces them ("" lets them go)
   reply rewrite <id> --ask <what to change>   your own Claude rewrites it on its next pass (bh answers) | reply versions <id>
   reply ask <thread-id> [--ask <what to say>]  your own Claude writes the answer on its next pass (a person only)
   reply-templates <strategy-id>          the fixed answers the engine sends on its own, by kind of reply
@@ -5284,6 +5286,16 @@ async function main(argv: string[]): Promise<void> {
             ...(o.subject !== undefined ? { subject: o.subject } : {}),
             ...times(o),
             ...(await attached(o)),
+            // Left out, it keeps the times the draft holds; "" lets them go.
+            ...(o.slots !== undefined
+              ? {
+                  slots: String(o.slots)
+                    .split(',')
+                    .map((x) => x.trim())
+                    .filter(Boolean),
+                  ...(o.calendar ? { calendarId: o.calendar } : {}),
+                }
+              : {}),
           }),
         )
       }

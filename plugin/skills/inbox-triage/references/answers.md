@@ -132,7 +132,9 @@ Mark it handled with `bh triage` and say why in `--note`.
 - Hold what you offer, with the draft itself: `bh reply draft <thread-id> … --slots <iso>,<iso>
   [--calendar <id>]`. The slots are kept for this lead — nobody else is offered them — while the
   draft waits, however far ahead its `--send-at`, and for 72 hours once it is sent; a discarded
-  draft lets them go, and a new version keeps them unless it offers its own. Times the thread
+  draft lets them go, and a new version (`bh reply draft` again, or `bh reply revise`) keeps them
+  unless it offers its own (`bh reply revise <id> … --slots <iso>,<iso>`, or `--slots ""` to let
+  them go). Times the thread
   already holds may be offered again (a follow-up repeating one). Say in `--note` which slots are
   offered. `bh slots offer <thread-id> --slots …` holds times with no draft, for 72 hours from now.
 - Book when the lead plainly confirms one of the slots offered to them ("Tuesday 15:00 works"):
