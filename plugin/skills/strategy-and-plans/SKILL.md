@@ -255,7 +255,9 @@ real limits:
 - **Email** — each mailbox sends at most its `dailyLimit` a day (`bh mailboxes`; 40 by default, 60
   the most the engine allows), on the strategy's `sendDays` only (weekdays by default). Warm-up
   notes draw on the same day: warm-up is always on, and a warmed mailbox keeps 8 notes a day going, so it
-  carries 32 outreach emails of its 40.
+  carries 32 outreach emails of its 40. What a mailbox may send as outreach today is its
+  `outreachBudget` (with `ladderDay` while not warmed): count capacity from that, not from
+  `dailyLimit`, which an unwarmed mailbox is far below.
 - **The ladder** — a mailbox not yet `warmed` climbs for four weeks of sending days: three days of
   warm-up alone, then a trickle of 1–3 outreach emails a day to the end of its second week (about
   20), then 3 a day rising by 2 every other day to 15, about 126 emails over those two weeks. It is

@@ -430,6 +430,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     pause: ['note', 'project', 'until'],
     restart: ['dry-run', 'file', 'project'],
     resume: ['project'],
+    send: ['checked', 'project'],
     show: ['project'],
     stop: ['project', 'reason'],
     unpause: ['project'],

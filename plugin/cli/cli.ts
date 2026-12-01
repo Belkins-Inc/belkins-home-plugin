@@ -370,6 +370,11 @@ history.
                                          begins (UTC), as after an out-of-office; pausing it again changes the date;
                                          a lead held for an away note is held longer with a later --until and --note
   lead stop <enrollment-id> --reason <t> end a lead for good; frees the contact for another strategy (a person only)
+  lead send <message-id> [--checked]    send a LinkedIn message step of a lead's plan now, by hand: one skipped
+                                         because the invitation was not accepted in time, once the lead accepted, or
+                                         one that failed; within the account's limits and pace and the lead's send
+                                         window, else refused with why. --checked: one cut off mid-send whose chat
+                                         you read and it is not there (a person only)
   lead restart <enrollment-id>... [--file <json|jsonl|->] [--dry-run]   send a lead already written to again from step 1
                                          as a new lead of its strategy, its copy kept: on its mailbox while that sends
                                          to it, else on the one of its sender's that would start it soonest; its first
@@ -860,7 +865,9 @@ history.
                                          plan, and takes its sender when it has none; --status pending: not counted
                                          until the prospect confirms it (one no calendar event of ours holds; the lead
                                          is told nothing), --status scheduled confirms a pending one
-  mailboxes                              each mailbox, with its ladder day, placement, the receiving sides its outreach
+  mailboxes                              each mailbox, with its ladder day, today's outreach and warm-up as the engine
+                                         sends them (outreachBudget, warmupBudget: count capacity from these, not
+                                         dailyLimit), placement, the receiving sides its outreach
                                          is held on (outreachHeldSides: google, microsoft) since outreachHeldAt and why,
                                          disconnectedReason, and a warning the provider gave ahead of a disconnect
   mailboxes plan [--strategy <id>] [--per-day <n>]   the mailboxes the project's leads need under the pairing
@@ -2146,6 +2153,7 @@ const FLAGS = {
   search: { type: 'string' },
   company: { type: 'string' },
   again: { type: 'boolean' },
+  checked: { type: 'boolean' },
   domain: { type: 'string' },
   former: { type: 'boolean' },
   'every-project': { type: 'boolean' },
@@ -5270,6 +5278,12 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'POST', `/enrollments/${seg(arg)}/stop`, {
             reason: o.reason,
+          }),
+        )
+      if (sub === 'send')
+        return out(
+          await call(config, 'POST', `/messages/${seg(arg)}/send`, {
+            checked: Boolean(o.checked),
           }),
         )
       if (sub === 'restart') {
