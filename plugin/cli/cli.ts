@@ -884,6 +884,11 @@ history.
   mailbox reconnect <id>                 a disconnected mailbox connected again: one a person signs in to prints the URL
                                          to open; a seat in one of our Google tenants is tried at once and made
                                          active when Google gives its token (a person only)
+  mailbox test <id> --to <email> [--subject <s>] [--body <b>]   one plain email from the mailbox, as its sender, to
+                                         your own address, for no lead: a mailbox just connected checked before any
+                                         strategy exists; it shares copy test's 10 a mailbox a day and counts toward
+                                         the day, warm-up untouched; refused on a paused, disconnected or held
+                                         mailbox (a person only)
   mailbox delete-user <id|address> [<id|address>…] [--confirm]   an archived mailbox's user deleted from the
                                          Google or Microsoft tenant we made it in, its mail with it, so its seat is
                                          no longer paid for; it cannot be brought back. Without --confirm it only says
@@ -5796,6 +5801,23 @@ async function main(argv: string[]): Promise<void> {
         if (!arg)
           throw new BhError('Which mailbox?', { hint: 'bh mailboxes lists them, with ids' }, 2)
         return out(await call(config, 'POST', `/mailboxes/${seg(arg)}/reconnect`, {}))
+      }
+      if (sub === 'test') {
+        if (!arg || !o.to)
+          throw new BhError(
+            'Which mailbox, to which address?',
+            {
+              hint: 'bh mailbox test <mailbox-id> --to you@company.com [--subject <s>] [--body <b>]',
+            },
+            2,
+          )
+        return out(
+          await call(config, 'POST', `/projects/${p()}/mailboxes/${seg(arg)}/test`, {
+            to: o.to,
+            ...(o.subject ? { subject: o.subject } : {}),
+            ...(o.body ? { body: o.body } : {}),
+          }),
+        )
       }
       if (sub === 'delete-user') {
         const refs = pos.slice(2)

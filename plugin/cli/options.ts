@@ -504,6 +504,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     reconnect: ['project'],
     retry: ['project'],
     smtp: ['file', 'project'],
+    test: ['body', 'project', 'subject', 'to'],
     update: ['intake', 'project', 'recipients', 'sender', 'status'],
   },
   mailboxes: {
