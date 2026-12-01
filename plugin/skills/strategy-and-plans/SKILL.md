@@ -135,7 +135,10 @@ that name; copy whose variant changed needs copy again), and the file must keep 
 live leads are on. A template whose leads have all ended (stopped or completed) may be left out:
 those leads keep their history and no plan, which is how a draft drops its `linkedin_only` template
 to launch email-only once that template's leads are stopped (`bh lead stop`). Once launched, or once anything was sent, it is refused, so settle the steps before
-launch; after that `bh plan step` edits a step's guidance without touching variants, and `bh plan
+launch; after that `bh plan step` edits a step's guidance (which holds for each of its variants), a
+variant's own (`{"variants": [{"name": "…", "guidance": "…"}]}`, names it has), or gives a step
+without variants 2 to 4 that split its unsent messages (copy written under an angle of a variant's
+name goes to it; other written copy stays, counted as `writtenBefore`), and `bh plan
 add-template <strategy-id> --file template.json` adds a template kind the strategy lacks (an
 `email_only` beside an `email_and_linkedin`), leaving the others and every lead's plan as they are.
 Accepted values:
@@ -322,9 +325,11 @@ real limits:
   and each live lead that has sent nothing past that point gets it, needing copy (`bh copy queue`).
   Leads already past it, or ended, keep their plans. A LinkedIn step reaches only leads with a
   profile whose sender has an account.
-- **A step too many in a frozen plan** — `bh plan remove <strategy-id> <step-id>` takes the plan's
-  last step out (a person only): leads enrolled later do not get it, its unsent messages are
-  cancelled, and a lead whose next step it was ends there.
+- **A step too many in a frozen plan** — `bh plan remove <strategy-id> <step-id>` takes a step out
+  (a person only, never the first): leads enrolled later do not get it and its unsent messages are
+  cancelled. The last step's leads end there; a step in the middle moves the later steps back a
+  place and the next counts its delay from the one before, refused once it sent anything or while
+  a later email continues its thread.
 - **Gaps too long or too short in a running strategy** — `bh plan step <strategy-id> <step-id>
   --file` with `{"delayDays": 2}` (a person only): leads enrolled later get the new delay, and every
   lead's message of that step not yet sent is timed again from the step before it. Sent history

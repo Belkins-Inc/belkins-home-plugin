@@ -4,8 +4,8 @@ Replaces every template of the strategy. With leads enrolled it runs only on a d
 nothing, by a person, and copies the new templates into every lead's plan: written copy stays where
 a step keeps its channel, note and variant; a lead keeps its variant where the step still has one of
 that name, and copy whose variant changed goes back to needing copy. Once launched, or once anything
-was sent, it is refused: `bh plan step` changes a step's guidance (variants untouched), `bh plan
-add-step` adds one, `bh plan add-template` adds a template kind the strategy lacks.
+was sent, it is refused: `bh plan step` changes a step's guidance, its variants' guidance, or gives
+a step without variants its first ones, `bh plan add-step` adds one, `bh plan remove` takes one out, `bh plan add-template` adds a template kind the strategy lacks.
 Positions follow array order; step 1's `delayDays` is always 0.
 
 ## The ask ladder (write it into `guidance`)

@@ -448,8 +448,14 @@ history.
                                          on a draft that has sent nothing, its enrolled leads' plans are copied again,
                                          written copy kept where a step keeps its channel and the lead its variant; a lead keeps its
                                          variant where the step still has one of that name, else that copy is written again (a person only)
-  plan step <strategy-id> <step-id> --file <json>      {"guidance","hypothesis","withoutNote","withdrawAfterDays","callPolicy","newThread","threadOf","earlierThread","delayDays","track"}: one step's,
-                                         frozen templates too; step ids in strategy show
+  plan step <strategy-id> <step-id> --file <json>      {"guidance","hypothesis","withoutNote","withdrawAfterDays","callPolicy","newThread","threadOf","earlierThread","delayDays","track","variants"}: one step's,
+                                         frozen templates too; step ids in strategy show; a step's guidance holds for
+                                         each of its variants, a variant's own adds to it
+                                         variants (a person only): on a step with variants, [{"name","guidance"}] for names
+                                         it has gives them new guidance, read for every message not yet written; on one
+                                         without, 2-4 [{"name","guidance"}] become its variants: its unsent messages split
+                                         between them, copy written under an angle of a variant's name to that one, the
+                                         rest in turn; copy already written stays (the answer counts it, writtenBefore)
                                          withoutNote (a LinkedIn invite; a person only): send it with no note; unsent invites follow
                                          withdrawAfterDays (a LinkedIn invite, 1-30 or null; a person only): withdraw its invitations
                                          still unaccepted after that many days, those already out included
@@ -473,8 +479,11 @@ history.
                                          the strategy lacks, launched too (an email_only beside email_and_linkedin);
                                          its other templates and enrolled leads' plans stay; leads enrolled later
                                          whose data picks that kind get it (a person only)
-  plan remove <strategy-id> <step-id>   take the plan's last step out, frozen templates too: its unsent messages are
-                                         cancelled, a lead whose next step it was ends there (a person only)
+  plan remove <strategy-id> <step-id>   take a step out, frozen templates too: its unsent messages are cancelled; the
+                                         last step: a lead whose next step it was ends there; one in the middle: the steps
+                                         after it move one place back and the next counts its delay from the one before,
+                                         refused once any of its messages went, or while a later email continues its
+                                         thread or a later step waits on its invitation; never the first (a person only)
   companies upsert --file <json|jsonl|->               [{"domain","name","linkedinUrl","employeeCount","country","facts"}]
                                          a company with no site of its own (or only a bit.ly, a social page):
                                          its "linkedinUrl" company page, no "domain"; kept by that page
