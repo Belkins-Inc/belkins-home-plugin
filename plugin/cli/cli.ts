@@ -1165,8 +1165,10 @@ history.
   placement grow <environment> --max-seeds <n> | --off   let the engine grow an environment to n seeds, buying a
                                          seat each in its seed tenant; --off stops it (an admin)
   placement test <our address> [--per-environment <n>]   notes from that mailbox to n seeds in each environment
-                                         (default 2), queued and sent at the mailbox's own pace; they count
-                                         toward its daily limit; once a week a mailbox, whoever asks
+                                         (default 1; Defender and Proofpoint from a Google mailbox only),
+                                         queued and sent at the mailbox's own pace; they count toward its
+                                         daily limit; once a week a mailbox, whoever asks, and 40 notes a
+                                         week for a project's mailboxes together
   placement show <test-id>               a test's notes: verdict, folders, filter scores
   placement look <seed address> --message-id <id>   where one message sits in a seed, e.g. a step sent
                                          there with bh copy test: verdict, folders, filter scores
