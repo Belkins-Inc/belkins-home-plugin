@@ -16,9 +16,9 @@ is reviews; companies come out of them.
 
 ```sh
 bh brief; bh segments; bh sources; bh exclusions      # rating_above exclusions matter here
-bh sql "select ran_at, query, cursor, results, new_records, cost_usd, note
+bh sql "select ran_at, query, cursor, results, new_records, note
         from searches where source_id = '<source-id>' order by ran_at desc"
-bh sql "select at, endpoint, params->'body' as body, status_code, results, cost_usd
+bh sql "select at, endpoint, params->'body' as body, status_code, results
         from provider_calls where provider = 'brightdata' and source_id = '<source-id>' order by at desc"
 ```
 

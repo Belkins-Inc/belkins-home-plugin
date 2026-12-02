@@ -119,7 +119,7 @@ double counts the meeting.
 ```sql
 select s.name as strategy, sg.name as segment, u.status,
        u.qualified_companies, u.companies_worked, u.companies_left,
-       u.enrolled, u.replied, u.positive, u.meetings, u.good_meetings, u.spend_usd,
+       u.enrolled, u.replied, u.positive, u.meetings, u.good_meetings,
        round(100.0 * u.replied / nullif(u.enrolled, 0), 1) as reply_pct,
        round(100.0 * u.positive / nullif(u.enrolled, 0), 1) as positive_pct
   from strategy_segment_usage u
@@ -131,7 +131,8 @@ select s.name as strategy, sg.name as segment, u.status,
 
 `replied`, `positive` and `meetings` are leads, counted by `enrollment_outcomes` as every screen
 counts them: replied = wrote back, positive = interested, meeting, question or referral, meetings =
-scheduled or held. `spend_usd` holds only spend tagged with both the strategy and the segment.
+scheduled or held. The view's `spend_usd` (spend tagged with both the strategy and the segment) is
+an owner's to read, as all money is (section 8).
 
 ## 6. Per persona (or segment, country, sender): contacted, replied, positive
 
@@ -209,6 +210,10 @@ select count(*) filter (where tm.reply_to_message_id is null) as unattributed, c
 ```
 
 ## 8. Cost
+
+Money is the organisation's owners' alone (docs/decisions/agency-access.md): for anyone else
+`spend` answers no rows, the cost columns are refused, and `bh spend` too. A report with its cost
+is put together, or finished, by an owner.
 
 ```sql
 select sp.operation, sp.provider, count(*) as rows, round(sum(sp.cost_usd), 2) as usd

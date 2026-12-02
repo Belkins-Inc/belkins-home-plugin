@@ -77,7 +77,7 @@ pipeline below target → everything else.
 
 `bh sql` reads anything (one `select`, read-only, 10 s, 200 rows unless `--limit`). It is not scoped
 to the project: filter with `@project`, which `bh sql` replaces with the current project's id, quoted —
-`bh sql "select … from spend where project_id = @project and operation = 'llm'"`. Double-quote the
+`bh sql "select … from threads where project_id = @project and status = 'open'"`. Double-quote the
 query for the shell and single-quote SQL strings inside it. Recipes for
 the views — `inbox_queue`, `stalled_enrollments`, `goal_progress`, `strategy_segment_usage`,
 `source_usage`, `segment_usage` — and for recent events and spend are in

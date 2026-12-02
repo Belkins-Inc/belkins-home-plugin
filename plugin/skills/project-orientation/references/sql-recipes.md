@@ -50,7 +50,7 @@ What each strategy has taken out of each segment and what it produced:
 
 ```sql
 select st.name as strategy, sg.name as segment, u.status, u.qualified_companies, u.companies_worked,
-       u.companies_left, u.enrolled, u.replied, u.positive, u.meetings, u.good_meetings, u.spend_usd
+       u.companies_left, u.enrolled, u.replied, u.positive, u.meetings, u.good_meetings
 from strategy_segment_usage u
 join strategies st on st.id = u.strategy_id
 join segments sg on sg.id = u.segment_id
@@ -77,13 +77,14 @@ estimated market.
 
 ```sql
 select sg.name as segment, u.kind, u.name, u.status, u.estimated_companies, u.companies_found,
-       u.qualified, u.disqualified, u.searches, u.search_cost_usd, u.last_search_at
+       u.qualified, u.disqualified, u.searches, u.last_search_at
 from source_usage u join segments sg on sg.id = u.segment_id
 where sg.project_id = @project order by sg.name, u.name
 ```
 
-Cost per qualified company = `search_cost_usd / nullif(qualified, 0)`: the number that says which
-source to keep paying for. `bh sources` shows the same with each source's query and cursor.
+Qualified per search (`qualified / nullif(searches, 0)`) says which source to keep working; its cost
+per qualified company (`search_cost_usd`) is an owner's to read, as all money is (Spend below).
+`bh sources` shows the same with each source's query and cursor.
 
 ## Recent activity
 
@@ -96,6 +97,8 @@ Hand-overs only: add `and type = 'agent.session'`.
 
 ## Spend
 
+Money (spend, a call's or a search's cost) is the organisation's owners' alone (docs/decisions/agency-access.md): `bh sql` refuses its columns and answers no `spend` rows to anyone else, and `bh spend` is theirs too. What a call will cost is in `bh providers`. An owner reads it so:
+
 ```sql
 select provider, count(*) as calls, sum(cost_usd) as usd
 from provider_calls where project_id = @project and at > now() - interval '30 days'
@@ -107,7 +110,7 @@ group by provider order by usd desc nulls last
 ## Earlier searches (before any paid call)
 
 ```sql
-select s.ran_at, s.provider, s.query, s.cursor, s.results, s.new_records, s.cost_usd, so.name as source
+select s.ran_at, s.provider, s.query, s.cursor, s.results, s.new_records, so.name as source
 from searches s left join segment_sources so on so.id = s.source_id
 where s.project_id = @project order by s.ran_at desc limit 50
 ```
@@ -115,6 +118,6 @@ where s.project_id = @project order by s.ran_at desc limit 50
 Same request already paid for:
 
 ```sql
-select at, provider, endpoint, params, results, cost_usd
+select at, provider, endpoint, params, results
 from provider_calls where project_id = @project and endpoint like '%<fragment>%' order by at desc
 ```

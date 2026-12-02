@@ -17,7 +17,8 @@ where s.id = '<strategy-id>' group by s.id
 ## What is left to enroll
 
 ```sql
-select * from strategy_segment_usage where strategy_id = '<strategy-id>'
+select segment_id, status, qualified_companies, companies_worked, companies_left, enrolled, replied, positive, meetings
+  from strategy_segment_usage where strategy_id = '<strategy-id>'
 ```
 
 ```sql

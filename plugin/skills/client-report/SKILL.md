@@ -27,7 +27,7 @@ what worked and why, what changes next, what we need from them.
 
 1. **Run the queries** in [references/queries.md](references/queries.md) with the period
    substituted: volume (1), funnel (2), classes (3), goal and meetings (4), strategy × segment (5),
-   the cuts that matter (6), angles and steps (7), cost (8) if the engagement reports it, removals
+   the cuts that matter (6), angles and steps (7), cost (8) if the engagement reports it (an owner's: money is theirs alone), removals
    (9), leads in flight (10). Keep every query's exact text and its result.
 2. **Check the figures against each other** before writing a word: sent ≥ people contacted;
    positives ≥ meetings that came from replies; reply classes sum to the replies; goal `achieved`
@@ -119,7 +119,8 @@ asked, what to watch>"`.
   is history, not a second meeting.
 - Small samples are said to be small. Four positives do not prove an angle; they suggest one.
 - Spend: `spend` is the only ledger (one row per `bh call`, plus seats and data). Do not add
-  `provider_calls` on top; the classifier's cost is in `model_calls` separately.
+  `provider_calls` on top; the classifier's cost is in `model_calls` separately. Only an owner of
+  the organisation reads any of it.
 - The server agent does not build or send client reports: it has no artifact publishing, and what
   the client reads is sent by a person.
 

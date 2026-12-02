@@ -16,8 +16,9 @@ bh brief                         # notes, rules, exclusions, open questions, wha
 bh segments; bh sources          # criteria, each source's query, cursor, found/qualified, spend
 bh exclusions; bh personas
 bh strategy show <strategy-id>   # its segments, persona ladder (priority order), max_per_company
-bh sql "select * from strategy_segment_usage where strategy_id = '<id>'"
-bh sql "select ran_at, query, cursor, results, new_records, duplicates, cost_usd, note
+bh sql "select segment_id, status, qualified_companies, companies_worked, companies_left, enrolled,
+               replied, positive, meetings from strategy_segment_usage where strategy_id = '<id>'"
+bh sql "select ran_at, query, cursor, results, new_records, duplicates, note
         from searches where source_id = '<source-id>' order by ran_at desc"
 ```
 

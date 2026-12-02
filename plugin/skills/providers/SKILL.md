@@ -21,16 +21,16 @@ makes of a leading `/`, and a path may also be written without it.
 3. Look for earlier work before paying for it again:
 
    ```sh
-   bh sql "select c.at, c.provider, c.endpoint, c.params->'body' as body, c.results, c.cost_usd
+   bh sql "select c.at, c.provider, c.endpoint, c.params->'body' as body, c.results
            from provider_calls c
            where c.project_id = @project and c.provider = 'generect' and c.at > now() - interval '30 days'
            order by c.at desc" --limit 50
-   bh sql "select ran_at, provider, query, cursor, results, new_records, cost_usd
+   bh sql "select ran_at, provider, query, cursor, results, new_records
            from searches where source_id = '<source-id>' order by ran_at desc"
    ```
 
    `bh sql` is not scoped to a project: filter by `@project` (replaced with the current project's id)
-   or by an id.
+   or by an id. Money (spend, a call's or a search's cost) is the organisation's owners' alone (docs/decisions/agency-access.md): `bh sql` refuses its columns and answers no `spend` rows to anyone else, and `bh spend` is theirs too. What a call will cost is in `bh providers`.
 
    LinkedIn people and companies bought by **any** project are kept and free to read:
    `bh cache person <linkedin-url>`, `bh cache company <linkedin-url>` (or `--domain <d>`),

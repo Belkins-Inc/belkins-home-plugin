@@ -21,7 +21,7 @@ scheduled-agent token and a strategy needs any of these, open a task for a perso
 3. `bh segments`, `bh personas`, `bh senders`, `bh mailboxes` — the ids you will reference.
 4. `bh note list --kind decision` and `--kind rule` — client rules that shape the brief and copy,
    and the approval of the segments this strategy draws on.
-5. Where the strategy already runs: `bh sql "select * from strategy_segment_usage where strategy_id = '<id>'"`.
+5. Where the strategy already runs: `bh sql "select segment_id, status, qualified_companies, companies_worked, companies_left, enrolled, replied, positive, meetings from strategy_segment_usage where strategy_id = '<id>'"`.
 6. The brief's "Previous outreach" part and this project's replies by channel — what the channel
    choice is made from (section 3).
 
