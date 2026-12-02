@@ -447,6 +447,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   lead: {
     '*': [],
     invited: ['at', 'project'],
+    linkedin: ['dry-run', 'from', 'note', 'project', 'text'],
     pause: ['note', 'project', 'until'],
     restart: ['dry-run', 'file', 'project'],
     resume: ['project'],

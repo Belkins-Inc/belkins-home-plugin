@@ -203,6 +203,12 @@ Accepted values:
   already invited, `invited_earlier`, or it is simply not yet due): `bh lead invited <message-id>
   [--at <time>]` records it (a person only), so the engine watches it for the acceptance and the
   plan's LinkedIn messages follow it, instead of being skipped as never invited.
+- One LinkedIn touch for one lead whose plan has none left to send (an email-only lead its emails
+  cannot reach): `bh lead linkedin <enrollment-id> invite [--note <text>]`, or `message --text
+  <text>` once connected, adds an invitation or a message to that lead's own plan, beside its
+  emails, leaving the strategy's plan alone (a person only). It goes from the lead's LinkedIn
+  account, else its sender's only one, else `--from <linkedin-account-id>`, within the account's
+  limits; a reply stops the lead as usual. `--dry-run` names the account and its room today.
 - `guidance`: what this step says and how directly it asks — the copywriter's instruction. It may
   fix the exact question per persona ("Question, word for word: Want the no-show review for three clinics?"; the first email offers
   something free for a yes and the question asks for it); the writer then uses it word for word. Edits the person makes to the

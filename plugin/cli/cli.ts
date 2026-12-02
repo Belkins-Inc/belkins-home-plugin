@@ -395,6 +395,15 @@ history.
                                          steps skipped for want of an invitation are put back; never withdrawn.
                                          Takes one not sent yet, failed, or skipped as already invited by LinkedIn
                                          (a person only)
+  lead linkedin <enrollment-id> invite [--note <text>] | lead linkedin <enrollment-id> message --text <text>
+                [--from <linkedin-account-id>] [--dry-run]
+                                         one LinkedIn touch for a lead whose plan has none left to send (an
+                                         email-only plan): an invitation (with a note, or none) or a message, added
+                                         to its own plan beside the emails; the engine sends it in the lead's send
+                                         window within the account's limits and pace, and reads the acceptance and
+                                         a reply (which stops the lead) as for any step. From the lead's own account,
+                                         else the only active one of its sender, else --from; --dry-run says
+                                         which account and its room left today, adding nothing (a person only)
   lead restart <enrollment-id>... [--file <json|jsonl|->] [--dry-run]   send a lead already written to again from step 1
                                          as a new lead of its strategy, its copy kept: on its mailbox while that sends
                                          to it, else on the one of its sender's that would start it soonest; its first
@@ -5652,6 +5661,33 @@ async function main(argv: string[]): Promise<void> {
             `/messages/${seg(arg)}/invited-by-hand`,
             o.at ? { at: new Date(String(o.at)).toISOString() } : {},
           ),
+        )
+      }
+      if (sub === 'linkedin') {
+        const kind = pos[3]
+        if (!arg || (kind !== 'invite' && kind !== 'message'))
+          throw new BhError(
+            'Which lead, and an invitation or a message?',
+            {
+              hint: 'bh lead linkedin <enrollment-id> invite [--note <text>], or message --text <text>',
+            },
+            2,
+          )
+        if (kind === 'invite' && o.text !== undefined)
+          throw new BhError('An invitation takes a note (--note), not --text', {}, 2)
+        if (kind === 'message' && o.note !== undefined)
+          throw new BhError(
+            'A message takes its text (--text); a note goes with an invitation',
+            {},
+            2,
+          )
+        return out(
+          await call(config, 'POST', `/enrollments/${seg(arg)}/linkedin-touch`, {
+            kind,
+            text: (kind === 'invite' ? o.note : o.text) ?? null,
+            linkedinAccountId: o.from ?? null,
+            dryRun: Boolean(o['dry-run']),
+          }),
         )
       }
       if (sub === 'restart') {
