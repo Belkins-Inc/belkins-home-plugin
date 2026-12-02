@@ -738,9 +738,10 @@ history.
   crm                                    the CRMs a client can have (pipedrive, hubspot, attio: provider) and the project's
                                          connection to each, its auth: key, or oauth (through our app); keyName:
                                          what its key is called; asksToWrite: nothing is written there until a
-                                         person agrees; link: bh crm invite makes one; oauth: our app,
-                                         where the CRM has one: set up here (available), the accounts it reaches,
-                                         limit, full
+                                         person agrees; unsubscribes: settings optOuts marks people there, and
+                                         its warning (null: it cannot); link: bh crm invite makes one; oauth: our
+                                         app, where the CRM has one: set up here (available), the accounts it
+                                         reaches, limit, full
   crm connect <crm> --oauth              a link to allow our app in the CRM (bh crm connect hubspot --oauth; a person
                                          who is an admin of the client's account there), opened in the browser from
                                          a terminal; the CRM asks them to allow it, then the browser says it is
