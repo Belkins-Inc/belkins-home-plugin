@@ -934,6 +934,15 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   sql: {
     '*': ['limit', 'project'],
   },
+  staff: {
+    '*': ['project'],
+    add: ['country', 'kind', 'manager', 'reports-to', 'started', 'title', 'user'],
+    changes: [],
+    end: ['last-day'],
+    list: [],
+    rehire: [],
+    set: ['country', 'kind', 'manager', 'reports-to', 'started', 'title'],
+  },
   stand: {
     '*': ['contact', 'file', 'persona', 'project', 'reason', 'status'],
   },

@@ -273,10 +273,21 @@ history.
                                          client app (an organisation billed outside the platform; a person only);
                                          clientApp.url is where the client signs in with a code mailed to them, and
                                          clientApp.signInMail says when that code would not be sent
-  org members <org> | org add <org> --email <e> [--name <n>] [--role admin|member] [--no-invite] | org role <org> <user-id> --role admin|member | org remove <org> <user-id>
+  org members <org> | org add <org> --email <e> [--name <n>] [--role owner|admin|member] [--no-invite] | org role <org> <user-id> --role owner|admin|member | org remove <org> <user-id>
                                          someone new to it is mailed where and how to sign in (invited.sent; reason
                                          when it could not go: tell them by hand); --no-invite mails nothing
   org invite <org> <user-id>             mail a member again where and how to sign in (its admin; a person only)
+  staff list <org>                       who works for the agency: title, line, kind, country, first and last day,
+                                         whether they can still sign in (its admins and owners; docs/decisions/agency-staff.md)
+  staff add <org> --user <user-id> --title <t> --started <YYYY-MM-DD> [--reports-to <employee-id>]
+       [--kind employee|contractor] [--country <XX>] [--manager on]   a member becomes staff (a person only;
+                                         --manager is an owner's)
+  staff set <org> <employee-id> [--title <t>] [--reports-to <employee-id>|none] [--kind employee|contractor]
+       [--country <XX>|none] [--started <YYYY-MM-DD>] [--manager on|off]   change the record (a person only)
+  staff end <org> <employee-id> --last-day <YYYY-MM-DD>   end the employment; the engine takes them out of the
+                                         organisation once that day is over (at once when it already is)
+  staff rehire <org> <employee-id>       clear the last day
+  staff changes <org> <employee-id>      the record's trail: who changed what, and when
   project update [--name <n>] [--timezone <tz>] [--domain-cap <n>] [--brief <text> | --brief-file <path>]   (a person only)
        [--reply-bcc a@x.com,b@y.com]     every answer in its email threads copies them without the lead seeing
                                          them ("" for nobody)
@@ -2467,6 +2478,12 @@ const FLAGS = {
   mine: { type: 'boolean' },
   'fixed-in': { type: 'string' },
   'duplicate-of': { type: 'string' },
+  // bh staff
+  user: { type: 'string' },
+  started: { type: 'string' },
+  'reports-to': { type: 'string' },
+  manager: { type: 'string' },
+  'last-day': { type: 'string' },
 } as const
 
 /**
@@ -4041,6 +4058,67 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'remove')
         return out(await call(config, 'DELETE', `/orgs/${seg(arg)}/members/${seg(pos[3])}`))
       break
+    case 'staff': {
+      const staff = `/orgs/${seg(arg)}/staff`
+      const onOff = (flag: string, v: string | undefined) => {
+        if (v !== 'on' && v !== 'off')
+          throw new BhError(`--${flag} takes on or off, not ${v ?? 'nothing'}`, {}, 2)
+        return v === 'on'
+      }
+      const orNone = (v: string) => (v === 'none' ? null : v)
+      if (sub === 'list') return out(await call(config, 'GET', staff))
+      if (sub === 'add') {
+        if (!o.user || !o.title || !o.started)
+          throw new BhError(
+            'Who, as what, and since when?',
+            {
+              hint: 'bh staff add <org> --user <user-id> --title <t> --started <YYYY-MM-DD>; bh org members <org> lists the ids',
+            },
+            2,
+          )
+        return out(
+          await call(config, 'POST', staff, {
+            userId: o.user,
+            title: o.title,
+            startedOn: o.started,
+            ...(o['reports-to'] ? { reportsTo: o['reports-to'] } : {}),
+            ...(o.kind ? { kind: o.kind } : {}),
+            ...(o.country ? { country: o.country } : {}),
+            ...(o.manager !== undefined ? { manager: onOff('manager', o.manager) } : {}),
+          }),
+        )
+      }
+      if (!pos[3])
+        throw new BhError(
+          'Which employee?',
+          { hint: 'bh staff list <org> lists them, with ids' },
+          2,
+        )
+      const one = `${staff}/${seg(pos[3])}`
+      if (sub === 'set')
+        return out(
+          await call(config, 'PATCH', one, {
+            ...(o.title ? { title: o.title } : {}),
+            ...(o['reports-to'] ? { reportsTo: orNone(o['reports-to']) } : {}),
+            ...(o.kind ? { kind: o.kind } : {}),
+            ...(o.country ? { country: orNone(o.country) } : {}),
+            ...(o.started ? { startedOn: o.started } : {}),
+            ...(o.manager !== undefined ? { manager: onOff('manager', o.manager) } : {}),
+          }),
+        )
+      if (sub === 'end') {
+        if (!o['last-day'])
+          throw new BhError(
+            'Their last day?',
+            { hint: 'bh staff end <org> <id> --last-day <YYYY-MM-DD>' },
+            2,
+          )
+        return out(await call(config, 'PATCH', one, { endedOn: o['last-day'] }))
+      }
+      if (sub === 'rehire') return out(await call(config, 'PATCH', one, { endedOn: null }))
+      if (sub === 'changes') return out(await call(config, 'GET', `${one}/changes`))
+      break
+    }
     case 'agency':
       if (sub === 'senders') return out(await call(config, 'GET', `/orgs/${seg(arg)}/senders`))
       if (sub === 'add') {
