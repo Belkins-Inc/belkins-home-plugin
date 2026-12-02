@@ -674,10 +674,26 @@ history.
   dnc check <address|domain|number|profile URL|"First Last @ company">… | dnc check --file <csv>
                                          which of them the list blocks (a domain blocks its subdomains) —
                                          before paying a provider to enrich or find anyone there
-  crm                                    the client's CRMs (pipedrive, hubspot) and the project's connection to each
-  crm connect <crm> --token-stdin        connect it with the client's API key, read from stdin (a person; the
-                                         key is checked with the CRM, sealed on the server, never shown again)
-  crm disconnect <crm>                   forget the key (a person)
+  crm                                    the client's CRMs (pipedrive, hubspot) and the project's connection to each,
+                                         its auth: key, or oauth (through our app); oauth: our app, where the CRM
+                                         has one: set up here (available), the accounts it reaches, limit, full
+  crm connect hubspot --oauth            a link to allow our HubSpot app (a person who is an admin of the client's
+                                         HubSpot account), opened in the browser from a terminal; HubSpot asks them
+                                         to allow it, then the browser says "HubSpot connected". Not their admin:
+                                         bh crm invite hubspot
+  crm invite hubspot                     a link to send the client's HubSpot admin, who allows our app themselves
+                                         or pastes a Service Key the page says how to make, whether or not our
+                                         app is set up (a person; open 7 days, used once, connects as you)
+  crm invite hubspot --revoke <id>       take back a link not yet used (its id from bh crm invite hubspot)
+  crm connect <crm> --token-stdin        connect it with the client's key, piped in, never on the command line (a
+                                         person; checked with the CRM, sealed on the server, never shown again):
+                                         HubSpot's is a Service Key (Settings → Integrations → Service Keys; a
+                                         legacy private app's token still works) with crm.objects.contacts.read
+                                         and crm.objects.contacts.write, refused without them, and
+                                         crm.schemas.contacts.write and crm.objects.owners.read, said when
+                                         missing; Pipedrive's its API token (Personal preferences → API)
+  crm disconnect <crm>                   forget the key, or give our app's access back (a person); the app stays
+                                         installed in the client's HubSpot until they remove it there
   crm call <crm> <METHOD> <path?query> [--body <json> | --body-file <path|->]
                                          its API as documented, the key added on the server: {status, body};
                                          a write changes the client's own records (a person, recorded)
@@ -1582,6 +1598,9 @@ function missingArgument(argv: readonly string[]): BhError {
   )
 }
 
+/** How a CRM is named to a person. */
+const CRM_LABELS: Record<string, string> = { hubspot: 'HubSpot', pipedrive: 'Pipedrive' }
+
 /** A list flag: items split on "|" (titles can hold commas), or on "," when there is no "|". */
 const list = (v: string) =>
   v
@@ -2434,6 +2453,8 @@ const FLAGS = {
   'dnc-note': { type: 'string' },
   label: { type: 'string' },
   'token-stdin': { type: 'boolean' },
+  oauth: { type: 'boolean' },
+  revoke: { type: 'string' },
   'no-emails': { type: 'boolean' },
   'no-domains': { type: 'boolean' },
   'no-phones': { type: 'boolean' },
@@ -4623,7 +4644,7 @@ async function main(argv: string[]): Promise<void> {
       return out(await call(config, 'GET', '/limits'))
     case 'crm': {
       const crm = arg
-      const base = () => `/projects/${p()}/crm/${encodeURIComponent(need(crm))}`
+      const base = () => `/projects/${p()}/crm/${seg(crm)}`
       if (!sub) return out(await call(config, 'GET', `/projects/${p()}/crm`))
       if (sub === 'export') {
         const query = new URLSearchParams()
@@ -4710,16 +4731,55 @@ async function main(argv: string[]): Promise<void> {
         return out(total)
       }
       if (sub === 'connect') {
+        const path = base()
+        const piped = `pipe it in, never on the command line: op read '…' | bh crm connect ${crm} --token-stdin`
+        // HubSpot also connects through our app; the engine refuses --oauth for a CRM with none.
+        const ways =
+          crm === 'hubspot'
+            ? `bh crm connect hubspot --oauth (an admin of the client's HubSpot allows our app), or a Service Key ${piped}`
+            : piped
+        if (o.oauth && o['token-stdin'])
+          throw new BhError('Our app or a key, not both', { hint: ways }, 2)
+        if (o.oauth) {
+          const link = (await call(config, 'POST', `${path}/authorize`, {})) as {
+            url: string
+            expiresInSeconds: number
+          }
+          const label = CRM_LABELS[crm ?? ''] ?? crm
+          const opened = process.stdout.isTTY
+          if (opened) openInBrowser(link.url)
+          return out({
+            provider: crm,
+            ...link,
+            note: `${opened ? 'Opened in the browser' : 'Open it in a browser'} as an admin of the client's ${label} account and allow the app; the browser says "${label} connected" when it is done. Not their admin: bh crm invite ${crm} makes a link to send them.`,
+          })
+        }
         if (!o['token-stdin'])
           throw new BhError(
-            'Where is the key?',
-            {
-              hint: "pipe it in, never on the command line: op read '…' | bh crm connect pipedrive --token-stdin",
-            },
+            crm === 'hubspot' ? 'Our app or a key?' : 'Where is the key?',
+            { hint: ways },
             2,
           )
         const token = (await readText('-')).trim()
-        return out(await call(config, 'POST', base(), { token }))
+        return out(await call(config, 'POST', path, { token }))
+      }
+      if (sub === 'invite') {
+        if (o.revoke !== undefined)
+          return out(
+            await call(config, 'POST', `/projects/${p()}/invites/${seg(o.revoke)}/revoke`, {}),
+          )
+        const made = (await call(config, 'POST', `${base()}/invites`, {})) as {
+          id: string
+          provider: string
+          url: string
+          expiresAt: string
+        }
+        const label = CRM_LABELS[made.provider] ?? made.provider
+        return out({
+          ...made,
+          note: `Send it to an admin of the client's ${label} account: it works once, until ${made.expiresAt}, and connects ${label} as you.`,
+          revoke: `bh crm invite ${made.provider} --revoke ${made.id} --project ${current!.slug}`,
+        })
       }
       if (sub === 'disconnect') return out(await call(config, 'DELETE', base()))
       if (sub === 'settings') {
