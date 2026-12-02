@@ -735,17 +735,21 @@ history.
   dnc check <address|domain|number|profile URL|"First Last @ company">… | dnc check --file <csv>
                                          which of them the list blocks (a domain blocks its subdomains) —
                                          before paying a provider to enrich or find anyone there
-  crm                                    the client's CRMs (pipedrive, hubspot) and the project's connection to each,
-                                         its auth: key, or oauth (through our app); oauth: our app, where the CRM
-                                         has one: set up here (available), the accounts it reaches, limit, full
-  crm connect hubspot --oauth            a link to allow our HubSpot app (a person who is an admin of the client's
-                                         HubSpot account), opened in the browser from a terminal; HubSpot asks them
-                                         to allow it, then the browser says "HubSpot connected". Not their admin:
-                                         bh crm invite hubspot
-  crm invite hubspot                     a link to send the client's HubSpot admin, who allows our app themselves
-                                         or pastes a Service Key the page says how to make, whether or not our
-                                         app is set up (a person; open 7 days, used once, connects as you)
-  crm invite hubspot --revoke <id>       take back a link not yet used (its id from bh crm invite hubspot)
+  crm                                    the CRMs a client can have (pipedrive, hubspot: provider) and the project's
+                                         connection to each, its auth: key, or oauth (through our app); keyName:
+                                         what its key is called; asksToWrite: nothing is written there until a
+                                         person agrees; link: bh crm invite makes one; oauth: our app,
+                                         where the CRM has one: set up here (available), the accounts it reaches,
+                                         limit, full
+  crm connect <crm> --oauth              a link to allow our app in the CRM (bh crm connect hubspot --oauth; a person
+                                         who is an admin of the client's account there), opened in the browser from
+                                         a terminal; the CRM asks them to allow it, then the browser says it is
+                                         connected. Not their admin: bh crm invite <crm>
+  crm invite <crm>                       a link to send the admin of the client's CRM (bh crm invite hubspot), who
+                                         allows our app themselves or pastes a key the page says how to make,
+                                         whether or not our app is set up (a person; open 7 days, used once,
+                                         connects as you)
+  crm invite <crm> --revoke <id>         take back a link not yet used (its id from bh crm invite <crm>)
   crm connect <crm> --token-stdin        connect it with the client's key, piped in, never on the command line (a
                                          person; checked with the CRM, sealed on the server, never shown again):
                                          HubSpot's is a Service Key (Settings → Integrations → Service Keys; a
@@ -754,14 +758,20 @@ history.
                                          crm.schemas.contacts.write and crm.objects.owners.read, said when
                                          missing; Pipedrive's its API token (Personal preferences → API)
   crm disconnect <crm>                   forget the key, or give our app's access back (a person); the app stays
-                                         installed in the client's HubSpot until they remove it there
+                                         installed in the client's CRM until they remove it there
   crm call <crm> <METHOD> <path?query> [--body <json> | --body-file <path|->]
                                          its API as documented, the key added on the server: {status, body};
                                          a write changes the client's own records (a person, recorded)
   crm dnc <crm> [--dry-run] [--no-emails] [--no-domains] [--no-phones]
                                          everyone in the CRM onto dnc, reason crm: addresses, their company
                                          domains (not free mail, not the client's own) and numbers;
-                                         --dry-run counts and shows a sample, writing nothing
+                                         as the connection is set (settings dnc; a --no-… leaves one out this
+                                         once); --dry-run counts and shows a sample, writing nothing; those our
+                                         own sync added there are left out (ours)
+  crm dnc <crm> --auto on|off            the same every day by itself (a person), the first time within a quarter
+                                         of an hour; on from the start for a CRM with two syncs (asksToWrite).
+                                         Without their companies: bh crm settings <crm> --body
+                                         '{"dnc":{"domains":false}}'; companies already on the list stay
   crm export [--since <date>] [--per-person] [--json] [--out <file>]
                                          the project's per-person activity, for any CRM: a CSV row per step sent,
                                          LinkedIn invitation accepted, reply (its class), answer, meeting and call,
@@ -780,7 +790,13 @@ history.
                                          lacks belkins_lead_id; refused takes no --people place);
                                          with settings optOuts on, a lead who opted out is marked unsubscribed
                                          from all email there (counted in optOuts)
-  crm sync <crm> --auto on|off           the same every ten minutes by itself, until switched off (a person)
+  crm sync <crm> --auto on|off [--confirm]
+                                         the same every ten minutes by itself, until switched off (a person).
+                                         A CRM that asks first (bh crm: asksToWrite): off until a person agrees,
+                                         and nothing at all is written while it is (crm_sync_off); --auto on
+                                         alone only says how much would be written and what goes where (lands),
+                                         --confirm switches it on; a first test of at most 20 people while it is
+                                         off: --people 5 --confirm
   crm settings <crm> [--body <json> | --body-file <path|->]
                                          what the connection syncs: kinds of activity, every lead or those with
                                          activity, each field's property (null: none), since, owner, dnc read
@@ -1660,9 +1676,6 @@ function missingArgument(argv: readonly string[]): BhError {
     2,
   )
 }
-
-/** How a CRM is named to a person. */
-const CRM_LABELS: Record<string, string> = { hubspot: 'HubSpot', pipedrive: 'Pipedrive' }
 
 /** A list flag: items split on "|" (titles can hold commas), or on "," when there is no "|". */
 const list = (v: string) =>
@@ -4928,9 +4941,29 @@ async function main(argv: string[]): Promise<void> {
         if (o.auto !== undefined) {
           if (o.auto !== 'on' && o.auto !== 'off')
             throw new BhError('On or off?', { hint: 'bh crm sync hubspot --auto on' }, 2)
+          if (o.auto === 'on' && !o.confirm) {
+            // A CRM that asks first: what would go where, and nothing switched on.
+            const crms = (await call(config, 'GET', `/projects/${p()}/crm`)) as {
+              provider: string
+              label: string
+              asksToWrite?: boolean
+            }[]
+            const asks = crms.find((c) => c.provider === crm && c.asksToWrite)
+            if (asks) {
+              const plan = (await call(config, 'POST', `${base()}/activity`, {
+                dryRun: true,
+              })) as object
+              return out({
+                ...plan,
+                on: false,
+                note: `Nothing is written and the sync is still off. Show the person what goes where (lands) and how much; once they agree: bh crm sync ${crm} --auto on --confirm --project ${current!.slug}`,
+              })
+            }
+          }
           return out(
             await call(config, 'PUT', `${base()}/activity`, {
               auto: o.auto === 'on',
+              ...(o.confirm ? { confirmed: true } : {}),
             }),
           )
         }
@@ -4938,6 +4971,7 @@ async function main(argv: string[]): Promise<void> {
           ...(o.since ? { since: o.since } : {}),
           ...(o.limit ? { limit: Number(o.limit) } : {}),
           ...(o.people ? { people: Number(o.people) } : {}),
+          ...(o.confirm ? { confirmed: true } : {}),
         }
         if (o['dry-run'])
           return out(
@@ -4994,20 +5028,43 @@ async function main(argv: string[]): Promise<void> {
       }
       if (sub === 'connect') {
         const path = base()
-        const piped = `pipe it in, never on the command line: op read '…' | bh crm connect ${crm} --token-stdin`
-        // HubSpot also connects through our app; the engine refuses --oauth for a CRM with none.
-        const ways =
-          crm === 'hubspot'
-            ? `bh crm connect hubspot --oauth (an admin of the client's HubSpot allows our app), or a Service Key ${piped}`
-            : piped
-        if (o.oauth && o['token-stdin'])
-          throw new BhError('Our app or a key, not both', { hint: ways }, 2)
+        if (Boolean(o.oauth) === Boolean(o['token-stdin'])) {
+          // Which CRMs there are, what each one's key is called and whether our app is set up for it
+          // are the engine's to say.
+          const crms = (await call(config, 'GET', `/projects/${p()}/crm`)) as {
+            provider: string
+            label: string
+            keyName?: string
+            oauth: { available: boolean } | null
+          }[]
+          const known = crms.find((c) => c.provider === crm)
+          if (!known)
+            throw new BhError(
+              `No CRM called ${crm}`,
+              { hint: `One of: ${crms.map((c) => c.provider).join(', ')}` },
+              2,
+            )
+          const key = `the client's ${known.label} ${known.keyName ?? 'key'}, piped in, never on the command line: op read '…' | bh crm connect ${crm} --token-stdin`
+          const app = known.oauth?.available
+            ? `bh crm connect ${crm} --oauth (an admin of the client's ${known.label} allows our app), or `
+            : ''
+          throw new BhError(
+            o.oauth
+              ? 'Our app or a key, not both'
+              : app
+                ? 'Our app or a key?'
+                : 'Where is the key?',
+            { hint: `${app}${key}` },
+            2,
+          )
+        }
         if (o.oauth) {
           const link = (await call(config, 'POST', `${path}/authorize`, {})) as {
+            label?: string
             url: string
             expiresInSeconds: number
           }
-          const label = CRM_LABELS[crm ?? ''] ?? crm
+          const label = link.label ?? crm
           const opened = process.stdout.isTTY
           if (opened) openInBrowser(link.url)
           return out({
@@ -5016,12 +5073,6 @@ async function main(argv: string[]): Promise<void> {
             note: `${opened ? 'Opened in the browser' : 'Open it in a browser'} as an admin of the client's ${label} account and allow the app; the browser says "${label} connected" when it is done. Not their admin: bh crm invite ${crm} makes a link to send them.`,
           })
         }
-        if (!o['token-stdin'])
-          throw new BhError(
-            crm === 'hubspot' ? 'Our app or a key?' : 'Where is the key?',
-            { hint: ways },
-            2,
-          )
         const token = (await readText('-')).trim()
         return out(await call(config, 'POST', path, { token }))
       }
@@ -5033,10 +5084,11 @@ async function main(argv: string[]): Promise<void> {
         const made = (await call(config, 'POST', `${base()}/invites`, {})) as {
           id: string
           provider: string
+          label?: string
           url: string
           expiresAt: string
         }
-        const label = CRM_LABELS[made.provider] ?? made.provider
+        const label = made.label ?? made.provider
         return out({
           ...made,
           note: `Send it to an admin of the client's ${label} account: it works once, until ${made.expiresAt}, and connects ${label} as you.`,
@@ -5090,12 +5142,20 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       }
+      if (sub === 'dnc' && o.auto !== undefined) {
+        if (o.auto !== 'on' && o.auto !== 'off')
+          throw new BhError('On or off?', { hint: `bh crm dnc ${crm} --auto on` }, 2)
+        return out(
+          await call(config, 'PUT', `${base()}/settings`, { dnc: { auto: o.auto === 'on' } }),
+        )
+      }
       if (sub === 'dnc')
         return out(
           await call(config, 'POST', `${base()}/dnc`, {
-            emails: !o['no-emails'],
-            domains: !o['no-domains'],
-            phones: !o['no-phones'],
+            // What is not named is as the connection is set.
+            ...(o['no-emails'] ? { emails: false } : {}),
+            ...(o['no-domains'] ? { domains: false } : {}),
+            ...(o['no-phones'] ? { phones: false } : {}),
             dryRun: Boolean(o['dry-run']),
           }),
         )

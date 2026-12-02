@@ -103,6 +103,15 @@ The brief is the first thing a person approves before any money is spent (`segme
      a column `email`, `domain` and/or `linkedin` (or `value`); it answers how many were added,
      already there and refused. `bh dnc list` shows what is on it already. A customer list
      not received yet is a client question — launching without it was a real failure.
+     The client has a CRM of ours (`bh crm` lists them): a person connects it, or sends their admin the
+     link of `bh crm invite <crm>` where it has one (`link`), and their people go onto the list by
+     themselves. A CRM whose do-not-contact is on from the start (`settings.dnc.auto` in `bh crm` once
+     connected): every day, the first time within a quarter of an hour; another CRM: `bh crm dnc <crm>
+     --auto on` (a person). See it first with `bh crm dnc <crm> --dry-run` and tell the person the
+     counts before outreach starts. The client's own people block their company too while "Also block
+     their whole company" is ticked on the CRM's card, and only themselves when it is not. Those our own
+     sync put there are left out (`ours`). Switching it off takes nobody off the list: `bh dnc remove
+     <id>` does, a person's act.
    - Constraints on how we write or send (forbidden topics, tone, compliance, "never claim X") →
      `bh note add --kind rule --title "<the rule>" --body "<source>"`.
    - Choices made with the client or the team (markets in or out, priorities, offer) →

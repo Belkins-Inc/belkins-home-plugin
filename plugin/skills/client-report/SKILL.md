@@ -81,7 +81,13 @@ When the client wants each lead's touches in their own CRM, never hand-build it 
   once, a changed meeting updated) or switches the hourly sync on with `bh crm sync hubspot --auto
   on`. A client's first test of a few: `--people 5 --dry-run` names whom one pass writes, then the
   person runs `--people 5`, and the client's admin checks those before the rest.
-  Both write into the client's system: a person's call, never the agent's.
+- A CRM that asks first connected (`asksToWrite` in `bh crm`): its data sync is off until a person
+  agrees, and nothing is written while it is. `bh crm sync <crm> --auto on` writes and switches on
+  nothing: it answers how much would go and `lands`, what goes where. Show the person both, as a table,
+  and the `notes`. On their yes, and only then, `bh crm sync <crm> --auto on --confirm`. They want to
+  see a few first: `--people 5 --dry-run`, then `--people 5 --confirm` (at most 20 while it is off), and
+  the client's admin checks those.
+- All of these write into the client's system: a person's call, never the agent's.
 - What exactly goes where: `bh behaviour crm`.
 
 ## Record, so the next report starts from this one
