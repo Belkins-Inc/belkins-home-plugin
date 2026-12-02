@@ -1211,7 +1211,8 @@ history.
   placement mailbox <our address> [--days <n>] [--limit <n>]   its rate per environment over the days (30) and
                                          the notes behind it: kind, seed, subject, body, verdict, scores; its
                                          warm-up notes to our warm-up seeds and where they landed; its hold
-  placement domain <domain> [--days <n>] [--limit <n>]   the same for every mailbox on a domain
+  placement domain <domain> [--days <n>] [--limit <n>]   the same for every mailbox on a domain, and hold:
+                                         each side's seeds as the seed hold reads them (5 days, Google first notes)
   placement codes [--days <n>] [--env m365|m365_defender|m365_proofpoint] [--source sfs|eng|atp|field|detection]
                   [--code <code>] [--moved]   Microsoft's codes on the notes of the last days (30): Junk with and
                                          without each, where seen, its meaning, new or moved on the last day (an admin)
