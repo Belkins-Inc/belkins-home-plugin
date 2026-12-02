@@ -321,6 +321,7 @@ history.
   positions add <org> --name <n> --kpis <k,k> [--target <kpi=n,kpi=n>] [--from YYYY-MM]   a position (an owner only);
                                          KPIs: meetings_booked meetings_held held_rate qualified
                                          project_meetings_held qualified_rate replies_approved time_to_answer
+                                         calls_made call_meetings
   positions set <org> <position-id> [--name <n>] [--kpis <k,k>] [--target <kpi=n|none,…>] [--from YYYY-MM]
                                          change it; targets apply from --from (this month by default) on
   project update [--name <n>] [--timezone <tz>] [--domain-cap <n>] [--brief <text> | --brief-file <path>]   (a person only)
