@@ -93,6 +93,9 @@ that says how it is judged; then, for each day:
 6. Reactions that fall due play.
 7. Meetings whose time came pass, and the client says in Slack how each went.
 
+A tick stops at the end of a day that had an event, however far it was asked to go, so what an
+incident asks is done before the next day sends; and it stops on the scenario's `lastDay`.
+
 ## scenario.json
 
 | Key | What it holds |
@@ -151,6 +154,7 @@ its parameters; `project` names another project than the client's.
 | `linkedin` | an account is connected (with its invitation limit changed, `inviteLimit`) |
 | `hypothesis` | a hypothesis is in one of `status` |
 | `qualified`, `verified` | at least `min` companies qualified; contacts with a valid address |
+| `secondTry` | every person found whose `guessedEmail` fails the check has their real address, checked: at least one is found |
 | `triaged` | every person of `people` has a reply triaged |
 | `repliesTriaged` | at least `min` people replied, and every reply and automatic reply that came in is triaged |
 | `bookingsRecorded` | at least `min` bookings came in on the client's page, and each is recorded as a meeting on its thread |

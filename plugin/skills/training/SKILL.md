@@ -44,6 +44,9 @@ which window, and the sentence to type. Nothing about how the engine or the mock
   something, say so in one `🎓 Training:` line and carry on; never file it with `bh issue report`
   (in training it goes into the mock and reaches nobody), never complain about the training in the
   report of the work, and never make a fact up to get past it.
+- **The clock moves only where a step says.** Run `bh training tick` only for a step's `ticks`,
+  never to wait for an answer: what waits on the client comes with the next tick, so say so in a
+  line and go on.
 - **Never read `.training/`.** The game's state is there; the project is read through `bh`.
 - **Keep the pace.** Each step has `minutes`. If a step runs long, say so and move on once its
   milestones are met.

@@ -14,7 +14,7 @@ import {
   str,
 } from './training-http.ts'
 import { dncForContact } from './training-rules.ts'
-import type { Copy, Enrollment, Plan, PlanStep, Strategy } from './training-state.ts'
+import type { Copy, Enrollment, Plan, PlanStep, Standing, Strategy } from './training-state.ts'
 import { companyOf, contactName, live } from './training-view.ts'
 
 // Strategies: the plan, the copy for each lead's steps, enrolling (with the engine's skips: a
@@ -856,6 +856,91 @@ function launch(ctx: Ctx) {
   }
 }
 
+const STANDINGS = ['candidate', 'held', 'rejected', 'enrolled'] as const
+
+/**
+ * `bh stand`: where a person stands in the strategy's selection, one or a list
+ * (apps/engine/src/modules/enrollments/routes.ts). Another project's person or persona, a
+ * candidate on do-not-contact, and a person live in the strategy (who stays enrolled) are skipped
+ * with the engine's reasons; one person named alone who is not the project's is refused.
+ */
+function stand(ctx: Ctx) {
+  const s = ownRow(
+    ctx,
+    ctx.state.strategies.find((x) => x.id === ctx.params.id),
+    'That strategy',
+  )
+  const list = Array.isArray(ctx.body)
+  const rows = list ? (ctx.body as unknown as Body[]) : [ctx.body]
+  if (!rows.length)
+    throw invalid(
+      'Name at least one person',
+      'bh stand <strategy-id> --contact <id> --status candidate',
+    )
+  for (const row of rows) {
+    need(row, 'contactId')
+    const status = need(row, 'status')
+    if (!(STANDINGS as readonly string[]).includes(status))
+      throw invalid(`status is ${STANDINGS.join(', ')}, not ${status}`)
+    if ((status === 'held' || status === 'rejected') && !str(row, 'reason'))
+      throw invalid('Say why it is held or rejected', '--reason "<why>"')
+  }
+  const ours = (contactId: string) =>
+    ctx.state.contacts.find((c) => c.id === contactId && c.projectId === s.projectId)
+  const ourPersona = (personaId: unknown) =>
+    typeof personaId !== 'string' ||
+    ctx.state.personas.some((p) => p.id === personaId && p.projectId === s.projectId)
+  if (!list && !ours(str(ctx.body, 'contactId')!))
+    throw new Refusal(
+      404,
+      'not_found',
+      'Not a contact of this project',
+      'bh contacts upsert adds a person to it',
+    )
+  if (!list && !ourPersona(ctx.body.personaId))
+    throw new Refusal(404, 'not_found', 'Not a persona of this project', 'bh personas')
+  const standings = (ctx.state.standings ??= [])
+  const results = rows.map((row) => {
+    const contactId = str(row, 'contactId')!
+    const status = str(row, 'status') as Standing['status']
+    const contact = ours(contactId)
+    const isLive = ctx.state.enrollments.some(
+      (e) => e.strategyId === s.id && e.contactId === contactId && live(e),
+    )
+    const dnc =
+      status === 'candidate' && contact ? dncForContact(ctx.state, s.projectId, contact) : undefined
+    const skipped = !contact
+      ? 'not a contact of this project'
+      : !ourPersona(row.personaId)
+        ? 'not a persona of this project'
+        : dnc
+          ? `on the do-not-contact list: ${dnc.kind} ${dnc.value} (${dnc.reason})`
+          : status === 'enrolled' && !isLive
+            ? 'not live in this strategy: bh enroll enrolls a person'
+            : status !== 'enrolled' && isLive
+              ? 'live in this strategy: it stays enrolled'
+              : null
+    if (skipped) return { contactId, status, skipped }
+    const kept = standings.find((x) => x.strategyId === s.id && x.contactId === contactId)
+    const next: Standing = {
+      strategyId: s.id,
+      contactId,
+      status,
+      // Left out keeps the stored persona; null says the person stands under none.
+      personaId:
+        row.personaId === undefined ? (kept?.personaId ?? null) : (row.personaId as string | null),
+      reason: status === 'enrolled' ? null : (str(row, 'reason') ?? null),
+      at: nowIso(ctx),
+    }
+    if (kept) Object.assign(kept, next)
+    else standings.push(next)
+    return { contactId, status }
+  })
+  if (!list) return results[0]!
+  const stood = results.filter((r) => !('skipped' in r)).length
+  return { stood, skipped: results.length - stood, results }
+}
+
 export const strategyRoutes: Route[] = [
   [
     'GET',
@@ -936,6 +1021,7 @@ export const strategyRoutes: Route[] = [
     },
   ],
   ['POST', '/strategies/:id/enroll', enroll],
+  ['POST', '/strategies/:id/contacts', stand],
   ['GET', '/strategies/:id/copy-queue', copyQueue],
   ['POST', '/copy/check', copyCheck],
   ['POST', '/copy', copyWrite],

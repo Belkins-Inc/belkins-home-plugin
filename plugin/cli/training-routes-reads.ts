@@ -303,7 +303,11 @@ function recipeRows(ctx: Ctx, p: Project, query: string): Record<string, unknown
             not_yet_judged: '0',
             waiting_on_client: '0',
             qualified_pct: verdicts.length ? ((100 * q) / verdicts.length).toFixed(1) : null,
-            active_sources: String(state.sources.filter((x) => x.data.segmentId === s.id).length),
+            active_sources: String(
+              state.sources.filter(
+                (x) => x.data.segmentId === s.id && (x.data.status ?? 'active') === 'active',
+              ).length,
+            ),
             searches: '0',
             last_search_at: null,
           }
@@ -315,8 +319,8 @@ function recipeRows(ctx: Ctx, p: Project, query: string): Record<string, unknown
           segment: state.segments.find((g) => g.id === s.data.segmentId)?.name ?? '',
           kind: s.kind,
           name: s.name,
-          status: 'active',
-          estimated_companies: null,
+          status: (s.data.status as string) ?? 'active',
+          estimated_companies: (s.data.estimatedCompanies as number) ?? null,
           companies_found: '0',
           qualified: '0',
           disqualified: '0',

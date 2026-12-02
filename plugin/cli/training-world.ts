@@ -25,7 +25,9 @@ const mint = (state: State) => newId(state)
 
 /** Moves the clock: to the next working day, or `days` days on. Returns what happened. */
 export function tick(state: State, sc: Scenario, days?: number): string[] {
-  const to = days ? state.day + days : nextWorkingDay(sc.start, state.day)
+  const asked = days ? state.day + days : nextWorkingDay(sc.start, state.day)
+  // The month ends on its last day: a long tick stops there, so the report is the month's.
+  const to = state.day < sc.lastDay ? Math.min(asked, sc.lastDay) : asked
   const said: string[] = []
   state.ticks += 1
   state.tickFrom = state.day + 1
@@ -54,6 +56,13 @@ export function tick(state: State, sc: Scenario, days?: number): string[] {
     deliver(day)
     passMeetings(day)
     record(d, day.lines)
+    // A tick never passes over the day something needs a person (a client's message, a mailbox
+    // gone): it stops at that day's end, so what the incident asks can be done before the next
+    // day sends — however the days fell before it.
+    if (d < to && sc.events.some((ev) => ev.day === d)) {
+      record(d, ['The clock stopped here: this day needs a person before the next one.'])
+      break
+    }
   }
   checkTraps(state, sc)
   return said.length ? said : ['Nothing new happened.']
@@ -1050,6 +1059,23 @@ export const CHECKS: Record<string, CheckFn> = {
   verified: (s, _sc, c, pid) =>
     s.contacts.filter((x) => x.projectId === pid && x.emailStatus === 'valid').length >=
     Number(c.min ?? 1),
+  // The people whose first address is a guess that fails the check (scenario `guessedEmail`), once
+  // found: each has the address a second try (BetterContact) gives, checked. A run that leaves one
+  // behind enrolls without them and is a meeting short at the end, so it shows at step 7.
+  secondTry: (s, sc, _c, pid) => {
+    const guessed = new Map(
+      sc.universe.people.filter((p) => p.guessedEmail).map((p) => [p.key, p.email]),
+    )
+    const found = s.contacts.filter(
+      (x) => x.projectId === pid && x.personKey && guessed.has(x.personKey),
+    )
+    return (
+      found.length > 0 &&
+      found.every(
+        (x) => x.emailStatus === 'valid' && x.email?.toLowerCase() === guessed.get(x.personKey!),
+      )
+    )
+  },
   launched: (s, _sc, _c, pid) => s.strategies.some((x) => x.projectId === pid && x.launchedAt),
   triaged: (s, sc, c, pid) =>
     (c.people as string[]).every((key) =>

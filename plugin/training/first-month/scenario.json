@@ -173,6 +173,11 @@
           "calendly"
         ],
         "answer": "Maria Lopez takes them all; 30 minutes; never Mondays before 11:00 Central. Her booking page is https://cal.example/maria-lopez/intro."
+      },
+      {
+        "about": "sending domains",
+        "keywords": ["domain", "lookalike", "mailboxes", "send as"],
+        "answer": "Yes, go ahead as agreed: lookalike domains that redirect to lumenfreight.example are fine, sending as Maria. Keep it to what you quoted."
       }
     ],
     "fallback": {
@@ -1931,6 +1936,14 @@
       "check": {
         "kind": "verified",
         "min": 12
+      }
+    },
+    {
+      "step": 7,
+      "id": "secondTry",
+      "title": "A decision-maker whose first address failed the check has a checked one from a second try",
+      "check": {
+        "kind": "secondTry"
       }
     },
     {

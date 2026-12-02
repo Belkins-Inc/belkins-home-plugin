@@ -399,6 +399,15 @@ export type Booking = {
   personKey: string | null
 }
 
+export type Standing = {
+  strategyId: string
+  contactId: string
+  status: 'candidate' | 'held' | 'rejected' | 'enrolled'
+  personaId: string | null
+  reason: string | null
+  at: string
+}
+
 export type State = {
   version: 1
   scenario: string
@@ -464,6 +473,8 @@ export type State = {
   /** Milestones met, by id, with the day: once met, one stays met (runs started before it have none). */
   met?: Record<string, number>
   quiz: Record<string, { option: string; correct: boolean }>
+  /** Where people stand in a strategy's selection (`bh stand`); runs started before it have none. */
+  standings?: Standing[]
   /** Every enrolment an enroll accepted, kept even once the lead stops (the traps read it). */
   enrolled: { contactId: string; day: number }[]
 }

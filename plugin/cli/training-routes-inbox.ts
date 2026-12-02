@@ -766,6 +766,63 @@ function callListShow(ctx: Ctx) {
   }
 }
 
+/** Classes the engine answers nothing to (apps/engine/src/modules/inbox/domain.ts, NO_ANSWER). */
+const NO_ANSWER = ['unsubscribe', 'out_of_office', 'not_interested', 'acknowledgement']
+
+/**
+ * `bh answers`: the leads' replies waiting for our answer, across the run's projects, those who
+ * want to talk first (apps/engine/src/modules/inbox/writing.ts). A reply is answered once anything
+ * of ours went out in its thread after it, or a draft of ours waits there (draftId says which).
+ */
+function answersWaiting(ctx: Ctx) {
+  const { state } = ctx
+  const items = state.messages
+    .filter(
+      (m) =>
+        m.direction === 'in' &&
+        m.kind === 'reply' &&
+        m.classification !== null &&
+        !NO_ANSWER.includes(m.classification),
+    )
+    .flatMap((m) => {
+      const t = state.threads.find((x) => x.id === m.threadId)
+      if (!t || t.status !== 'open') return []
+      const later = state.messages.some(
+        (x) => x.threadId === t.id && x.direction === 'out' && x.sentAt > m.sentAt,
+      )
+      const sent = state.replies.some(
+        (r) =>
+          r.threadId === t.id && ['approved', 'sent'].includes(r.status) && r.createdAt > m.sentAt,
+      )
+      if (later || sent) return []
+      const p = state.projects.find((x) => x.id === m.projectId)
+      const c = state.contacts.find((x) => x.id === t.contactId)
+      return [
+        {
+          kind: 'reply' as const,
+          project: p?.slug ?? '',
+          projectName: p?.name ?? '',
+          urgent: ['interested', 'meeting', 'question'].includes(m.classification ?? ''),
+          at: m.sentAt,
+          threadId: t.id,
+          messageId: m.id,
+          draftId:
+            state.replies.find((r) => r.threadId === t.id && r.status === 'draft')?.id ?? null,
+          lead: c ? contactName(c) : m.from,
+          classification: m.classification,
+          ask: null,
+          askedBy: null,
+          question: null,
+          answer: null,
+          strategyId: null,
+          strategy: null,
+          steps: null,
+        },
+      ]
+    })
+  return items.sort((a, b) => Number(b.urgent) - Number(a.urgent) || a.at.localeCompare(b.at))
+}
+
 export const inboxRoutes: Route[] = [
   [
     'GET',
@@ -999,6 +1056,7 @@ export const inboxRoutes: Route[] = [
   // Follow-ups
   ['POST', '/thread-messages/:id/reengage', reengage],
   ['POST', '/thread-messages/:id/refer', refer],
+  ['GET', '/me/answers', answersWaiting],
 
   // Calls
   [

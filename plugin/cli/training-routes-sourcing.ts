@@ -177,6 +177,14 @@ function criteriaBreaks(ctx: Ctx, s: Segment) {
     })
 }
 
+/** A catalog path pattern as a person writes the path: ^\/[^/]+$ is /<id>. */
+const readablePath = (pattern: string) =>
+  pattern
+    .replace(/^\^|\$$/g, '')
+    .replace(/\\\//g, '/')
+    .replace(/\[\^\/\]\+/g, '<id>')
+    .replace(/\/\?/g, '/')
+
 function callProvider(ctx: Ctx) {
   const provider = ctx.params.name!
   const known = CATALOG.find((c) => c.name === provider)
@@ -211,7 +219,7 @@ function callProvider(ctx: Ctx) {
       404,
       'not_in_training',
       `training: ${provider} ${method} ${path} is not in training`,
-      `Training answers: ${known.endpoints.map((e) => `${e[0]} ${e[1]}`).join('; ')}`,
+      `Training answers: ${known.endpoints.map((e) => `${e[0]} ${readablePath(e[1])}`).join('; ')} (paths are relative to the provider's base, as bh providers shows)`,
     )
   const refs = (ctx.body.refs ?? {}) as Body
   // Bouncer asked about the address a contact holds sets the contact's status, as the engine does.
@@ -790,12 +798,12 @@ export const sourcingRoutes: Route[] = [
           segment: ctx.state.segments.find((x) => x.id === s.data.segmentId)?.name ?? '',
           kind: s.kind,
           name: s.name,
-          status: 'active',
+          status: (s.data.status as string) ?? 'active',
           provider: (s.data.provider as string) ?? null,
           query: (s.data.query as object) ?? null,
           instructions: (s.data.instructions as string) ?? null,
-          cursor: null,
-          estimatedCompanies: null,
+          cursor: (s.data.cursor as string) ?? null,
+          estimatedCompanies: (s.data.estimatedCompanies as number) ?? null,
           found: 0,
           qualified: 0,
           disqualified: 0,
@@ -835,6 +843,53 @@ export const sourcingRoutes: Route[] = [
         instructions: str(ctx.body, 'instructions') ?? null,
       })
       return { id: source.id, name, kind, status: 'active', estimatedCompanies: null }
+    },
+  ],
+  [
+    'PATCH',
+    '/sources/:id',
+    (ctx) => {
+      // bh source update: a rename keeps the id; status, cursor, instructions and the estimate
+      // change as the engine's research routes change them.
+      const source = ownRow(
+        ctx,
+        ctx.state.sources.find((x) => x.id === ctx.params.id),
+        'That source',
+      )
+      const b = ctx.body
+      const status = str(b, 'status')
+      if (status && !['active', 'paused', 'exhausted'].includes(status))
+        throw invalid(`status is active, paused or exhausted, not ${status}`, 'bh source update')
+      const name = str(b, 'name')
+      if (
+        name &&
+        ctx.state.sources.some(
+          (x) =>
+            x.id !== source.id && x.data.segmentId === source.data.segmentId && x.name === name,
+        )
+      )
+        throw new Refusal(
+          409,
+          'conflict',
+          `The segment already has a source named ${name}`,
+          'Pick another name',
+        )
+      const touched = ['name', 'status', 'cursor', 'instructions', 'estimatedCompanies'].filter(
+        (k) => b[k] !== undefined,
+      )
+      if (!touched.length)
+        throw invalid('Nothing to change', 'bh source update <id> --status paused')
+      if (name) source.name = name
+      if (status) source.data.status = status
+      for (const k of ['cursor', 'instructions', 'estimatedCompanies'])
+        if (b[k] !== undefined) source.data[k] = b[k]
+      return {
+        id: source.id,
+        name: source.name,
+        status: (source.data.status as string) ?? 'active',
+        cursor: (source.data.cursor as string) ?? null,
+        estimatedCompanies: (source.data.estimatedCompanies as number) ?? null,
+      }
     },
   ],
   [
