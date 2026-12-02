@@ -726,7 +726,9 @@ history.
                                          state changed updated; runs pass after pass until done, or until the
                                          CRM's day is spent (paused). --limit <n> (records, a contact counting as
                                          one) and --people <n> run one pass that writes no more, those with
-                                         activity first; --dry-run counts the same and names whom it would write;
+                                         activity first; --dry-run counts the same and names whom it would write,
+                                         and whom it would refuse and why (a lead with no address while HubSpot
+                                         lacks belkins_lead_id; refused takes no --people place);
                                          with settings optOuts on, a lead who opted out is marked unsubscribed
                                          from all email there (counted in optOuts)
   crm sync <crm> --auto on|off           the same every ten minutes by itself, until switched off (a person)
