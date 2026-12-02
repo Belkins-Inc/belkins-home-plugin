@@ -19,6 +19,7 @@
 | `segments` | segment ids | | replaces the list |
 | `personas` | `[{personaId, maxPerCompany?, angle?}]` in priority order | | replaces the list; position = array order; a persona already on the list keeps the `maxPerCompany` and `angle` its entry leaves out, `null` clears one |
 | `senders` | sender ids | | replaces the list; each brings its mailboxes and LinkedIn account |
+| `mailboxes` | mailbox ids | `[]` | dedicates mailboxes of its senders to it: its new leads go only on these, and no new lead of a strategy that does not name them goes on them (the project's other strategies give them up). Leads that already emailed keep theirs; `bh strategy repick-mailboxes <id>` moves those that have not (the answer's `toRepick` names each strategy holding some). `[]` takes it off; a person's to change once launched |
 
 Ids must belong to the current project (`bh use <slug>` in this session), or the call is refused.
 
