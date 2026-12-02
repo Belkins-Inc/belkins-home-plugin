@@ -735,7 +735,7 @@ history.
   dnc check <address|domain|number|profile URL|"First Last @ company">… | dnc check --file <csv>
                                          which of them the list blocks (a domain blocks its subdomains) —
                                          before paying a provider to enrich or find anyone there
-  crm                                    the CRMs a client can have (pipedrive, hubspot: provider) and the project's
+  crm                                    the CRMs a client can have (pipedrive, hubspot, attio: provider) and the project's
                                          connection to each, its auth: key, or oauth (through our app); keyName:
                                          what its key is called; asksToWrite: nothing is written there until a
                                          person agrees; link: bh crm invite makes one; oauth: our app,
@@ -756,7 +756,12 @@ history.
                                          legacy private app's token still works) with crm.objects.contacts.read
                                          and crm.objects.contacts.write, refused without them, and
                                          crm.schemas.contacts.write and crm.objects.owners.read, said when
-                                         missing; Pipedrive's its API token (Personal preferences → API)
+                                         missing; Pipedrive's its API token (Personal preferences → API);
+                                         Attio's an API key (Workspace settings → Developers; an admin) with
+                                         record_permission:read-write and object_configuration:read, refused
+                                         without them, and read-write on activity_configuration,
+                                         activity_record, note and sequence_unsubscribe, and
+                                         user_management:read, said when missing
   crm disconnect <crm>                   forget the key, or give our app's access back (a person); the app stays
                                          installed in the client's CRM until they remove it there
   crm call <crm> <METHOD> <path?query> [--body <json> | --body-file <path|->]
@@ -779,8 +784,8 @@ history.
                                          source belkins-home:<project>, activity_id stable; --per-person one row a
                                          person; --json by person; --since keeps what happened from then on
   crm sync <crm> [--since <date>] [--limit <n>] [--people <n>] [--dry-run]
-                                         the same written into the client's CRM (hubspot; a person): the export's
-                                         people (or as the settings widen it) found by address or added with
+                                         the same written into the client's CRM (hubspot, attio; a person): the
+                                         export's people (or as the settings widen it) found by address or added with
                                          their Belkins fields, each thing written once, a meeting or email whose
                                          state changed updated; runs pass after pass until done, until one writes
                                          nothing (more: what is left is refused), or until the CRM's day is spent
@@ -790,7 +795,8 @@ history.
                                          and whom it would refuse and why (a lead with no address while HubSpot
                                          lacks belkins_lead_id; refused takes no --people place);
                                          with settings optOuts on, a lead who opted out is marked unsubscribed
-                                         from all email there (counted in optOuts)
+                                         there (counted in optOuts): HubSpot's from all email, Attio's from its
+                                         sequences, for good (nobody can be taken off that list)
   crm sync <crm> --auto on|off [--confirm]
                                          the same every ten minutes by itself, until switched off (a person).
                                          A CRM that asks first (bh crm: asksToWrite): off until a person agrees,
