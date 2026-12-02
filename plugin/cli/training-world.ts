@@ -306,6 +306,7 @@ function resumePaused({ state, sc, d }: Day) {
     ) {
       e.status = 'active'
       e.pausedUntil = null
+      e.pauseReason = null
     }
 }
 
@@ -821,6 +822,7 @@ export function applyClass(state: State, m: Message, e: Enrollment | undefined, 
           : Date.parse(m.sentAt) + 7 * 86_400_000
         e.status = 'paused'
         e.pausedUntil = new Date(back).toISOString()
+        e.pauseReason = 'out_of_office'
       }
       break
     case 'wrong_person':
@@ -882,7 +884,7 @@ function dial(day: Day) {
     if (list.pushedDay === null || list.pushedDay >= d) continue
     let called = 0
     for (const row of list.rows) {
-      if (row.calledAt) continue
+      if (row.calledAt || row.withdrawnAt) continue
       const contact = state.contacts.find((c) => c.id === row.contactId)
       const person = contact ? personOfContact(sc, contact) : undefined
       const reaction = person

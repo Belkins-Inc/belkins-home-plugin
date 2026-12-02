@@ -469,16 +469,20 @@ function pickMailbox(ctx: Ctx, senderId: string | null) {
 /** Countries one zone does not cover: a lead timed by their main one may be hours off (platform/regions.ts). */
 const MULTI_ZONE = new Set(['US', 'CA', 'AU', 'BR', 'MX', 'RU', 'ID', 'KZ', 'CD', 'CL', 'AR', 'MN'])
 
+/** The company facts that name its region, as leads/zones.ts reads them (plain or `{value}`). */
+const REGION_FACTS = ['hq_state', 'state', 'region', 'hq_region']
+
 /**
- * A lead timed by a zone that may be hours off its own: its company's country of several zones, or
- * the project's when no country is known (enrollments/routes.ts). Contacts in training carry no
- * timezone or country of their own.
+ * A lead timed by a zone that may be hours off its own: its company's country of several zones
+ * with no region in its facts, or the project's when no country is known (enrollments/routes.ts).
+ * Contacts in training carry no timezone or country of their own.
  */
 function zoneWarning(
   ctx: Ctx,
   projectId: string,
-  country: string | null,
+  company: { country: string | null; facts: Record<string, unknown> },
 ): { zoneWarning?: string } {
+  const country = company.country
   if (!country) {
     const project = ctx.state.projects.find((p) => p.id === projectId)
     return {
@@ -487,6 +491,10 @@ function zoneWarning(
   }
   const upper = country.toUpperCase()
   if (!MULTI_ZONE.has(upper)) return {}
+  const region = REGION_FACTS.map((k) => company.facts[k]).find(
+    (v) => (typeof v === 'string' && v.trim()) || (v && typeof v === 'object' && 'value' in v),
+  )
+  if (region) return {}
   const zone = upper === 'CA' ? 'America/Toronto' : upper === 'US' ? 'America/New_York' : upper
   return {
     zoneWarning: `timed by ${zone}, one of ${upper}'s several zones: set the timezone, or the company's hq_state`,
@@ -573,7 +581,7 @@ function enroll(ctx: Ctx) {
     const row: Record<string, unknown> = {
       contactId,
       plan: plan.appliesWhen,
-      ...zoneWarning(ctx, s.projectId, company.country),
+      ...zoneWarning(ctx, s.projectId, company),
       senderId,
       mailbox: mailbox?.address ?? null,
       startsAt: nowIso(ctx),
@@ -983,6 +991,57 @@ export const strategyRoutes: Route[] = [
       for (const c of ctx.state.copies)
         if (c.enrollmentId === e.id && c.status !== 'sent') c.status = 'cancelled'
       return { id: e.id, status: 'stopped' }
+    },
+  ],
+  [
+    'POST',
+    '/enrollments/:id/pause',
+    (ctx) => {
+      const e = ownRow(
+        ctx,
+        ctx.state.enrollments.find((x) => x.id === ctx.params.id),
+        'That lead',
+      )
+      const until = str(ctx.body, 'until')
+      if (until !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(until))
+        throw invalid('until: Invalid input: expected a date, YYYY-MM-DD')
+      const resumeAt = until ? `${until}T00:00:00.000Z` : null
+      if (resumeAt && Date.parse(resumeAt) <= Date.parse(nowIso(ctx)))
+        throw invalid(
+          `${until} has begun already`,
+          'Name a later day, or leave --until out to hold the lead until a person lets it go on',
+        )
+      const away = e.status === 'paused' && e.pauseReason === 'out_of_office'
+      if (away && (!resumeAt || Date.parse(resumeAt) <= Date.parse(e.pausedUntil ?? '')))
+        throw conflict(
+          `The lead is held for an away note${e.pausedUntil ? ` until ${e.pausedUntil.slice(0, 10)}` : ''}`,
+          'Hold it longer with a later day (until) and a note saying why (note); it goes on by itself on its day otherwise',
+        )
+      const running = e.status === 'active' || e.status === 'scheduled'
+      if (!running && !(e.status === 'paused'))
+        throw conflict(
+          'Only a running or scheduled lead, one a person paused, or one held for an away note can be paused',
+        )
+      e.status = 'paused'
+      e.pauseReason = 'manual'
+      e.pausedUntil = resumeAt
+      return { id: e.id, status: 'paused', pausedUntil: resumeAt }
+    },
+  ],
+  [
+    'POST',
+    '/enrollments/:id/unpause',
+    (ctx) => {
+      const e = ownRow(
+        ctx,
+        ctx.state.enrollments.find((x) => x.id === ctx.params.id),
+        'That lead',
+      )
+      if (e.status !== 'paused') throw conflict('Only a lead a person paused can be let go on here')
+      e.status = 'active'
+      e.pauseReason = null
+      e.pausedUntil = null
+      return { id: e.id, status: 'active' }
     },
   ],
   [

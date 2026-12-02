@@ -168,6 +168,19 @@ its parameters; `project` names another project than the client's.
 | `enrolledPerson`, `sentMatching`, `sentToAfter`, `dayAfter` | the `person` was enrolled; a sent message or launched copy matches `pattern`; a step went to `country` after `afterDay`; the clock is past `day` |
 | `all`, `any`, `not` | combine `checks` (or `check`) |
 
+## A live playthrough
+
+The reference run proves the month can be won by a fixed list of requests; a live Claude takes
+other leads, ticks another day and reads dates off a notice, and that is where a trainee gets stuck.
+`node packages/bh/scripts/training-playthrough.ts [--out <dir>] [--model <m>] [--budget <usd>]` plays
+the whole run with Claude on both sides: the guide in `claude -p` in a training directory of its own
+(this checkout's `bh` and plugin), a second model as the trainee. It stops when a step has not moved
+in `--step-turns` turns, and writes `report.md` (per step: turns, minutes, cost; milestones, traps,
+the goal; every `not_in_training` refusal and issue the guide tried to file) and `transcript.md`.
+It runs on the `claude` CLI's own sign-in (`claude auth login`), so a Claude subscription's limits
+pay for it; the dollars it reports are what the tokens would cost on the API. Play it before
+handing a changed scenario or guide to people.
+
 ## The reference run
 
 `packages/bh/test/training-reference.ts` exports `referenceRun`: every request a correct trainee's

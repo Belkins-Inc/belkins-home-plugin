@@ -247,6 +247,8 @@ export type Enrollment = Row & {
   startDay: number
   stopReason: string | null
   pausedUntil: string | null
+  /** Why it is paused: an away note, or a person (`bh lead pause`); runs started before it have none. */
+  pauseReason?: 'out_of_office' | 'manual' | null
   mailboxId: string | null
   linkedinAccountId: string | null
   /** Positions of the plan's steps already sent (or skipped), and the day each went. */
@@ -340,6 +342,9 @@ export type CallList = Row & {
     outcome: string | null
     note: string | null
     calledAt: string | null
+    /** Taken off the list (`bh calls withdraw`): the dialer no longer calls them. */
+    withdrawnAt?: string | null
+    withdrawnReason?: string | null
   }[]
 }
 

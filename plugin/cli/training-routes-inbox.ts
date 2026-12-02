@@ -78,6 +78,9 @@ function inboxRow(ctx: Ctx, m: Message) {
   }
 }
 
+/** The deal stages a person sets on a lead (inbox/routes.ts). */
+const DEAL_STAGES = ['opportunity', 'proposal', 'won', 'lost']
+
 /** A thread's stage, as the inbox computes it. */
 function stageOf(ctx: Ctx, t: Thread): string | null {
   if (t.status === 'closed') return 'closed'
@@ -592,7 +595,7 @@ function callListRow(ctx: Ctx, l: CallList) {
     name: l.name,
     note: null,
     contacts: l.rows.length,
-    withdrawn: 0,
+    withdrawn: l.rows.filter((r) => r.withdrawnAt).length,
     called: l.rows.filter((r) => r.calledAt).length,
     meetings: l.rows.filter((r) => r.outcome === 'meeting').length,
     createdBy: ctx.state.person.name,
@@ -717,11 +720,11 @@ function callListShow(ctx: Ctx) {
         closedReason: null,
         closedAt: null,
         attempts: r.calledAt ? 1 : null,
-        withdrawnAt: null,
-        withdrawnReason: null,
-        withdrawnBy: null,
-        withdrawnVia: null,
-        withdrawnNote: null,
+        withdrawnAt: r.withdrawnAt ?? null,
+        withdrawnReason: r.withdrawnAt ? 'removed' : null,
+        withdrawnBy: r.withdrawnAt ? ctx.state.person.name : null,
+        withdrawnVia: r.withdrawnAt ? 'api' : null,
+        withdrawnNote: r.withdrawnReason ?? null,
       }
     }),
     calls: l.rows
@@ -777,6 +780,22 @@ export const inboxRoutes: Route[] = [
     },
   ],
   ['GET', '/threads/:id', (ctx) => threadAnswer(ctx, threadOf(ctx, ctx.params.id!))],
+  [
+    'POST',
+    '/threads/:id/deal-stage',
+    (ctx) => {
+      // The deal stage is the lead's (the contact's), so every thread of theirs shows it.
+      const t = threadOf(ctx, ctx.params.id!)
+      const stage = ctx.body.stage === null ? null : str(ctx.body, 'stage')
+      if (stage !== null && !DEAL_STAGES.includes(stage ?? ''))
+        throw invalid(
+          `stage: Invalid option: expected one of ${DEAL_STAGES.map((x) => `"${x}"`).join('|')}`,
+        )
+      if (!t.contactId) throw invalid('A deal stage belongs to a lead; this thread has no contact')
+      for (const x of ctx.state.threads) if (x.contactId === t.contactId) x.stage = stage ?? null
+      return { contactId: t.contactId, dealStage: stage ?? null }
+    },
+  ],
   [
     'POST',
     '/threads/:id/close',
@@ -980,6 +999,42 @@ export const inboxRoutes: Route[] = [
   ],
   ['POST', '/projects/:slug/call-lists', createCallList],
   ['GET', '/call-lists/:id', callListShow],
+  [
+    'POST',
+    '/call-lists/:id/contacts/withdraw',
+    (ctx) => {
+      const l = ownRow(
+        ctx,
+        ctx.state.callLists.find((x) => x.id === ctx.params.id),
+        'That call list',
+      )
+      const ids = Array.isArray(ctx.body.contactIds)
+        ? [...new Set(ctx.body.contactIds as string[])]
+        : []
+      if (!ids.length) throw invalid('contactIds: Too small: expected array to have >=1 items')
+      const reason = need(ctx.body, 'reason')
+      const missing = ids.filter((c) => !l.rows.some((r) => r.contactId === c))
+      if (missing.length)
+        throw invalid(
+          `${missing.length} of ${ids.length} ${ids.length === 1 ? 'person is' : 'people are'} not on "${l.name}"; nothing was done`,
+          'Take their contact ids from bh calls show <list-id>',
+        )
+      const rows = l.rows.filter((r) => ids.includes(r.contactId))
+      const alreadyOff = rows.filter((r) => r.withdrawnAt).map((r) => r.contactId)
+      const leaving = rows.filter((r) => !r.withdrawnAt)
+      for (const r of leaving) {
+        r.withdrawnAt = nowIso(ctx)
+        r.withdrawnReason = reason
+      }
+      return {
+        ...callListRow(ctx, l),
+        withdrawnNow: leaving.length,
+        alreadyOff,
+        dialer: l.pushedAt ? leaving.length : 0,
+        link: null,
+      }
+    },
+  ],
   [
     'POST',
     '/call-lists/:id/contacts',
