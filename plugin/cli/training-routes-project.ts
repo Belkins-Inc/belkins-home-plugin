@@ -823,32 +823,19 @@ export const projectRoutes: Route[] = [
       let added = 0
       let already = 0
       const invalidRows: { row: number; value: string; why: string }[] = []
-      const entries: { id: string; kind: string; value: string }[] = []
       rows.forEach((row, i) => {
         try {
-          const result = addDnc(ctx, p.id, row)
-          if (result.already) already++
-          else {
-            added++
-            entries.push({
-              id: result.entry.id,
-              kind: result.entry.kind,
-              value: result.entry.value,
-            })
-          }
+          if (addDnc(ctx, p.id, row).already) already++
+          else added++
         } catch (error) {
           if (!(error instanceof Refusal)) throw error
           invalidRows.push({ row: i + 1, value: String(row.value ?? ''), why: error.message })
         }
       })
-      return {
-        added,
-        already,
-        refused: invalidRows.length,
-        invalid: invalidRows,
-        entries,
-        stopped: stopCovered(ctx, p.id),
-      }
+      // The covered live leads stop, as the entries' own fan-out stops them; the answer does not
+      // count them (leads/dnc.ts, importDnc).
+      stopCovered(ctx, p.id)
+      return { added, already, refused: invalidRows.length, invalid: invalidRows }
     },
   ],
   [

@@ -15,6 +15,7 @@ import {
 import { bouncerVerdict, CATALOG, findPerson, providerAnswer } from './training-providers.ts'
 import { brokenBy, describeExclusion, dncEntryFor } from './training-rules.ts'
 import type { Company, Persona, Segment } from './training-state.ts'
+import { live } from './training-view.ts'
 
 // Who to write to and finding them: personas, segments, sources, the providers behind `bh call`,
 // companies and their verdicts, contacts, address checks, phones and spend
@@ -127,17 +128,53 @@ function upsertSegment(ctx: Ctx, segment?: Segment) {
   }
   s.name = name
   if (str(ctx.body, 'definition')) s.data.definition = str(ctx.body, 'definition')
+  const criteriaChanged =
+    !!ctx.body.criteria &&
+    typeof ctx.body.criteria === 'object' &&
+    JSON.stringify(ctx.body.criteria) !== JSON.stringify(s.data.criteria ?? null)
   if (ctx.body.criteria && typeof ctx.body.criteria === 'object')
     s.data.criteria = ctx.body.criteria
   if (ctx.body.estimatedCompanies !== undefined)
     s.data.estimatedCompanies = ctx.body.estimatedCompanies
   if (str(ctx.body, 'status')) s.status = str(ctx.body, 'status') as Segment['status']
-  return {
+  const row = {
     id: s.id,
     name: s.name,
     status: s.status,
     estimatedCompanies: (s.data.estimatedCompanies as number) ?? null,
   }
+  // New criteria list the segment's qualified companies that break them; none is taken out.
+  return criteriaChanged ? { ...row, qualifiedThatBreakThem: criteriaBreaks(ctx, s) } : row
+}
+
+/** The segment's qualified companies outside its criteria's employee band or countries, and why. */
+function criteriaBreaks(ctx: Ctx, s: Segment) {
+  const criteria = (s.data.criteria ?? {}) as {
+    employees?: { from?: number; to?: number }
+    countries?: string[]
+  }
+  return ctx.state.verdicts
+    .filter((v) => v.segmentId === s.id && v.verdict === 'qualified')
+    .flatMap((v) => {
+      const company = ctx.state.companies.find((c) => c.id === v.companyId)
+      if (!company) return []
+      const why: string[] = []
+      const { from, to } = criteria.employees ?? {}
+      if (company.employees !== null && from !== undefined && company.employees < from)
+        why.push(`employees ${company.employees} < ${from}`)
+      if (company.employees !== null && to !== undefined && company.employees > to)
+        why.push(`employees ${company.employees} > ${to}`)
+      if (company.country && criteria.countries && !criteria.countries.includes(company.country))
+        why.push(`country ${company.country} not in ${criteria.countries.join(', ')}`)
+      if (!why.length) return []
+      const liveLeads = ctx.state.enrollments.filter(
+        (e) =>
+          e.segmentId === s.id &&
+          live(e) &&
+          ctx.state.contacts.find((c) => c.id === e.contactId)?.companyId === company.id,
+      ).length
+      return [{ domain: company.domain, why, liveLeads }]
+    })
 }
 
 function callProvider(ctx: Ctx) {

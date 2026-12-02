@@ -251,12 +251,8 @@ function approveDomains(ctx: Ctx) {
     ctx.state.domains.push(d)
     approved.push({ id: d.id, domain: d.domain })
   }
-  return {
-    approved,
-    tenant: `${p.slug}`,
-    company: p.name,
-    note: 'The engine buys these on its next pass',
-  }
+  // No tenant or company is named: the project's domains go into the tenant made for it.
+  return { approved, note: 'The engine buys these on its next pass' }
 }
 
 function orderMailboxes(ctx: Ctx) {

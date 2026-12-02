@@ -563,7 +563,8 @@ function refer(ctx: Ctx) {
       emailStatus: checked?.status === 'valid' ? 'valid' : null,
       linkedin: person?.linkedin ?? null,
       personKey: person?.key ?? null,
-      facts: { source: 'referral' },
+      // Where it came from is the contact's source, not one of its facts (inbox/colleagues.ts).
+      facts: {},
       referredBy: lead.id,
     }
     ctx.state.contacts.push(colleague)

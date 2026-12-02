@@ -400,6 +400,33 @@ function pickMailbox(ctx: Ctx, senderId: string | null) {
   )[0]!
 }
 
+/** Countries one zone does not cover: a lead timed by their main one may be hours off (platform/regions.ts). */
+const MULTI_ZONE = new Set(['US', 'CA', 'AU', 'BR', 'MX', 'RU', 'ID', 'KZ', 'CD', 'CL', 'AR', 'MN'])
+
+/**
+ * A lead timed by a zone that may be hours off its own: its company's country of several zones, or
+ * the project's when no country is known (enrollments/routes.ts). Contacts in training carry no
+ * timezone or country of their own.
+ */
+function zoneWarning(
+  ctx: Ctx,
+  projectId: string,
+  country: string | null,
+): { zoneWarning?: string } {
+  if (!country) {
+    const project = ctx.state.projects.find((p) => p.id === projectId)
+    return {
+      zoneWarning: `no timezone or country is known: timed by the project's (${project?.timezone ?? 'UTC'})`,
+    }
+  }
+  const upper = country.toUpperCase()
+  if (!MULTI_ZONE.has(upper)) return {}
+  const zone = upper === 'CA' ? 'America/Toronto' : upper === 'US' ? 'America/New_York' : upper
+  return {
+    zoneWarning: `timed by ${zone}, one of ${upper}'s several zones: set the timezone, or the company's hq_state`,
+  }
+}
+
 function enroll(ctx: Ctx) {
   const s = strategyOf(ctx)
   if (s.status === 'archived') throw conflict('The strategy is archived')
@@ -480,6 +507,7 @@ function enroll(ctx: Ctx) {
     const row: Record<string, unknown> = {
       contactId,
       plan: plan.appliesWhen,
+      ...zoneWarning(ctx, s.projectId, company.country),
       senderId,
       mailbox: mailbox?.address ?? null,
       startsAt: nowIso(ctx),
@@ -496,7 +524,8 @@ function enroll(ctx: Ctx) {
         senderId,
         kind: 'first',
         bouncedStep: null,
-        status: s.status === 'active' ? 'active' : 'scheduled',
+        // Active from the start, as the engine enrolls; a draft strategy sends nothing until launch.
+        status: 'active',
         startDay: ctx.state.day,
         stopReason: null,
         pausedUntil: null,
@@ -525,7 +554,7 @@ function enroll(ctx: Ctx) {
     unserved: 0,
     youngDomain: 0,
     channelPending: 0,
-    zoneWarnings: 0,
+    zoneWarnings: results.filter((r) => r.zoneWarning).length,
     namesakes: 0,
     restarts: 0,
     results,
@@ -578,9 +607,9 @@ function copyQueue(ctx: Ctx) {
           contactFacts: contact.facts,
           company: company?.name ?? null,
           domain: company?.domain ?? null,
-          companyFacts: company
-            ? { country: company.country, employees: company.employees, industry: company.industry }
-            : null,
+          // The company's facts as it was saved with them; its country, size and industry are its
+          // own fields, not facts (enrollments/routes.ts, the copy queue).
+          companyFacts: company?.facts ?? null,
           persona: ctx.state.personas.find((x) => x.id === e.personaId)?.name ?? '',
           personaAngle: persona?.angle ?? null,
           segment: ctx.state.segments.find((x) => x.id === e.segmentId)?.name ?? '',
@@ -621,9 +650,9 @@ function copyProblems(ctx: Ctx, c: Copy | undefined, row: Body): string[] {
   if (step?.channel === 'email') {
     if (body.length < 20) problems.push('the body is shorter than 20 characters')
     if (body.length > 2500) problems.push('the body is longer than 2500 characters')
-    const threadedFollowUp = c.position > 1
-    if (!threadedFollowUp && (!subject || subject.length < 3))
-      problems.push('an email needs a subject')
+    // Every email carries a subject, a follow-up too: it goes as "Re: " and its thread's first
+    // subject, and the check compares them (enrollments/domain.ts, copyProblems).
+    if (!subject || subject.trim().length < 3) problems.push('an email needs a subject')
     if (subject && subject.length > 90) problems.push('the subject is longer than 90 characters')
   }
   if (step?.channel === 'linkedin_message' && subject)
@@ -739,9 +768,8 @@ function launch(ctx: Ctx) {
   s.launchedAt = nowIso(ctx)
   s.launchedBy = ctx.state.person.id
   const leads = ctx.state.enrollments.filter(
-    (e) => e.strategyId === s.id && e.status === 'scheduled',
+    (e) => e.strategyId === s.id && e.status === 'active' && !e.sent.length,
   )
-  for (const e of leads) e.status = 'active'
   const next = new Date(Date.parse(nowIso(ctx)) + 86_400_000).toISOString().slice(0, 10)
   return {
     id: s.id,
@@ -909,31 +937,106 @@ export const strategyRoutes: Route[] = [
       return { id: e.id, status: 'active' }
     },
   ],
-  [
-    'GET',
-    '/projects/:slug/leads',
-    (ctx) => {
-      const p = projectOf(ctx)
-      const strategy = ctx.query.get('strategy')
-      return ctx.state.enrollments
-        .filter((e) => e.projectId === p.id && (!strategy || e.strategyId === strategy))
-        .map((e) => {
-          const c = ctx.state.contacts.find((x) => x.id === e.contactId)
-          return {
-            id: e.id,
-            status: e.status,
-            kind: e.kind,
-            strategyId: e.strategyId,
-            contactId: e.contactId,
-            firstName: c?.first ?? null,
-            lastName: c?.last ?? null,
-            email: c?.email ?? null,
-            company: companyOf(ctx.state, c)?.name ?? null,
-            stepsSent: e.sent.length,
-            stopReason: e.stopReason,
-            pausedUntil: e.pausedUntil,
-          }
-        })
-    },
-  ],
+  ['GET', '/projects/:slug/leads', leadsPage],
 ]
+
+const LEAD_STATES = ['all', 'in_plan', 'paused', 'stuck', 'replied', 'ended'] as const
+
+/** A lead's state as `bh leads --state` filters it (enrollments/plan.ts, stateOfRow). */
+function leadState(e: Enrollment): (typeof LEAD_STATES)[number] {
+  if (e.status === 'active' && e.stuck) return 'stuck'
+  if (e.status === 'active' || e.status === 'scheduled') return 'in_plan'
+  if (e.status === 'paused') return 'paused'
+  if (e.stopReason === 'replied') return 'replied'
+  return 'ended'
+}
+
+/** `bh leads`: a page of the project's leads, the total and the count per state, as the engine pages them. */
+function leadsPage(ctx: Ctx) {
+  const p = projectOf(ctx)
+  const strategy = ctx.query.get('strategy') ?? ctx.query.get('strategyId')
+  const segment = ctx.query.get('segment')
+  const state = (ctx.query.get('state') ?? 'all') as (typeof LEAD_STATES)[number]
+  if (!LEAD_STATES.includes(state))
+    throw invalid(`state: Invalid option: expected one of ${LEAD_STATES.join('|')}`)
+  const q = (ctx.query.get('q') ?? '').trim().toLowerCase()
+  const limit = Number(ctx.query.get('limit') ?? 100)
+  const offset = Number(ctx.query.get('offset') ?? 0)
+  const rows = ctx.state.enrollments
+    .filter(
+      (e) =>
+        e.projectId === p.id &&
+        (!strategy || e.strategyId === strategy) &&
+        (!segment || e.segmentId === segment),
+    )
+    .map((e) => {
+      const c = ctx.state.contacts.find((x) => x.id === e.contactId)
+      const company = companyOf(ctx.state, c)
+      const s = ctx.state.strategies.find((x) => x.id === e.strategyId)
+      const copies = ctx.state.copies
+        .filter((x) => x.enrollmentId === e.id)
+        .sort((a, b) => a.position - b.position)
+      const next = copies.find((x) => x.status === 'needs_copy' || x.status === 'ready')
+      const step = next && s ? planOf(s)?.steps.find((x) => x.id === next.stepId) : undefined
+      const lastSent = ctx.state.messages
+        .filter((m) =>
+          ctx.state.threads.some((t) => t.id === m.threadId && t.enrollmentId === e.id),
+        )
+        .map((m) => m.sentAt)
+        .sort()
+        .at(-1)
+      return {
+        e,
+        row: {
+          id: e.id,
+          status: e.status,
+          kind: e.kind,
+          stopReason: e.stopReason,
+          pauseReason: e.status === 'paused' && e.pausedUntil ? `until ${e.pausedUntil}` : null,
+          stuckReason: e.stuck,
+          stuckCode: e.stuck ? 'stuck' : null,
+          stuckStep: null,
+          currentStep: e.sent.length ? Math.max(...e.sent) : 0,
+          enrolledAt: e.createdAt,
+          strategyId: e.strategyId,
+          strategy: s?.name ?? '',
+          contactId: e.contactId,
+          lead: contactName(c),
+          title: c?.title ?? null,
+          email: c?.email ?? null,
+          esp: null,
+          company: company?.name ?? null,
+          domain: company?.domain ?? null,
+          labels: [] as string[],
+          companyLabels: [] as string[],
+          segment: ctx.state.segments.find((x) => x.id === e.segmentId)?.name ?? null,
+          steps: copies.length,
+          nextChannel: step?.channel ?? null,
+          nextAt: null,
+          lastTouchAt: lastSent ?? null,
+        },
+      }
+    })
+    .filter(
+      ({ row }) =>
+        !q ||
+        [row.lead, row.company, row.domain, row.email].some((x) => x?.toLowerCase().includes(q)),
+    )
+  const counts = Object.fromEntries(LEAD_STATES.map((k) => [k, 0])) as Record<
+    (typeof LEAD_STATES)[number],
+    number
+  >
+  for (const { e } of rows) {
+    counts[leadState(e)] += 1
+    counts.all += 1
+  }
+  const inState = rows.filter(({ e }) => state === 'all' || leadState(e) === state)
+  return {
+    leads: inState.slice(offset, offset + limit).map(({ row }) => row),
+    total: inState.length,
+    counts,
+    esps: inState.length ? [{ esp: 'pending', count: inState.length }] : [],
+    limit,
+    offset,
+  }
+}
