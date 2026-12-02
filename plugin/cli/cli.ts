@@ -5199,7 +5199,8 @@ async function main(argv: string[]): Promise<void> {
       })) as {
         callId: string | null
         status: number
-        costUsd: number | null
+        /** Null when the cost is not known; left out for someone who does not see the money. */
+        costUsd?: number | null
         results: number | null
         credits: number | null
         creditsLeft: number | null
@@ -5208,7 +5209,12 @@ async function main(argv: string[]): Promise<void> {
         notice?: string
         body: unknown
       }
-      const cost = answer.costUsd === null ? 'cost unknown' : `$${answer.costUsd.toFixed(4)}`
+      const cost =
+        answer.costUsd === undefined
+          ? 'cost not shown'
+          : answer.costUsd === null
+            ? 'cost unknown'
+            : `$${answer.costUsd.toFixed(4)}`
       const credits =
         answer.credits === null
           ? ''
