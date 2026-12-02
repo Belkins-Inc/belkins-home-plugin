@@ -425,12 +425,13 @@ history.
                                          where leads may move to; where they come from is unchanged
                  [--change-sender]          a lead whose sender has no mailbox for its provider, or is no longer on
                                          the strategy, moves to another sender who has one; only leads with nothing
-                                         sent on any channel; their written copy is cleared and needs writing again
-                                         (needsCopy); without it the answer counts them (couldChangeSender)
+                                         sent on any channel; written copy that names the old sender is cleared
+                                         (needsCopy), the rest and call steps stay; without it the answer counts
+                                         them (couldChangeSender)
                  [--to-sender <id>]         only this: leads of the strategy's other senders with nothing sent on any
                                          channel move to this one of its senders, onto their least-loaded mailbox
                                          (--only/--skip/--to-provider narrow which) while it carries 2 fewer leads
-                                         than the lead's; stuck-on-room leads first. Copy is cleared (needsCopy).
+                                         than the lead's; stuck-on-room leads first. Copy naming the old sender is cleared (needsCopy).
                                          Their LinkedIn account, or with none the email_only template, or with
                                          none their LinkedIn steps skipped when emails do not wait on them;
                                          otherwise the lead stays (refused). A LinkedIn-only lead (no mailbox)
