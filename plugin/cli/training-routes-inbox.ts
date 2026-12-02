@@ -78,6 +78,15 @@ function inboxRow(ctx: Ctx, m: Message) {
   }
 }
 
+/** The prefixes a mail client puts before a subject it answers (inbox/answers.ts). */
+const ANSWER_PREFIX = /^(?:(?:re|aw|sv|antw|odp|vs)[ \t]*:[ \t]*)+/i
+
+/** What a new answer goes under, unless a person sets one: one "Re: ", as answerSubject does. */
+function answerSubject(lastIn: string | null | undefined, thread: string | null | undefined) {
+  const base = (lastIn?.trim() || thread?.trim() || '').replace(ANSWER_PREFIX, '').trim()
+  return base ? `Re: ${base}` : 'Re:'
+}
+
 /** The deal stages a person sets on a lead (inbox/routes.ts). */
 const DEAL_STAGES = ['opportunity', 'proposal', 'won', 'lost']
 
@@ -222,7 +231,7 @@ function threadAnswer(ctx: Ctx, t: Thread) {
     stuckStep: null,
     link: null,
     replyCc: [],
-    replySubject: t.channel === 'email' ? `Re: ${lastInSubject ?? firstSubject ?? ''}` : null,
+    replySubject: t.channel === 'email' ? answerSubject(lastInSubject, firstSubject) : null,
     colleagues,
     messages: messages.map((m) => ({
       step: m.kind === 'step' ? (m.reaction ?? null) : null,
@@ -305,7 +314,13 @@ function draftReply(ctx: Ctx) {
     .filter((m) => m.threadId === t.id && m.direction === 'in' && m.kind !== 'booking' && m.subject)
     .at(-1)
   const subject =
-    t.channel === 'email' ? (str(ctx.body, 'subject') ?? `Re: ${lastIn?.subject ?? ''}`) : null
+    t.channel === 'email'
+      ? (str(ctx.body, 'subject') ??
+        answerSubject(
+          lastIn?.subject,
+          ctx.state.messages.find((m) => m.threadId === t.id && m.subject)?.subject,
+        ))
+      : null
   const r: Reply = {
     id: id(ctx),
     projectId: t.projectId,

@@ -174,7 +174,7 @@ The reference run proves the month can be won by a fixed list of requests; a liv
 other leads, ticks another day and reads dates off a notice, and that is where a trainee gets stuck.
 `node packages/bh/scripts/training-playthrough.ts [--out <dir>] [--model <m>] [--budget <usd>]` plays
 the whole run with Claude on both sides: the guide in `claude -p` in a training directory of its own
-(this checkout's `bh` and plugin), a second model as the trainee. It stops when a step has not moved
+(this checkout's `bh` and plugin), a second model as the trainee. It stops when nothing (the step, a milestone, the day, the quiz) has moved
 in `--step-turns` turns, and writes `report.md` (per step: turns, minutes, cost; milestones, traps,
 the goal; every `not_in_training` refusal and issue the guide tried to file) and `transcript.md`.
 It runs on the `claude` CLI's own sign-in (`claude auth login`), so a Claude subscription's limits

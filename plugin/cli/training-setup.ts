@@ -65,6 +65,9 @@ engine, never production: nothing is sent, bought or spent, and every command sa
   domains the registrar sells, the leads'. Look for names under \`.example\`, never \`.com\`.
 - Everything the client gave is in \`clients/<client>/materials/\`; what is not there or in \`bh\`,
   ask the client through \`bh\`. There is no web to read: the providers \`bh call\` lists are all.
+- A booking page (Calendly and the like) cannot be opened here. Where a real project would offer a
+  lead times read off the page, offer the days that keep the project's rules and say the exact times
+  follow; leads who book on a page themselves send a booking notice to record.
 - Where the mock cannot do something or answers wrong, say so in a "🎓 Training:" line and carry on;
   \`bh issue report\` here goes into the mock and reaches nobody.
 - The game keeps its state in \`.training/\`; never read it — read the project through \`bh\`, as a
