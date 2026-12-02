@@ -782,8 +782,9 @@ history.
                                          the same written into the client's CRM (hubspot; a person): the export's
                                          people (or as the settings widen it) found by address or added with
                                          their Belkins fields, each thing written once, a meeting or email whose
-                                         state changed updated; runs pass after pass until done, or until the
-                                         CRM's day is spent (paused). --limit <n> (records, a contact counting as
+                                         state changed updated; runs pass after pass until done, until one writes
+                                         nothing (more: what is left is refused), or until the CRM's day is spent
+                                         (paused). --limit <n> (records, a contact counting as
                                          one) and --people <n> run one pass that writes no more, those with
                                          activity first; --dry-run counts the same and names whom it would write,
                                          and whom it would refuse and why (a lead with no address while HubSpot
@@ -5022,6 +5023,9 @@ async function main(argv: string[]): Promise<void> {
           total.paused = r.paused ?? null
           total.more = r.more
           if (!r.more || r.paused || bounded) break
+          // Nothing taken this time: those at the front are refused, and the next pass would ask the same.
+          const { found, created, updated = 0 } = r.contacts
+          if (!(found + created + updated + r.created + r.updated + (r.optOuts ?? 0))) break
           process.stderr.write(`${total.created + total.updated} written so far…\n`)
         }
         return out(total)
