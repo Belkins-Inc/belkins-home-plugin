@@ -35,6 +35,18 @@ import {
 import { DEFAULT_API, openInBrowser, startLogin, waitForLogin } from './login.ts'
 import { ARGUMENTS, OPTIONS } from './options.ts'
 import { setup } from './setup.ts'
+import {
+  answer as trainingAnswer,
+  advance as trainingTick,
+  quiz as trainingQuiz,
+  reset as trainingReset,
+  runNotice,
+  start as trainingStart,
+  status as trainingStatus,
+  TrainingError,
+  trainingNotice,
+} from './training-game.ts'
+import { isTraining } from './training-setup.ts'
 import { hasProjectToken, withProjectId } from './sql.ts'
 
 /** Entries per page `bh dnc list` reads; the engine answers up to 5,000. */
@@ -110,6 +122,16 @@ history.
 
   setup [--dir <path>]                  once, after the plugin is installed: the working directory
                                          (~/work/belkins-home) and bh on your terminal's PATH
+  training start [<scenario>] --name <n> [--dir <path>]   a training run: a client's month played against a
+                                         mock of the engine in ~/work/bh-training (first-month unless said), with
+                                         no network, no spend and no real mail; open Claude Code there and type
+                                         /belkins-home:training
+  training status                       the step, what it asks, the milestones met, the traps sprung, the clock,
+                                         the goal's pace, what the last tick brought
+  training tick [--days <n>]            moves the mock's clock (to the next working day unless said) and runs what
+                                         the engine would: orders, steps sent, replies, calls, meetings, the client
+  training quiz | training answer <n> <option>   the questions on the colleague's project, graded
+  training reset                        the scenario over, from day 1
   login [--api <url>] [--no-browser]    connect: prints a link to approve in the browser (production by default);
                                          in a terminal it waits, elsewhere run bh login --wait after approving
   login --wait                           collect the token once the link is approved
@@ -2598,7 +2620,35 @@ async function main(argv: string[]): Promise<void> {
   }
 
   if (!cmd || o.help) return void process.stdout.write(USAGE)
+  // A training run says so on every command, as the freshness notice does (training-game.ts).
+  if (isTraining(config.api) && cmd !== 'training')
+    process.stderr.write((await trainingNotice(config.training)) ?? '')
   switch (cmd) {
+    case 'training': {
+      // The game's own commands (training-game.ts); its refusals are usage errors like bh's own.
+      const game = async (run: () => Promise<unknown>) => {
+        try {
+          out(await run())
+        } catch (error) {
+          if (!(error instanceof TrainingError)) throw error
+          throw new BhError(error.message, { hint: error.hint }, 2)
+        }
+        process.stderr.write((await runNotice()) ?? '')
+      }
+      if (sub === 'start')
+        return game(() => trainingStart({ scenario: arg, name: o.name, dir: o.dir }))
+      if (sub === 'status') return game(trainingStatus)
+      if (sub === 'tick')
+        return game(() => trainingTick(o.days === undefined ? undefined : Number(o.days)))
+      if (sub === 'quiz') return game(trainingQuiz)
+      if (sub === 'answer') return game(() => trainingAnswer(arg, pos[3]))
+      if (sub === 'reset') return game(trainingReset)
+      throw new BhError(
+        sub ? `bh training has no ${sub}` : 'Which training command?',
+        { hint: 'bh training start|status|tick|quiz|answer|reset' },
+        2,
+      )
+    }
     case 'setup':
       // `bh setup status` and `bh setup skip` are the project's checklist, as the issue that asked
       // for it named them; a bare `bh setup` is still the plugin's install.
@@ -2606,6 +2656,14 @@ async function main(argv: string[]): Promise<void> {
         return out(await checklist(sub === 'skip' ? arg : undefined))
       return out(await setup(o.dir))
     case 'login': {
+      if (isTraining(config.api))
+        throw new BhError(
+          'This is a training run: bh here answers from the mock, and holds no login',
+          {
+            hint: 'Log in from your working directory (~/work/belkins-home), not the training one',
+          },
+          2,
+        )
       const saved = await loadSavedConfig()
       if (o.token) {
         // Saved only once the engine takes it: a token pasted wrong must not replace a working one.
@@ -7458,7 +7516,8 @@ async function main(argv: string[]): Promise<void> {
 }
 
 // Read beside the command, not before it: at most two seconds, a few times a day (freshness.ts).
-const freshness = checkFreshness().catch(() => null)
+// A training run reaches no network at all.
+const freshness = isTraining((await loadConfig()).api) ? null : checkFreshness().catch(() => null)
 try {
   await main(process.argv.slice(2)).catch((error: unknown) => {
     throw error instanceof MissingArgument ? missingArgument(process.argv.slice(2)) : error

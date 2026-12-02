@@ -188,6 +188,14 @@ export async function request(
   if (config.project && !options.anonymous) headers[NAMED_PROJECT_HEADER] = config.project
   if (options.body !== undefined) headers['content-type'] = 'application/json'
   const what = `${method} ${path}`
+  // A training run is answered in-process by the mock of the engine, never by the network
+  // (training-mock.ts, docs/decisions/training.md): the same paths, answers and refusals.
+  if (api.startsWith('training:')) {
+    const { trainingResponse } = await import('./training-mock.ts')
+    const answer = await trainingResponse(config, method, path, options.body, headers)
+    if (answer.ok) return answer
+    throw refusal(what, answer, await answer.text())
+  }
   // Joined as text, not new URL(path, api): an absolute path would drop a prefix such as the web
   // app's /api, and the request would land on its HTML instead of the engine.
   const response = await sendRead(

@@ -1041,6 +1041,15 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     revoke: ['project'],
     unrevoke: ['project'],
   },
+  training: {
+    '*': [],
+    answer: [],
+    quiz: [],
+    reset: [],
+    start: ['dir', 'name'],
+    status: [],
+    tick: ['days'],
+  },
   triage: {
     '*': ['class', 'follow-up', 'keep', 'note', 'project', 'return'],
     undo: ['project'],

@@ -1,0 +1,939 @@
+import {
+  type Body,
+  conflict,
+  type Ctx,
+  id,
+  invalid,
+  need,
+  nowIso,
+  ownRow,
+  projectOf,
+  Refusal,
+  type Route,
+  str,
+} from './training-http.ts'
+import { dncForContact } from './training-rules.ts'
+import type { Copy, Enrollment, Plan, PlanStep, Strategy } from './training-state.ts'
+import { companyOf, contactName, live } from './training-view.ts'
+
+// Strategies: the plan, the copy for each lead's steps, enrolling (with the engine's skips: a
+// company not qualified, a contact on do-not-contact), what launch waits on, and launch itself
+// (apps/engine/src/modules/{strategies,enrollments,copy}).
+
+const STRATEGY_FIELDS = [
+  'name',
+  'brief',
+  'sendDays',
+  'blackoutDates',
+  'skipHolidays',
+  'windowStart',
+  'windowEnd',
+  'dailyLimit',
+  'maxPerCompany',
+  'companySizeCaps',
+  'targetActive',
+  'startSpreadDays',
+  'companyStaggerDays',
+  'catchAllPolicy',
+  'firstEmailsFirst',
+  'holdUnserved',
+  'greeting',
+  'callScript',
+  'callPolicy',
+  'segments',
+  'personas',
+  'senders',
+]
+
+const CHANNELS = ['email', 'linkedin_invite', 'linkedin_message', 'call', 'telegram_message']
+
+export function strategyOf(ctx: Ctx, raw = ctx.params.id!): Strategy {
+  const found = ctx.state.strategies.filter(
+    (s) => s.id === raw || (raw.length >= 8 && s.id.startsWith(raw)),
+  )
+  if (found.length > 1) throw conflict(`${raw} names more than one strategy`)
+  return ownRow(ctx, found[0], 'Strategy')
+}
+
+function checkFields(body: Body) {
+  const unknown = Object.keys(body).filter((k) => !STRATEGY_FIELDS.includes(k))
+  if (unknown.length)
+    throw invalid(
+      `Unknown field(s): ${unknown.join(', ')}`,
+      `The fields are ${STRATEGY_FIELDS.join(', ')}`,
+    )
+}
+
+function applyFields(ctx: Ctx, s: Strategy, body: Body) {
+  const changed: Record<string, { from: unknown; to: unknown }> = {}
+  for (const key of STRATEGY_FIELDS) {
+    if (body[key] === undefined || key === 'name') continue
+    if (
+      key === 'segments' &&
+      !(body.segments as string[]).every((x) =>
+        ctx.state.segments.some((g) => g.id === x && g.projectId === s.projectId),
+      )
+    )
+      throw invalid("Some segments are not this project's")
+    if (
+      key === 'personas' &&
+      !(body.personas as { personaId: string }[]).every((x) =>
+        ctx.state.personas.some((g) => g.id === x.personaId && g.projectId === s.projectId),
+      )
+    )
+      throw invalid("Some personas are not this project's")
+    if (
+      key === 'senders' &&
+      !(body.senders as string[]).every((x) =>
+        ctx.state.senders.some((g) => g.id === x && g.projectId === s.projectId),
+      )
+    )
+      throw invalid(
+        'Some senders do not write for this project',
+        "Use the project's own senders (bh senders), or put the sender on the project first",
+      )
+    changed[key] = { from: s.data[key] ?? null, to: body[key] }
+    s.data[key] = body[key]
+  }
+  if (str(body, 'name') && body.name !== s.name) {
+    changed.name = { from: s.name, to: body.name }
+    s.name = str(body, 'name')!
+  }
+  return changed
+}
+
+function createStrategy(ctx: Ctx) {
+  const p = projectOf(ctx)
+  checkFields(ctx.body)
+  const s: Strategy = {
+    id: id(ctx),
+    projectId: p.id,
+    createdAt: nowIso(ctx),
+    name: need(ctx.body, 'name'),
+    status: 'draft',
+    data: {},
+    plans: [],
+    launchedAt: null,
+    launchedBy: null,
+  }
+  applyFields(ctx, s, ctx.body)
+  if (!s.data.senders)
+    s.data.senders = ctx.state.senders.filter((x) => x.projectId === p.id).map((x) => x.id)
+  ctx.state.strategies.push(s)
+  return { id: s.id }
+}
+
+function toStep(ctx: Ctx, raw: Body, position: number): PlanStep {
+  const channel = need(raw, 'channel')
+  if (!CHANNELS.includes(channel))
+    throw invalid(
+      `plans.0.steps.${position - 1}.channel: Invalid option: expected one of ${CHANNELS.map((c) => `"${c}"`).join('|')}`,
+    )
+  const guidance = str(raw, 'guidance')
+  if (guidance && /[—–]/.test(guidance))
+    throw invalid(
+      `plans.0.steps.${position - 1}.guidance: a dash (— or –); the writer copies its wording, so write two sentences or use a comma`,
+    )
+  return {
+    id: id(ctx),
+    position,
+    channel: channel as PlanStep['channel'],
+    delayDays: position === 1 ? 0 : typeof raw.delayDays === 'number' ? raw.delayDays : 3,
+    anchor: raw.anchor === 'invite_accepted' ? 'invite_accepted' : 'previous_step',
+    condition: (raw.condition as PlanStep['condition']) ?? null,
+    maxWaitDays: typeof raw.maxWaitDays === 'number' ? raw.maxWaitDays : 10,
+    withoutNote: channel === 'linkedin_invite' ? raw.withoutNote !== false : false,
+    data: {
+      guidance: guidance ?? null,
+      hypothesis: str(raw, 'hypothesis') ?? null,
+      track: str(raw, 'track') ?? 'main',
+    },
+  }
+}
+
+function setPlans(ctx: Ctx) {
+  const s = strategyOf(ctx)
+  if (s.status === 'archived') throw conflict('The strategy is archived')
+  const plans = Array.isArray(ctx.body.plans) ? (ctx.body.plans as Body[]) : []
+  if (!plans.length) throw invalid('plans: Too small: expected array to have >=1 items')
+  const sent = ctx.state.copies.some(
+    (c) =>
+      ctx.state.enrollments.find((e) => e.id === c.enrollmentId)?.strategyId === s.id &&
+      c.status === 'sent',
+  )
+  if (sent)
+    throw conflict(
+      'Steps went out already: the plan is frozen',
+      'bh plan add-step adds a step after the ones sent',
+    )
+  s.plans = plans.map((plan) => {
+    const steps = Array.isArray(plan.steps) ? (plan.steps as Body[]) : []
+    if (!steps.length) throw invalid('plans.0.steps: Too small: expected array to have >=1 items')
+    return {
+      id: id(ctx),
+      name: str(plan, 'name') ?? null,
+      appliesWhen: str(plan, 'appliesWhen') ?? 'email_and_linkedin',
+      steps: steps.map((st, i) => toStep(ctx, st, i + 1)),
+    }
+  })
+  // Leads enrolled before get the new plan's messages to write.
+  for (const e of ctx.state.enrollments.filter((x) => x.strategyId === s.id && live(x)))
+    makeMessages(ctx, e, s.plans[0]!)
+  return s.plans.map((plan) => ({
+    id: plan.id,
+    appliesWhen: plan.appliesWhen,
+    steps: plan.steps.length,
+    leads: ctx.state.enrollments.filter((e) => e.strategyId === s.id).length,
+  }))
+}
+
+/** A lead's messages, one per step: waiting for copy, or ready at once (a bare invitation, a call). */
+function makeMessages(ctx: Ctx, e: Enrollment, plan: Plan) {
+  ctx.state.copies = ctx.state.copies.filter((c) => c.enrollmentId !== e.id || c.status === 'sent')
+  for (const step of plan.steps) {
+    const bare = (step.channel === 'linkedin_invite' && step.withoutNote) || step.channel === 'call'
+    const copy: Copy = {
+      id: id(ctx),
+      projectId: e.projectId,
+      createdAt: nowIso(ctx),
+      enrollmentId: e.id,
+      stepId: step.id,
+      position: step.position,
+      status: bare ? 'ready' : 'needs_copy',
+      subject: null,
+      body: '',
+      angle: null,
+    }
+    ctx.state.copies.push(copy)
+  }
+}
+
+/** The plan a strategy's leads follow: the first template (training plays one). */
+export const planOf = (s: Strategy): Plan | undefined => s.plans[0]
+
+/** What launch waits on, as beforeLaunch lists it. */
+function beforeLaunch(ctx: Ctx, s: Strategy) {
+  const plan = planOf(s)
+  const senders = (s.data.senders as string[] | undefined) ?? []
+  const mailboxes = ctx.state.mailboxes.filter(
+    (m) => senders.includes(m.senderId) && m.status === 'active',
+  )
+  const linkedin = ctx.state.linkedinAccounts.filter(
+    (a) => senders.includes(a.senderId) && a.status === 'active',
+  )
+  const leads = ctx.state.enrollments.filter((e) => e.strategyId === s.id && live(e))
+  const messages = ctx.state.copies.filter((c) => leads.some((e) => e.id === c.enrollmentId))
+  const written = messages.filter((c) => c.status !== 'needs_copy').length
+  const hasEmail = plan?.steps.some((x) => x.channel === 'email') ?? false
+  const hasLinkedin = plan?.steps.some((x) => x.channel.startsWith('linkedin')) ?? false
+  const unchecked = leads.filter((e) => {
+    const c = ctx.state.contacts.find((x) => x.id === e.contactId)
+    return c && c.emailStatus !== 'valid'
+  }).length
+  const checks = [
+    {
+      key: 'plans',
+      item: 'Plan templates',
+      ok: s.plans.length > 0 && !!plan?.steps.length,
+      detail: `${s.plans.length} template(s), ${plan?.steps.length ?? 0} step(s)`,
+      blocks: true,
+      fix: 'plans',
+    },
+    {
+      key: 'senders',
+      item: hasEmail ? 'Senders with a working mailbox' : 'Senders',
+      ok: senders.length > 0 && (!hasEmail || mailboxes.length > 0),
+      detail: `${senders.length} sender(s), ${mailboxes.length} active mailbox(es)${hasLinkedin ? `, ${linkedin.length} active LinkedIn account(s)` : ''}`,
+      blocks: true,
+      fix: 'senders',
+    },
+    {
+      key: 'leads',
+      item: 'Leads enrolled',
+      ok: leads.length > 0,
+      detail: String(leads.length),
+      blocks: true,
+      fix: 'leads',
+    },
+    {
+      key: 'copy',
+      item: 'Copy for every step',
+      ok: messages.length > 0 && written === messages.length,
+      detail: `${written} of ${messages.length}`,
+      blocks: true,
+      fix: 'copy',
+    },
+  ]
+  if (hasLinkedin)
+    checks.push({
+      key: 'linkedin',
+      item: 'LinkedIn for LinkedIn steps',
+      ok: linkedin.length > 0,
+      detail: `${linkedin.length} active LinkedIn account(s)`,
+      blocks: false,
+      fix: 'senders',
+    })
+  if (unchecked)
+    checks.push({
+      key: 'unverified_emails',
+      item: 'Verified email addresses for email steps',
+      ok: false,
+      detail: `${unchecked} lead(s) with an unchecked, invalid or held catch-all address on an email plan`,
+      blocks: false,
+      fix: 'leads',
+    })
+  return checks
+}
+
+function showStrategy(ctx: Ctx) {
+  const s = strategyOf(ctx)
+  const leads = ctx.state.enrollments.filter((e) => e.strategyId === s.id)
+  const byStatus: Record<string, number> = {}
+  for (const e of leads) byStatus[e.status] = (byStatus[e.status] ?? 0) + 1
+  const d = s.data
+  return {
+    id: s.id,
+    name: s.name,
+    owner: ctx.state.person.email,
+    launchedBy: s.launchedBy ? ctx.state.person.email : null,
+    link: null,
+    status: s.status,
+    brief: (d.brief as string) ?? null,
+    greeting: (d.greeting as string) ?? null,
+    callScript: (d.callScript as string) ?? null,
+    callPolicy: (d.callPolicy as object) ?? null,
+    sending: {
+      sendDays: (d.sendDays as number[]) ?? [1, 2, 3, 4, 5],
+      windowStart: `${(d.windowStart as string) ?? '09:00'}:00`.slice(0, 8),
+      windowEnd: `${(d.windowEnd as string) ?? '17:00'}:00`.slice(0, 8),
+      dailyLimit: (d.dailyLimit as number) ?? null,
+      maxPerCompany: (d.maxPerCompany as number) ?? 2,
+      companySizeCaps: (d.companySizeCaps as unknown[]) ?? [],
+      targetActive: (d.targetActive as number) ?? null,
+      startSpreadDays: (d.startSpreadDays as number) ?? 3,
+      companyStaggerDays: (d.companyStaggerDays as number) ?? 2,
+      catchAllPolicy: (d.catchAllPolicy as string) ?? 'hold',
+      firstEmailsFirst: (d.firstEmailsFirst as boolean) ?? false,
+      holdUnserved: (d.holdUnserved as boolean) ?? false,
+      blackoutDates: (d.blackoutDates as string[]) ?? [],
+      skipHolidays: (d.skipHolidays as boolean) ?? true,
+    },
+    segments: ((d.segments as string[]) ?? []).map((sid) => {
+      const g = ctx.state.segments.find((x) => x.id === sid)
+      const qualified = ctx.state.verdicts.filter(
+        (v) => v.segmentId === sid && v.verdict === 'qualified',
+      ).length
+      const enrolled = leads.filter((e) => e.segmentId === sid).length
+      return {
+        id: sid,
+        name: g?.name ?? '',
+        status: 'active',
+        qualified,
+        worked: enrolled,
+        left: Math.max(0, qualified - enrolled),
+        excluded: 0,
+        enrolled,
+        replied: 0,
+        positive: 0,
+        meetings: 0,
+        spendUsd: 0,
+      }
+    }),
+    excludedCompanies: 0,
+    personas: (
+      (d.personas as { personaId: string; maxPerCompany?: number; angle?: string }[]) ?? []
+    ).map((x, i) => ({
+      id: x.personaId,
+      name: ctx.state.personas.find((p) => p.id === x.personaId)?.name ?? '',
+      position: i + 1,
+      maxPerCompany: x.maxPerCompany ?? null,
+      angle: x.angle ?? null,
+      candidates: 0,
+      reserve: 0,
+      enrolled: leads.filter((e) => e.personaId === x.personaId).length,
+      contacted: 0,
+      replied: 0,
+      positive: 0,
+      meetings: 0,
+    })),
+    senders: ((d.senders as string[]) ?? []).map((sid) => ({
+      id: sid,
+      name: ctx.state.senders.find((x) => x.id === sid)?.name ?? '',
+    })),
+    plans: s.plans.map((plan) => ({
+      id: plan.id,
+      name: plan.name,
+      appliesWhen: plan.appliesWhen,
+      steps: plan.steps.map((st) => ({
+        id: st.id,
+        position: st.position,
+        channel: st.channel,
+        delayDays: st.delayDays,
+        anchor: st.anchor,
+        condition: st.condition,
+        maxWaitDays: st.maxWaitDays,
+        newThread: false,
+        threadOf: null,
+        earlierThread: false,
+        withoutNote: st.withoutNote,
+        withdrawAfterDays: null,
+        callPolicy: null,
+        track: st.data.track ?? 'main',
+        delayHours: 0,
+        guidance: st.data.guidance ?? null,
+        hypothesis: st.data.hypothesis ?? null,
+      })),
+    })),
+    enrollments: byStatus,
+    beforeLaunch: beforeLaunch(ctx, s),
+  }
+}
+
+/** The mailbox a new lead gets: the sender's active mailbox with the fewest leads. */
+function pickMailbox(ctx: Ctx, senderId: string | null) {
+  const boxes = ctx.state.mailboxes.filter((m) => m.senderId === senderId && m.status === 'active')
+  if (!boxes.length) return null
+  const load = (mid: string) =>
+    ctx.state.enrollments.filter((e) => e.mailboxId === mid && live(e)).length
+  return [...boxes].sort(
+    (a, b) => load(a.id) - load(b.id) || a.address.localeCompare(b.address),
+  )[0]!
+}
+
+function enroll(ctx: Ctx) {
+  const s = strategyOf(ctx)
+  if (s.status === 'archived') throw conflict('The strategy is archived')
+  const plan = planOf(s)
+  if (!plan) throw conflict('The strategy has no plan templates', 'bh plan set')
+  const leads = Array.isArray(ctx.body.leads) ? (ctx.body.leads as Body[]) : []
+  if (!leads.length) throw invalid('leads: Too small: expected array to have >=1 items')
+  const dryRun = ctx.body.dryRun === true
+  const segments = (s.data.segments as string[]) ?? []
+  const personas = ((s.data.personas as { personaId: string }[]) ?? []).map((x) => x.personaId)
+  const senders = (s.data.senders as string[]) ?? []
+  const perCompany = (s.data.maxPerCompany as number) ?? 2
+  const results: Record<string, unknown>[] = []
+  const seen: string[] = []
+  for (const lead of leads) {
+    const contactId = String(lead.contactId ?? '')
+    const skip = (why: string) => results.push({ contactId, skipped: why })
+    const c = ctx.state.contacts.find((x) => x.id === contactId && x.projectId === s.projectId)
+    if (!c) {
+      skip('not a contact of this project')
+      continue
+    }
+    const segmentId = String(lead.segmentId ?? '')
+    if (!segments.includes(segmentId)) {
+      skip('the segment is not in this strategy')
+      continue
+    }
+    const company = companyOf(ctx.state, c)
+    if (!company) {
+      skip('the contact has no company, so nothing qualified it')
+      continue
+    }
+    const verdict = ctx.state.verdicts.find(
+      (v) => v.companyId === company.id && v.segmentId === segmentId,
+    )
+    if (verdict?.verdict === 'rejected') {
+      skip(`the company is disqualified: ${verdict.reason ?? ''}`)
+      continue
+    }
+    if (verdict?.verdict !== 'qualified') {
+      skip('the company is not qualified in this segment')
+      continue
+    }
+    const personaId = String(lead.personaId ?? '')
+    if (!personas.includes(personaId)) {
+      skip('the persona is not in this strategy')
+      continue
+    }
+    if (dncForContact(ctx.state, s.projectId, c)) {
+      skip('on the do-not-contact list')
+      continue
+    }
+    if (!c.email && !c.linkedin) {
+      skip('no usable email and no LinkedIn profile')
+      continue
+    }
+    const atCompany =
+      ctx.state.enrollments.filter(
+        (e) =>
+          e.strategyId === s.id &&
+          live(e) &&
+          companyOf(
+            ctx.state,
+            ctx.state.contacts.find((x) => x.id === e.contactId),
+          )?.id === company.id,
+      ).length + seen.filter((x) => x === company.id).length
+    if (atCompany >= perCompany) {
+      skip(`the company already has ${atCompany} of ${perCompany}`)
+      continue
+    }
+    if (ctx.state.enrollments.some((e) => e.contactId === c.id && live(e))) {
+      skip('already in a live strategy')
+      continue
+    }
+    const senderId = str(lead, 'senderId') ?? senders[0] ?? null
+    const mailbox = pickMailbox(ctx, senderId)
+    seen.push(company.id)
+    const row: Record<string, unknown> = {
+      contactId,
+      plan: plan.appliesWhen,
+      senderId,
+      mailbox: mailbox?.address ?? null,
+      startsAt: nowIso(ctx),
+    }
+    if (!dryRun) {
+      const e: Enrollment = {
+        id: id(ctx),
+        projectId: s.projectId,
+        createdAt: nowIso(ctx),
+        strategyId: s.id,
+        contactId,
+        segmentId,
+        personaId,
+        senderId,
+        kind: 'first',
+        bouncedStep: null,
+        status: s.status === 'active' ? 'active' : 'scheduled',
+        startDay: ctx.state.day,
+        stopReason: null,
+        pausedUntil: null,
+        mailboxId: mailbox?.id ?? null,
+        linkedinAccountId:
+          ctx.state.linkedinAccounts.find((a) => a.senderId === senderId)?.id ?? null,
+        sent: [],
+        sentOn: {},
+        lastSentDay: null,
+        acceptedDay: null,
+        stuck: null,
+        referredBy: null,
+      }
+      ctx.state.enrollments.push(e)
+      ctx.state.enrolled.push({ contactId, day: ctx.state.day })
+      makeMessages(ctx, e, plan)
+      row.enrollmentId = e.id
+    }
+    results.push(row)
+  }
+  const enrolled = results.filter((r) => r.enrollmentId).length
+  return {
+    enrolled,
+    skipped: results.filter((r) => r.skipped).length,
+    fellBack: 0,
+    unserved: 0,
+    youngDomain: 0,
+    channelPending: 0,
+    zoneWarnings: 0,
+    namesakes: 0,
+    restarts: 0,
+    results,
+  }
+}
+
+function copyQueue(ctx: Ctx) {
+  const s = strategyOf(ctx)
+  const plan = planOf(s)
+  const limit = Number(ctx.query.get('limit') ?? 50)
+  const offset = Number(ctx.query.get('offset') ?? 0)
+  const rows = ctx.state.copies
+    .filter((c) => c.status === 'needs_copy')
+    .flatMap((c) => {
+      const e = ctx.state.enrollments.find((x) => x.id === c.enrollmentId)
+      if (!e || e.strategyId !== s.id || !live(e)) return []
+      const contact = ctx.state.contacts.find((x) => x.id === e.contactId)!
+      const company = companyOf(ctx.state, contact)
+      const step = plan?.steps.find((x) => x.id === c.stepId)
+      const sender = ctx.state.senders.find((x) => x.id === e.senderId)
+      const persona = ((s.data.personas as { personaId: string; angle?: string }[]) ?? []).find(
+        (x) => x.personaId === e.personaId,
+      )
+      return [
+        {
+          messageId: c.id,
+          enrollmentId: e.id,
+          kind: e.kind,
+          followsEnrollmentId: null,
+          strategyBrief: (s.data.brief as string) ?? null,
+          greeting: (s.data.greeting as string) ?? null,
+          signal: null,
+          timezone: null,
+          referredBy: e.referredBy
+            ? contactName(ctx.state.contacts.find((x) => x.id === e.referredBy))
+            : null,
+          position: c.position,
+          channel: step?.channel ?? 'email',
+          condition: step?.condition ?? null,
+          variant: null,
+          guidance: (step?.data.guidance as string) ?? null,
+          hypothesis: (step?.data.hypothesis as string) ?? null,
+          newThread: null,
+          threadOf: null,
+          earlierThread: false,
+          firstName: contact.first,
+          lastName: contact.last,
+          title: contact.title,
+          email: contact.email,
+          contactFacts: contact.facts,
+          company: company?.name ?? null,
+          domain: company?.domain ?? null,
+          companyFacts: company
+            ? { country: company.country, employees: company.employees, industry: company.industry }
+            : null,
+          persona: ctx.state.personas.find((x) => x.id === e.personaId)?.name ?? '',
+          personaAngle: persona?.angle ?? null,
+          segment: ctx.state.segments.find((x) => x.id === e.segmentId)?.name ?? '',
+          sender: sender?.name ?? '',
+          signature: sender?.signature ?? null,
+          problem:
+            c.position === 1
+              ? 'no signal: nothing is known about why this company is in the segment; write from the brief and make no observation'
+              : null,
+          earlierSteps: ctx.state.copies
+            .filter((x) => x.enrollmentId === e.id && x.position < c.position)
+            .map((x) => ({
+              position: x.position,
+              channel: plan?.steps.find((st) => st.id === x.stepId)?.channel ?? 'email',
+              subject: x.subject,
+              body: x.body || null,
+            })),
+        },
+      ]
+    })
+  return rows.slice(offset, offset + limit)
+}
+
+/** The engine's floor checks on one message (copy/domain.ts copyProblems), the ones copy can trip. */
+function copyProblems(ctx: Ctx, c: Copy | undefined, row: Body): string[] {
+  if (!c) return ['no such message']
+  if (c.status === 'sent') return ['it is already sent']
+  const e = ctx.state.enrollments.find((x) => x.id === c.enrollmentId)
+  const s = e && ctx.state.strategies.find((x) => x.id === e.strategyId)
+  const step = s && planOf(s)?.steps.find((x) => x.id === c.stepId)
+  const body = String(row.body ?? '')
+  const subject = typeof row.subject === 'string' ? row.subject : null
+  const problems: string[] = []
+  if (step?.channel === 'linkedin_invite' && step.withoutNote)
+    problems.push(
+      'the step sends its invitation without a note; switch it to a note first (withoutNote: false)',
+    )
+  if (step?.channel === 'email') {
+    if (body.length < 20) problems.push('the body is shorter than 20 characters')
+    if (body.length > 2500) problems.push('the body is longer than 2500 characters')
+    const threadedFollowUp = c.position > 1
+    if (!threadedFollowUp && (!subject || subject.length < 3))
+      problems.push('an email needs a subject')
+    if (subject && subject.length > 90) problems.push('the subject is longer than 90 characters')
+  }
+  if (step?.channel === 'linkedin_message' && subject)
+    problems.push('a LinkedIn message has no subject')
+  if (/\{\{?[a-z_]+\}?\}|\[(first name|company|name)\]/i.test(body))
+    problems.push('a placeholder was left in the copy')
+  if (/[—–]| - /.test(body))
+    problems.push('a dash (—, – or a spaced hyphen); write two sentences or use a comma')
+  return problems
+}
+
+function copyCheck(ctx: Ctx) {
+  const rows = Array.isArray(ctx.body.messages) ? (ctx.body.messages as Body[]) : []
+  const messages = rows.flatMap((row) => {
+    const c = ctx.state.copies.find((x) => x.id === row.messageId)
+    const problems = copyProblems(ctx, c, row)
+    if (!problems.length) return []
+    const e = c && ctx.state.enrollments.find((x) => x.id === c.enrollmentId)
+    const contact = e && ctx.state.contacts.find((x) => x.id === e.contactId)
+    return [
+      {
+        messageId: row.messageId,
+        lead: contactName(contact),
+        company: companyOf(ctx.state, contact)?.name ?? null,
+        position: c?.position ?? null,
+        problems,
+        warnings: [],
+      },
+    ]
+  })
+  return { checked: rows.length, withProblems: messages.length, withWarnings: 0, messages }
+}
+
+function copyWrite(ctx: Ctx) {
+  const rows = Array.isArray(ctx.body.messages) ? (ctx.body.messages as Body[]) : []
+  if (!rows.length) throw invalid('messages: Too small: expected array to have >=1 items')
+  const refused = rows.flatMap((row) => {
+    if (!str(row, 'angle'))
+      return [{ messageId: row.messageId, problems: ['an angle is required'] }]
+    const c = ctx.state.copies.find((x) => x.id === row.messageId)
+    const problems = copyProblems(ctx, c, row)
+    if (c && c.status !== 'needs_copy' && ctx.body.replace !== true && !problems.length)
+      return [{ messageId: row.messageId, problems: [`it is already ${c.status}`] }]
+    return problems.length ? [{ messageId: row.messageId, problems }] : []
+  })
+  if (refused.length)
+    throw new Refusal(
+      400,
+      'copy_refused',
+      `${refused.length} of ${rows.length} messages were refused; nothing was written`,
+      'Fix these and send the batch again',
+      refused,
+    )
+  for (const row of rows) {
+    const c = ctx.state.copies.find((x) => x.id === row.messageId)!
+    c.subject = typeof row.subject === 'string' ? row.subject : null
+    c.body = String(row.body)
+    c.angle = str(row, 'angle')!
+    c.status = 'ready'
+  }
+  return { written: rows.length, withProblems: 0, messages: [] }
+}
+
+function preview(ctx: Ctx) {
+  const c = ownRow(
+    ctx,
+    ctx.state.copies.find((x) => x.id === ctx.params.id),
+    'Message',
+  )
+  const e = ctx.state.enrollments.find((x) => x.id === c.enrollmentId)!
+  const s = ctx.state.strategies.find((x) => x.id === e.strategyId)!
+  const step = planOf(s)?.steps.find((x) => x.id === c.stepId)
+  const contact = ctx.state.contacts.find((x) => x.id === e.contactId)
+  const sender = ctx.state.senders.find((x) => x.id === e.senderId)
+  const mailbox = ctx.state.mailboxes.find((x) => x.id === e.mailboxId)
+  const first = ctx.state.copies.find((x) => x.enrollmentId === e.id && x.position === 1)
+  const isEmail = step?.channel === 'email'
+  return {
+    channel: step?.channel ?? 'email',
+    status: c.status,
+    position: c.position,
+    angle: c.angle,
+    dueAt: null,
+    from: mailbox ? `${sender?.name ?? ''} <${mailbox.address}>` : (sender?.name ?? ''),
+    to: contact?.email ?? null,
+    subject: isEmail
+      ? c.position > 1 && first?.subject
+        ? `Re: ${first.subject}`
+        : c.subject
+      : null,
+    body: c.body
+      ? isEmail && sender?.signature
+        ? `${c.body}\n\n${sender.signature}`
+        : c.body
+      : null,
+    html: null,
+  }
+}
+
+function launch(ctx: Ctx) {
+  const s = strategyOf(ctx)
+  if (s.status === 'archived') throw conflict('The strategy is archived')
+  if (s.status === 'active') return { id: s.id, status: 'active' }
+  const waiting = beforeLaunch(ctx, s).filter((c) => c.blocks && !c.ok)
+  if (waiting.length)
+    throw new Refusal(
+      409,
+      'not_ready',
+      `Launch waits on: ${waiting.map((c) => `${c.item} (${c.detail})`).join('; ')}`,
+      `bh strategy show ${s.id}`,
+    )
+  s.status = 'active'
+  s.launchedAt = nowIso(ctx)
+  s.launchedBy = ctx.state.person.id
+  const leads = ctx.state.enrollments.filter(
+    (e) => e.strategyId === s.id && e.status === 'scheduled',
+  )
+  for (const e of leads) e.status = 'active'
+  const next = new Date(Date.parse(nowIso(ctx)) + 86_400_000).toISOString().slice(0, 10)
+  return {
+    id: s.id,
+    status: 'active',
+    sendsFrom: nowIso(ctx, 1),
+    firstTouches: {
+      dailyLimit: (s.data.dailyLimit as number) ?? null,
+      byDay: [{ day: next, leads: leads.length }],
+    },
+  }
+}
+
+export const strategyRoutes: Route[] = [
+  [
+    'GET',
+    '/projects/:slug/strategies',
+    (ctx) => {
+      const p = projectOf(ctx)
+      return ctx.state.strategies
+        .filter((s) => s.projectId === p.id)
+        .map((s) => {
+          const leads = ctx.state.enrollments.filter((e) => e.strategyId === s.id)
+          const replied = new Set(
+            ctx.state.messages
+              .filter(
+                (m) =>
+                  m.direction === 'in' &&
+                  m.kind === 'reply' &&
+                  leads.some(
+                    (e) =>
+                      ctx.state.threads.find((t) => t.id === m.threadId)?.enrollmentId === e.id,
+                  ),
+              )
+              .map((m) => m.threadId),
+          ).size
+          return {
+            id: s.id,
+            name: s.name,
+            status: s.status,
+            launchedAt: s.launchedAt,
+            leads: leads.length,
+            contacted: leads.filter((e) => e.sent.length > 0).length,
+            replied,
+            positive: 0,
+            meetings: ctx.state.meetings.filter((m) =>
+              leads.some((e) => e.contactId === m.contactId),
+            ).length,
+          }
+        })
+    },
+  ],
+  ['POST', '/projects/:slug/strategies', createStrategy],
+  [
+    'PATCH',
+    '/strategies/:id',
+    (ctx) => {
+      const s = strategyOf(ctx)
+      if (s.status === 'archived') throw conflict('The strategy is archived')
+      checkFields(ctx.body)
+      return { id: s.id, changed: applyFields(ctx, s, ctx.body) }
+    },
+  ],
+  ['GET', '/strategies/:id', showStrategy],
+  ['PUT', '/strategies/:id/plans', setPlans],
+  [
+    'POST',
+    '/strategies/:id/steps',
+    (ctx) => {
+      const s = strategyOf(ctx)
+      const plan = planOf(s)
+      if (!plan) throw conflict('The strategy has no plan templates', 'bh plan set')
+      const after = Number(ctx.body.after ?? plan.steps.length)
+      const step = toStep(ctx, (ctx.body.step ?? {}) as Body, after + 1)
+      const dryRun = ctx.body.dryRun === true
+      if (!dryRun) {
+        plan.steps.splice(after, 0, step)
+        plan.steps.forEach((st, i) => (st.position = i + 1))
+      }
+      return {
+        planId: plan.id,
+        position: after + 1,
+        stepId: dryRun ? null : step.id,
+        added: 0,
+        passed: 0,
+        ended: 0,
+        noChannel: 0,
+        dryRun,
+      }
+    },
+  ],
+  ['POST', '/strategies/:id/enroll', enroll],
+  ['GET', '/strategies/:id/copy-queue', copyQueue],
+  ['POST', '/copy/check', copyCheck],
+  ['POST', '/copy', copyWrite],
+  ['GET', '/messages/:id/preview', preview],
+  ['POST', '/strategies/:id/launch', launch],
+  [
+    'POST',
+    '/strategies/:id/pause',
+    (ctx) => {
+      const s = strategyOf(ctx)
+      if (s.status !== 'active') throw conflict(`The strategy is ${s.status}`)
+      s.status = 'paused'
+      return { id: s.id, status: 'paused' }
+    },
+  ],
+  [
+    'POST',
+    '/strategies/:id/mailboxes/repick',
+    (ctx) => {
+      const s = strategyOf(ctx)
+      const dryRun = ctx.body.dryRun === true
+      const stuck = ctx.state.enrollments.filter(
+        (e) =>
+          e.strategyId === s.id &&
+          live(e) &&
+          ctx.state.mailboxes.find((m) => m.id === e.mailboxId)?.status !== 'active',
+      )
+      const moves = stuck.flatMap((e) => {
+        const to = pickMailbox(ctx, e.senderId)
+        if (!to) return []
+        const from = ctx.state.mailboxes.find((m) => m.id === e.mailboxId)?.address ?? null
+        if (!dryRun) {
+          e.mailboxId = to.id
+          if (e.stuck === 'mailbox_disconnected') e.stuck = null
+        }
+        return [{ enrollmentId: e.id, from, to: to.address }]
+      })
+      return { dryRun, checked: stuck.length, moved: moves.length, moves }
+    },
+  ],
+  [
+    'POST',
+    '/enrollments/:id/stop',
+    (ctx) => {
+      const e = ownRow(
+        ctx,
+        ctx.state.enrollments.find((x) => x.id === ctx.params.id),
+        'That lead',
+      )
+      if (!live(e)) throw conflict('Only a scheduled, running or paused lead can be stopped')
+      e.status = 'stopped'
+      e.stopReason = 'manual'
+      for (const c of ctx.state.copies)
+        if (c.enrollmentId === e.id && c.status !== 'sent') c.status = 'cancelled'
+      return { id: e.id, status: 'stopped' }
+    },
+  ],
+  [
+    'POST',
+    '/enrollments/:id/resume',
+    (ctx) => {
+      const e = ownRow(
+        ctx,
+        ctx.state.enrollments.find((x) => x.id === ctx.params.id),
+        'That lead',
+      )
+      if (e.status !== 'stopped' || e.stopReason !== 'replied')
+        throw conflict('Only a lead a reply stopped can be put back')
+      e.status = 'active'
+      e.stopReason = null
+      for (const c of ctx.state.copies)
+        if (c.enrollmentId === e.id && c.status === 'cancelled')
+          c.status = c.body ? 'ready' : 'needs_copy'
+      return { id: e.id, status: 'active' }
+    },
+  ],
+  [
+    'GET',
+    '/projects/:slug/leads',
+    (ctx) => {
+      const p = projectOf(ctx)
+      const strategy = ctx.query.get('strategy')
+      return ctx.state.enrollments
+        .filter((e) => e.projectId === p.id && (!strategy || e.strategyId === strategy))
+        .map((e) => {
+          const c = ctx.state.contacts.find((x) => x.id === e.contactId)
+          return {
+            id: e.id,
+            status: e.status,
+            kind: e.kind,
+            strategyId: e.strategyId,
+            contactId: e.contactId,
+            firstName: c?.first ?? null,
+            lastName: c?.last ?? null,
+            email: c?.email ?? null,
+            company: companyOf(ctx.state, c)?.name ?? null,
+            stepsSent: e.sent.length,
+            stopReason: e.stopReason,
+            pausedUntil: e.pausedUntil,
+          }
+        })
+    },
+  ],
+]

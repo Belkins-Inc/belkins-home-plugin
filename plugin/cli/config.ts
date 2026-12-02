@@ -7,6 +7,8 @@ export type BhConfig = {
   token?: string
   /** The project the command named with --project or BH_PROJECT, sent with its requests; never saved. */
   project?: string
+  /** A training run's directory and scenario, when `api` is `training:` (training-setup.ts). */
+  training?: { dir: string; scenario: string }
 }
 
 export const CONFIG_PATH = process.env.BH_CONFIG ?? join(homedir(), '.config', 'bh', 'config.json')

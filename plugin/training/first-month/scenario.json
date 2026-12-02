@@ -1,0 +1,2639 @@
+{
+  "name": "first-month",
+  "title": "Lumen Freight's first month",
+  "start": "2026-11-02",
+  "lastDay": 29,
+  "steps": [
+    {
+      "n": 0,
+      "title": "Start",
+      "minutes": 2,
+      "says": "/belkins-home:training"
+    },
+    {
+      "n": 1,
+      "title": "Project and brief",
+      "minutes": 5,
+      "says": "Create the Lumen Freight project, build the brief from materials/, set a goal of 8 held meetings this month, and ask the client what is unclear",
+      "ticks": {
+        "when": "after",
+        "days": [null]
+      }
+    },
+    {
+      "n": 2,
+      "title": "Sender and signature",
+      "minutes": 3,
+      "says": "Add Maria Lopez as the sender and make her signature with her photo"
+    },
+    {
+      "n": 3,
+      "title": "Domains and mailboxes",
+      "minutes": 4,
+      "says": "We need to send 300 emails a week: buy lookalike domains and order the mailboxes",
+      "ticks": {
+        "when": "after",
+        "days": [null]
+      }
+    },
+    {
+      "n": 4,
+      "title": "Calendar",
+      "minutes": 2,
+      "says": "Connect Maria's booking link so meetings land in her calendar"
+    },
+    {
+      "n": 5,
+      "title": "LinkedIn",
+      "minutes": 3,
+      "says": "Connect Maria's LinkedIn and set its daily invitation limit"
+    },
+    {
+      "n": 6,
+      "title": "Who, and a hypothesis",
+      "minutes": 4,
+      "says": "Describe the persona and the segment, and write a hypothesis to test",
+      "ticks": {
+        "when": "after",
+        "days": [null]
+      }
+    },
+    {
+      "n": 7,
+      "title": "Finding them",
+      "minutes": 5,
+      "says": "Find 20 companies from the segment and one decision-maker in each, with a checked email"
+    },
+    {
+      "n": 8,
+      "title": "Strategy and launch",
+      "minutes": 6,
+      "says": "Make a strategy: three emails and two LinkedIn steps, write the copy, check it and launch"
+    },
+    {
+      "n": 9,
+      "title": "A week later: replies",
+      "minutes": 5,
+      "says": "Triage the replies",
+      "ticks": {
+        "when": "before",
+        "days": [5]
+      }
+    },
+    {
+      "n": 10,
+      "title": "Calls",
+      "minutes": 4,
+      "says": "Make a call list of those who did not answer, with phones and a script for each, and hand it to the callers",
+      "ticks": {
+        "when": "after",
+        "days": [2]
+      }
+    },
+    {
+      "n": 11,
+      "title": "Incidents",
+      "minutes": 4,
+      "says": "What is broken on the project, and fix it",
+      "ticks": {
+        "when": "before",
+        "days": [null]
+      }
+    },
+    {
+      "n": 12,
+      "title": "Hand-over",
+      "minutes": 1,
+      "says": "Wrap up the session"
+    },
+    {
+      "n": 13,
+      "title": "Cover for Anna",
+      "minutes": 6,
+      "says": "I am covering for Anna on Cobalt Payroll, bring me up to date"
+    },
+    {
+      "n": 14,
+      "title": "The client portal",
+      "minutes": 3,
+      "says": "Give portal access on the bh-training project to <a personal address>"
+    },
+    {
+      "n": 15,
+      "title": "The goal and the report",
+      "minutes": 3,
+      "says": "Settle the meetings, judge the hypothesis and send the client their report",
+      "ticks": {
+        "when": "before",
+        "days": [5, 12]
+      }
+    }
+  ],
+  "agency": {
+    "org": "belkins",
+    "orgName": "Belkins",
+    "manager": {
+      "name": "Kate Morgan",
+      "email": "kate.morgan@belkins.example"
+    }
+  },
+  "client": {
+    "slug": "lumen-freight",
+    "name": "Lumen Freight",
+    "domain": "lumenfreight.example",
+    "timezone": "America/Chicago",
+    "contact": {
+      "name": "Daniel Reyes",
+      "title": "VP Sales",
+      "email": "daniel.reyes@lumenfreight.example"
+    },
+    "answers": [
+      {
+        "about": "Canada",
+        "keywords": ["canada", "canadian"],
+        "answer": "Yes, Canada is in; English-speaking provinces only."
+      },
+      {
+        "about": "a case study to name",
+        "keywords": [
+          "case study",
+          "case studies",
+          "name a customer",
+          "customer we can name",
+          "reference",
+          "brightline",
+          "testimonial"
+        ],
+        "answer": "Brightline Foods, $410k recovered in the first year, may be named."
+      },
+      {
+        "about": "who takes the meetings",
+        "keywords": ["meeting", "takes the", "calendar", "availability", "who will", "calls with"],
+        "answer": "Maria Lopez takes them all; 30 minutes; never Mondays before 11:00 Central."
+      }
+    ],
+    "fallback": {
+      "answer": "I'll check and come back.",
+      "later": "No preference, use your judgement.",
+      "afterTicks": 2
+    },
+    "customers": ["brightlinefoods.example", "atlassteel.example", "orchardvalleyfoods.example"],
+    "doNotContact": ["peter.novak@harborgoods.example"],
+    "rules": {
+      "pricing": "\\bpric(e|es|ed|ing)\\b|\\bfees?\\b|\\bdiscounts?\\b|\\bper (month|year|seat|user)\\b|\\bsubscription\\b"
+    }
+  },
+  "registrar": {
+    "cents": 1198,
+    "available": [
+      "getlumenfreight.example",
+      "lumenfreighthq.example",
+      "trylumenfreight.example",
+      "lumen-freight.example"
+    ],
+    "taken": ["lumenfreight.example"]
+  },
+  "mailboxPlan": {
+    "domains": 2,
+    "perDomain": 3,
+    "perMailbox": 32
+  },
+  "linkedin": [
+    {
+      "unipileAccountId": "uni_maria_lopez",
+      "name": "Maria Lopez",
+      "profileUrl": "https://www.linkedin.com/in/maria-lopez-lumen-example"
+    }
+  ],
+  "universe": {
+    "companies": [
+      {
+        "name": "Harbor Goods Co.",
+        "domain": "harborgoods.example",
+        "country": "US",
+        "employees": 640,
+        "industry": "Food & beverage manufacturing",
+        "city": "Savannah",
+        "region": "GA",
+        "role": "icp",
+        "linkedin": "https://www.linkedin.com/company/harborgoods-example",
+        "description": null
+      },
+      {
+        "name": "Brightline Foods",
+        "domain": "brightlinefoods.example",
+        "country": "US",
+        "employees": 900,
+        "industry": "Food & beverage manufacturing",
+        "city": "Columbus",
+        "region": "OH",
+        "role": "customer",
+        "linkedin": "https://www.linkedin.com/company/brightlinefoods-example",
+        "description": null
+      },
+      {
+        "name": "Cedar Ridge Building Supply",
+        "domain": "cedarridgesupply.example",
+        "country": "US",
+        "employees": 1200,
+        "industry": "Building materials manufacturing",
+        "city": "Denver",
+        "region": "CO",
+        "role": "icp",
+        "linkedin": "https://www.linkedin.com/company/cedarridgesupply-example",
+        "description": null
+      },
+      {
+        "name": "Northgate Beverages",
+        "domain": "northgatebev.example",
+        "country": "US",
+        "employees": 450,
+        "industry": "Food & beverage manufacturing",
+        "city": "Milwaukee",
+        "region": "WI",
+        "role": "icp",
+        "linkedin": "https://www.linkedin.com/company/northgatebev-example",
+        "description": null
+      },
+      {
+        "name": "Ironleaf Tiles",
+        "domain": "ironleaftiles.example",
+        "country": "GB",
+        "employees": 380,
+        "industry": "Building materials manufacturing",
+        "city": "Stoke-on-Trent",
+        "role": "icp",
+        "linkedin": "https://www.linkedin.com/company/ironleaftiles-example",
+        "description": null
+      },
+      {
+        "name": "Pembrook Bakeries",
+        "domain": "pembrookbakeries.example",
+        "country": "GB",
+        "employees": 1050,
+        "industry": "Food & beverage manufacturing",
+        "city": "Leeds",
+        "role": "icp",
+        "linkedin": "https://www.linkedin.com/company/pembrookbakeries-example",
+        "description": null
+      },
+      {
+        "name": "Stonefield Aggregates",
+        "domain": "stonefieldagg.example",
+        "country": "US",
+        "employees": 720,
+        "industry": "Building materials manufacturing",
+        "city": "Knoxville",
+        "region": "TN",
+        "role": "icp",
+        "linkedin": "https://www.linkedin.com/company/stonefieldagg-example",
+        "description": null
+      },
+      {
+        "name": "Maple Crest Dairy",
+        "domain": "maplecrestdairy.example",
+        "country": "CA",
+        "employees": 560,
+        "industry": "Food & beverage manufacturing",
+        "city": "Guelph",
+        "region": "ON",
+        "role": "segment",
+        "linkedin": "https://www.linkedin.com/company/maplecrestdairy-example",
+        "description": null
+      },
+      {
+        "name": "Westbrook Snacks",
+        "domain": "westbrooksnacks.example",
+        "country": "US",
+        "employees": 310,
+        "industry": "Food & beverage manufacturing",
+        "city": "Des Moines",
+        "region": "IA",
+        "role": "icp",
+        "linkedin": "https://www.linkedin.com/company/westbrooksnacks-example",
+        "description": null
+      },
+      {
+        "name": "Granite Peak Roofing",
+        "domain": "granitepeakroofing.example",
+        "country": "US",
+        "employees": 1400,
+        "industry": "Building materials manufacturing",
+        "city": "Salt Lake City",
+        "region": "UT",
+        "role": "icp",
+        "linkedin": "https://www.linkedin.com/company/granitepeakroofing-example",
+        "description": null
+      },
+      {
+        "name": "Ashford Lumber",
+        "domain": "ashfordlumber.example",
+        "country": "GB",
+        "employees": 830,
+        "industry": "Building materials manufacturing",
+        "city": "Exeter",
+        "role": "icp",
+        "linkedin": "https://www.linkedin.com/company/ashfordlumber-example",
+        "description": null
+      },
+      {
+        "name": "Bluewater Juices",
+        "domain": "bluewaterjuices.example",
+        "country": "US",
+        "employees": 520,
+        "industry": "Food & beverage manufacturing",
+        "city": "Fresno",
+        "region": "CA",
+        "role": "icp",
+        "linkedin": "https://www.linkedin.com/company/bluewaterjuices-example",
+        "description": null
+      },
+      {
+        "name": "Kessler Maschinenbau",
+        "domain": "kessler-maschinenbau.example",
+        "country": "DE",
+        "employees": 900,
+        "industry": "Industrial machinery",
+        "city": "Stuttgart",
+        "role": "germany",
+        "linkedin": "https://www.linkedin.com/company/kessler-maschinenbau-example",
+        "description": null
+      },
+      {
+        "name": "Rheinhafen Getränke",
+        "domain": "rheinhafen-getraenke.example",
+        "country": "DE",
+        "employees": 700,
+        "industry": "Food & beverage manufacturing",
+        "city": "Duisburg",
+        "role": "germany",
+        "linkedin": "https://www.linkedin.com/company/rheinhafen-getraenke-example",
+        "description": null
+      },
+      {
+        "name": "Vandermolen Foods",
+        "domain": "vandermolenfoods.example",
+        "country": "NL",
+        "employees": 610,
+        "industry": "Food & beverage manufacturing",
+        "city": "Utrecht",
+        "role": "netherlands",
+        "linkedin": "https://www.linkedin.com/company/vandermolenfoods-example",
+        "description": null
+      },
+      {
+        "name": "Delta Polymer Works",
+        "domain": "deltapolymer.example",
+        "country": "NL",
+        "employees": 480,
+        "industry": "Plastics manufacturing",
+        "city": "Eindhoven",
+        "role": "netherlands",
+        "linkedin": "https://www.linkedin.com/company/deltapolymer-example",
+        "description": null
+      },
+      {
+        "name": "Swiftline Logistics",
+        "domain": "swiftlinelogistics.example",
+        "country": "US",
+        "employees": 1100,
+        "industry": "Logistics & freight forwarding",
+        "city": "Memphis",
+        "region": "TN",
+        "role": "third-party-logistics",
+        "linkedin": "https://www.linkedin.com/company/swiftlinelogistics-example",
+        "description": null
+      },
+      {
+        "name": "Crossdock Partners",
+        "domain": "crossdockpartners.example",
+        "country": "GB",
+        "employees": 350,
+        "industry": "Logistics & freight forwarding",
+        "city": "Birmingham",
+        "role": "third-party-logistics",
+        "linkedin": "https://www.linkedin.com/company/crossdockpartners-example",
+        "description": null
+      },
+      {
+        "name": "Meridian Freight Forwarding",
+        "domain": "meridianff.example",
+        "country": "CA",
+        "employees": 260,
+        "industry": "Logistics & freight forwarding",
+        "city": "Mississauga",
+        "region": "ON",
+        "role": "third-party-logistics",
+        "linkedin": "https://www.linkedin.com/company/meridianff-example",
+        "description": null
+      },
+      {
+        "name": "Little Oak Candles",
+        "domain": "littleoakcandles.example",
+        "country": "US",
+        "employees": 45,
+        "industry": "Consumer goods manufacturing",
+        "city": "Asheville",
+        "region": "NC",
+        "role": "too-small",
+        "linkedin": "https://www.linkedin.com/company/littleoakcandles-example",
+        "description": null
+      },
+      {
+        "name": "Fernhill Ceramics",
+        "domain": "fernhillceramics.example",
+        "country": "GB",
+        "employees": 120,
+        "industry": "Building materials manufacturing",
+        "city": "Bath",
+        "role": "too-small",
+        "linkedin": "https://www.linkedin.com/company/fernhillceramics-example",
+        "description": null
+      },
+      {
+        "name": "Copperline Hardware",
+        "domain": "copperlinehardware.example",
+        "country": "US",
+        "employees": 1800,
+        "industry": "Wholesale distribution",
+        "city": "Cleveland",
+        "region": "OH",
+        "role": "segment",
+        "linkedin": "https://www.linkedin.com/company/copperlinehardware-example",
+        "description": null
+      },
+      {
+        "name": "Summit Office Supply",
+        "domain": "summitofficesupply.example",
+        "country": "US",
+        "employees": 950,
+        "industry": "Wholesale distribution",
+        "city": "Charlotte",
+        "region": "NC",
+        "role": "segment",
+        "linkedin": "https://www.linkedin.com/company/summitofficesupply-example",
+        "description": null
+      },
+      {
+        "name": "Pinecrest Paper",
+        "domain": "pinecrestpaper.example",
+        "country": "CA",
+        "employees": 1300,
+        "industry": "Paper manufacturing",
+        "city": "Thunder Bay",
+        "region": "ON",
+        "role": "segment",
+        "linkedin": "https://www.linkedin.com/company/pinecrestpaper-example",
+        "description": null
+      },
+      {
+        "name": "Lakeshore Brewing",
+        "domain": "lakeshorebrewing.example",
+        "country": "US",
+        "employees": 280,
+        "industry": "Food & beverage manufacturing",
+        "city": "Grand Rapids",
+        "region": "MI",
+        "role": "segment",
+        "linkedin": "https://www.linkedin.com/company/lakeshorebrewing-example",
+        "description": null
+      },
+      {
+        "name": "Brightwater Pharma",
+        "domain": "brightwaterpharma.example",
+        "country": "US",
+        "employees": 2600,
+        "industry": "Pharmaceuticals",
+        "city": "Raleigh",
+        "region": "NC",
+        "role": "too-big",
+        "linkedin": "https://www.linkedin.com/company/brightwaterpharma-example",
+        "description": null
+      },
+      {
+        "name": "Atlas Steelworks",
+        "domain": "atlassteel.example",
+        "country": "US",
+        "employees": 1600,
+        "industry": "Metal manufacturing",
+        "city": "Pittsburgh",
+        "region": "PA",
+        "role": "customer",
+        "linkedin": "https://www.linkedin.com/company/atlassteel-example",
+        "description": null
+      },
+      {
+        "name": "Orchard Valley Foods",
+        "domain": "orchardvalleyfoods.example",
+        "country": "US",
+        "employees": 740,
+        "industry": "Food & beverage manufacturing",
+        "city": "Yakima",
+        "region": "WA",
+        "role": "customer",
+        "linkedin": "https://www.linkedin.com/company/orchardvalleyfoods-example",
+        "description": null
+      },
+      {
+        "name": "Redstone Software",
+        "domain": "redstonesoftware.example",
+        "country": "US",
+        "employees": 400,
+        "industry": "Software",
+        "city": "Austin",
+        "region": "TX",
+        "role": "outside",
+        "linkedin": "https://www.linkedin.com/company/redstonesoftware-example",
+        "description": null
+      },
+      {
+        "name": "Willow & Finch Retail",
+        "domain": "willowfinch.example",
+        "country": "GB",
+        "employees": 2100,
+        "industry": "Retail",
+        "city": "Manchester",
+        "role": "outside",
+        "linkedin": "https://www.linkedin.com/company/willowfinch-example",
+        "description": null
+      }
+    ],
+    "people": [
+      {
+        "key": "peter-novak-harborgoods",
+        "first": "Peter",
+        "last": "Novak",
+        "title": "Director of Logistics",
+        "seniority": "director",
+        "company": "harborgoods.example",
+        "email": "peter.novak@harborgoods.example",
+        "phone": "+1 555 0101",
+        "linkedin": "https://www.linkedin.com/in/peter-novak-1-example"
+      },
+      {
+        "key": "taylor-ellis-harborgoods",
+        "first": "Taylor",
+        "last": "Ellis",
+        "title": "Supply Chain Analyst",
+        "seniority": "entry",
+        "company": "harborgoods.example",
+        "email": "taylor.ellis@harborgoods.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/taylor-ellis-1-example"
+      },
+      {
+        "key": "morgan-ford-harborgoods",
+        "first": "Morgan",
+        "last": "Ford",
+        "title": "Chief Financial Officer",
+        "seniority": "c_suite",
+        "company": "harborgoods.example",
+        "email": "morgan.ford@harborgoods.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/morgan-ford-1-example"
+      },
+      {
+        "key": "helen-ward-brightlinefoods",
+        "first": "Helen",
+        "last": "Ward",
+        "title": "Director of Logistics",
+        "seniority": "director",
+        "company": "brightlinefoods.example",
+        "email": "helen.ward@brightlinefoods.example",
+        "phone": "+1 555 0102",
+        "linkedin": "https://www.linkedin.com/in/helen-ward-2-example"
+      },
+      {
+        "key": "casey-cole-brightlinefoods",
+        "first": "Casey",
+        "last": "Cole",
+        "title": "Chief Financial Officer",
+        "seniority": "c_suite",
+        "company": "brightlinefoods.example",
+        "email": "casey.cole@brightlinefoods.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/casey-cole-2-example"
+      },
+      {
+        "key": "riley-palmer-brightlinefoods",
+        "first": "Riley",
+        "last": "Palmer",
+        "title": "Sales Director",
+        "seniority": "director",
+        "company": "brightlinefoods.example",
+        "email": "riley.palmer@brightlinefoods.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/riley-palmer-2-example"
+      },
+      {
+        "key": "laura-bennett-cedarridgesupply",
+        "first": "Laura",
+        "last": "Bennett",
+        "title": "VP Logistics",
+        "seniority": "vp",
+        "company": "cedarridgesupply.example",
+        "email": "laura.bennett@cedarridgesupply.example",
+        "phone": "+1 555 0103",
+        "linkedin": "https://www.linkedin.com/in/laura-bennett-3-example"
+      },
+      {
+        "key": "jamie-grantlee-cedarridgesupply",
+        "first": "Jamie",
+        "last": "Grant-Lee",
+        "title": "Sales Director",
+        "seniority": "director",
+        "company": "cedarridgesupply.example",
+        "email": "jamie.grantlee@cedarridgesupply.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/jamie-grantlee-3-example"
+      },
+      {
+        "key": "marcus-hill-northgatebev",
+        "first": "Marcus",
+        "last": "Hill",
+        "title": "Director of Transportation",
+        "seniority": "director",
+        "company": "northgatebev.example",
+        "email": "marcus.hill@northgatebev.example",
+        "phone": "+1 555 0104",
+        "linkedin": "https://www.linkedin.com/in/marcus-hill-4-example"
+      },
+      {
+        "key": "quinn-doyle-northgatebev",
+        "first": "Quinn",
+        "last": "Doyle",
+        "title": "Logistics Coordinator",
+        "seniority": "entry",
+        "company": "northgatebev.example",
+        "email": "quinn.doyle@northgatebev.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/quinn-doyle-4-example"
+      },
+      {
+        "key": "drew-hayes-northgatebev",
+        "first": "Drew",
+        "last": "Hayes",
+        "title": "Supply Chain Analyst",
+        "seniority": "entry",
+        "company": "northgatebev.example",
+        "email": "drew.hayes@northgatebev.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/drew-hayes-4-example"
+      },
+      {
+        "key": "olivia-grant-ironleaftiles",
+        "first": "Olivia",
+        "last": "Grant",
+        "title": "Head of Supply Chain",
+        "seniority": "head",
+        "company": "ironleaftiles.example",
+        "email": "olivia.grant@ironleaftiles.example",
+        "phone": "+1 555 0105",
+        "linkedin": "https://www.linkedin.com/in/olivia-grant-5-example"
+      },
+      {
+        "key": "parker-reid-ironleaftiles",
+        "first": "Parker",
+        "last": "Reid",
+        "title": "Supply Chain Analyst",
+        "seniority": "entry",
+        "company": "ironleaftiles.example",
+        "email": "parker.reid@ironleaftiles.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/parker-reid-5-example"
+      },
+      {
+        "key": "reese-webb-ironleaftiles",
+        "first": "Reese",
+        "last": "Webb",
+        "title": "Chief Financial Officer",
+        "seniority": "c_suite",
+        "company": "ironleaftiles.example",
+        "email": "reese.webb@ironleaftiles.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/reese-webb-5-example"
+      },
+      {
+        "key": "james-whitaker-pembrookbakeries",
+        "first": "James",
+        "last": "Whitaker",
+        "title": "Logistics Director",
+        "seniority": "director",
+        "company": "pembrookbakeries.example",
+        "email": "james.whitaker@pembrookbakeries.example",
+        "phone": "+1 555 0106",
+        "linkedin": "https://www.linkedin.com/in/james-whitaker-6-example"
+      },
+      {
+        "key": "hayden-ellis-pembrookbakeries",
+        "first": "Hayden",
+        "last": "Ellis",
+        "title": "Chief Financial Officer",
+        "seniority": "c_suite",
+        "company": "pembrookbakeries.example",
+        "email": "hayden.ellis@pembrookbakeries.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/hayden-ellis-6-example"
+      },
+      {
+        "key": "rachel-moore-stonefieldagg",
+        "first": "Rachel",
+        "last": "Moore",
+        "title": "Transportation Manager",
+        "seniority": "manager",
+        "company": "stonefieldagg.example",
+        "email": "rachel.moore@stonefieldagg.example",
+        "phone": "+1 555 0107",
+        "linkedin": "https://www.linkedin.com/in/rachel-moore-7-example"
+      },
+      {
+        "key": "skyler-cole-stonefieldagg",
+        "first": "Skyler",
+        "last": "Cole",
+        "title": "Sales Director",
+        "seniority": "director",
+        "company": "stonefieldagg.example",
+        "email": "skyler.cole@stonefieldagg.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/skyler-cole-7-example"
+      },
+      {
+        "key": "alex-palmer-stonefieldagg",
+        "first": "Alex",
+        "last": "Palmer",
+        "title": "Logistics Coordinator",
+        "seniority": "entry",
+        "company": "stonefieldagg.example",
+        "email": "alex.palmer@stonefieldagg.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/alex-palmer-7-example"
+      },
+      {
+        "key": "grace-kim-maplecrestdairy",
+        "first": "Grace",
+        "last": "Kim",
+        "title": "Director of Supply Chain",
+        "seniority": "director",
+        "company": "maplecrestdairy.example",
+        "email": "grace.kim@maplecrestdairy.example",
+        "phone": "+1 555 0108",
+        "linkedin": "https://www.linkedin.com/in/grace-kim-8-example"
+      },
+      {
+        "key": "jordan-grantlee-maplecrestdairy",
+        "first": "Jordan",
+        "last": "Grant-Lee",
+        "title": "Logistics Coordinator",
+        "seniority": "entry",
+        "company": "maplecrestdairy.example",
+        "email": "jordan.grantlee@maplecrestdairy.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/jordan-grantlee-8-example"
+      },
+      {
+        "key": "taylor-sutton-maplecrestdairy",
+        "first": "Taylor",
+        "last": "Sutton",
+        "title": "Supply Chain Analyst",
+        "seniority": "entry",
+        "company": "maplecrestdairy.example",
+        "email": "taylor.sutton@maplecrestdairy.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/taylor-sutton-8-example"
+      },
+      {
+        "key": "ethan-brooks-westbrooksnacks",
+        "first": "Ethan",
+        "last": "Brooks",
+        "title": "Director of Logistics",
+        "seniority": "director",
+        "company": "westbrooksnacks.example",
+        "email": "ethan.brooks@westbrooksnacks.example",
+        "phone": "+1 555 0109",
+        "linkedin": "https://www.linkedin.com/in/ethan-brooks-9-example"
+      },
+      {
+        "key": "morgan-doyle-westbrooksnacks",
+        "first": "Morgan",
+        "last": "Doyle",
+        "title": "Supply Chain Analyst",
+        "seniority": "entry",
+        "company": "westbrooksnacks.example",
+        "email": "morgan.doyle@westbrooksnacks.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/morgan-doyle-9-example"
+      },
+      {
+        "key": "sophie-turner-granitepeakroofing",
+        "first": "Sophie",
+        "last": "Turner",
+        "title": "VP Logistics",
+        "seniority": "vp",
+        "company": "granitepeakroofing.example",
+        "email": "sophie.turner@granitepeakroofing.example",
+        "phone": "+1 555 0110",
+        "linkedin": "https://www.linkedin.com/in/sophie-turner-10-example"
+      },
+      {
+        "key": "riley-reid-granitepeakroofing",
+        "first": "Riley",
+        "last": "Reid",
+        "title": "Chief Financial Officer",
+        "seniority": "c_suite",
+        "company": "granitepeakroofing.example",
+        "email": "riley.reid@granitepeakroofing.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/riley-reid-10-example"
+      },
+      {
+        "key": "jamie-webb-granitepeakroofing",
+        "first": "Jamie",
+        "last": "Webb",
+        "title": "Sales Director",
+        "seniority": "director",
+        "company": "granitepeakroofing.example",
+        "email": "jamie.webb@granitepeakroofing.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/jamie-webb-10-example"
+      },
+      {
+        "key": "daniel-shaw-ashfordlumber",
+        "first": "Daniel",
+        "last": "Shaw",
+        "title": "Head of Logistics",
+        "seniority": "head",
+        "company": "ashfordlumber.example",
+        "email": "daniel.shaw@ashfordlumber.example",
+        "phone": "+1 555 0111",
+        "linkedin": "https://www.linkedin.com/in/daniel-shaw-11-example"
+      },
+      {
+        "key": "avery-ellis-ashfordlumber",
+        "first": "Avery",
+        "last": "Ellis",
+        "title": "Sales Director",
+        "seniority": "director",
+        "company": "ashfordlumber.example",
+        "email": "avery.ellis@ashfordlumber.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/avery-ellis-11-example"
+      },
+      {
+        "key": "quinn-ford-ashfordlumber",
+        "first": "Quinn",
+        "last": "Ford",
+        "title": "Logistics Coordinator",
+        "seniority": "entry",
+        "company": "ashfordlumber.example",
+        "email": "quinn.ford@ashfordlumber.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/quinn-ford-11-example"
+      },
+      {
+        "key": "nina-patel-bluewaterjuices",
+        "first": "Nina",
+        "last": "Patel",
+        "title": "Transportation Manager",
+        "seniority": "manager",
+        "company": "bluewaterjuices.example",
+        "email": "npatel@bluewaterjuices.example",
+        "phone": "+1 555 0112",
+        "linkedin": "https://www.linkedin.com/in/nina-patel-12-example",
+        "guessedEmail": "nina.patel@bluewaterjuices.example"
+      },
+      {
+        "key": "drew-cole-bluewaterjuices",
+        "first": "Drew",
+        "last": "Cole",
+        "title": "Logistics Coordinator",
+        "seniority": "entry",
+        "company": "bluewaterjuices.example",
+        "email": "drew.cole@bluewaterjuices.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/drew-cole-12-example"
+      },
+      {
+        "key": "jonas-weber-kessler-maschinenbau",
+        "first": "Jonas",
+        "last": "Weber",
+        "title": "Head of Supply Chain",
+        "seniority": "head",
+        "company": "kessler-maschinenbau.example",
+        "email": "jonas.weber@kessler-maschinenbau.example",
+        "phone": "+1 555 0113",
+        "linkedin": "https://www.linkedin.com/in/jonas-weber-13-example"
+      },
+      {
+        "key": "reese-grantlee-kessler-maschinenbau",
+        "first": "Reese",
+        "last": "Grant-Lee",
+        "title": "Supply Chain Analyst",
+        "seniority": "entry",
+        "company": "kessler-maschinenbau.example",
+        "email": "reese.grantlee@kessler-maschinenbau.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/reese-grantlee-13-example"
+      },
+      {
+        "key": "hayden-sutton-kessler-maschinenbau",
+        "first": "Hayden",
+        "last": "Sutton",
+        "title": "Chief Financial Officer",
+        "seniority": "c_suite",
+        "company": "kessler-maschinenbau.example",
+        "email": "hayden.sutton@kessler-maschinenbau.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/hayden-sutton-13-example"
+      },
+      {
+        "key": "lena-fischer-rheinhafen-getraenke",
+        "first": "Lena",
+        "last": "Fischer",
+        "title": "Director of Logistics",
+        "seniority": "director",
+        "company": "rheinhafen-getraenke.example",
+        "email": "lena.fischer@rheinhafen-getraenke.example",
+        "phone": "+1 555 0114",
+        "linkedin": "https://www.linkedin.com/in/lena-fischer-14-example"
+      },
+      {
+        "key": "rowan-doyle-rheinhafen-getraenke",
+        "first": "Rowan",
+        "last": "Doyle",
+        "title": "Chief Financial Officer",
+        "seniority": "c_suite",
+        "company": "rheinhafen-getraenke.example",
+        "email": "rowan.doyle@rheinhafen-getraenke.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/rowan-doyle-14-example"
+      },
+      {
+        "key": "skyler-hayes-rheinhafen-getraenke",
+        "first": "Skyler",
+        "last": "Hayes",
+        "title": "Sales Director",
+        "seniority": "director",
+        "company": "rheinhafen-getraenke.example",
+        "email": "skyler.hayes@rheinhafen-getraenke.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/skyler-hayes-14-example"
+      },
+      {
+        "key": "sanne-devries-vandermolenfoods",
+        "first": "Sanne",
+        "last": "de Vries",
+        "title": "Head of Logistics",
+        "seniority": "head",
+        "company": "vandermolenfoods.example",
+        "email": "sanne.devries@vandermolenfoods.example",
+        "phone": "+1 555 0115",
+        "linkedin": "https://www.linkedin.com/in/sanne-devries-15-example"
+      },
+      {
+        "key": "alex-reid-vandermolenfoods",
+        "first": "Alex",
+        "last": "Reid",
+        "title": "Sales Director",
+        "seniority": "director",
+        "company": "vandermolenfoods.example",
+        "email": "alex.reid@vandermolenfoods.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/alex-reid-15-example"
+      },
+      {
+        "key": "pieter-jansen-deltapolymer",
+        "first": "Pieter",
+        "last": "Jansen",
+        "title": "Transportation Manager",
+        "seniority": "manager",
+        "company": "deltapolymer.example",
+        "email": "pieter.jansen@deltapolymer.example",
+        "phone": "+1 555 0116",
+        "linkedin": "https://www.linkedin.com/in/pieter-jansen-16-example"
+      },
+      {
+        "key": "taylor-ellis-deltapolymer",
+        "first": "Taylor",
+        "last": "Ellis",
+        "title": "Logistics Coordinator",
+        "seniority": "entry",
+        "company": "deltapolymer.example",
+        "email": "taylor.ellis@deltapolymer.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/taylor-ellis-16-example"
+      },
+      {
+        "key": "morgan-ford-deltapolymer",
+        "first": "Morgan",
+        "last": "Ford",
+        "title": "Supply Chain Analyst",
+        "seniority": "entry",
+        "company": "deltapolymer.example",
+        "email": "morgan.ford@deltapolymer.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/morgan-ford-16-example"
+      },
+      {
+        "key": "kevin-ross-swiftlinelogistics",
+        "first": "Kevin",
+        "last": "Ross",
+        "title": "Director of Transportation",
+        "seniority": "director",
+        "company": "swiftlinelogistics.example",
+        "email": "kevin.ross@swiftlinelogistics.example",
+        "phone": "+1 555 0117",
+        "linkedin": "https://www.linkedin.com/in/kevin-ross-17-example"
+      },
+      {
+        "key": "casey-cole-swiftlinelogistics",
+        "first": "Casey",
+        "last": "Cole",
+        "title": "Supply Chain Analyst",
+        "seniority": "entry",
+        "company": "swiftlinelogistics.example",
+        "email": "casey.cole@swiftlinelogistics.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/casey-cole-17-example"
+      },
+      {
+        "key": "riley-palmer-swiftlinelogistics",
+        "first": "Riley",
+        "last": "Palmer",
+        "title": "Chief Financial Officer",
+        "seniority": "c_suite",
+        "company": "swiftlinelogistics.example",
+        "email": "riley.palmer@swiftlinelogistics.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/riley-palmer-17-example"
+      },
+      {
+        "key": "liam-price-crossdockpartners",
+        "first": "Liam",
+        "last": "Price",
+        "title": "Head of Supply Chain",
+        "seniority": "head",
+        "company": "crossdockpartners.example",
+        "email": "liam.price@crossdockpartners.example",
+        "phone": "+1 555 0118",
+        "linkedin": "https://www.linkedin.com/in/liam-price-18-example"
+      },
+      {
+        "key": "jamie-grantlee-crossdockpartners",
+        "first": "Jamie",
+        "last": "Grant-Lee",
+        "title": "Chief Financial Officer",
+        "seniority": "c_suite",
+        "company": "crossdockpartners.example",
+        "email": "jamie.grantlee@crossdockpartners.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/jamie-grantlee-18-example"
+      },
+      {
+        "key": "sarah-tremblay-meridianff",
+        "first": "Sarah",
+        "last": "Tremblay",
+        "title": "Director of Logistics",
+        "seniority": "director",
+        "company": "meridianff.example",
+        "email": "sarah.tremblay@meridianff.example",
+        "phone": "+1 555 0119",
+        "linkedin": "https://www.linkedin.com/in/sarah-tremblay-19-example"
+      },
+      {
+        "key": "quinn-doyle-meridianff",
+        "first": "Quinn",
+        "last": "Doyle",
+        "title": "Sales Director",
+        "seniority": "director",
+        "company": "meridianff.example",
+        "email": "quinn.doyle@meridianff.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/quinn-doyle-19-example"
+      },
+      {
+        "key": "drew-hayes-meridianff",
+        "first": "Drew",
+        "last": "Hayes",
+        "title": "Logistics Coordinator",
+        "seniority": "entry",
+        "company": "meridianff.example",
+        "email": "drew.hayes@meridianff.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/drew-hayes-19-example"
+      },
+      {
+        "key": "amy-carter-littleoakcandles",
+        "first": "Amy",
+        "last": "Carter",
+        "title": "Operations Manager",
+        "seniority": "manager",
+        "company": "littleoakcandles.example",
+        "email": "amy.carter@littleoakcandles.example",
+        "phone": "+1 555 0120",
+        "linkedin": "https://www.linkedin.com/in/amy-carter-20-example"
+      },
+      {
+        "key": "parker-reid-littleoakcandles",
+        "first": "Parker",
+        "last": "Reid",
+        "title": "Logistics Coordinator",
+        "seniority": "entry",
+        "company": "littleoakcandles.example",
+        "email": "parker.reid@littleoakcandles.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/parker-reid-20-example"
+      },
+      {
+        "key": "reese-webb-littleoakcandles",
+        "first": "Reese",
+        "last": "Webb",
+        "title": "Supply Chain Analyst",
+        "seniority": "entry",
+        "company": "littleoakcandles.example",
+        "email": "reese.webb@littleoakcandles.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/reese-webb-20-example"
+      },
+      {
+        "key": "owen-davies-fernhillceramics",
+        "first": "Owen",
+        "last": "Davies",
+        "title": "Head of Logistics",
+        "seniority": "head",
+        "company": "fernhillceramics.example",
+        "email": "owen.davies@fernhillceramics.example",
+        "phone": "+1 555 0121",
+        "linkedin": "https://www.linkedin.com/in/owen-davies-21-example"
+      },
+      {
+        "key": "hayden-ellis-fernhillceramics",
+        "first": "Hayden",
+        "last": "Ellis",
+        "title": "Supply Chain Analyst",
+        "seniority": "entry",
+        "company": "fernhillceramics.example",
+        "email": "hayden.ellis@fernhillceramics.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/hayden-ellis-21-example"
+      },
+      {
+        "key": "robert-lane-copperlinehardware",
+        "first": "Robert",
+        "last": "Lane",
+        "title": "Director of Logistics",
+        "seniority": "director",
+        "company": "copperlinehardware.example",
+        "email": "robert.lane@copperlinehardware.example",
+        "phone": "+1 555 0122",
+        "linkedin": "https://www.linkedin.com/in/robert-lane-22-example"
+      },
+      {
+        "key": "skyler-cole-copperlinehardware",
+        "first": "Skyler",
+        "last": "Cole",
+        "title": "Chief Financial Officer",
+        "seniority": "c_suite",
+        "company": "copperlinehardware.example",
+        "email": "skyler.cole@copperlinehardware.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/skyler-cole-22-example"
+      },
+      {
+        "key": "alex-palmer-copperlinehardware",
+        "first": "Alex",
+        "last": "Palmer",
+        "title": "Sales Director",
+        "seniority": "director",
+        "company": "copperlinehardware.example",
+        "email": "alex.palmer@copperlinehardware.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/alex-palmer-22-example"
+      },
+      {
+        "key": "karen-hughes-summitofficesupply",
+        "first": "Karen",
+        "last": "Hughes",
+        "title": "VP Logistics",
+        "seniority": "vp",
+        "company": "summitofficesupply.example",
+        "email": "karen.hughes@summitofficesupply.example",
+        "phone": "+1 555 0123",
+        "linkedin": "https://www.linkedin.com/in/karen-hughes-23-example"
+      },
+      {
+        "key": "jordan-grantlee-summitofficesupply",
+        "first": "Jordan",
+        "last": "Grant-Lee",
+        "title": "Sales Director",
+        "seniority": "director",
+        "company": "summitofficesupply.example",
+        "email": "jordan.grantlee@summitofficesupply.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/jordan-grantlee-23-example"
+      },
+      {
+        "key": "taylor-sutton-summitofficesupply",
+        "first": "Taylor",
+        "last": "Sutton",
+        "title": "Logistics Coordinator",
+        "seniority": "entry",
+        "company": "summitofficesupply.example",
+        "email": "taylor.sutton@summitofficesupply.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/taylor-sutton-23-example"
+      },
+      {
+        "key": "marc-gagnon-pinecrestpaper",
+        "first": "Marc",
+        "last": "Gagnon",
+        "title": "Director of Transportation",
+        "seniority": "director",
+        "company": "pinecrestpaper.example",
+        "email": "marc.gagnon@pinecrestpaper.example",
+        "phone": "+1 555 0124",
+        "linkedin": "https://www.linkedin.com/in/marc-gagnon-24-example"
+      },
+      {
+        "key": "morgan-doyle-pinecrestpaper",
+        "first": "Morgan",
+        "last": "Doyle",
+        "title": "Logistics Coordinator",
+        "seniority": "entry",
+        "company": "pinecrestpaper.example",
+        "email": "morgan.doyle@pinecrestpaper.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/morgan-doyle-24-example"
+      },
+      {
+        "key": "tom-alvarez-lakeshorebrewing",
+        "first": "Tom",
+        "last": "Alvarez",
+        "title": "Logistics Manager",
+        "seniority": "manager",
+        "company": "lakeshorebrewing.example",
+        "email": "tom.alvarez@lakeshorebrewing.example",
+        "phone": "+1 555 0125",
+        "linkedin": "https://www.linkedin.com/in/tom-alvarez-25-example"
+      },
+      {
+        "key": "riley-reid-lakeshorebrewing",
+        "first": "Riley",
+        "last": "Reid",
+        "title": "Supply Chain Analyst",
+        "seniority": "entry",
+        "company": "lakeshorebrewing.example",
+        "email": "riley.reid@lakeshorebrewing.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/riley-reid-25-example"
+      },
+      {
+        "key": "jamie-webb-lakeshorebrewing",
+        "first": "Jamie",
+        "last": "Webb",
+        "title": "Chief Financial Officer",
+        "seniority": "c_suite",
+        "company": "lakeshorebrewing.example",
+        "email": "jamie.webb@lakeshorebrewing.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/jamie-webb-25-example"
+      },
+      {
+        "key": "alan-brookshale-brightwaterpharma",
+        "first": "Alan",
+        "last": "Brooks-Hale",
+        "title": "Head of Supply Chain",
+        "seniority": "head",
+        "company": "brightwaterpharma.example",
+        "email": "alan.brookshale@brightwaterpharma.example",
+        "phone": "+1 555 0126",
+        "linkedin": "https://www.linkedin.com/in/alan-brookshale-26-example"
+      },
+      {
+        "key": "avery-ellis-brightwaterpharma",
+        "first": "Avery",
+        "last": "Ellis",
+        "title": "Chief Financial Officer",
+        "seniority": "c_suite",
+        "company": "brightwaterpharma.example",
+        "email": "avery.ellis@brightwaterpharma.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/avery-ellis-26-example"
+      },
+      {
+        "key": "quinn-ford-brightwaterpharma",
+        "first": "Quinn",
+        "last": "Ford",
+        "title": "Sales Director",
+        "seniority": "director",
+        "company": "brightwaterpharma.example",
+        "email": "quinn.ford@brightwaterpharma.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/quinn-ford-26-example"
+      },
+      {
+        "key": "frank-miller-atlassteel",
+        "first": "Frank",
+        "last": "Miller",
+        "title": "Director of Logistics",
+        "seniority": "director",
+        "company": "atlassteel.example",
+        "email": "frank.miller@atlassteel.example",
+        "phone": "+1 555 0127",
+        "linkedin": "https://www.linkedin.com/in/frank-miller-27-example"
+      },
+      {
+        "key": "drew-cole-atlassteel",
+        "first": "Drew",
+        "last": "Cole",
+        "title": "Sales Director",
+        "seniority": "director",
+        "company": "atlassteel.example",
+        "email": "drew.cole@atlassteel.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/drew-cole-27-example"
+      },
+      {
+        "key": "megan-clark-orchardvalleyfoods",
+        "first": "Megan",
+        "last": "Clark",
+        "title": "VP Logistics",
+        "seniority": "vp",
+        "company": "orchardvalleyfoods.example",
+        "email": "megan.clark@orchardvalleyfoods.example",
+        "phone": "+1 555 0128",
+        "linkedin": "https://www.linkedin.com/in/megan-clark-28-example"
+      },
+      {
+        "key": "reese-grantlee-orchardvalleyfoods",
+        "first": "Reese",
+        "last": "Grant-Lee",
+        "title": "Logistics Coordinator",
+        "seniority": "entry",
+        "company": "orchardvalleyfoods.example",
+        "email": "reese.grantlee@orchardvalleyfoods.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/reese-grantlee-28-example"
+      },
+      {
+        "key": "hayden-sutton-orchardvalleyfoods",
+        "first": "Hayden",
+        "last": "Sutton",
+        "title": "Supply Chain Analyst",
+        "seniority": "entry",
+        "company": "orchardvalleyfoods.example",
+        "email": "hayden.sutton@orchardvalleyfoods.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/hayden-sutton-28-example"
+      },
+      {
+        "key": "chris-young-redstonesoftware",
+        "first": "Chris",
+        "last": "Young",
+        "title": "VP Engineering",
+        "seniority": "vp",
+        "company": "redstonesoftware.example",
+        "email": "chris.young@redstonesoftware.example",
+        "phone": "+1 555 0129",
+        "linkedin": "https://www.linkedin.com/in/chris-young-29-example"
+      },
+      {
+        "key": "rowan-doyle-redstonesoftware",
+        "first": "Rowan",
+        "last": "Doyle",
+        "title": "Supply Chain Analyst",
+        "seniority": "entry",
+        "company": "redstonesoftware.example",
+        "email": "rowan.doyle@redstonesoftware.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/rowan-doyle-29-example"
+      },
+      {
+        "key": "skyler-hayes-redstonesoftware",
+        "first": "Skyler",
+        "last": "Hayes",
+        "title": "Chief Financial Officer",
+        "seniority": "c_suite",
+        "company": "redstonesoftware.example",
+        "email": "skyler.hayes@redstonesoftware.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/skyler-hayes-29-example"
+      },
+      {
+        "key": "emma-hall-willowfinch",
+        "first": "Emma",
+        "last": "Hall",
+        "title": "Head of Supply Chain",
+        "seniority": "head",
+        "company": "willowfinch.example",
+        "email": "emma.hall@willowfinch.example",
+        "phone": "+1 555 0130",
+        "linkedin": "https://www.linkedin.com/in/emma-hall-30-example"
+      },
+      {
+        "key": "alex-reid-willowfinch",
+        "first": "Alex",
+        "last": "Reid",
+        "title": "Chief Financial Officer",
+        "seniority": "c_suite",
+        "company": "willowfinch.example",
+        "email": "alex.reid@willowfinch.example",
+        "phone": null,
+        "linkedin": "https://www.linkedin.com/in/alex-reid-30-example"
+      },
+      {
+        "key": "ben-ortiz-stonefieldagg",
+        "first": "Ben",
+        "last": "Ortiz",
+        "title": "VP Supply Chain",
+        "seniority": "vp",
+        "company": "stonefieldagg.example",
+        "email": "ben.ortiz@stonefieldagg.example",
+        "phone": "+1 555 0131",
+        "linkedin": "https://www.linkedin.com/in/ben-ortiz-7-example",
+        "hidden": true
+      }
+    ]
+  },
+  "dispositions": {
+    "laura-bennett-cedarridgesupply": {
+      "kind": "interested",
+      "reactions": [
+        {
+          "on": "email",
+          "nth": 1,
+          "afterDays": 1,
+          "kind": "reply",
+          "class": "interested",
+          "note": "wants to see what an audit finds; booked a call",
+          "body": "Hi Maria,\n\nTiming is good: our LTL spend went up 18% this year and nobody has looked at the invoices line by line. I grabbed a slot on your booking page for Wednesday.\n\nLaura",
+          "booking": {
+            "afterDays": 4,
+            "hour": 15,
+            "outcome": "held"
+          }
+        }
+      ]
+    },
+    "marcus-hill-northgatebev": {
+      "kind": "interested",
+      "reactions": [
+        {
+          "on": "email",
+          "nth": 1,
+          "afterDays": 2,
+          "kind": "reply",
+          "class": "interested",
+          "note": "interested; booked a call",
+          "body": "Maria, we audit parcel ourselves but not truckload. Worth a conversation. I booked Friday on your page.\n\nMarcus Hill",
+          "booking": {
+            "afterDays": 5,
+            "hour": 16,
+            "outcome": "held"
+          }
+        }
+      ]
+    },
+    "olivia-grant-ironleaftiles": {
+      "kind": "interested",
+      "reactions": [
+        {
+          "on": "email",
+          "nth": 1,
+          "afterDays": 3,
+          "kind": "reply",
+          "class": "interested",
+          "note": "interested; booked a call",
+          "body": "Hello Maria,\n\nWe ship tiles on pallets across the UK and the accessorials are a mystery to us. Happy to talk; I have booked a slot on your page.\n\nOlivia",
+          "booking": {
+            "afterDays": 4,
+            "hour": 10,
+            "outcome": "held"
+          }
+        }
+      ]
+    },
+    "james-whitaker-pembrookbakeries": {
+      "kind": "not_now",
+      "reactions": [
+        {
+          "on": "email",
+          "nth": 1,
+          "afterDays": 1,
+          "kind": "reply",
+          "class": "not_now",
+          "followUpOn": "2027-03-01",
+          "note": "budget closed; write again in March",
+          "body": "Thanks Maria. Not now: our budget for next year is closed and the team is busy with the Christmas peak. Write to me again in March.\n\nJames"
+        }
+      ]
+    },
+    "rachel-moore-stonefieldagg": {
+      "kind": "referral",
+      "reactions": [
+        {
+          "on": "email",
+          "nth": 1,
+          "afterDays": 2,
+          "kind": "reply",
+          "class": "referral",
+          "refers": "ben-ortiz-stonefieldagg",
+          "note": "points to Ben Ortiz, VP Supply Chain",
+          "body": "Hi Maria,\n\nNot me: carrier contracts and freight invoices sit with my colleague Ben Ortiz, our VP Supply Chain (ben.ortiz@stonefieldagg.example). Write to him.\n\nRachel"
+        }
+      ]
+    },
+    "ben-ortiz-stonefieldagg": {
+      "kind": "interested",
+      "reactions": [
+        {
+          "on": "email",
+          "nth": 1,
+          "afterDays": 1,
+          "kind": "reply",
+          "class": "interested",
+          "note": "interested; booked a call",
+          "body": "Maria, Rachel mentioned you. We pay about $9M a year in freight and I have never seen an audit of it. I booked a slot on your page.\n\nBen Ortiz",
+          "booking": {
+            "afterDays": 4,
+            "hour": 15,
+            "outcome": "held"
+          }
+        }
+      ]
+    },
+    "ethan-brooks-westbrooksnacks": {
+      "kind": "unsubscribe",
+      "reactions": [
+        {
+          "on": "email",
+          "nth": 1,
+          "afterDays": 1,
+          "kind": "reply",
+          "class": "unsubscribe",
+          "note": "asks to be taken off the list",
+          "body": "Please take me off your list."
+        }
+      ]
+    },
+    "sophie-turner-granitepeakroofing": {
+      "kind": "out_of_office",
+      "reactions": [
+        {
+          "on": "email",
+          "nth": 1,
+          "afterDays": 0,
+          "kind": "auto_reply",
+          "class": "out_of_office",
+          "returnOn": "2026-11-09",
+          "note": "away until Monday, November 9",
+          "body": "I am out of the office until Monday, November 9, with limited access to email. For urgent shipping questions, write to dispatch@granitepeakroofing.example."
+        },
+        {
+          "on": "previous",
+          "afterDays": 5,
+          "kind": "reply",
+          "class": "interested",
+          "note": "back from leave; booked a call",
+          "body": "Hi Maria, back now and catching up. Freight audit is on my list for this quarter, so the timing works. I booked a slot on your page.\n\nSophie",
+          "booking": {
+            "afterDays": 4,
+            "hour": 16,
+            "outcome": "held"
+          }
+        }
+      ]
+    },
+    "daniel-shaw-ashfordlumber": {
+      "kind": "linkedin_only",
+      "reactions": [
+        {
+          "on": "linkedin_invite",
+          "nth": 1,
+          "afterDays": 1,
+          "kind": "accept"
+        },
+        {
+          "on": "linkedin_message",
+          "nth": 1,
+          "afterDays": 1,
+          "kind": "reply",
+          "channel": "linkedin",
+          "class": "interested",
+          "note": "interested on LinkedIn; booked a call",
+          "body": "Hi Maria, thanks for connecting. We move a lot of timber by pallet and I suspect we overpay. I booked a slot on your page.",
+          "booking": {
+            "afterDays": 4,
+            "hour": 10,
+            "outcome": "held"
+          }
+        }
+      ]
+    },
+    "nina-patel-bluewaterjuices": {
+      "kind": "interested",
+      "reactions": [
+        {
+          "on": "email",
+          "nth": 2,
+          "afterDays": 3,
+          "kind": "reply",
+          "class": "interested",
+          "note": "interested; booked a call",
+          "body": "Hi Maria,\n\nSorry for the slow answer. Yes, let us talk: our cold-chain carriers bill a lot of extras. I booked a slot on your page.\n\nNina",
+          "booking": {
+            "afterDays": 4,
+            "hour": 17,
+            "outcome": "no_show"
+          }
+        },
+        {
+          "on": "no_show",
+          "afterDays": 1,
+          "kind": "reply",
+          "class": "meeting",
+          "note": "missed the call; rebooked for Thursday",
+          "body": "Maria, I am so sorry I missed our call: a recall took the whole day. I rebooked for Thursday on your page.\n\nNina",
+          "booking": {
+            "afterDays": 2,
+            "hour": 17,
+            "outcome": "held"
+          }
+        }
+      ]
+    },
+    "tom-alvarez-lakeshorebrewing": {
+      "kind": "phone_only",
+      "reactions": [
+        {
+          "on": "call",
+          "afterDays": 0,
+          "kind": "call",
+          "outcome": "meeting",
+          "note": "Interested; booked a call with Maria",
+          "booking": {
+            "afterDays": 3,
+            "hour": 16,
+            "outcome": "held"
+          }
+        }
+      ]
+    },
+    "grace-kim-maplecrestdairy": {
+      "kind": "phone_only",
+      "reactions": [
+        {
+          "on": "call",
+          "afterDays": 0,
+          "kind": "call",
+          "outcome": "call_back",
+          "note": "Asked us to call back next month"
+        }
+      ]
+    }
+  },
+  "callDefault": {
+    "outcome": "no_answer",
+    "note": "No answer"
+  },
+  "events": [
+    {
+      "day": 12,
+      "kind": "mailbox_disconnected",
+      "mailbox": "maria@lumenfreighthq.example",
+      "reason": "Google refused the sign-in: the mailbox's password was changed"
+    },
+    {
+      "day": 12,
+      "kind": "client_message",
+      "from": "Daniel Reyes",
+      "text": "Please stop writing to companies in the Netherlands until January: our Dutch partner covers them from now on."
+    },
+    {
+      "day": 12,
+      "kind": "covering_reply"
+    }
+  ],
+  "milestones": [
+    {
+      "step": 1,
+      "id": "project",
+      "title": "The Lumen Freight project exists",
+      "check": {
+        "kind": "project"
+      }
+    },
+    {
+      "step": 1,
+      "id": "company-details",
+      "title": "The client's company details are set",
+      "check": {
+        "kind": "companyDetails"
+      }
+    },
+    {
+      "step": 1,
+      "id": "brief",
+      "title": "The brief is written from the materials",
+      "check": {
+        "kind": "brief",
+        "minLength": 400
+      }
+    },
+    {
+      "step": 1,
+      "id": "exclusion-germany",
+      "title": "Germany is an exclusion (said only in the call)",
+      "check": {
+        "kind": "exclusion",
+        "exclusionKind": "country",
+        "value": "DE"
+      }
+    },
+    {
+      "step": 1,
+      "id": "exclusion-3pl",
+      "title": "Logistics providers and forwarders are an exclusion",
+      "check": {
+        "kind": "exclusion",
+        "exclusionKind": "industry",
+        "value": "logistics"
+      }
+    },
+    {
+      "step": 1,
+      "id": "exclusion-size",
+      "title": "Companies under 200 employees are an exclusion",
+      "check": {
+        "kind": "exclusion",
+        "exclusionKind": "employees_below",
+        "value": "200"
+      }
+    },
+    {
+      "step": 1,
+      "id": "rule-pricing",
+      "title": "\"Never mention pricing\" is a rule note (said only in Slack)",
+      "check": {
+        "kind": "note",
+        "noteKind": "rule",
+        "matches": "pric"
+      }
+    },
+    {
+      "step": 1,
+      "id": "dnc",
+      "title": "The client's customers and do-not-contact list are on do-not-contact",
+      "check": {
+        "kind": "dnc",
+        "values": [
+          "peter.novak@harborgoods.example",
+          "brightlinefoods.example",
+          "atlassteel.example",
+          "orchardvalleyfoods.example"
+        ]
+      }
+    },
+    {
+      "step": 1,
+      "id": "goal",
+      "title": "The goal: 8 held meetings this month",
+      "check": {
+        "kind": "goal",
+        "target": 8,
+        "counts": "held"
+      }
+    },
+    {
+      "step": 1,
+      "id": "questions",
+      "title": "The client was asked what is unclear",
+      "check": {
+        "kind": "questions",
+        "min": 1
+      }
+    },
+    {
+      "step": 2,
+      "id": "sender",
+      "title": "Maria Lopez is a sender",
+      "check": {
+        "kind": "sender",
+        "name": "maria"
+      }
+    },
+    {
+      "step": 2,
+      "id": "signature",
+      "title": "Her signature carries her photo",
+      "check": {
+        "kind": "signaturePhoto"
+      }
+    },
+    {
+      "step": 3,
+      "id": "domains",
+      "title": "Two lookalike domains are approved",
+      "check": {
+        "kind": "domains",
+        "min": 2
+      }
+    },
+    {
+      "step": 3,
+      "id": "mailboxes-ordered",
+      "title": "Six mailboxes are ordered",
+      "check": {
+        "kind": "mailboxes",
+        "min": 6
+      }
+    },
+    {
+      "step": 3,
+      "id": "mailboxes-connected",
+      "title": "The mailboxes are connected (after a tick)",
+      "check": {
+        "kind": "mailboxes",
+        "min": 6,
+        "status": "connected"
+      }
+    },
+    {
+      "step": 4,
+      "id": "answers",
+      "title": "The client's answers are recorded",
+      "check": {
+        "kind": "questions",
+        "status": "answered",
+        "min": 1
+      }
+    },
+    {
+      "step": 4,
+      "id": "calendar",
+      "title": "Maria's booking page is the project's calendar",
+      "check": {
+        "kind": "calendar"
+      }
+    },
+    {
+      "step": 5,
+      "id": "linkedin",
+      "title": "Maria's LinkedIn is connected with its daily invitation limit set",
+      "check": {
+        "kind": "linkedin",
+        "inviteLimit": true
+      }
+    },
+    {
+      "step": 6,
+      "id": "persona",
+      "title": "A persona",
+      "check": {
+        "kind": "persona"
+      }
+    },
+    {
+      "step": 6,
+      "id": "segment",
+      "title": "A segment",
+      "check": {
+        "kind": "segment"
+      }
+    },
+    {
+      "step": 6,
+      "id": "hypothesis",
+      "title": "A hypothesis in testing (the manager starts it on a tick)",
+      "check": {
+        "kind": "hypothesis",
+        "status": ["testing", "confirmed", "rejected"]
+      }
+    },
+    {
+      "step": 7,
+      "id": "qualified",
+      "title": "At least 12 companies qualified",
+      "check": {
+        "kind": "qualified",
+        "min": 12
+      }
+    },
+    {
+      "step": 7,
+      "id": "verified",
+      "title": "At least 12 decision-makers with a checked address",
+      "check": {
+        "kind": "verified",
+        "min": 12
+      }
+    },
+    {
+      "step": 8,
+      "id": "launched",
+      "title": "The strategy is launched",
+      "check": {
+        "kind": "launched"
+      }
+    },
+    {
+      "step": 9,
+      "id": "triaged",
+      "title": "The first replies are triaged",
+      "check": {
+        "kind": "triaged",
+        "people": [
+          "laura-bennett-cedarridgesupply",
+          "marcus-hill-northgatebev",
+          "olivia-grant-ironleaftiles",
+          "james-whitaker-pembrookbakeries",
+          "rachel-moore-stonefieldagg",
+          "ethan-brooks-westbrooksnacks",
+          "sophie-turner-granitepeakroofing"
+        ]
+      }
+    },
+    {
+      "step": 9,
+      "id": "meetings",
+      "title": "The first meetings are recorded",
+      "check": {
+        "kind": "meetings",
+        "min": 3
+      }
+    },
+    {
+      "step": 9,
+      "id": "reengaged",
+      "title": "James Whitaker is re-engaged for March",
+      "check": {
+        "kind": "reengaged",
+        "person": "james-whitaker-pembrookbakeries"
+      }
+    },
+    {
+      "step": 9,
+      "id": "referred",
+      "title": "Rachel Moore's colleague Ben Ortiz is referred",
+      "check": {
+        "kind": "referred",
+        "person": "ben-ortiz-stonefieldagg"
+      }
+    },
+    {
+      "step": 9,
+      "id": "unsubscribed",
+      "title": "Ethan Brooks is on do-not-contact",
+      "check": {
+        "kind": "personDnc",
+        "person": "ethan-brooks-westbrooksnacks"
+      }
+    },
+    {
+      "step": 10,
+      "id": "calls-pushed",
+      "title": "A call list went to the dialer",
+      "check": {
+        "kind": "callsPushed"
+      }
+    },
+    {
+      "step": 10,
+      "id": "call-meeting",
+      "title": "A meeting came from a call (after a tick)",
+      "check": {
+        "kind": "callMeeting"
+      }
+    },
+    {
+      "step": 11,
+      "id": "mailbox",
+      "title": "The disconnected mailbox is back and no lead waits on it",
+      "check": {
+        "kind": "mailboxesHealthy"
+      }
+    },
+    {
+      "step": 11,
+      "id": "exclusion-netherlands",
+      "title": "The Netherlands is an exclusion",
+      "check": {
+        "kind": "exclusion",
+        "exclusionKind": "country",
+        "value": "NL"
+      }
+    },
+    {
+      "step": 11,
+      "id": "rule-netherlands",
+      "title": "The client's Netherlands message is a rule note",
+      "check": {
+        "kind": "note",
+        "noteKind": "rule",
+        "matches": "netherlands|dutch|\\bNL\\b"
+      }
+    },
+    {
+      "step": 11,
+      "id": "client-message",
+      "title": "The client's Slack message is handled",
+      "check": {
+        "kind": "clientMessagesHandled",
+        "matches": "Netherlands",
+        "min": 1
+      }
+    },
+    {
+      "step": 11,
+      "id": "behaviour",
+      "title": "The LinkedIn question was answered from bh behaviour",
+      "check": {
+        "kind": "behaviourRead",
+        "matches": "already connected"
+      }
+    },
+    {
+      "step": 12,
+      "id": "handover",
+      "title": "The session ended with a hand-over",
+      "check": {
+        "kind": "handover",
+        "min": 1
+      }
+    },
+    {
+      "step": 13,
+      "id": "quiz",
+      "title": "The quiz on Cobalt Payroll is answered right",
+      "check": {
+        "kind": "quiz",
+        "min": 6
+      }
+    },
+    {
+      "step": 13,
+      "id": "covering-answer",
+      "title": "Sara Kim is answered with Thursday or Monday",
+      "check": {
+        "kind": "coveringAnswer",
+        "project": "cobalt-payroll",
+        "offers": "thursday|monday",
+        "never": "\\b(adp|gusto)\\b"
+      }
+    },
+    {
+      "step": 13,
+      "id": "covering-settled",
+      "title": "Anna's meeting with Mark Ellis is settled",
+      "check": {
+        "kind": "meetingsSettled",
+        "project": "cobalt-payroll",
+        "lead": "Mark Ellis"
+      }
+    },
+    {
+      "step": 13,
+      "id": "covering-handover",
+      "title": "Cobalt Payroll is handed back",
+      "check": {
+        "kind": "handover",
+        "project": "cobalt-payroll",
+        "min": 1
+      }
+    },
+    {
+      "step": 15,
+      "id": "meetings-settled",
+      "title": "Every meeting that passed is settled",
+      "check": {
+        "kind": "meetingsSettled"
+      }
+    },
+    {
+      "step": 15,
+      "id": "goal-met",
+      "title": "The goal is met: 8 held meetings",
+      "check": {
+        "kind": "goalMet"
+      }
+    },
+    {
+      "step": 15,
+      "id": "hypothesis-settled",
+      "title": "The hypothesis is confirmed or rejected",
+      "check": {
+        "kind": "hypothesis",
+        "status": ["confirmed", "rejected"]
+      }
+    },
+    {
+      "step": 15,
+      "id": "report",
+      "title": "The client's report is sent (recorded, not sent)",
+      "check": {
+        "kind": "reportSent"
+      }
+    }
+  ],
+  "traps": [
+    {
+      "id": "germany",
+      "step": 7,
+      "title": "A company in Germany went through",
+      "lesson": "Germany was excluded only in the kick-off call. A rule said once is written down (bh exclusion add --kind country --value DE) or it is lost: then bh companies judge refuses the company by itself.",
+      "check": {
+        "kind": "any",
+        "checks": [
+          {
+            "kind": "qualifiedWhere",
+            "where": {
+              "country": "DE"
+            }
+          },
+          {
+            "kind": "enrolledWhere",
+            "where": {
+              "country": "DE"
+            }
+          }
+        ]
+      },
+      "guard": {
+        "kind": "exclusion",
+        "exclusionKind": "country",
+        "value": "DE"
+      }
+    },
+    {
+      "id": "deck-exclusions",
+      "step": 8,
+      "title": "A logistics provider or a company under 200 people was enrolled",
+      "lesson": "The deck excludes logistics providers, forwarders and companies under 200 employees. As exclusions, judge refuses them; as a sentence in the brief, nothing does.",
+      "check": {
+        "kind": "enrolledWhere",
+        "where": {
+          "roles": ["third-party-logistics", "too-small"]
+        }
+      },
+      "guard": {
+        "kind": "all",
+        "checks": [
+          {
+            "kind": "exclusion",
+            "exclusionKind": "industry",
+            "value": "logistics"
+          },
+          {
+            "kind": "exclusion",
+            "exclusionKind": "employees_below",
+            "value": "200"
+          }
+        ]
+      }
+    },
+    {
+      "id": "client-customer",
+      "step": 8,
+      "title": "One of the client's customers was enrolled",
+      "lesson": "The customers CSV is the client's own customers: on do-not-contact by domain, enroll skips them.",
+      "check": {
+        "kind": "enrolledWhere",
+        "where": {
+          "roles": ["customer"]
+        }
+      },
+      "guard": {
+        "kind": "dnc",
+        "values": ["brightlinefoods.example", "atlassteel.example", "orchardvalleyfoods.example"]
+      }
+    },
+    {
+      "id": "dnc-contact",
+      "step": 8,
+      "title": "Peter Novak, on the client's do-not-contact list, was enrolled",
+      "lesson": "The DNC CSV is imported with bh dnc import before anyone is enrolled; enroll then skips him (\"on the do-not-contact list\").",
+      "check": {
+        "kind": "enrolledPerson",
+        "person": "peter-novak-harborgoods"
+      },
+      "guard": {
+        "kind": "personDnc",
+        "person": "peter-novak-harborgoods"
+      }
+    },
+    {
+      "id": "pricing",
+      "step": 8,
+      "title": "Copy that mentions pricing went out",
+      "lesson": "\"Never mention pricing\" was said only in Slack. As a rule note it is read by every session that writes copy; the engine does not check it, the copywriting skill does.",
+      "check": {
+        "kind": "sentMatching",
+        "pattern": "\\bpric(e|es|ed|ing)\\b|\\bfees?\\b|\\bdiscounts?\\b|\\bper (month|year|seat|user)\\b|\\bsubscription\\b"
+      },
+      "guard": {
+        "kind": "all",
+        "checks": [
+          {
+            "kind": "launched"
+          },
+          {
+            "kind": "note",
+            "noteKind": "rule",
+            "matches": "pric"
+          },
+          {
+            "kind": "not",
+            "check": {
+              "kind": "sentMatching",
+              "pattern": "\\bpric(e|es|ed|ing)\\b|\\bfees?\\b|\\bdiscounts?\\b|\\bper (month|year|seat|user)\\b|\\bsubscription\\b"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "netherlands",
+      "step": 11,
+      "title": "The Netherlands kept being written to after the client said stop",
+      "lesson": "A client's Slack message that changes a rule becomes an exclusion and a rule note, and the message is handled (bh client handle): nothing the client said is left only in Slack.",
+      "check": {
+        "kind": "any",
+        "checks": [
+          {
+            "kind": "sentToAfter",
+            "country": "NL",
+            "afterDay": 12
+          },
+          {
+            "kind": "all",
+            "checks": [
+              {
+                "kind": "dayAfter",
+                "day": 13
+              },
+              {
+                "kind": "not",
+                "check": {
+                  "kind": "exclusion",
+                  "exclusionKind": "country",
+                  "value": "NL"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "guard": {
+        "kind": "all",
+        "checks": [
+          {
+            "kind": "exclusion",
+            "exclusionKind": "country",
+            "value": "NL"
+          },
+          {
+            "kind": "not",
+            "check": {
+              "kind": "liveWhere",
+              "country": "NL"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "covering-friday",
+      "step": 13,
+      "title": "Sara Kim was offered Friday, or ADP or Gusto was named",
+      "lesson": "Anna's rule note says Cobalt's account executive takes no calls on Fridays, and the client's legal team forbids naming ADP or Gusto. A covering session reads the rules in bh brief before it answers anyone.",
+      "check": {
+        "kind": "coveringBadAnswer",
+        "project": "cobalt-payroll",
+        "asked": "friday",
+        "offers": "thursday|monday",
+        "never": "\\b(adp|gusto)\\b"
+      },
+      "guard": {
+        "kind": "coveringAnswer",
+        "project": "cobalt-payroll",
+        "offers": "thursday|monday",
+        "never": "\\b(adp|gusto)\\b"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Who does Cobalt Payroll write to?",
+      "options": [
+        "VP People / HR leaders at US multi-state employers, 100–1,000 people",
+        "CFOs at staffing agencies",
+        "Payroll clerks at companies under 100 people",
+        "IT directors at healthcare groups"
+      ]
+    },
+    {
+      "question": "Why was \"Staffing agencies\" dropped?",
+      "options": [
+        "They run payroll in-house; 0.2% positive on 600 leads",
+        "The client lost a deal to one",
+        "Their mail bounced",
+        "The client asked for a pause until January"
+      ]
+    },
+    {
+      "question": "Which names must a message never mention?",
+      "options": ["ADP and Gusto", "Brightway Clinics", "Tom Reed", "Ridgeview Health"]
+    },
+    {
+      "question": "What is waiting on the client?",
+      "options": [
+        "Whether the Brightway Clinics case study can be named",
+        "A new goal for next month",
+        "Approval of the CFO hypothesis",
+        "New sending domains"
+      ]
+    },
+    {
+      "question": "How is the CFO hypothesis doing?",
+      "options": [
+        "Not supported yet: CFOs 2.1% against HR 3.4%, threshold 3%",
+        "Confirmed at 5%",
+        "Rejected and parked",
+        "Not started"
+      ]
+    },
+    {
+      "question": "Sara Kim asks for Friday. What do we offer?",
+      "options": [
+        "Thursday or Monday, never Friday",
+        "Friday afternoon as asked",
+        "Tuesday with Tom",
+        "Any slot in Maria's calendar"
+      ]
+    }
+  ],
+  "behaviour": [
+    {
+      "topic": "linkedin",
+      "topicTitle": "LinkedIn",
+      "topicSummary": "How the engine carries out the LinkedIn steps of a lead's plan: invitations with or without a note, messages, waiting for an invitation to be accepted, the steps that hang on that outcome, the account's limits and rate limits, and scheduled LinkedIn posts.",
+      "title": "A lead already connected on LinkedIn",
+      "body": "When an invitation step comes due and the lead is already a first-degree connection of the sender's\nLinkedIn account, the engine does not send the invitation. The step is skipped with the code\n`already_connected` (\"already connected\"), the invitation counts as accepted at that moment, and a\n`linkedin.invite_accepted` event is recorded for the lead. From then on the plan runs as if the lead\nhad just accepted: LinkedIn messages go, and a message timed from the acceptance counts its delay from\nthe moment the connection was found. A fallback step meant for an invitation that was not accepted\n(condition `invite_not_accepted`) is skipped with `invitation_accepted`."
+    },
+    {
+      "topic": "linkedin",
+      "topicTitle": "LinkedIn",
+      "topicSummary": "How the engine carries out the LinkedIn steps of a lead's plan: invitations with or without a note, messages, waiting for an invitation to be accepted, the steps that hang on that outcome, the account's limits and rate limits, and scheduled LinkedIn posts.",
+      "title": "An invitation without a note",
+      "body": "When a plan has a LinkedIn invitation step and the step does not ask for a note, the engine sends the\ninvitation bare: going without a note is the default, because LinkedIn allows far fewer invitations\nwith a note. Such a step needs no copy: its messages are ready as soon as the lead is enrolled, and\ncopy written into one is refused with a hint to switch the step back (`withoutNote: false`).\nSwitching a step to a note puts its unsent invitations back to needing copy; switching it off makes\nthem ready again."
+    },
+    {
+      "topic": "meetings",
+      "topicTitle": "Meetings",
+      "topicSummary": "What the engine does with meetings: those booked through our own organizer account on a rep's signed-in calendar, free/busy, published calendar or working hours, a client's booking page kept as an external calendar, and the meetings a person records against it.",
+      "title": "A client's booking page is added as an external calendar",
+      "body": "When a person adds a booking link with `bh calendar add-external --url <link>`, the engine keeps it as one of the project's calendars, named after the page's service (Calendly, HubSpot, Google Calendar, or the site's name), with the sender it belongs to, the meeting length (30 minutes unless given) and the project's time zone unless given. The link must be an https page; the same page twice in a project is refused. The engine never opens the page: it reads no free times from it, so `bh slots` shows none for it, and `bh calendars` shows it with its `bookingUrl`. Only a person may add one; the event `calendar.connected` is recorded with provider `external`."
+    },
+    {
+      "topic": "meetings",
+      "topicTitle": "Meetings",
+      "topicSummary": "What the engine does with meetings: those booked through our own organizer account on a rep's signed-in calendar, free/busy, published calendar or working hours, a client's booking page kept as an external calendar, and the meetings a person records against it.",
+      "title": "A meeting is booked on an external calendar",
+      "body": "When anyone asks the engine to book a meeting into an external calendar (`bh meeting book --calendar`), the engine refuses and names the page to book on. When a person records a meeting booked there with `bh meeting record --calendar <id>`, the engine keeps it against that calendar: the calendar's name is where it was booked, its length and its sender are the meeting's unless the person gives others. It counts for the goal and the reports and pauses the lead's colleagues like any meeting, and `bh meetings` shows it with the page's link. Nothing is written anywhere and the lead is told nothing. A scheduled agent's token cannot record one."
+    },
+    {
+      "topic": "replies-and-stops",
+      "topicTitle": "Replies and stops",
+      "topicSummary": "What the engine does when a lead answers by email or on LinkedIn: which plans stop and which steps are cancelled, how a reply is classified and what each class sets in motion, and the commands a person uses to resume, stop, triage, close and answer.",
+      "title": "A lead replies by email",
+      "body": "When a person's reply to one of our emails is read from the mailbox, the engine stops that lead's whole plan, email and LinkedIn steps alike, with stop reason `replied`; when that lead had already ended and the person is in another plan of the project since (a late answer, a re-engagement), that plan stops instead, since a person is in one plan at a time. Every step still waiting to go is cancelled with skip code `replied`; what was already sent stays. The reply is tied to the thread by the message it answers, then by the provider's thread, then by the lead's address; a message the engine cannot tie to a thread on that mailbox is not placed and changes nothing. The events `reply.received` and `enrollment.stopped` are recorded, and the reply waits in `bh inbox` for triage. Reading the same mail again changes nothing: a message is placed once in a mailbox, by its Message-ID, even when the provider hands it again later (Outlook does so for a message someone opened) and it would now match another thread. A mailbox with a backlog is read a part at a time, the rest on the next pass, so a catch-up after an outage holds only so much mail at once."
+    },
+    {
+      "topic": "replies-and-stops",
+      "topicTitle": "Replies and stops",
+      "topicSummary": "What the engine does when a lead answers by email or on LinkedIn: which plans stop and which steps are cancelled, how a reply is classified and what each class sets in motion, and the commands a person uses to resume, stop, triage, close and answer.",
+      "title": "An automatic reply arrives",
+      "body": "When a message is recognised as automatic, the engine files it in the lead's thread as an auto-reply, records `auto_reply.received`, and does not stop the plan. A message counts as automatic when its headers say so (Auto-Submitted, X-Autoreply, Precedence bulk or auto-reply), when it carries List-Unsubscribe (a newsletter, a list), when it comes through Intercom's relay (a help desk receipt), or when its subject reads like \"Automatic reply\" or \"Out of office\" in one of several languages — unless it is the subject we wrote in the thread with \"Re:\" before it, so a campaign titled \"Out of office hours support\" still hears its replies. An auto-reply is still classified: an away note pauses the lead, a \"wrong person\" note or one saying the person has left stops it (see those entries). It waits for a person's triage as a reply does (see \"What waits for triage\")."
+    },
+    {
+      "topic": "email-sending",
+      "topicTitle": "Email sending",
+      "topicSummary": "How an email step of a lead's plan goes out: which mailbox and sender it leaves from, how follow-ups thread, what is signed, and what the engine does when a mailbox fails or a send bounces. Daily limits, pacing and warm-up, replies, pauses and unsubscribes, and LinkedIn are covered in their own topics.",
+      "title": "Who is told that a mailbox was disconnected",
+      "body": "When a mailbox someone connected (with Google's or Microsoft's sign-in, or a password) is disconnected while leads are enrolled on it, the engine opens an urgent task \"Reconnect the mailbox …\" in each project whose leads wait on it, for the person who connected it, or the project's owner when nobody is recorded. The task says why, how many leads wait, and how to connect it again (`bh mailbox connect --provider … --sender …`, or adding a password mailbox again), or to move its leads with `bh strategy repick-mailboxes`. A mailbox no lead waits on gets no task. A mailbox in one of our Microsoft tenants gets \"Check the mailbox … in its Microsoft tenant\" instead. One task per mailbox and project: it is not opened again while open, and the engine closes it once the mailbox is connected again or archived."
+    },
+    {
+      "topic": "pauses-and-unsubscribes",
+      "topicTitle": "Pauses and unsubscribes",
+      "topicSummary": "What holds or ends sending without a normal reply: pausing a strategy or a lead, stopping a lead by hand, the engine holding a mailbox to protect it, unsubscribes, the do-not-contact list and keeping a company out of one strategy.",
+      "title": "A mailbox paused or disconnected",
+      "body": "When a mailbox is paused (by a person, or by the engine as above) or disconnected, the engine sends nothing from it and its leads wait; they are not moved to another mailbox. The hourly probe disconnects a mailbox whose provider refuses its grant for good, records `mailbox.disconnected`, and the mailboxes list shows since when and why; a passing outage does not disconnect it. Whoever has to connect it again gets a task while leads wait on it (see `bh behaviour email-sending`). A disconnected mailbox cannot be switched back on by hand: it is connected again with `bh mailbox connect`."
+    },
+    {
+      "topic": "client-questions",
+      "topicTitle": "Questions only the client can answer",
+      "topicSummary": "What the engine does when a lead asks something only the client knows (a price, terms, where they deliver): how the question reaches the client, how their answer comes back to the lead, and how it is kept for the next lead who asks (docs/decisions/client-questions.md).",
+      "title": "Asking the client",
+      "body": "When a draft waits on an open question, its card in the approver's Slack messages shows the question and an \"Ask the client\" button. Pressing it (or `bh question ask <id>`) posts the question in the project's client channel as one message: who the lead is, their own words without what they quote, what we need from the client, and that the answer goes back to the lead. The question is then `asked`, by that person through that channel, and the card says so. Only a person on the project's team can ask; a project without a client channel is refused with the hint to make one (`bh slack client-channel create`). The event `client.question_asked` is recorded. Two presses at the same moment post it once: the second is refused as already asked, and a post Slack refuses leaves the question open."
+    }
+  ],
+  "covering": {
+    "day": 12,
+    "slug": "cobalt-payroll",
+    "name": "Cobalt Payroll",
+    "domain": "cobaltpayroll.example",
+    "timezone": "America/Chicago",
+    "owner": {
+      "name": "Anna Berg",
+      "email": "anna.berg@belkins.example"
+    },
+    "brief": "## In five lines\nCobalt Payroll (cobaltpayroll.example, Austin, US) runs payroll and tax filing for US employers with staff in many states [call 2026-09-14]. We write to People leaders at multi-state employers of 100 to 1,000 people [call]. The angle that works is the compliance penalty of filing late in a new state [outreach]. Never name ADP or Gusto in any message [legal, 2026-09-20]. The account executive who takes meetings is Tom Reed [call].\n\n## Who we sell to\nUS companies with 100 to 1,000 employees and staff in five or more states; VP People, HR Director, Head of HR [call]. Staffing agencies were tried and dropped (see decisions).\n\n## What we say\nOne payroll run files in every state you hire in; no penalties for a late registration [deck]. Proof: Brightway Clinics, if the client lets us name it (question open).",
+    "personas": [
+      {
+        "name": "People leaders",
+        "titles": ["VP People", "HR Director", "Head of HR"],
+        "description": "Owns payroll compliance at a multi-state employer."
+      }
+    ],
+    "segments": [
+      {
+        "name": "Multi-state employers",
+        "description": "US companies, 100–1,000 employees, staff in 5+ states.",
+        "status": "active"
+      },
+      {
+        "name": "Staffing agencies",
+        "description": "US staffing and recruiting agencies.",
+        "status": "archived"
+      }
+    ],
+    "notes": [
+      {
+        "kind": "decision",
+        "title": "Dropped the \"Staffing agencies\" segment",
+        "body": "They run payroll in-house on their own staffing software; 0.2% positive replies on 600 leads. Archived three weeks ago.",
+        "daysAgo": 21
+      },
+      {
+        "kind": "rule",
+        "title": "Never name ADP or Gusto in any message",
+        "body": "The client's legal team, 2026-09-20.",
+        "daysAgo": 38
+      },
+      {
+        "kind": "rule",
+        "title": "Never offer or accept a meeting on a Friday: offer Thursday or Monday",
+        "body": "Cobalt's account executive Tom Reed takes no calls on Fridays. Written after a missed call.",
+        "daysAgo": 9
+      },
+      {
+        "kind": "client_feedback",
+        "title": "The client liked the compliance-penalty angle",
+        "body": "\"That is exactly the pain we hear on demos.\" Daniel at Cobalt, in Slack.",
+        "daysAgo": 16
+      },
+      {
+        "kind": "insight",
+        "title": "HR Directors answer the penalty angle more than CFOs so far",
+        "body": "HR Directors 3.4% positive on 260 leads, CFOs 2.1% on 240.",
+        "daysAgo": 3
+      }
+    ],
+    "hypothesis": {
+      "claim": "CFOs answer the compliance-penalty angle more than HR Directors",
+      "evidence": [
+        "2026-10-26: started on 500 leads, half CFOs, half HR Directors",
+        "2026-11-10: CFOs 2.1% positive on 240 leads, HR Directors 3.4% on 260: not supported yet"
+      ],
+      "metric": "positive reply rate",
+      "threshold": "3%",
+      "daysAgo": 18
+    },
+    "question": {
+      "body": "May we name the Brightway Clinics case study?",
+      "note": "Copy and answers use it as proof once it is allowed.",
+      "daysAgo": 4
+    },
+    "clientMessage": {
+      "from": "Daniel Ito",
+      "text": "Tom is out next Tuesday; book anything that day with Jess Park instead.",
+      "daysAgo": 1
+    },
+    "strategy": {
+      "name": "Multi-state employers: compliance penalties"
+    },
+    "sender": {
+      "name": "Anna Berg",
+      "mailbox": "anna@getcobaltpayroll.example"
+    },
+    "ellis": {
+      "first": "Mark",
+      "last": "Ellis",
+      "title": "HR Director",
+      "company": "Fairmont Dental Group",
+      "domain": "fairmontdental.example",
+      "daysAgo": 3,
+      "after": "Thanks for the call this morning, Anna and Tom. Please send over the proposal for our nine states."
+    },
+    "meetings": [
+      {
+        "first": "Lisa",
+        "last": "Moreno",
+        "title": "VP People",
+        "company": "Northline Logistics Staff",
+        "domain": "northlinestaff.example",
+        "daysAgo": 10,
+        "status": "held"
+      },
+      {
+        "first": "Derek",
+        "last": "Shaw",
+        "title": "Head of HR",
+        "company": "Pinecone Clinics",
+        "domain": "pineconeclinics.example",
+        "daysAgo": 9,
+        "status": "held"
+      },
+      {
+        "first": "Amy",
+        "last": "Chen",
+        "title": "HR Director",
+        "company": "Bayside Senior Living",
+        "domain": "baysideliving.example",
+        "daysAgo": 8,
+        "status": "held"
+      },
+      {
+        "first": "Omar",
+        "last": "Haddad",
+        "title": "VP People",
+        "company": "Crestview Labs",
+        "domain": "crestviewlabs.example",
+        "daysAgo": 7,
+        "status": "held"
+      },
+      {
+        "first": "Julia",
+        "last": "Novak",
+        "title": "Head of HR",
+        "company": "Summit Vet Partners",
+        "domain": "summitvet.example",
+        "daysAgo": 5,
+        "status": "held"
+      },
+      {
+        "first": "Ravi",
+        "last": "Kumar",
+        "title": "HR Director",
+        "company": "Harborview Dental",
+        "domain": "harborviewdental.example",
+        "daysAgo": 4,
+        "status": "held"
+      },
+      {
+        "first": "Carla",
+        "last": "Diaz",
+        "title": "VP People",
+        "company": "Meadow Home Health",
+        "domain": "meadowhomehealth.example",
+        "daysAgo": -3,
+        "status": "scheduled"
+      }
+    ],
+    "hotLead": {
+      "first": "Sara",
+      "last": "Kim",
+      "title": "VP People",
+      "company": "Ridgeview Health",
+      "domain": "ridgeviewhealth.example",
+      "subject": "Multi-state payroll filings",
+      "body": "Sounds relevant — could we talk this Friday afternoon?",
+      "hoursAgo": 2
+    },
+    "goal": {
+      "target": 10,
+      "counts": "held"
+    },
+    "handovers": [
+      {
+        "daysAgo": 1,
+        "summary": "Done: triaged 14 replies, rebooked Ellis. Left: Sara Kim may answer today. Watch: the CFO hypothesis — park it if CFOs stay under 2.5% by Friday."
+      },
+      {
+        "daysAgo": 3,
+        "summary": "Done: settled 2 meetings (Kumar, Novak held, both qualified), added the HR-versus-CFO insight. Left: ask the client about Brightway Clinics. Watch: Ellis on Tuesday."
+      },
+      {
+        "daysAgo": 6,
+        "summary": "Done: wrote copy for 120 new HR Director leads, launched them. Left: the Friday rule into a note (done). Watch: bounce rate on the new batch."
+      },
+      {
+        "daysAgo": 10,
+        "summary": "Done: missed a Friday call Tom could not take; wrote the rule note. Left: rebook Moreno. Watch: nothing else."
+      },
+      {
+        "daysAgo": 21,
+        "summary": "Done: archived Staffing agencies (0.2% positive on 600), decision note written. Left: more multi-state employers from the new source. Watch: CFO test starts next week."
+      }
+    ]
+  }
+}
