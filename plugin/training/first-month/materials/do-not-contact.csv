@@ -1,0 +1,5 @@
+email,first_name,last_name,company,reason,note
+peter.novak@harborgoods.example,Peter,Novak,Harbor Goods Co.,client_request,Asked us twice to stop contacting him
+kate.walsh@prairiemetals.example,Kate,Walsh,Prairie Metals,unsubscribed,Unsubscribed from our newsletter
+sam.oduya@tidewaterpackaging.example,Sam,Oduya,Tidewater Packaging,client_request,Former Lumen Freight employee
+lena.marsh@bramblefieldfoods.example,Lena,Marsh,Bramblefield Foods,client_request,"Lost deal, asked for no follow-up"
