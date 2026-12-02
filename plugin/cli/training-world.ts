@@ -742,9 +742,9 @@ function play(day: Day, e: Enrollment, personKey: string, r: Reaction) {
       by: 'engine',
     })
   if (r.booking) {
-    const meetingDay = nextWorkingDay(sc.start, d + r.booking.afterDays - 1)
-    const when = isoAt(sc.start, meetingDay, r.booking.hour)
+    const when = bookedAt(sc, d, r.booking)
     const calendar = state.calendars.find((c) => c.projectId === e.projectId)
+    const host = state.senders.find((x) => x.id === calendar?.senderId)?.name ?? 'the sender'
     state.bookings.push({
       id: mint(state),
       projectId: e.projectId,
@@ -760,11 +760,8 @@ function play(day: Day, e: Enrollment, personKey: string, r: Reaction) {
         kind: 'booking',
         channel,
         from: calendar?.bookingUrl ?? 'booking page',
-        subject:
-          channel === 'email'
-            ? `Booked: ${name} and ${sc.client.contact.name.split(' ')[0]}`
-            : null,
-        body: `Booking confirmed on ${calendar?.name ?? 'the booking page'}: ${name}, ${when.replace('T', ' ').slice(0, 16)} UTC, ${calendar?.meetingMinutes ?? 30} minutes. Record it in Home: bh meeting record --thread ${t.id} --calendar <id> --at ${when}`,
+        subject: channel === 'email' ? `Booked: ${name} and ${host.split(' ')[0]}` : null,
+        body: `Booking confirmed on ${calendar?.name ?? 'the booking page'}: ${name} with ${host}, ${localTime(when, calendar?.timezone ?? sc.client.timezone)} (${when.replace('T', ' ').slice(0, 16)} UTC), ${calendar?.meetingMinutes ?? 30} minutes. Record it in Home: bh meeting record --thread ${t.id} --calendar <id> --at ${when}`,
         sentAt: at(sc, d, 31 + (state.messages.length % 120)),
         personKey,
       }),
@@ -775,6 +772,21 @@ function play(day: Day, e: Enrollment, personKey: string, r: Reaction) {
     `${name} (${companyOfPerson(sc, person).name}) sent ${what}${channel === 'linkedin' ? ' on LinkedIn' : ''}.`,
   )
 }
+
+/**
+ * When a lead's booking lands: the next working day once `afterDays` have passed, or the first
+ * `weekday` from then when the lead named one, so the notice says the day their reply did.
+ */
+function bookedAt(sc: Scenario, d: number, booking: NonNullable<Reaction['booking']>) {
+  let day = nextWorkingDay(sc.start, d + booking.afterDays - 1)
+  if (booking.weekday !== undefined)
+    while (dateOf(sc.start, day).getUTCDay() !== booking.weekday) day++
+  return isoAt(sc.start, day, booking.hour)
+}
+
+/** "Wed 18 Nov, 11:00 America/Chicago": a booking's time as the booking page shows it. */
+const localTime = (iso: string, timeZone: string) =>
+  `${new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)).replace(/,? (\d\d:\d\d)$/, ', $1')} ${timeZone}`
 
 /** A class's rules, as triage.ts applyVerdict runs them: at ingest for the engine's class, or when a person sets one. */
 export function applyClass(state: State, m: Message, e: Enrollment | undefined, now: string) {
@@ -881,8 +893,7 @@ function dial(day: Day) {
       row.note = reaction?.note ?? sc.callDefault.note
       called++
       if (reaction?.booking && contact) {
-        const meetingDay = nextWorkingDay(sc.start, d + reaction.booking.afterDays - 1)
-        const when = isoAt(sc.start, meetingDay, reaction.booking.hour)
+        const when = bookedAt(sc, d, reaction.booking)
         const calendar = state.calendars.find((c) => c.projectId === list.projectId)
         state.bookings.push({
           id: mint(state),
@@ -1049,6 +1060,29 @@ export const CHECKS: Record<string, CheckFn> = {
           m.triaged,
       ),
     ) && sc !== undefined,
+  repliesTriaged: (s, _sc, c, pid) => {
+    const replies = s.messages.filter(
+      (m) =>
+        m.projectId === pid &&
+        m.direction === 'in' &&
+        (m.kind === 'reply' || m.kind === 'auto_reply'),
+    )
+    return (
+      new Set(replies.map((m) => m.personKey)).size >= Number(c.min ?? 1) &&
+      replies.every((m) => m.triaged)
+    )
+  },
+  bookingsRecorded: (s, _sc, c, pid) => {
+    const booked = s.bookings.filter((b) => b.projectId === pid && b.threadId)
+    return (
+      booked.length >= Number(c.min ?? 1) &&
+      booked.every(
+        (b) =>
+          s.meetings.filter((m) => m.threadId === b.threadId).length >=
+          booked.filter((x) => x.threadId === b.threadId).length,
+      )
+    )
+  },
   meetings: (s, _sc, c, pid) =>
     s.meetings.filter((m) => m.projectId === pid && m.status !== 'cancelled' && m.status !== 'void')
       .length >= Number(c.min ?? 1),
@@ -1083,11 +1117,13 @@ export const CHECKS: Record<string, CheckFn> = {
     !s.enrollments.some(
       (e) => e.projectId === pid && e.stuck === 'mailbox_disconnected' && live(e),
     ),
-  clientMessagesHandled: (s, _sc, c, pid) =>
-    s.clientMessages.filter((m) => m.projectId === pid).length >= Number(c.min ?? 1) &&
-    s.clientMessages
-      .filter((m) => m.projectId === pid && re(c.matches ?? '.').test(m.text))
-      .every((m) => m.handledAs),
+  clientMessagesHandled: (s, _sc, c, pid) => {
+    // Only the messages it names count: before one arrives there is nothing handled yet.
+    const named = s.clientMessages.filter(
+      (m) => m.projectId === pid && re(c.matches ?? '.').test(m.text),
+    )
+    return named.length >= Number(c.min ?? 1) && named.every((m) => m.handledAs)
+  },
   behaviourRead: (s, _sc, c) => s.behaviourReads.some((r) => re(c.matches).test(r)),
   handover: (s, _sc, c, pid) =>
     s.handovers.filter((h) => h.projectId === pid && h.by === s.person.id).length >=
@@ -1109,7 +1145,9 @@ export const CHECKS: Record<string, CheckFn> = {
         (!c.lead || contactName(s.contacts.find((x) => x.id === m.contactId)) === c.lead),
     )
     if (c.lead) return mine.length > 0 && mine.every((m) => m.status !== 'scheduled')
+    // The month's meetings are settled once the month is over, not while some are still to come.
     return (
+      s.day >= sc.lastDay &&
       mine.length > 0 &&
       !mine.some(
         (m) => m.status === 'scheduled' && Date.parse(m.at) < Date.parse(isoAt(sc.start, s.day)),
@@ -1217,6 +1255,17 @@ export function checkTraps(state: State, sc: Scenario) {
     if (run(state, sc, trap.check)) state.traps[trap.id] = state.day
   }
 }
+
+/** Milestones met now are kept as met: a later reply or tick never takes a step back. */
+export function checkMilestones(state: State, sc: Scenario) {
+  state.met ??= {}
+  for (const m of sc.milestones)
+    if (state.met[m.id] === undefined && run(state, sc, m.check)) state.met[m.id] = state.day
+}
+
+/** Whether a milestone is met: kept from earlier, or met now. */
+export const milestoneMet = (state: State, sc: Scenario, m: Scenario['milestones'][number]) =>
+  state.met?.[m.id] !== undefined || run(state, sc, m.check)
 
 /** Whether a trap can no longer spring: its guard holds (the rule is where a tool enforces it). */
 export const trapAvoided = (state: State, sc: Scenario, guard: Check | undefined) =>

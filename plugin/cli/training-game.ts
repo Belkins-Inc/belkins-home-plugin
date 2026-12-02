@@ -13,9 +13,10 @@ import {
   trainingConfigPath,
   writeTrainingConfig,
 } from './training-setup.ts'
+import { progressOf, report } from './training-report.ts'
 import { emptyState, loadState, newId, saveState, type State } from './training-state.ts'
 import { colleagueId, goalProgress } from './training-view.ts'
-import { checkOf, checkTraps, tick, trapAvoided } from './training-world.ts'
+import { checkMilestones, checkTraps, milestoneMet, tick, trapAvoided } from './training-world.ts'
 
 // `bh training`: the game's own commands (docs/decisions/training.md, section 3). They read and
 // write the run's state directly; everything else a trainee's Claude runs goes through the mock as
@@ -104,20 +105,24 @@ export async function reset() {
 function currentStep(state: State, sc: Scenario) {
   for (const step of sc.steps) {
     const own = sc.milestones.filter((m) => m.step === step.n)
-    if (own.some((m) => !checkOf(state, sc, m.check))) return step
+    if (own.some((m) => !milestoneMet(state, sc, m))) return step
   }
   return sc.steps.at(-1)!
 }
 
 export async function status() {
-  const { state, sc } = await openGame()
+  const { training, state, sc } = await openGame()
+  const before = JSON.stringify([state.traps, state.met])
   checkTraps(state, sc)
+  checkMilestones(state, sc)
+  if (JSON.stringify([state.traps, state.met]) !== before)
+    await saveState(stateFile(training.dir), state)
   const step = currentStep(state, sc)
   const milestones = sc.milestones.map((m) => ({
     step: m.step,
     id: m.id,
     title: m.title,
-    met: checkOf(state, sc, m.check),
+    met: milestoneMet(state, sc, m),
   }))
   const project = state.projects.find((p) => p.slug === sc.client.slug)
   const goal = project ? state.goals.find((g) => g.projectId === project.id) : undefined
@@ -192,7 +197,9 @@ export async function advance(days: number | undefined) {
       'The month is over',
       'bh training status; bh training reset plays it again',
     )
+  checkMilestones(state, sc)
   const happened = tick(state, sc, days)
+  checkMilestones(state, sc)
   await saveState(stateFile(training.dir), state)
   return {
     day: state.day,
@@ -247,6 +254,17 @@ export async function answer(n: string | undefined, option: string | undefined) 
     ...(picked.right ? {} : { right: options.find((o) => o.right)!.letter }),
     score: `${correct} of ${sc.quiz.length}`,
   }
+}
+
+/**
+ * Reports the run on this machine to the engine under the person's own login (training-report.ts);
+ * what it says on stderr when it could not, or nothing.
+ */
+export async function reportRun(): Promise<string> {
+  const training = await trainingConfig().catch(() => null)
+  if (!training || !(await exists(stateFile(training.dir)))) return ''
+  const { sc } = await openGame()
+  return report(training.dir, sc.name, progressOf(await status(), sc.steps.length))
 }
 
 /** The line every command says on stderr in training mode, or null when the run has no state yet. */

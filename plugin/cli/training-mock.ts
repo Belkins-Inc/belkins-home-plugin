@@ -9,7 +9,7 @@ import { strategyRoutes } from './training-routes-strategy.ts'
 import { loadScenario, type Scenario } from './training-scenario.ts'
 import { stateFile } from './training-setup.ts'
 import { loadState, saveState, type State } from './training-state.ts'
-import { checkTraps } from './training-world.ts'
+import { checkMilestones, checkTraps } from './training-world.ts'
 
 // The engine, in-process (docs/decisions/training.md, sections 1 and 6): client.ts hands every
 // request of a training run here instead of to fetch, and gets back a Response as the engine would
@@ -108,6 +108,7 @@ export async function trainingResponse(
     try {
       const answer = await route.answer(ctx)
       checkTraps(run.state, run.sc)
+      checkMilestones(run.state, run.sc)
       if (JSON.stringify(run.state) !== before) await saveState(run.file, run.state)
       return json(method === 'POST' && answerStatus(answer) === 201 ? 201 : 200, answer)
     } catch (error) {

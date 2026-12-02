@@ -156,6 +156,8 @@ export type SenderImage = {
   senderId: string
   contentType: string
   bytes: number
+  /** The picture itself (base64), so the signature preview shows it; runs started before it have none. */
+  data?: string
   createdAt: string
 }
 
@@ -454,6 +456,8 @@ export type State = {
   /** The SQL recipes run. */
   sqlRuns: string[]
   traps: Record<string, number>
+  /** Milestones met, by id, with the day: once met, one stays met (runs started before it have none). */
+  met?: Record<string, number>
   quiz: Record<string, { option: string; correct: boolean }>
   /** Every enrolment an enroll accepted, kept even once the lead stops (the traps read it). */
   enrolled: { contactId: string; day: number }[]
@@ -525,6 +529,7 @@ export function emptyState(scenario: Scenario, person: { name: string; email: st
     behaviourReads: [],
     sqlRuns: [],
     traps: {},
+    met: {},
     quiz: {},
     enrolled: [],
   }

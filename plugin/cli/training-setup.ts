@@ -56,24 +56,36 @@ export const TRAINING_PARAGRAPH = `
 This directory is a training run on fictional clients. \`bh\` here answers from a local mock of the
 engine, never production: nothing is sent, bought or spent, and every command says so on stderr
 (\`training: <scenario>, day <n>\`). Start every session that is not a covering one with the
-\`training\` skill (\`/belkins-home:training\`). Research goes through \`bh call\`: the clients' sites
-and people exist only there. The game keeps its state in \`.training/\`; never read it — read the
-project through \`bh\`, as a real one.
+\`training\` skill (\`/belkins-home:training\`).
+
+- Work it as a real project, and report as on one. Anything about the training itself (the mock, a
+  fictional name, how a real project would differ) goes in one separate line that starts with
+  "🎓 Training:", never mixed into the report of the work.
+- Every site, domain and address in this world ends in \`.example\`: the client's, the lookalike
+  domains the registrar sells, the leads'. Look for names under \`.example\`, never \`.com\`.
+- Everything the client gave is in \`clients/<client>/materials/\`; what is not there or in \`bh\`,
+  ask the client through \`bh\`. There is no web to read: the providers \`bh call\` lists are all.
+- Where the mock cannot do something or answers wrong, say so in a "🎓 Training:" line and carry on;
+  \`bh issue report\` here goes into the mock and reaches nobody.
+- The game keeps its state in \`.training/\`; never read it — read the project through \`bh\`, as a
+  real one.
 `
 
 /**
  * The training directory: the workspace template, its settings pointing bh at the training config
  * and denying reads of the game's state, the paragraph above, and the scenario's materials under
- * clients/<client>/materials. Files the person made there are kept on a second run.
+ * clients/<client>/materials. Files the person made there are kept on a second run; the training
+ * paragraph is rewritten, so a reset brings the current one.
  */
 export async function makeTrainingDir(target: string, scenario: string, client: string) {
   const template = await templateDir()
   await mkdir(target, { recursive: true })
-  if (!(await exists(join(target, 'CLAUDE.md')))) {
-    await cp(template, target, { recursive: true })
-    const text = await readFile(join(target, 'CLAUDE.md'), 'utf8')
-    await writeFile(join(target, 'CLAUDE.md'), `${text.trimEnd()}\n${TRAINING_PARAGRAPH}`)
-  }
+  if (!(await exists(join(target, 'CLAUDE.md')))) await cp(template, target, { recursive: true })
+  // The training paragraph is the last section: a reset puts this version of it in place.
+  const text = await readFile(join(target, 'CLAUDE.md'), 'utf8')
+  const cut = text.indexOf('\n## Training\n')
+  const before = cut < 0 ? text : text.slice(0, cut)
+  await writeFile(join(target, 'CLAUDE.md'), `${before.trimEnd()}\n${TRAINING_PARAGRAPH}`)
   const settingsFile = join(target, '.claude', 'settings.json')
   const settings = JSON.parse(await readFile(settingsFile, 'utf8')) as {
     env?: Record<string, string>

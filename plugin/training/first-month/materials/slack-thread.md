@@ -14,8 +14,11 @@ Thanks Chris. Attached the two lists we talked about: `current-customers.csv` an
 **Maria Lopez** — 2:33 PM
 and my photo for the signature → `maria-lopez.png`
 
+**Maria Lopez** — 2:34 PM
+oh and my booking page, for when someone says yes: https://cal.example/maria-lopez/intro
+
 **Chris Walden (Belkins)** — 2:35 PM
-Got all three, thank you!
+Got all of it, thank you!
 
 **Daniel Reyes** — 2:47 PM
 Oh one more thing I forgot on the call — please never mention pricing or a price in any message.

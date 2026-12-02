@@ -66,9 +66,13 @@ Where training departs from production, on purpose:
   `bh training status`, never sent.
 - `bh mailboxes plan` answers the scenario's plan (`mailboxPlan`), not one sized from leads.
 - The client's booking page is fictional: an interested lead books on it themselves, and a booking
-  notice arrives in the thread with the time to record (`bh meeting record`). `bh meeting book`
+  notice arrives in the thread with the time to record (`bh meeting record`): on the weekday the
+  lead's reply names (`booking.weekday`), with the sender as the host. On a real project leads are
+  offered times and booked on the page in the browser; here they book alone, to keep the step short. `bh meeting book`
   refuses an external calendar, as the engine does.
 - Mailboxes are connected the day after they are ordered, pre-warmed.
+- `bh plan step` changes a step's guidance, hypothesis, delay, track and note; its variants, call
+  policy, threads and withdrawal are refused as `not_in_training`.
 
 ## The clock
 
@@ -122,12 +126,15 @@ that says how it is judged; then, for each day:
 | `class`, `note`, `followUpOn`, `returnOn` | What the classifier gives the reply. |
 | `channel` | `email` (default) or `linkedin`. |
 | `body`, `subject` | The reply's text. |
-| `booking` | A booking on the client's page that comes with it: `afterDays` (the next working day from then), `hour` (UTC), `outcome` (`held` or `no_show`). |
+| `booking` | A booking on the client's page that comes with it: `afterDays` (the next working day from then), `weekday` (1 Monday … 5 Friday: the first such day from then, when the reply names one), `hour` (UTC; inside the client's rules), `outcome` (`held` or `no_show`). |
 | `outcome`, `note` | A call's outcome (`meeting`, `call_back`, `no_answer`, …) and the caller's note. |
 
 ### Checks
 
-Milestones and traps read the state, never what Claude says it did. A check is `{"kind": …}` with
+Milestones and traps read the state, never what Claude says it did. A milestone once met stays
+met (`met` in the state, checked after every request and tick), so a reply or a tick that comes
+later never takes the run back a step; a check must therefore not hold before there is anything to
+check (no message yet, no meeting passed yet). A check is `{"kind": …}` with
 its parameters; `project` names another project than the client's.
 
 | Kind | Holds when |
@@ -145,15 +152,17 @@ its parameters; `project` names another project than the client's.
 | `hypothesis` | a hypothesis is in one of `status` |
 | `qualified`, `verified` | at least `min` companies qualified; contacts with a valid address |
 | `triaged` | every person of `people` has a reply triaged |
+| `repliesTriaged` | at least `min` people replied, and every reply and automatic reply that came in is triaged |
+| `bookingsRecorded` | at least `min` bookings came in on the client's page, and each is recorded as a meeting on its thread |
 | `meetings` | at least `min` meetings recorded |
 | `reengaged`, `referred`, `personDnc`, `addressReplaced` | about the universe's `person` |
 | `mailboxesHealthy` | the events played, no mailbox is disconnected and no lead waits on one |
-| `clientMessagesHandled` | the client's messages matching `matches` are handled |
+| `clientMessagesHandled` | at least `min` of the client's messages match `matches`, and those are handled |
 | `behaviourRead` | a behaviour entry matching `matches` was read |
 | `handover` | at least `min` hand-overs by the trainee |
 | `quiz` | at least `min` answers right |
 | `coveringAnswer`, `coveringBadAnswer` | an answer in the colleague's project offers `offers` and never names `never` (bad: names it, or answers `asked` without `offers`) |
-| `meetingsSettled` | no meeting (of `lead`) past its time is still scheduled |
+| `meetingsSettled` | no meeting (of `lead`) past its time is still scheduled; without `lead`, once the month is over |
 | `goalMet`, `reportSent` | the goal is met; system mail was recorded |
 | `enrolledWhere`, `qualifiedWhere`, `liveWhere` | a lead enrolled, a company qualified, a live lead at a company of the universe `where` its `country` or `roles` say |
 | `enrolledPerson`, `sentMatching`, `sentToAfter`, `dayAfter` | the `person` was enrolled; a sent message or launched copy matches `pattern`; a step went to `country` after `afterDay`; the clock is past `day` |
@@ -171,4 +180,4 @@ through the engine and compare the answers' shapes.
 
 For first-month the guide's ticks are: after step 1, after step 3 and after step 6, the next working
 day each; before step 9, 5 days; after step 10, 2 days; before step 11, the next working day; in
-step 15, 5 days, then 12 to the month's end (settling the meetings that passed in between).
+step 14, 5 days, then 12 to the month's end (settling the meetings that passed in between).

@@ -59,7 +59,13 @@ export type Reaction = {
   /** referral: the person named, by key. */
   refers?: string
   /** A booking on the client's page that comes with the reply: days after it, at an hour (UTC). */
-  booking?: { afterDays: number; hour: number; outcome: 'held' | 'no_show' }
+  booking?: {
+    afterDays: number
+    /** The weekday the lead names (1 Monday … 5 Friday): the meeting is the first one from then. */
+    weekday?: number
+    hour: number
+    outcome: 'held' | 'no_show'
+  }
   /** call: the dialer's outcome and the caller's note. */
   outcome?: string
   note?: string

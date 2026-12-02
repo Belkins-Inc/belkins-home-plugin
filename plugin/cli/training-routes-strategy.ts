@@ -5,6 +5,7 @@ import {
   id,
   invalid,
   need,
+  notFound,
   nowIso,
   ownRow,
   projectOf,
@@ -185,6 +186,71 @@ function setPlans(ctx: Ctx) {
     steps: plan.steps.length,
     leads: ctx.state.enrollments.filter((e) => e.strategyId === s.id).length,
   }))
+}
+
+/** The fields of a step `bh plan step` may change in training; the rest is the engine's alone. */
+const STEP_FIELDS = ['guidance', 'hypothesis', 'delayDays', 'track', 'withoutNote']
+
+/** `bh plan step`: one step's guidance, hypothesis, delay, track or note, as the engine changes them. */
+function updateStep(ctx: Ctx) {
+  const s = strategyOf(ctx)
+  const step = s.plans.flatMap((p) => p.steps).find((st) => st.id === ctx.params.stepId)
+  if (!step) throw notFound('Step')
+  const other = Object.keys(ctx.body).filter((k) => !STEP_FIELDS.includes(k))
+  if (other.length)
+    throw new Refusal(
+      400,
+      'not_in_training',
+      `training: bh plan step changes ${STEP_FIELDS.join(', ')} here, not ${other.join(', ')}`,
+      'Set the rest on a real project; the training plays on without it',
+    )
+  const guidance = ctx.body.guidance === null ? null : str(ctx.body, 'guidance')
+  if (guidance && /[—–]/.test(guidance))
+    throw invalid(
+      'guidance: a dash (— or –); the writer copies its wording, so write two sentences or use a comma',
+    )
+  if (ctx.body.delayDays !== undefined) {
+    if (step.position === 1)
+      throw invalid(
+        "A plan's first step has no delay; it goes when the lead starts",
+        'Pick a later step; bh strategy show lists step ids',
+      )
+    if (typeof ctx.body.delayDays !== 'number' || ctx.body.delayDays < 0)
+      throw invalid('delayDays: Invalid input: expected a whole number of days, 0 or more')
+  }
+  const track = str(ctx.body, 'track')
+  if (track === 'linkedin' && !step.channel.startsWith('linkedin'))
+    throw invalid(
+      'Only a LinkedIn invite or message can run on the LinkedIn track',
+      'Pick a LinkedIn step; bh strategy show lists step ids',
+    )
+  if (ctx.body.withoutNote === true && step.channel !== 'linkedin_invite')
+    throw invalid(
+      'Only a LinkedIn invite can go without a note',
+      "Pick the plan's linkedin_invite step; bh strategy show lists step ids",
+    )
+  if (ctx.body.guidance !== undefined) step.data.guidance = guidance ?? null
+  if (ctx.body.hypothesis !== undefined)
+    step.data.hypothesis = ctx.body.hypothesis === null ? null : str(ctx.body, 'hypothesis')
+  if (typeof ctx.body.delayDays === 'number') step.delayDays = ctx.body.delayDays
+  if (track) step.data.track = track
+  if (typeof ctx.body.withoutNote === 'boolean') step.withoutNote = ctx.body.withoutNote
+  return {
+    id: step.id,
+    position: step.position,
+    delayDays: step.delayDays,
+    track: step.data.track ?? 'main',
+    guidance: step.data.guidance ?? null,
+    hypothesis: step.data.hypothesis ?? null,
+    withoutNote: step.withoutNote,
+    withdrawAfterDays: null,
+    callPolicy: null,
+    newThread: false,
+    threadOf: null,
+    earlierThread: null,
+    variants: null,
+    messagesChanged: 0,
+  }
 }
 
 /** A lead's messages, one per step: waiting for copy, or ready at once (a bare invitation, a call). */
@@ -834,6 +900,7 @@ export const strategyRoutes: Route[] = [
   ],
   ['GET', '/strategies/:id', showStrategy],
   ['PUT', '/strategies/:id/plans', setPlans],
+  ['PATCH', '/strategies/:id/steps/:stepId', updateStep],
   [
     'POST',
     '/strategies/:id/steps',

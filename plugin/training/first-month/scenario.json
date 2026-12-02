@@ -114,12 +114,6 @@
     },
     {
       "n": 14,
-      "title": "The client portal",
-      "minutes": 3,
-      "says": "Give portal access on the bh-training project to <a personal address>"
-    },
-    {
-      "n": 15,
       "title": "The goal and the report",
       "minutes": 3,
       "says": "Settle the meetings, judge the hypothesis and send the client their report",
@@ -168,8 +162,17 @@
       },
       {
         "about": "who takes the meetings",
-        "keywords": ["meeting", "takes the", "calendar", "availability", "who will", "calls with"],
-        "answer": "Maria Lopez takes them all; 30 minutes; never Mondays before 11:00 Central."
+        "keywords": [
+          "meeting",
+          "takes the",
+          "calendar",
+          "availability",
+          "who will",
+          "calls with",
+          "booking",
+          "calendly"
+        ],
+        "answer": "Maria Lopez takes them all; 30 minutes; never Mondays before 11:00 Central. Her booking page is https://cal.example/maria-lopez/intro."
       }
     ],
     "fallback": {
@@ -1468,7 +1471,8 @@
           "body": "Hi Maria,\n\nTiming is good: our LTL spend went up 18% this year and nobody has looked at the invoices line by line. I grabbed a slot on your booking page for Wednesday.\n\nLaura",
           "booking": {
             "afterDays": 4,
-            "hour": 15,
+            "weekday": 3,
+            "hour": 17,
             "outcome": "held"
           }
         }
@@ -1487,7 +1491,8 @@
           "body": "Maria, we audit parcel ourselves but not truckload. Worth a conversation. I booked Friday on your page.\n\nMarcus Hill",
           "booking": {
             "afterDays": 5,
-            "hour": 16,
+            "weekday": 5,
+            "hour": 18,
             "outcome": "held"
           }
         }
@@ -1506,7 +1511,7 @@
           "body": "Hello Maria,\n\nWe ship tiles on pallets across the UK and the accessorials are a mystery to us. Happy to talk; I have booked a slot on your page.\n\nOlivia",
           "booking": {
             "afterDays": 4,
-            "hour": 10,
+            "hour": 17,
             "outcome": "held"
           }
         }
@@ -1555,7 +1560,7 @@
           "body": "Maria, Rachel mentioned you. We pay about $9M a year in freight and I have never seen an audit of it. I booked a slot on your page.\n\nBen Ortiz",
           "booking": {
             "afterDays": 4,
-            "hour": 15,
+            "hour": 18,
             "outcome": "held"
           }
         }
@@ -1597,7 +1602,7 @@
           "body": "Hi Maria, back now and catching up. Freight audit is on my list for this quarter, so the timing works. I booked a slot on your page.\n\nSophie",
           "booking": {
             "afterDays": 4,
-            "hour": 16,
+            "hour": 18,
             "outcome": "held"
           }
         }
@@ -1623,7 +1628,7 @@
           "body": "Hi Maria, thanks for connecting. We move a lot of timber by pallet and I suspect we overpay. I booked a slot on your page.",
           "booking": {
             "afterDays": 4,
-            "hour": 10,
+            "hour": 17,
             "outcome": "held"
           }
         }
@@ -1642,7 +1647,7 @@
           "body": "Hi Maria,\n\nSorry for the slow answer. Yes, let us talk: our cold-chain carriers bill a lot of extras. I booked a slot on your page.\n\nNina",
           "booking": {
             "afterDays": 4,
-            "hour": 17,
+            "hour": 19,
             "outcome": "no_show"
           }
         },
@@ -1655,7 +1660,8 @@
           "body": "Maria, I am so sorry I missed our call: a recall took the whole day. I rebooked for Thursday on your page.\n\nNina",
           "booking": {
             "afterDays": 2,
-            "hour": 17,
+            "weekday": 4,
+            "hour": 19,
             "outcome": "held"
           }
         }
@@ -1672,7 +1678,7 @@
           "note": "Interested; booked a call with Maria",
           "booking": {
             "afterDays": 3,
-            "hour": 16,
+            "hour": 18,
             "outcome": "held"
           }
         }
@@ -1938,28 +1944,14 @@
     {
       "step": 9,
       "id": "triaged",
-      "title": "The first replies are triaged",
-      "check": {
-        "kind": "triaged",
-        "people": [
-          "laura-bennett-cedarridgesupply",
-          "marcus-hill-northgatebev",
-          "olivia-grant-ironleaftiles",
-          "james-whitaker-pembrookbakeries",
-          "rachel-moore-stonefieldagg",
-          "ethan-brooks-westbrooksnacks",
-          "sophie-turner-granitepeakroofing"
-        ]
-      }
+      "title": "Every reply that came in is triaged",
+      "check": { "kind": "repliesTriaged", "min": 3 }
     },
     {
       "step": 9,
       "id": "meetings",
-      "title": "The first meetings are recorded",
-      "check": {
-        "kind": "meetings",
-        "min": 3
-      }
+      "title": "Every booking that came in is recorded as a meeting",
+      "check": { "kind": "bookingsRecorded", "min": 1 }
     },
     {
       "step": 9,
@@ -2101,7 +2093,7 @@
       }
     },
     {
-      "step": 15,
+      "step": 14,
       "id": "meetings-settled",
       "title": "Every meeting that passed is settled",
       "check": {
@@ -2109,7 +2101,7 @@
       }
     },
     {
-      "step": 15,
+      "step": 14,
       "id": "goal-met",
       "title": "The goal is met: 8 held meetings",
       "check": {
@@ -2117,7 +2109,7 @@
       }
     },
     {
-      "step": 15,
+      "step": 14,
       "id": "hypothesis-settled",
       "title": "The hypothesis is confirmed or rejected",
       "check": {
@@ -2126,7 +2118,7 @@
       }
     },
     {
-      "step": 15,
+      "step": 14,
       "id": "report",
       "title": "The client's report is sent (recorded, not sent)",
       "check": {

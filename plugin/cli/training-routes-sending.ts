@@ -83,16 +83,17 @@ function picture(data: unknown, gifAllowed: boolean) {
       `The picture is ${Math.round(bytes.length / 1024)} KB; 100 KB at most`,
       'It goes inside every message: resize it to twice the size it shows at (a 100 px photo: 200 px) and save it as JPEG',
     )
-  return { type, bytes: bytes.length }
+  return { type, bytes: bytes.length, data: bytes.toString('base64') }
 }
 
 function addImage(ctx: Ctx, sender: Sender, data: unknown, gifAllowed = true) {
-  const { type, bytes } = picture(data, gifAllowed)
+  const { type, bytes, data: base64 } = picture(data, gifAllowed)
   const image = {
     id: id(ctx),
     senderId: sender.id,
     contentType: type,
     bytes,
+    data: base64,
     createdAt: nowIso(ctx),
   }
   ctx.state.images.push(image)
@@ -657,8 +658,14 @@ export const sendingRoutes: Route[] = [
     '/projects/:slug/senders/:id/signature',
     (ctx) => {
       const s = senderOf(ctx)
+      // The pictures go inline, as the engine renders them, so the preview shows the photo.
       const rendered = s.signatureHtml
-        ? s.signatureHtml.replace(/cid:([0-9a-f-]{36})/gi, 'data:image/png;base64,')
+        ? s.signatureHtml.replace(/cid:([0-9a-f-]{36})/gi, (src, image: string) => {
+            const i = ctx.state.images.find(
+              (x) => x.id === image.toLowerCase() && x.senderId === s.id,
+            )
+            return i?.data ? `data:${i.contentType};base64,${i.data}` : src
+          })
         : null
       return { name: s.name, text: s.signature, html: s.signatureHtml, rendered }
     },

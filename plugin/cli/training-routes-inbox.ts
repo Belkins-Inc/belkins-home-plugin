@@ -135,7 +135,10 @@ function threadAnswer(ctx: Ctx, t: Thread) {
   const e = enrollmentOf(ctx, t)
   const s = e && ctx.state.strategies.find((x) => x.id === e.strategyId)
   const messages = ctx.state.messages.filter((m) => m.threadId === t.id)
-  const lastInSubject = messages.filter((m) => m.direction === 'in' && m.subject).at(-1)?.subject
+  // A booking notice is the booking page's mail, not the lead's: a reply never takes its subject.
+  const lastInSubject = messages
+    .filter((m) => m.direction === 'in' && m.kind !== 'booking' && m.subject)
+    .at(-1)?.subject
   const firstSubject = messages.find((m) => m.subject)?.subject
   const sender = ctx.state.senders.find((x) => x.id === e?.senderId)
   const colleagues = ctx.state.enrollments
@@ -296,7 +299,7 @@ function draftReply(ctx: Ctx) {
     if (r.threadId === t.id && r.status === 'draft') r.status = 'discarded'
   const previous = ctx.state.replies.filter((r) => r.threadId === t.id).at(-1)
   const lastIn = ctx.state.messages
-    .filter((m) => m.threadId === t.id && m.direction === 'in' && m.subject)
+    .filter((m) => m.threadId === t.id && m.direction === 'in' && m.kind !== 'booking' && m.subject)
     .at(-1)
   const subject =
     t.channel === 'email' ? (str(ctx.body, 'subject') ?? `Re: ${lastIn?.subject ?? ''}`) : null

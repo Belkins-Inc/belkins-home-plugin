@@ -39,6 +39,7 @@ import {
   answer as trainingAnswer,
   advance as trainingTick,
   quiz as trainingQuiz,
+  reportRun as trainingReport,
   reset as trainingReset,
   runNotice,
   start as trainingStart,
@@ -124,7 +125,7 @@ history.
                                          (~/work/belkins-home) and bh on your terminal's PATH
   training start [<scenario>] --name <n> [--dir <path>]   a training run: a client's month played against a
                                          mock of the engine in ~/work/bh-training (first-month unless said), with
-                                         no network, no spend and no real mail; open Claude Code there and type
+                                         no spend and no real mail; open Claude Code there and type
                                          /belkins-home:training
   training status                       the step, what it asks, the milestones met, the traps sprung, the clock,
                                          the goal's pace, what the last tick brought
@@ -132,6 +133,9 @@ history.
                                          the engine would: orders, steps sent, replies, calls, meetings, the client
   training quiz | training answer <n> <option>   the questions on the colleague's project, graded
   training reset                        the scenario over, from day 1
+  training runs <org> [--scenario <s>]  every member of the organisation and how far their run got,
+                                         finished first (its admins); each run reports itself under
+                                         its player's own login
   login [--api <url>] [--no-browser]    connect: prints a link to approve in the browser (production by default);
                                          in a terminal it waits, elsewhere run bh login --wait after approving
   login --wait                           collect the token once the link is approved
@@ -2535,6 +2539,8 @@ const FLAGS = {
   // bh kpis, bh positions
   month: { type: 'string' },
   kpis: { type: 'string' },
+  // bh training runs
+  scenario: { type: 'string' },
 } as const
 
 /**
@@ -2651,6 +2657,19 @@ async function main(argv: string[]): Promise<void> {
           throw new BhError(error.message, { hint: error.hint }, 2)
         }
         process.stderr.write((await runNotice()) ?? '')
+        // How far the run got goes to the engine under the person's own login (training-report.ts).
+        process.stderr.write(await trainingReport().catch(() => ''))
+      }
+      // Who has played it, read from the engine: from the working directory, never the training one.
+      if (sub === 'runs') {
+        if (isTraining(config.api))
+          throw new BhError(
+            'This is a training run: bh here answers from the mock',
+            { hint: 'Ask from your working directory (~/work/belkins-home)' },
+            2,
+          )
+        const scenario = o.scenario ? `?scenario=${encodeURIComponent(o.scenario)}` : ''
+        return out(await call(config, 'GET', `/orgs/${seg(arg)}/training${scenario}`))
       }
       if (sub === 'start')
         return game(() => trainingStart({ scenario: arg, name: o.name, dir: o.dir }))
@@ -2662,7 +2681,7 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'reset') return game(trainingReset)
       throw new BhError(
         sub ? `bh training has no ${sub}` : 'Which training command?',
-        { hint: 'bh training start|status|tick|quiz|answer|reset' },
+        { hint: 'bh training start|status|tick|quiz|answer|reset|runs' },
         2,
       )
     }

@@ -1058,6 +1058,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     answer: [],
     quiz: [],
     reset: [],
+    runs: ['project', 'scenario'],
     start: ['dir', 'name'],
     status: [],
     tick: ['days'],
