@@ -434,6 +434,12 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   issues: {
     '*': ['kind', 'limit', 'mine', 'org', 'status'],
   },
+  kpis: {
+    '*': ['month'],
+    list: ['project'],
+    replay: [],
+    show: ['project'],
+  },
   label: {
     '*': [],
     add: ['company', 'contact', 'file', 'project'],
@@ -692,6 +698,12 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   platform: {
     '*': [],
   },
+  positions: {
+    '*': ['from', 'project'],
+    add: ['kpis', 'name', 'target'],
+    list: ['month'],
+    set: ['kpis', 'name', 'project', 'target'],
+  },
   preview: {
     '*': ['project'],
   },
@@ -937,12 +949,12 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   staff: {
     '*': ['project'],
-    add: ['country', 'kind', 'manager', 'reports-to', 'started', 'title', 'user'],
+    add: ['country', 'kind', 'manager', 'position', 'reports-to', 'started', 'title', 'user'],
     changes: [],
     end: ['last-day'],
     list: [],
     rehire: [],
-    set: ['country', 'kind', 'manager', 'reports-to', 'started', 'title'],
+    set: ['country', 'kind', 'manager', 'position', 'reports-to', 'started', 'title'],
   },
   stand: {
     '*': ['contact', 'file', 'persona', 'project', 'reason', 'status'],

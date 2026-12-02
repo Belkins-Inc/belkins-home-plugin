@@ -310,6 +310,19 @@ history.
                                          organisation once that day is over (at once when it already is)
   staff rehire <org> <employee-id>       clear the last day
   staff changes <org> <employee-id>      the record's trail: who changed what, and when
+       staff add and staff set also take --position <position-id>|none: the position their KPIs are judged by
+  kpis list <org> [--month YYYY-MM]      each person's month against their position's targets: an admin or owner
+                                         everyone, a manager their line, anyone else on staff themselves
+                                         (docs/decisions/agency-kpis.md); this month by default
+  kpis show <org> <employee-id> [--month YYYY-MM]   one person's month, every KPI, and the meetings and
+                                         answers each was counted from
+  kpis replay                            count every KPI again from the first event (a platform admin only)
+  positions list <org> [--month YYYY-MM] the positions, the KPIs each judges and that month's targets
+  positions add <org> --name <n> --kpis <k,k> [--target <kpi=n,kpi=n>] [--from YYYY-MM]   a position (an owner only);
+                                         KPIs: meetings_booked meetings_held held_rate qualified
+                                         project_meetings_held qualified_rate replies_approved time_to_answer
+  positions set <org> <position-id> [--name <n>] [--kpis <k,k>] [--target <kpi=n|none,…>] [--from YYYY-MM]
+                                         change it; targets apply from --from (this month by default) on
   project update [--name <n>] [--timezone <tz>] [--domain-cap <n>] [--brief <text> | --brief-file <path>]   (a person only)
        [--reply-bcc a@x.com,b@y.com]     every answer in its email threads copies them without the lead seeing
                                          them ("" for nobody)
@@ -2518,6 +2531,9 @@ const FLAGS = {
   'reports-to': { type: 'string' },
   manager: { type: 'string' },
   'last-day': { type: 'string' },
+  // bh kpis, bh positions
+  month: { type: 'string' },
+  kpis: { type: 'string' },
 } as const
 
 /**
@@ -4155,6 +4171,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.kind ? { kind: o.kind } : {}),
             ...(o.country ? { country: o.country } : {}),
             ...(o.manager !== undefined ? { manager: onOff('manager', o.manager) } : {}),
+            ...(o.position ? { positionId: orNone(o.position) } : {}),
           }),
         )
       }
@@ -4174,6 +4191,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.country ? { country: orNone(o.country) } : {}),
             ...(o.started ? { startedOn: o.started } : {}),
             ...(o.manager !== undefined ? { manager: onOff('manager', o.manager) } : {}),
+            ...(o.position ? { positionId: orNone(o.position) } : {}),
           }),
         )
       if (sub === 'end') {
@@ -4187,6 +4205,82 @@ async function main(argv: string[]): Promise<void> {
       }
       if (sub === 'rehire') return out(await call(config, 'PATCH', one, { endedOn: null }))
       if (sub === 'changes') return out(await call(config, 'GET', `${one}/changes`))
+      break
+    }
+    case 'kpis': {
+      const month = o.month ? `?month=${encodeURIComponent(o.month)}` : ''
+      if (sub === 'replay') return out(await call(config, 'POST', '/kpis/replay'))
+      if (sub === 'list') return out(await call(config, 'GET', `/orgs/${seg(arg)}/kpis${month}`))
+      if (sub === 'show') {
+        if (!pos[3])
+          throw new BhError('Whose?', { hint: 'bh kpis list <org> lists them, with ids' }, 2)
+        return out(await call(config, 'GET', `/orgs/${seg(arg)}/kpis/${seg(pos[3])}${month}`))
+      }
+      break
+    }
+    case 'positions': {
+      const positions = `/orgs/${seg(arg)}/positions`
+      const kpisOf = (v: string | undefined) =>
+        v
+          ? {
+              kpis: v
+                .split(',')
+                .map((k) => k.trim())
+                .filter(Boolean),
+            }
+          : {}
+      const targetsOf = (v: string | undefined) => {
+        if (!v) return {}
+        const targets: Record<string, number | null> = {}
+        for (const pair of v.split(',')) {
+          const [kpi, n] = pair.split('=').map((x) => x.trim())
+          if (!kpi || n === undefined || (n !== 'none' && !Number.isFinite(Number(n))))
+            throw new BhError(`--target takes kpi=n or kpi=none, not ${pair}`, {}, 2)
+          targets[kpi] = n === 'none' ? null : Number(n)
+        }
+        return { targets }
+      }
+      const from = o.from ? { from: o.from } : {}
+      if (sub === 'list')
+        return out(
+          await call(
+            config,
+            'GET',
+            `${positions}${o.month ? `?month=${encodeURIComponent(o.month)}` : ''}`,
+          ),
+        )
+      if (sub === 'add') {
+        if (!o.name || !o.kpis)
+          throw new BhError(
+            'What is it called, and which KPIs does it judge?',
+            { hint: 'bh positions add <org> --name SDR --kpis meetings_booked,held_rate' },
+            2,
+          )
+        return out(
+          await call(config, 'POST', positions, {
+            name: o.name,
+            ...kpisOf(o.kpis),
+            ...targetsOf(o.target),
+            ...from,
+          }),
+        )
+      }
+      if (sub === 'set') {
+        if (!pos[3])
+          throw new BhError(
+            'Which position?',
+            { hint: 'bh positions list <org> lists them, with ids' },
+            2,
+          )
+        return out(
+          await call(config, 'PATCH', `${positions}/${seg(pos[3])}`, {
+            ...(o.name ? { name: o.name } : {}),
+            ...kpisOf(o.kpis),
+            ...targetsOf(o.target),
+            ...from,
+          }),
+        )
+      }
       break
     }
     case 'agency':
