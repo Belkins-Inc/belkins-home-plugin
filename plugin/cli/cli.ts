@@ -810,7 +810,12 @@ history.
                                          activity, each field's property (null: none), since, owner, dnc read
                                          back daily, optOuts (opt-outs as the CRM's unsubscribe), stop (a field
                                          meaning do-not-contact: {"object":"companies"|"contacts","property",
-                                         "values":[…]}, [] any value; null none); with a body, changes it (a person)
+                                         "values":[…]}, [] any value; null none); with a body, changes it (a person).
+                                         hubspot: also what an admin who makes the Belkins properties by hand
+                                         needs: each field's internal name (default), label, type (string:
+                                         single-line text; enumeration: a dropdown) and a dropdown's options (each
+                                         the label and the internal value), and leadId, the same of
+                                         belkins_lead_id (unique: its values must be)
   crm stops <crm> [--dry-run] [--body <json>]
                                          the records the settings' stop field marks onto dnc (reason crm: a
                                          company's domains, a contact's addresses), and those it no longer marks
