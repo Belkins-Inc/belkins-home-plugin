@@ -735,7 +735,8 @@ history.
   dnc check <address|domain|number|profile URL|"First Last @ company">… | dnc check --file <csv>
                                          which of them the list blocks (a domain blocks its subdomains) —
                                          before paying a provider to enrich or find anyone there
-  crm                                    the CRMs a client can have (pipedrive, hubspot, attio: provider) and the project's
+  crm                                    the CRMs a client can have (pipedrive, hubspot, attio, close: provider) and the
+                                         project's
                                          connection to each, its auth: key, or oauth (through our app); keyName:
                                          what its key is called; asksToWrite: nothing is written there until a
                                          person agrees; unsubscribes: settings optOuts marks people there, and
@@ -762,7 +763,10 @@ history.
                                          record_permission:read-write and object_configuration:read, refused
                                          without them, and read-write on activity_configuration,
                                          activity_record, note and sequence_unsubscribe, and
-                                         user_management:read, said when missing
+                                         user_management:read, said when missing;
+                                         Close's an API key of an admin's (Settings → Developer → API Keys) with
+                                         Read, write, and delete (Read only does for dnc), refused when its user
+                                         does not see every lead
   crm disconnect <crm>                   forget the key, or give our app's access back (a person); the app stays
                                          installed in the client's CRM until they remove it there
   crm call <crm> <METHOD> <path?query> [--body <json> | --body-file <path|->]
