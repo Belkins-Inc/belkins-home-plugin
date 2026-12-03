@@ -62,7 +62,9 @@ day: a lead who wants to talk waits for the next pass, not for the morning.
      word it); the thread comes back as `client` once it is answered.
    - `ask` — the person asked for this (`ask` is what they said; `askedBy` who). `draftId` set: a
      new version of that draft, changing only what was asked (`bh reply revise <draftId>
-     --body-file <path> --note "<what changed>"`). No draft: write the answer, as they asked.
+     --body-file <path> --note "<what changed>"`). No draft: write the answer, as they asked; `ask`
+     null means they said nothing more than to write it ("Draft with Claude", Slack's "Write an
+     answer"): answer the lead's last reply (`messageId`) as for a `reply`.
    - `client` — the client answered a question (`question`, `answer`) the thread waited for.
      Write it in: revise the waiting draft (`draftId`), or draft the follow-up when the holding
      answer went already.
@@ -80,6 +82,11 @@ day: a lead who wants to talk waits for the next pass, not for the morning.
      is refused with who and when: leave theirs, never `--replace` it on a pass.
    Writing or revising in a thread settles what waited there; an item still listed on the next pass
    was not done.
+   An item `bh` refuses to settle (a draft refused with an error, a thread that will not close) is
+   a defect: file it once. Before `bh issue report`, read `bh issues` (open ones, yours and your
+   organisation's) for a report of the same refusal or thread; when one is there, add only what is
+   new with `bh issue comment <number> --body "…"` — or nothing, when the next pass meets the same
+   refusal again. Skip the item and go on; never file it again pass after pass.
 4. **Never approve, send or discard.** Your token is a person's and could: the person approves in
    Slack or the web app, where the draft now waits for them with its buttons.
 5. End with one line: what you wrote, by project (`acme: 3 answers, 1 rewrite; globex: copy for 4
