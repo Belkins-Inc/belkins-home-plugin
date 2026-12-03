@@ -764,7 +764,7 @@ history.
                                          legacy private app's token still works) with crm.objects.contacts.read
                                          and crm.objects.contacts.write, refused without them, and
                                          crm.schemas.contacts.write and crm.objects.owners.read, said when
-                                         missing; Pipedrive's its API token (Personal preferences → API);
+                                         missing; Pipedrive's an admin's API token (Personal preferences → API);
                                          Attio's an API key (Workspace settings → Developers; an admin) with
                                          record_permission:read-write and object_configuration:read, refused
                                          without them, and read-write on activity_configuration,
@@ -796,7 +796,7 @@ history.
                                          source belkins-home:<project>, activity_id stable; --per-person one row a
                                          person; --json by person; --since keeps what happened from then on
   crm sync <crm> [--since <date>] [--limit <n>] [--people <n>] [--dry-run]
-                                         the same written into the client's CRM (hubspot, attio, close,
+                                         the same written into the client's CRM (pipedrive, hubspot, attio, close,
                                          salesforce; a person): the export's people (or as the settings widen it)
                                          found by address or added with
                                          their Belkins fields, each thing written once, a meeting or email whose
@@ -813,7 +813,7 @@ history.
                                          with settings optOuts on, a lead who opted out is marked unsubscribed
                                          there (counted in optOuts): HubSpot's from all email, Attio's from its
                                          sequences, for good (nobody can be taken off that list); Salesforce's
-                                         Email Opt Out is ticked
+                                         Email Opt Out is ticked; Pipedrive's only with its Campaigns add-on
   crm sync <crm> --auto on|off [--confirm]
                                          the same every ten minutes by itself, until switched off (a person).
                                          A CRM that asks first (bh crm: asksToWrite; every one written into):
