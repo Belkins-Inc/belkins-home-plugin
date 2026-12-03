@@ -112,7 +112,10 @@ or another employer's domain passes a check of the company's own domain.
    **Valid is not enough when the address is at another organisation** (section A2): QEV says only
    that the mailbox exists, and Apollo often answers with a person's address at a new or second
    employer.
-6. **Submit the rest to BetterContact** (≤ 100 per batch; `custom_fields.contact` = the contact id;
+6. **Submit the rest to BetterContact** — only people Apollo was asked about: the engine refuses an
+   address search for anyone with a LinkedIn profile and no Apollo search stamped
+   (`409 apollo_first`, naming the rows; ask Apollo for those first)
+   (≤ 100 per batch; `custom_fields.contact` = the contact id;
    LinkedIn URL, name, domain, company name — the engine stamps each row's contact by its
    `linkedin_url`, so send it whenever the contact has one). One account serves every project: the engine refuses a
    batch that could take more credits than it holds (`409 credits_short`) — send a smaller batch or

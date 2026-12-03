@@ -44,6 +44,12 @@ bh call bettercontact POST / --strategy <strategy-id> --body-file /tmp/bc/batch1
   `"enrich_email_address": false, "enrich_phone_number": true` (see Phones below).
 - The submit is guarded against repeats: the same batch body twice within 30 days is refused with
   409 — which is what you want.
+- **Apollo first.** An address search for a person with a LinkedIn profile is refused with
+  `409 apollo_first` (naming the rows) until Apollo was asked about that contact — a `people/match`
+  or `people/bulk_match` of any outcome, a stamp in `contact_searches`. Apollo finds most of them at
+  $0.0065 a person matched against $0.05 an address here (on one project Apollo had an address for
+  79% of those BetterContact found). Ask Apollo, verify with QEV, and send here only those it did not
+  settle (email-finding, steps A4 to A6). Rows without a profile and phone-only batches go.
 - **One account, every project.** A batch the balance cannot cover is accepted by BetterContact and
   held (`on hold`) until a top-up, and every project's lookups wait behind it. So the engine refuses
   a batch that could take more credits than the account holds — one per row for addresses, ten per
