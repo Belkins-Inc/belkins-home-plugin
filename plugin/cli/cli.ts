@@ -905,9 +905,6 @@ history.
   sender signature <id> [--out <file.html>]   how they sign on this project; --out writes it to open in a browser
   sender move <id> --to <project>        with their mailboxes and LinkedIn, while nothing was written as them
   sender remove <id>                     one nothing refers to (no mailbox, LinkedIn, message or strategy)
-  sender merge <id> --into <id> [--dry-run]   the same person twice (a name spelt two ways): their mailboxes,
-                                         LinkedIn and Telegram, leads of every state, strategies and history
-                                         go to --into, and <id> is removed; --dry-run counts what would move
   sender share <id> [--title <t>] [--signature <text>] [--daily-share <n>]
                                          puts an agency sender on this project, named for this client
   sender unshare <id>                    takes them off it again
@@ -2436,7 +2433,6 @@ const FLAGS = {
   sender: { type: 'string' },
   recipients: { type: 'string' },
   intake: { type: 'string' },
-  into: { type: 'string' },
   signature: { type: 'string' },
   'signature-html-file': { type: 'string' },
   out: { type: 'string' },
@@ -5835,13 +5831,6 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       if (sub === 'remove') return out(await call(config, 'DELETE', `/senders/${seg(arg)}`))
-      if (sub === 'merge')
-        return out(
-          await call(config, 'POST', `/projects/${p()}/senders/${seg(arg)}/merge`, {
-            into: o.into,
-            ...(o['dry-run'] ? { dryRun: true } : {}),
-          }),
-        )
       if (sub === 'share')
         return out(
           await call(config, 'PUT', `/projects/${p()}/senders/${seg(arg)}`, {
