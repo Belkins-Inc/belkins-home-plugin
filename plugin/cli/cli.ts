@@ -385,16 +385,25 @@ history.
                                          on the lead's mailbox sends its first email into that thread, answering it
                                          under its subject (a person); without --strategy or --enrollment, every such lead
   issue report --title <t> --body <b> | --body-file <path|->  [--kind bug|question|wish]
+       [--harm people|money|customer|work|convenience --reach one|several|all --workaround yes|no] [--new]
                                          a defect, a question or a wish about the platform, to the people who
                                          fix it; the session's project goes with it when there is one. Name
-                                         leads, mailboxes and strategies by id rather than pasting their text
-  issues [--status open|closed|all|in_progress|done|wont_fix|duplicate] [--kind <k>] [--mine] [--org <slug>] [--limit <n>]
-                                         the reports you see: yours and your organisation's (open by default)
+                                         leads, mailboxes and strategies by id rather than pasting their text.
+                                         A bug's three answers draft its priority (harm: whom it hurts, the
+                                         worst first: people we write to or call, money, a client or customer,
+                                         our work, convenience). The same as an open report joins it instead;
+                                         --new files it anyway
+  issues [--status open|closed|all|in_progress|done|wont_fix|duplicate] [--kind <k>] [--priority p0,p1,…|untriaged] [--mine] [--org <slug>] [--limit <n>]
+                                         the reports you see: yours and your organisation's (open by default),
+                                         each with its priority and how many projects ask for it
+  issue vote <number>                    ask for a report too, from the session's project: a wish is planned
+                                         once three projects ask
   issue show <number>                    a report, its status and its conversation
   issue comment <number> --body <b> | --body-file <path|->   add what you found to a report
   issue close <number> [--status done|wont_fix|duplicate] [--fixed-in <pr or commit>] [--duplicate-of <n>] [--note <t>]
                                          settle a report; the note is what its reporter reads (platform admin)
   issue reopen <number> [--note <t>]     (platform admin)
+  issue triage <number> --priority p0|p1|p2|p3 [--note <t>]   set or confirm a report's priority (platform admin)
   task open --title <t> --assignee <email> [--priority urgent] [--due <iso>] [--done-when <text>] [--body <b> | --body-file <path|->]
   task list [--status open|done|cancelled]
   task show <id>                        one task whole: every item a task the engine keeps per project lists
@@ -2352,6 +2361,10 @@ const FLAGS = {
   all: { type: 'boolean' },
   assignee: { type: 'string' },
   priority: { type: 'string' },
+  harm: { type: 'string' },
+  reach: { type: 'string' },
+  new: { type: 'boolean' },
+  workaround: { type: 'string' },
   due: { type: 'string' },
   'done-when': { type: 'string' },
   status: { type: 'string' },
@@ -3061,6 +3074,7 @@ async function main(argv: string[]): Promise<void> {
         ...(o.kind ? { kind: o.kind } : {}),
         ...(o.mine ? { mine: 'true' } : {}),
         ...(o.org ? { org: o.org } : {}),
+        ...(o.priority ? { priority: o.priority } : {}),
         ...(o.limit ? { limit: o.limit } : {}),
       })
       return out(await call(config, 'GET', `/issues?${q}`))
@@ -3076,6 +3090,10 @@ async function main(argv: string[]): Promise<void> {
             ...(o.kind ? { kind: o.kind } : {}),
             ...withText('body', await textOf('body', o.body, o['body-file'])),
             ...(project ? { project } : {}),
+            ...(o.harm ? { harm: o.harm } : {}),
+            ...(o.reach ? { reach: o.reach } : {}),
+            ...yesNo('workaround', o.workaround),
+            ...(o.new ? { new: true } : {}),
           }),
         )
       }
@@ -3089,6 +3107,19 @@ async function main(argv: string[]): Promise<void> {
         return arg
       }
       if (sub === 'show') return out(await call(config, 'GET', `/issues/${number()}`))
+      if (sub === 'vote') {
+        const project = current && !current.several ? current.slug : undefined
+        return out(
+          await call(config, 'POST', `/issues/${number()}/votes`, project ? { project } : {}),
+        )
+      }
+      if (sub === 'triage')
+        return out(
+          await call(config, 'POST', `/issues/${number()}/priority`, {
+            priority: o.priority,
+            ...(o.note ? { note: o.note } : {}),
+          }),
+        )
       if (sub === 'comment')
         return out(
           await call(config, 'POST', `/issues/${number()}/comments`, {

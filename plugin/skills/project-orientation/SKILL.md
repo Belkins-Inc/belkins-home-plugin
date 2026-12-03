@@ -182,8 +182,24 @@ never a note, and it is recorded the moment you find it, not at the end: a findi
 lost. It goes where the people who fix the tooling read — an issue, filed through `bh`:
 
 ```
-bh issue report --title "<the defect, as a claim>" --body "<where / what happened / change>"
+bh issue report --title "<the defect, as a claim>" --body "<where / what happened / change>" \
+  --harm <people|money|customer|work|convenience> --reach <one|several|all> --workaround <yes|no>
 ```
+
+The three answers draft its priority, so give them as facts, not as how urgent it feels:
+**harm** is the worst it does — `people` when someone we write to or call is wronged or our sending
+reputation is at risk (written to after a no, a domain burned on bounces), `money` when spend buys
+nothing or passes a guard, `customer` when a client or an outside organisation sees wrong figures or
+cannot get what it pays for, `work` when a teammate's or an agent's work stops or comes out wrong,
+`convenience` when it works, awkwardly; **reach** is how many projects it touches; **workaround**
+is yes when you carried on another way. People and money with no way round are fixed the same day;
+convenience waits for the plan.
+
+Before filing, look: `bh issues --status open` may already hold it. Then `bh issue vote <number>`
+counts your project as asking, and `bh issue comment` adds what you saw. Filing it anyway is
+harmless — the engine joins a report that repeats an open one to it and says which — but never
+file the same thing on every pass of a scheduled run. A wish is planned once three projects ask for
+it, so vote for one that already exists rather than writing it again.
 
 The session's project goes with it, and only your organisation and the platform team see it. Still,
 name leads, mailboxes, threads and strategies by their ids rather than pasting addresses or message

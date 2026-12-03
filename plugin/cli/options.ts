@@ -439,11 +439,13 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     close: ['duplicate-of', 'fixed-in', 'note', 'status'],
     comment: ['body', 'body-file'],
     reopen: ['duplicate-of', 'fixed-in', 'note', 'status'],
-    report: ['body', 'body-file', 'kind', 'project', 'title'],
+    report: ['body', 'body-file', 'harm', 'kind', 'new', 'project', 'reach', 'title', 'workaround'],
     show: [],
+    triage: ['note', 'priority'],
+    vote: ['project'],
   },
   issues: {
-    '*': ['kind', 'limit', 'mine', 'org', 'status'],
+    '*': ['kind', 'limit', 'mine', 'org', 'priority', 'status'],
   },
   kpis: {
     '*': ['month'],
