@@ -6,6 +6,7 @@ Real-time address verification: **the verifier that decides** while Bouncer is o
 (never put one in the path yourself: it is replaced). **A scheduled agent may call it.**
 
 Price: one credit per address, $0.0007 (the list price of the 5M pack, $3,500; read 2026-12-03).
+An `unknown` takes no credit and is booked at $0.
 Bouncer was $0.0056. The account (Belkins' Premium plan) holds persistent credits bought ahead. The
 balance comes back in the `X-QEV-Remaining-Credits` header only, which `bh call` does not show.
 
@@ -64,14 +65,18 @@ Against our own sends (addresses Bouncer had called `deliverable`, checked again
 
 ## Slow answers and its rate limit
 
-- **It does not always answer at once.** Most answers take under a second, but one that has to ask
-  a slow mail server takes up to a minute. A greylisting server makes the first answer `unknown`
-  with `reason: temporarily_blocked`; asked again 30 to 60 minutes later (`--again`, a new credit),
-  about 60% settle to a verdict. Do not ask again sooner: it answers the same.
-- **It refuses a burst with `429`** and an empty body, no `Retry-After`. Ten requests at once (about
-  three a second) went through; twenty-five at once had most refused. Run at most **5 calls in
-  parallel**. The engine itself retries a 429 a few times with a pause, so you seldom see one; if
-  one reaches you, wait 10 seconds and send it again. A 429 is not charged.
+- **It does not always answer at once.** Most answers take about a second, but one that has to ask
+  a slow mail server takes longer. The engine gives a call up at 15 seconds: `504
+  provider_timeout`, nothing charged — ask that address again some minutes later. A greylisting
+  server makes the first answer `unknown` with `reason: temporarily_blocked` (free); asked again 30
+  to 60 minutes later (`--again`), about 60% settle to a verdict. Do not ask again sooner: it
+  answers the same.
+- **It limits the calls in flight, not the calls a second**: fifteen at once go through, the
+  sixteenth is refused with `429` and an empty body. The engine sends at most 14 at once for
+  everyone together and holds the rest in turn (about eight answers a second), and retries a 429 a
+  few times with a pause, so you seldom see one. Run **up to 10 calls in parallel**: more only wait
+  in the engine's queue. A 429 that reaches you: wait 10 seconds and send it again; it is not
+  charged.
 - `402`: no credits left — nothing was checked; tell a person. `401`: the key is wrong or was
   regenerated in the dashboard.
 

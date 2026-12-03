@@ -97,8 +97,8 @@ or another employer's domain passes a check of the company's own domain.
    apollo.md): LinkedIn URL, name, domain, company name. Keep the contact id beside each `details[]`
    entry — `matches[]` comes back in the same order.
 5. **Verify every Apollo address with QEV**, one call each, tied to the contact:
-   `bh call quickemailverification GET "/v1/verify?email=<urlencoded>" --contact <id>` ($0.0007; at
-   most 5 calls at once, quickemailverification.md). Map the answer: `valid` with
+   `bh call quickemailverification GET "/v1/verify?email=<urlencoded>" --contact <id>` ($0.0007, an
+   `unknown` free; up to 10 calls at once, quickemailverification.md). Map the answer: `valid` with
    `accept_all: "false"` → `valid`; `valid` with `accept_all: "true"` → `catch_all`; `invalid` →
    `invalid`; `unknown` → `unknown`. When the address is the one the contact already holds, the
    engine writes that status to `contacts.email_status` itself (as `bh address check <contact-id>
