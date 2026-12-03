@@ -943,8 +943,12 @@ function dial(day: Day) {
 // --- Meetings pass; the client says how each went.
 
 function passMeetings({ state, sc, d, lines }: Day) {
+  // A meeting passes once the day's clock (its afternoon, training-state.ts `now`) is past its
+  // start: one later that day passes on the next tick, so the client never reports a call the
+  // engine would still refuse to settle.
+  const clock = Date.parse(isoAt(sc.start, d, 15))
   for (const b of state.bookings) {
-    if (b.passed || dayOfIso(sc.start, b.at) > d) continue
+    if (b.passed || Date.parse(b.at) > clock) continue
     b.passed = true
     const contact = state.contacts.find((c) => c.id === b.contactId)
     const person = contact ? personOfContact(sc, contact) : undefined
@@ -954,7 +958,11 @@ function passMeetings({ state, sc, d, lines }: Day) {
       b.fate === 'held'
         ? `Had the call with ${name} (${company}) today: a good fit, they are sending carrier invoices for a free review.`
         : `${name} (${company}) did not join today's call.`
-    clientSays(state, sc, b.projectId, text, d, 120)
+    // Said on the meeting's day, an hour after its start: one that passed after the last tick's
+    // clock is reported by the next tick, dated when it happened.
+    const metDay = dayOfIso(sc.start, b.at)
+    const after = Math.round((Date.parse(b.at) - Date.parse(at(sc, metDay))) / 60_000) + 60
+    clientSays(state, sc, b.projectId, text, metDay, Math.max(120, after))
     lines.push(`The meeting with ${name} passed (${b.fate === 'held' ? 'held' : 'no-show'}).`)
     if (b.fate === 'no_show' && person) {
       const reactions = sc.dispositions[person.key]?.reactions ?? []
@@ -1153,9 +1161,20 @@ export const CHECKS: Record<string, CheckFn> = {
     return named.length >= Number(c.min ?? 1) && named.every((m) => m.handledAs)
   },
   behaviourRead: (s, _sc, c) => s.behaviourReads.some((r) => re(c.matches).test(r)),
-  handover: (s, _sc, c, pid) =>
-    s.handovers.filter((h) => h.projectId === pid && h.by === s.person.id).length >=
-    Number(c.min ?? 1),
+  // `sinceStep`: only hand-overs made once the run reached that step; one that ended an earlier
+  // step's work is not the step's own.
+  handover: (s, _sc, c, pid) => {
+    const since = c.sinceStep === undefined ? null : s.reached?.[String(c.sinceStep)]
+    if (since === undefined) return false
+    return (
+      s.handovers.filter(
+        (h) =>
+          h.projectId === pid &&
+          h.by === s.person.id &&
+          (since === null || (h.seq !== undefined && h.seq > since)),
+      ).length >= Number(c.min ?? 1)
+    )
+  },
   quiz: (s, sc, c) =>
     Object.values(s.quiz).filter((a) => a.correct).length >= Number(c.min ?? sc.quiz.length),
   coveringAnswer: (s, _sc, c, pid) =>

@@ -32,7 +32,8 @@ Do not ask for them, and do not hold a signature or a strategy back for them —
 (CAN-SPAM, GDPR, PECR) is the client's call, not ours.
 
 Keep it short: one or two links (a calendar, a site), no link shorteners, no tracking parameters,
-no social icon rows. Every link and picture is weighed by spam filters on a cold first touch.
+no social icon rows. Every link and picture is weighed by spam filters on a cold first touch; the
+calendar link goes in the HTML signature only (section 3).
 
 ## 2. The photo (only when asked for)
 
@@ -96,14 +97,18 @@ A photo on the left, the details on the right:
 </table>
 ```
 
-And its plain text, the same details in order, links as bare URLs:
+And its plain text, the same details in order, without the booking link:
 
 ```text
 <Name>
 <Title>
-Book a meeting with me: <calendar-url>
-P: <phone>
+<website> · <phone>
 ```
+
+The plain text goes on every sequence step, so it never carries a booking link: we do not hand a
+cold lead a link to book themselves (inbox-triage offers two or three times and books the one the
+lead picks), and a bare URL on a first touch is weighed by spam filters. The booking link lives in
+the HTML one, which only answers in a thread carry. The website and phone stay as plain text.
 
 ## 4. Set it
 

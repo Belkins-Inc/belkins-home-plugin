@@ -386,7 +386,16 @@ function judge(ctx: Ctx) {
     }
     if (status === 'qualified' || status === 'disqualified') {
       const verdict = status === 'qualified' ? ('qualified' as const) : ('rejected' as const)
-      if (existing) Object.assign(existing, { verdict, reason: str(row, 'reason') ?? null })
+      const signal =
+        row.signal && typeof row.signal === 'object' && !Array.isArray(row.signal)
+          ? (row.signal as Record<string, unknown>)
+          : {}
+      if (existing)
+        Object.assign(existing, {
+          verdict,
+          reason: str(row, 'reason') ?? null,
+          signal: { ...existing.signal, ...signal },
+        })
       else
         ctx.state.verdicts.push({
           id: id(ctx),
@@ -396,6 +405,7 @@ function judge(ctx: Ctx) {
           segmentId: s.id,
           verdict,
           reason: str(row, 'reason') ?? null,
+          signal,
         })
       if (verdict === 'rejected') stopLeadsAt(ctx, company)
     }

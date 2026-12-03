@@ -118,6 +118,8 @@ export type Verdict = Row & {
   segmentId: string | null
   verdict: 'qualified' | 'rejected'
   reason: string | null
+  /** What copy is written from, merged over judgements as the engine's segment_companies.signal. */
+  signal?: Record<string, unknown>
 }
 
 export type Contact = Row & {
@@ -356,7 +358,8 @@ export type ClientMessage = Row & {
   ref: string | null
 }
 
-export type Handover = Row & { summary: string; by: string; byName: string }
+/** `seq`: the run's id counter when it was recorded, to tell it from hand-overs before a step. */
+export type Handover = Row & { summary: string; by: string; byName: string; seq?: number }
 
 export type Spend = Row & { provider: string; operation: string; usd: number; note: string | null }
 
@@ -472,6 +475,11 @@ export type State = {
   traps: Record<string, number>
   /** Milestones met, by id, with the day: once met, one stays met (runs started before it have none). */
   met?: Record<string, number>
+  /**
+   * Steps `bh training status` has named as current, by number, with the run's id counter then: a
+   * step's own work comes after it (a hand-over made in an earlier step's work is not step 12's).
+   */
+  reached?: Record<string, number>
   quiz: Record<string, { option: string; correct: boolean }>
   /** Where people stand in a strategy's selection (`bh stand`); runs started before it have none. */
   standings?: Standing[]
@@ -546,6 +554,7 @@ export function emptyState(scenario: Scenario, person: { name: string; email: st
     sqlRuns: [],
     traps: {},
     met: {},
+    reached: {},
     quiz: {},
     enrolled: [],
   }

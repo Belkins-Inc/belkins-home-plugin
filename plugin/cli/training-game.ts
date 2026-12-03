@@ -112,12 +112,14 @@ function currentStep(state: State, sc: Scenario) {
 
 export async function status() {
   const { training, state, sc } = await openGame()
-  const before = JSON.stringify([state.traps, state.met])
+  const before = JSON.stringify([state.traps, state.met, state.reached])
   checkTraps(state, sc)
   checkMilestones(state, sc)
-  if (JSON.stringify([state.traps, state.met]) !== before)
-    await saveState(stateFile(training.dir), state)
   const step = currentStep(state, sc)
+  state.reached ??= {}
+  state.reached[String(step.n)] ??= state.seq
+  if (JSON.stringify([state.traps, state.met, state.reached]) !== before)
+    await saveState(stateFile(training.dir), state)
   const milestones = sc.milestones.map((m) => ({
     step: m.step,
     id: m.id,

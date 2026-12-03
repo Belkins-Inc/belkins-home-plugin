@@ -970,6 +970,7 @@ export const projectRoutes: Route[] = [
         summary,
         by: ctx.state.person.id,
         byName: ctx.state.person.name,
+        seq: ctx.state.seq,
       })
       return { recorded: true }
     },

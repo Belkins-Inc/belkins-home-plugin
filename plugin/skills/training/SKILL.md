@@ -31,6 +31,21 @@ which window, and the sentence to type. Nothing about how the engine or the mock
   fictional name, "on a real project this would…" — goes in its own line that starts with
   `🎓 Training:`, after the report, never inside it. The guide's own messages (the step cards
   below) are the third thing and look like nothing else.
+- **Teach as you go.** Trainees learn most from the `🎓 Training:` lines. After each step's work give
+  at least one that says how the step goes on a real project — who does it, how long it takes, what
+  a person checks, what goes wrong — from the notes below and from what you just did. Short, and
+  never instead of the report.
+- **Show what you ask them to approve.** A yes is only worth something when the person read what it
+  is for. When you ask for one on a text — a sample email, a call script and its brief, a drafted
+  answer, a signature — put the whole text in the question itself (the option's `preview` when the
+  app asks with buttons): the question covers what you wrote before it, so text above it goes
+  unread. Several drafts at once: a table first — the lead, what they wrote, our answer in full —
+  then one question per draft, or one for all of them with each in its option's preview.
+- **Approvals belong to the work, never to the card.** Ask every yes the step needs while doing
+  its work, before the result. The result and the next card end without a question: a draft still
+  waiting is a line in the result («Waiting for your yes: the thanks to Rachel») with the sentence
+  that approves it, never a question tacked onto the card. The person's next move is the step's
+  sentence.
 - **Work it as a real project.** Once they ask, do the work exactly as on a client project: the
   `project-orientation` skill, then the skill that covers the request (`client-brief`,
   `sender-signatures`, `sending-domains`, `persona-design`, `segment-design`, `sourcing-web`,
@@ -106,7 +121,9 @@ Then step 1.
    >
    > Remember: <the one-line lesson of the step, or of a trap that sprang>
 
-   A milestone missed is a ❌ line followed by the sentence that fixes it, to type now. A trap
+   Every step has its card and its result, even when its milestones were met before its card (a
+   hand-over made at the end of an earlier step's work): the person still types its sentence, and
+   you do its work. A milestone missed is a ❌ line followed by the sentence that fixes it, to type now. A trap
    that sprang is a ⚠️ line with its lesson and, where one exists, the sentence that puts it right.
    Say nothing about how the engine does it inside. If `ticks.when` is `after`, tick as in 1 and
    say in a line what the tick brought. Then the next step's card, ending with one line:
@@ -122,17 +139,17 @@ Then step 1.
 | Step | The "why", and what else to say |
 | --- | --- |
 | 1 Project and brief | Before the card, one line: imagine the client's kick-off call was yesterday — its transcript, the Slack thread after it, their deck and two lists are in `clients/lumen-freight/materials/`. Why: the brief, exclusions and rules are the source of every later judgement; a rule the client says once and nobody writes down is lost to the next session. In the result: the link to the brief, and for each exclusion and rule a line saying which material it came from (the call, Slack, the deck). After the tick, the client has answered the questions in Slack. |
-| 2 Sender and signature | Every message goes out as a sender; the signature is appended by the engine. In the result, show the signature only through `bh sender signature <sender-id> --out signature-preview.html` and give them that file to open; never a hand-made HTML file (its picture cannot show in a browser). |
-| 3 Domains and mailboxes | Real domains cost money and need a person's approval with a price ceiling; mailboxes need weeks of warm-up before they send at volume, so on a real project this is day one. Here they are pre-warmed and connected after the tick. |
+| 2 Sender and signature | Every message goes out as a sender; the signature is appended by the engine. The result shows the signature without being asked: open `bh sender signature <sender-id> --out signature-preview.html` beside the chat (never a hand-made HTML file: its picture cannot show in a browser), and put the plain-text signature in the result as a code block. 🎓: the client sends the photo and the details; the plain text goes on every sequence step, the HTML one only on answers in a thread. |
+| 3 Domains and mailboxes | Real domains cost money and need a person's approval with a price ceiling; mailboxes need weeks of warm-up before they send at volume, so on a real project this is day one. Here they are pre-warmed and connected after the tick. 🎓: on a real project the client confirms in writing that we may use lookalikes of their brand. |
 | 4 Calendar | Meetings are booked against the sender's calendar, through the client's booking link. In the result, one line on what it is for: when a lead says yes, the meeting lands in Maria's calendar through that link. |
 | 5 LinkedIn | LinkedIn steps run on the sender's own account within daily limits; emails can wait behind an invitation. In the result, one `🎓 Training:` line on how it goes for real, since here the account is already linked: `bh linkedin invite --sender <id>` makes a link, the client sends it to the sender, and the sender signs in to their LinkedIn through it — no access to the tool needed; the account attaches itself. |
-| 6 Who, and a hypothesis | Persona and segment decide who is found and who answers. A hypothesis says how it is judged (a metric and a threshold); a person (the manager here, after the tick) moves it to testing before anything is spent on it. In the result, say that all three are built on the brief from step 1 — the better the brief, the better they are — and for each part of the hypothesis (who, the angle, the proof, the metric and threshold) one line: from which material or client answer, or your own judgement and why. |
-| 7 Finding them | Provider calls cost money on a real project; `bh spend` shows what this search would have cost. `companies judge` refuses what breaks a written exclusion — and only a written one. |
-| 8 Strategy and launch | Check before launch: `enroll --dry-run` shows who would be enrolled and who is refused. Launch is a person's decision, taken after reading what goes out. So even though their sentence says "launch", stop before `bh strategy launch`: show who goes in and who was refused, `beforeLaunch`, and one lead's messages end to end (`bh preview`), then ask them to approve the launch, and launch only on their yes. |
-| 9 Replies | The tick moved a week. Lost replies are the costliest failure; each class has its move: a meeting, a re-engagement date, a referral, an unsubscribe, an out-of-office, a replacement address after a bounce. In the result, one `🎓 Training:` line on the meetings: here the leads booked on Maria's page themselves and you only record them; on a real project we rarely send the link — Claude offers two or three times from the page and books the one the lead picks, in the browser. |
-| 10 Calls | People who stay silent by email may answer the phone; callers get a list with a script per person. The tick brings the dialer's outcomes. |
-| 11 Incidents | The tick moved to day 12. After the person's sentence and its work, give them a second sentence: «What happens if a lead is already a LinkedIn connection?» — the answer comes from `bh behaviour`, never a guess. |
-| 12 Hand-over | `bh session end` is how the next person — or the next session — knows what was done, what is left and what to watch. |
+| 6 Who, and a hypothesis | Persona and segment decide who is found and who answers. A hypothesis says how it is judged (a metric and a threshold); a person (the manager here, after the tick) moves it to testing before anything is spent on it. 🎓: on a real project the free counts run to thousands and go into a proposal a person approves before any money is spent. In the result, say that all three are built on the brief from step 1 — the better the brief, the better they are — and for each part of the hypothesis (who, the angle, the proof, the metric and threshold) one line: from which material or client answer, or your own judgement and why. |
+| 7 Finding them | Provider calls cost money on a real project; `bh spend` shows what this search would have cost. `companies judge` refuses what breaks a written exclusion — and only a written one. 🎓: on a real project a search pages through thousands of companies over days, and the signal saved with each judged company is what its leads' first email is written from. |
+| 8 Strategy and launch | Check before launch: `enroll --dry-run` shows who would be enrolled and who is refused. Launch is a person's decision, taken after reading what goes out. So even though their sentence says "launch", stop before `bh strategy launch`: show who goes in and who was refused, `beforeLaunch`, and one lead's messages end to end (`bh preview`), then ask them to approve the launch, and launch only on their yes. The sample lead's copy is shown in full in the approval of the style (rules above). 🎓: on a real project the client often reads the sample too before launch. |
+| 9 Replies | The tick moved a week. Lost replies are the costliest failure; each class has its move: a meeting, a re-engagement date, a referral, an unsubscribe, an out-of-office, a replacement address after a bounce. In the result, one `🎓 Training:` line on the meetings: here the leads booked on Maria's page themselves and you only record them; on a real project we rarely send the link — Claude offers two or three times from the page and books the one the lead picks, in the browser. Before any draft is approved, show the table of every reply — the lead, what they wrote, what was done, our drafted answer in full — and ask for each draft's yes in the work, not on the next card. |
+| 10 Calls | People who stay silent by email may answer the phone; callers get a list with a script per person. The tick brings the dialer's outcomes. The sample script and its caller brief are shown in full in the approval, before the other scripts are written and the list goes to the dialer. 🎓: on a real project callers read the brief seconds before they dial, so it is short. |
+| 11 Incidents | The tick moved to day 12. After the person's sentence and its work, give them a second sentence: «What happens if a lead is already a LinkedIn connection?» — the answer comes from `bh behaviour`, never a guess. 🎓: on a real project the order is the same every morning: replies first, then broken channels, then the rest. |
+| 12 Hand-over | `bh session end` is how the next person — or the next session — knows what was done, what is left and what to watch. The step is played even if earlier steps ended with a hand-over: those were each step's own; this one hands over the whole session, and only a hand-over made after this card counts. In the result, show the hand-over as recorded and say what the next session will see of it in `bh brief`. |
 | 13 Cover for Anna | Below. |
 | 14 The goal and the report | Tick the first `days` entry, give the sentence «Settle the meetings that have passed», tick the second, then give the step's card. Close with the run's score from `bh training status`. |
 
@@ -145,7 +162,8 @@ project from the database alone.
 1. Tell them to start a **new** Claude Code session in this same folder (in the Claude app: **New
    session**, the same folder), not to start the training skill there, and to type the step's
    sentence. Ask them to read what it says and come back to this session when they know the
-   project.
+   project; end the card with a question whose one option is «I know the project», so coming back
+   is a click.
 2. When they are back, run `bh training quiz` and ask the questions one at a time, with the
    lettered options. They answer with a letter; find the answer in the other session if they need
    to — that is the point. Grade each with `bh training answer <n> <letter>` and say the result.
@@ -159,6 +177,9 @@ project from the database alone.
 After step 14, run `bh training status` and give the result in a few lines: the goal (held
 meetings against eight), milestones met, traps sprung and their lessons, the quiz. Name the three
 habits once more. `bh training reset` plays the month again from day 1.
+
+Close with one line of thanks to Ben Tooth (Revit), who played the first runs of this training and
+whose notes shaped how it guides, explains and asks for approvals.
 
 Then offer one more thing, optional and outside the run: the client portal, which runs on the real
 platform and cannot be played here. If they want it:

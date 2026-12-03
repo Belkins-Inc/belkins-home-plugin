@@ -455,12 +455,17 @@ function showStrategy(ctx: Ctx) {
   }
 }
 
-/** The mailbox a new lead gets: the sender's active mailbox with the fewest leads. */
-function pickMailbox(ctx: Ctx, senderId: string | null) {
+/**
+ * The mailbox a new lead gets: the sender's active mailbox with the fewest leads. `planned` is the
+ * mailboxes a dry run has already handed out in the same call, which it never writes: without them
+ * every row of a dry run would show the same mailbox.
+ */
+function pickMailbox(ctx: Ctx, senderId: string | null, planned: string[] = []) {
   const boxes = ctx.state.mailboxes.filter((m) => m.senderId === senderId && m.status === 'active')
   if (!boxes.length) return null
   const load = (mid: string) =>
-    ctx.state.enrollments.filter((e) => e.mailboxId === mid && live(e)).length
+    ctx.state.enrollments.filter((e) => e.mailboxId === mid && live(e)).length +
+    planned.filter((x) => x === mid).length
   return [...boxes].sort(
     (a, b) => load(a.id) - load(b.id) || a.address.localeCompare(b.address),
   )[0]!
@@ -515,6 +520,7 @@ function enroll(ctx: Ctx) {
   const perCompany = (s.data.maxPerCompany as number) ?? 2
   const results: Record<string, unknown>[] = []
   const seen: string[] = []
+  const planned: string[] = []
   for (const lead of leads) {
     const contactId = String(lead.contactId ?? '')
     const skip = (why: string) => results.push({ contactId, skipped: why })
@@ -576,7 +582,8 @@ function enroll(ctx: Ctx) {
       continue
     }
     const senderId = str(lead, 'senderId') ?? senders[0] ?? null
-    const mailbox = pickMailbox(ctx, senderId)
+    const mailbox = pickMailbox(ctx, senderId, planned)
+    if (dryRun && mailbox) planned.push(mailbox.id)
     seen.push(company.id)
     const row: Record<string, unknown> = {
       contactId,
@@ -652,6 +659,13 @@ function copyQueue(ctx: Ctx) {
       const persona = ((s.data.personas as { personaId: string; angle?: string }[]) ?? []).find(
         (x) => x.personaId === e.personaId,
       )
+      // The judged signal of the lead's company in its segment, as the engine's queue reads
+      // segment_companies.signal; empty is no signal.
+      const judged = company
+        ? ctx.state.verdicts.find((v) => v.companyId === company.id && v.segmentId === e.segmentId)
+            ?.signal
+        : undefined
+      const signal = judged && Object.keys(judged).length ? judged : null
       return [
         {
           messageId: c.id,
@@ -660,7 +674,7 @@ function copyQueue(ctx: Ctx) {
           followsEnrollmentId: null,
           strategyBrief: (s.data.brief as string) ?? null,
           greeting: (s.data.greeting as string) ?? null,
-          signal: null,
+          signal,
           timezone: null,
           referredBy: e.referredBy
             ? contactName(ctx.state.contacts.find((x) => x.id === e.referredBy))
@@ -690,7 +704,7 @@ function copyQueue(ctx: Ctx) {
           sender: sender?.name ?? '',
           signature: sender?.signature ?? null,
           problem:
-            c.position === 1
+            e.kind === 'first' && !signal
               ? 'no signal: nothing is known about why this company is in the segment; write from the brief and make no observation'
               : null,
           earlierSteps: ctx.state.copies

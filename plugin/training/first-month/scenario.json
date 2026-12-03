@@ -2062,7 +2062,8 @@
       "title": "The session ended with a hand-over",
       "check": {
         "kind": "handover",
-        "min": 1
+        "min": 1,
+        "sinceStep": 12
       }
     },
     {

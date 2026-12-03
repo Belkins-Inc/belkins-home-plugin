@@ -886,6 +886,12 @@ export const inboxRoutes: Route[] = [
       }
       for (const r of ctx.state.replies)
         if (r.threadId === t.id && r.status === 'draft') r.status = 'discarded'
+      // Settled without an answer: the task to answer it is done, as the engine's closeThread.
+      for (const task of ctx.state.tasks)
+        if (task.status === 'open' && task.kind === 'answer' && task.body === t.id) {
+          task.status = 'done'
+          task.closedAt = nowIso(ctx)
+        }
       return {
         id: t.id,
         status: 'closed',
