@@ -315,6 +315,25 @@ history.
   staff rehire <org> <employee-id>       clear the last day
   staff changes <org> <employee-id>      the record's trail: who changed what, and when
        staff add and staff set also take --position <position-id>|none: the position their KPIs are judged by
+  agency-workspace [--org <slug>]       the agency's own Google Workspace (docs/decisions/agency-workspace.md): its
+                                         domain, client id, directory admin, units, status, mailboxes, last audit and
+                                         sweep, and adminConsoleScopes, the line its owner pastes into the Admin
+                                         console's domain-wide delegation; connected: false when none is. Every
+                                         agency-workspace command takes --org, else the one agency you belong to
+  agency-workspace connect --domain <d> --key <service account JSON file|-> --directory-admin <email>
+                                         connect it, or again with a new key (a platform admin; refused until the
+                                         owner granted the scopes); the key is sent, never printed
+  agency-workspace units --unit <path> [--unit <path>]… | agency-workspace units --none   the boundary: only
+                                         users in these organisational units are reached (an owner)
+  agency-workspace resume                a paused Workspace mints again (an owner)
+  agency-workspace disconnect --confirm  its key dropped and every one of its mailboxes disconnected (an owner)
+  agency-workspace changes               who connected it, set its units, paused, resumed or disconnected it, and when
+  agency-workspace users                 the users inside the boundary, read from the directory now: address, name,
+                                         unit, added (a mailbox already, with its mailbox and sender ids)
+  agency-workspace add --address <a> [--address <a>]… | agency-workspace add --all   users of the boundary
+                                         become the agency's senders' mailboxes, one sender per name (--address
+                                         also takes a,b,…); --all every user not added yet; answers added and kept
+                                         (a mailbox already) (an admin)
   kpis list <org> [--month YYYY-MM]      each person's month against their position's targets: an admin or owner
                                          everyone, a manager their line, anyone else on staff themselves
                                          (docs/decisions/agency-kpis.md); this month by default
@@ -2255,6 +2274,26 @@ async function onlyMeteredOrg(config: Parameters<typeof call>[0]): Promise<strin
   return metered[0]!.slug
 }
 
+/** The one agency (an organisation billed outside the wallet) the caller reaches; asks for --org otherwise. */
+async function onlyAgencyOrg(config: Parameters<typeof call>[0]): Promise<string> {
+  const orgs = (await call(config, 'GET', '/orgs')) as { slug: string; billing: string }[]
+  const agencies = orgs.filter((x) => x.billing !== 'metered')
+  if (agencies.length !== 1)
+    throw new BhError('Name the organisation: --org <slug>', { hint: 'bh orgs lists them' }, 2)
+  return agencies[0]!.slug
+}
+
+type AgencyWorkspaceAnswer = { scopes: string[] } & Record<string, unknown>
+
+/** An agency's Workspace as bh shows it: with the scopes as the one line its owner pastes into Google's Admin console. */
+const agencyWorkspaceShown = (ws: AgencyWorkspaceAnswer) => ({
+  ...ws,
+  adminConsoleScopes: ws.scopes.join(','),
+})
+
+/** Addresses per `bh agency-workspace add` request: the engine takes up to 500. */
+const AGENCY_WORKSPACE_ADD_CHUNK = 500
+
 /** Every flag bh knows; which command reads which is OPTIONS (options.ts). */
 const FLAGS = {
   api: { type: 'string' },
@@ -2589,6 +2628,9 @@ const FLAGS = {
   'reports-to': { type: 'string' },
   manager: { type: 'string' },
   'last-day': { type: 'string' },
+  // bh agency-workspace: a unit's path may hold a comma, so --unit is repeated, not a list
+  unit: { type: 'string', multiple: true },
+  'directory-admin': { type: 'string' },
   // bh kpis, bh positions
   month: { type: 'string' },
   kpis: { type: 'string' },
@@ -4278,6 +4320,141 @@ async function main(argv: string[]): Promise<void> {
       }
       if (sub === 'rehire') return out(await call(config, 'PATCH', one, { endedOn: null }))
       if (sub === 'changes') return out(await call(config, 'GET', `${one}/changes`))
+      break
+    }
+    case 'agency-workspace': {
+      // An agency's own Google Workspace (docs/decisions/agency-workspace.md).
+      const org = o.org ?? (await onlyAgencyOrg(config))
+      const ws = `/orgs/${seg(org)}/workspace`
+      if (!sub) {
+        const found = (await call(config, 'GET', ws)) as AgencyWorkspaceAnswer | null
+        if (found) return out(agencyWorkspaceShown(found))
+        return out({
+          connected: false,
+          org,
+          hint: `A platform admin connects it: bh agency-workspace connect --org ${org} --domain <d> --key <service account JSON file> --directory-admin <email>`,
+        })
+      }
+      if (sub === 'connect') {
+        if (!o.domain || !o.key || !o['directory-admin'])
+          throw new BhError(
+            'Which domain, with which key, read as which admin?',
+            {
+              hint: 'bh agency-workspace connect --domain <d> --key <service account JSON file|-> --directory-admin <email>',
+            },
+            2,
+          )
+        const key = (await readText(o.key)).trim()
+        try {
+          JSON.parse(key)
+        } catch {
+          // Never the key itself: it opens every user of the agency's Workspace.
+          throw new BhError(
+            `${o.key === '-' ? 'stdin' : o.key} is not a service account's JSON key`,
+            { hint: "the JSON file Google Cloud gives when a service account's key is made" },
+            2,
+          )
+        }
+        const answer = (await call(config, 'PUT', ws, {
+          domain: o.domain,
+          key,
+          directoryAdmin: o['directory-admin'],
+        })) as AgencyWorkspaceAnswer
+        return out(agencyWorkspaceShown(answer))
+      }
+      if (sub === 'units') {
+        const units = o.none ? [] : (o.unit ?? [])
+        if (!o.none && !units.length)
+          throw new BhError(
+            'Which organisational units?',
+            {
+              hint: 'bh agency-workspace units --unit "/Belkins/Service accounts/Sales Outreach" [--unit <path>]…; --none for no boundary (nothing is reached)',
+            },
+            2,
+          )
+        if (o.none && o.unit?.length) throw new BhError('Either --unit or --none, not both', {}, 2)
+        const answer = (await call(config, 'PUT', `${ws}/units`, {
+          units,
+        })) as AgencyWorkspaceAnswer
+        return out(agencyWorkspaceShown(answer))
+      }
+      if (sub === 'resume') {
+        const answer = (await call(config, 'POST', `${ws}/resume`)) as AgencyWorkspaceAnswer
+        return out(agencyWorkspaceShown(answer))
+      }
+      if (sub === 'disconnect') {
+        if (!o.confirm)
+          throw new BhError(
+            `Disconnecting drops ${org}'s Workspace key and disconnects every one of its mailboxes: nothing is sent from them again until a platform admin connects it anew`,
+            { hint: 'bh agency-workspace disconnect --confirm' },
+            2,
+          )
+        return out(await call(config, 'DELETE', ws))
+      }
+      if (sub === 'changes') return out(await call(config, 'GET', `${ws}/changes`))
+      if (sub === 'users') {
+        const users = (await call(config, 'GET', `${ws}/users`)) as {
+          address: string
+          name: string
+          unit: string
+          mailboxId: string | null
+          senderId: string | null
+        }[]
+        return out(
+          users.map((u) => ({
+            address: u.address,
+            name: u.name,
+            unit: u.unit,
+            added: u.mailboxId !== null,
+            mailboxId: u.mailboxId,
+            senderId: u.senderId,
+          })),
+        )
+      }
+      if (sub === 'add') {
+        if (o.all && o.address) throw new BhError('Either --address or --all, not both', {}, 2)
+        let addresses: string[]
+        if (o.all) {
+          const users = (await call(config, 'GET', `${ws}/users`)) as {
+            address: string
+            mailboxId: string | null
+          }[]
+          addresses = users.filter((u) => u.mailboxId === null).map((u) => u.address)
+          if (!addresses.length)
+            return out({
+              added: [],
+              kept: [],
+              note: 'Every user inside the boundary is a mailbox already',
+            })
+        } else {
+          // --address is one value elsewhere; here it repeats, and a repeat must not drop the others.
+          const given = o.address
+            ? (parseArgs({
+                args: argv,
+                allowPositionals: true,
+                options: { ...FLAGS, address: { type: 'string', multiple: true } },
+              }).values.address ?? [])
+            : []
+          addresses = given.flatMap(list)
+          if (!addresses.length)
+            throw new BhError(
+              'Which users?',
+              {
+                hint: 'bh agency-workspace add --address <a> [--address <a>]… or --all; bh agency-workspace users lists them',
+              },
+              2,
+            )
+        }
+        const done: { added: unknown[]; kept: string[] } = { added: [], kept: [] }
+        for (let i = 0; i < addresses.length; i += AGENCY_WORKSPACE_ADD_CHUNK) {
+          const part = (await call(config, 'POST', `${ws}/senders`, {
+            addresses: addresses.slice(i, i + AGENCY_WORKSPACE_ADD_CHUNK),
+          })) as { added: unknown[]; kept: string[] }
+          done.added.push(...part.added)
+          done.kept.push(...part.kept)
+        }
+        return out(done)
+      }
       break
     }
     case 'kpis': {
