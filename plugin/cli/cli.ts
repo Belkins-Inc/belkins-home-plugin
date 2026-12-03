@@ -785,7 +785,8 @@ history.
                                          once); --dry-run counts and shows a sample, writing nothing; those our
                                          own sync added there are left out (ours)
   crm dnc <crm> --auto on|off            the same every day by itself (a person), the first time within a quarter
-                                         of an hour; on from the start for a CRM with two syncs (asksToWrite).
+                                         of an hour; on from the start for attio, close and salesforce, for the
+                                         others once set.
                                          Without their companies: bh crm settings <crm> --body
                                          '{"dnc":{"domains":false}}'; companies already on the list stay
   crm export [--since <date>] [--per-person] [--json] [--out <file>]
@@ -796,8 +797,8 @@ history.
                                          person; --json by person; --since keeps what happened from then on
   crm sync <crm> [--since <date>] [--limit <n>] [--people <n>] [--dry-run]
                                          the same written into the client's CRM (hubspot, attio, close,
-                                         salesforce; a person): the export's people (or as the settings widen it) found by
-                                         address or added with
+                                         salesforce; a person): the export's people (or as the settings widen it)
+                                         found by address or added with
                                          their Belkins fields, each thing written once, a meeting or email whose
                                          state changed updated; runs pass after pass until done, until one writes
                                          nothing (more: what is left is refused), or until the CRM's day is spent
@@ -815,14 +816,16 @@ history.
                                          Email Opt Out is ticked
   crm sync <crm> --auto on|off [--confirm]
                                          the same every ten minutes by itself, until switched off (a person).
-                                         A CRM that asks first (bh crm: asksToWrite): off until a person agrees,
-                                         and nothing at all is written while it is (crm_sync_off); --auto on
+                                         A CRM that asks first (bh crm: asksToWrite; every one written into):
+                                         off until a person agrees, and nothing at all is written while it is
+                                         (crm_sync_off); --auto on
                                          alone only says how much would be written and what goes where (lands),
                                          --confirm switches it on; a first test of at most 20 people while it is
                                          off: --people 5 --confirm
   crm settings <crm> [--body <json> | --body-file <path|->]
                                          what the connection syncs: kinds of activity, every lead or those with
-                                         activity, each field's property (null: none), since, owner (not where
+                                         activity, each field's property (null: none; onOff: its default or null;
+                                         one of the client's own as ownField says), since, owner (not where
                                          assigns is false: Attio), createProperties (makes: what it makes),
                                          createAccounts (Salesforce; on unless false), dnc read
                                          back daily, optOuts (opt-outs as the CRM's unsubscribe), stop (a field
@@ -4970,7 +4973,7 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'sync') {
         if (o.auto !== undefined) {
           if (o.auto !== 'on' && o.auto !== 'off')
-            throw new BhError('On or off?', { hint: 'bh crm sync hubspot --auto on' }, 2)
+            throw new BhError('On or off?', { hint: 'bh crm sync hubspot --auto on --confirm' }, 2)
           if (o.auto === 'on' && !o.confirm) {
             // A CRM that asks first: what would go where, and nothing switched on.
             const crms = (await call(config, 'GET', `/projects/${p()}/crm`)) as {
