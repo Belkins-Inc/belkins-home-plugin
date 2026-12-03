@@ -83,7 +83,8 @@ where sg.project_id = @project order by sg.name, u.name
 ```
 
 Qualified per search (`qualified / nullif(searches, 0)`) says which source to keep working; its cost
-per qualified company (`search_cost_usd`) is an owner's to read, as all money is (Spend below).
+per qualified company (`search_cost_usd / nullif(qualified, 0)`) says which to keep paying for. The
+cost is the project's team's to read, not a server run's (Spend below).
 `bh sources` shows the same with each source's query and cursor.
 
 ## Recent activity
@@ -97,7 +98,7 @@ Hand-overs only: add `and type = 'agent.session'`.
 
 ## Spend
 
-Money (spend, a call's or a search's cost) is the organisation's owners' alone (docs/decisions/agency-access.md): `bh sql` refuses its columns and answers no `spend` rows to anyone else, and `bh spend` is theirs too. What a call will cost is in `bh providers`. An owner reads it so:
+A project's money (its spend, a call's or a search's cost) is read by the people on its team and the organisation's owners (docs/decisions/agency-access.md); a server run reads none, and `bh sql` refuses it a cost column. What a call will cost is in `bh providers`. The team reads it so:
 
 ```sql
 select provider, count(*) as calls, sum(cost_usd) as usd
@@ -120,4 +121,12 @@ Same request already paid for:
 ```sql
 select at, provider, endpoint, params, results
 from provider_calls where project_id = @project and endpoint like '%<fragment>%' order by at desc
+```
+
+What a batch cost (a person's run; add `cost_usd` to either query above):
+
+```sql
+select provider, endpoint, count(*) as calls, sum(results) as results, sum(cost_usd) as usd
+from provider_calls where project_id = @project and at > now() - interval '2 hours'
+group by provider, endpoint order by usd desc nulls last
 ```
