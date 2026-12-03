@@ -899,6 +899,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     image: ['project'],
     'image-remove': ['project'],
     images: ['project'],
+    merge: ['dry-run', 'into', 'project'],
     move: ['project', 'to'],
     photo: ['image', 'none', 'project'],
     remove: ['project'],
