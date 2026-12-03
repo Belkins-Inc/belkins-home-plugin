@@ -155,6 +155,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     '*': [],
     add: ['allow-backlog', 'allow-repeat', 'file', 'project'],
     briefs: ['file', 'project'],
+    call: ['project', 'recording'],
     create: [
       'allow-backlog',
       'allow-repeat',
@@ -163,6 +164,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'file',
       'name',
       'note',
+      'only-list-number',
       'open-days',
       'project',
       'spacing',
@@ -297,6 +299,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     agents: ['project'],
     invite: ['project', 'role'],
     key: [],
+    lines: ['mode', 'project', 'queue'],
     link: ['project', 'queue', 'take'],
     numbers: ['area-code', 'city', 'country', 'project', 'region', 'type'],
     orgs: [],

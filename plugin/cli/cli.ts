@@ -272,6 +272,10 @@ history.
   dialer | dialer snapshot <dialer-org-id>   the dialer's link, journals and inbox; a new journal mark after an expiry (platform admin)
   dialer users <dialer-org-id>          its people, their roles and workspaces: who can work a queue (platform admin)
   dialer queue <name> [--hours 08:00-18:00] --project <p>   makes the project's queue in its workspace and attaches its lists (its organisation's admin)
+  dialer lines [<1-5>] [--mode parallel|power] [--queue <id|name>] --project <p>   how the project's queue rings:
+                                         lines per caller (under the dialer organization's cap) and mode; parallel rings
+                                         several people for one caller and hangs up on a second who answers
+                                         (ABANDONED_SECOND_ANSWER), power rings one at a time (its organisation's admin)
   dialer key <dialer-org-id>            what our key opens there: scopes, writes, workspaces, expiry (platform admin)
   dialer read <dialer-org-id> <path[?query]>   reads what the dialer holds there, e.g. workspaces/<id>/numbers, coverage (platform admin)
   dialer invite <email,…> [--role operator|manager|admin] --project <p>   invites people to the project's dialer workspace
@@ -633,9 +637,16 @@ history.
                                          own (where a list given to them goes): people waiting on its lists (waiting), those
                                          dialled first from a list in the last 14 days (dialled, perDay), and how many more a
                                          list open --open-days (14) would see dialled (room; null with no calls to judge by):
-                                         read it before finding phones for a list
+                                         read it before finding phones for a list; mode (parallel|power) and linesPerCaller
+                                         say how it rings (bh dialer lines)
+  calls call <call-id> [--recording]    one call (its id or the dialer's, as calls show lists it): the number rung, how
+                                         it went, its transcript (Rep: / Prospect: lines) and whether it was recorded;
+                                         --recording mints a link that plays it, for a few minutes, from the first
+                                         address that opens it (a person only)
   calls create --name <n> --file <json|jsonl|-> [--note <t>] [--allow-repeat] [--allow-backlog]   (a person only)
-       [--attempts <1-10>] [--spacing <15-10080 minutes>] [--open-days <1-90>] [--caller <email>]   in a project linked to
+       [--attempts <1-10>] [--spacing <15-10080 minutes>] [--open-days <1-90>] [--caller <email>] [--only-list-number]
+                                         --only-list-number: the dialer gets each person's listed number alone, never
+                                         their other numbers (a list of mobiles never rings a main line); in a project linked to
                                          a dialer workspace the list goes to the dialer too: tries per person (3), minutes
                                          between them (1440), days it stays open (14); --caller gives it to that caller
                                          alone: it goes on their own queue (made the first time, them its only agent), not
@@ -2573,6 +2584,9 @@ const FLAGS = {
   outcome: { type: 'string' },
   'allow-repeat': { type: 'boolean' },
   'allow-backlog': { type: 'boolean' },
+  'only-list-number': { type: 'boolean' },
+  recording: { type: 'boolean' },
+  mode: { type: 'string' },
   'allow-dnc': { type: 'boolean' },
   attempts: { type: 'string' },
   spacing: { type: 'string' },
@@ -3605,9 +3619,15 @@ async function main(argv: string[]): Promise<void> {
             ...(o['allow-backlog'] ? { allowBacklog: true } : {}),
             ...attemptsOf(o),
             ...(o.caller ? { caller: o.caller } : {}),
+            ...(o['only-list-number'] ? { onlyListNumber: true } : {}),
             contacts: await readRows(need(o.file)),
           }),
         )
+      if (sub === 'call') {
+        if (!arg) throw new BhError('Which call?', { hint: 'bh calls show <list-id>' }, 2)
+        if (o.recording) return out(await call(config, 'POST', `/calls/${seg(arg)}/recording`))
+        return out(await call(config, 'GET', `/calls/${seg(arg)}`))
+      }
       if (sub === 'queue')
         return out(
           await call(
@@ -3708,6 +3728,23 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'POST', `/projects/${p()}/dialer/queue`, {
             name: pos.slice(2).join(' '),
             ...callingHours(o.hours),
+          }),
+        )
+      }
+      if (sub === 'lines') {
+        if (!arg && !o.mode)
+          throw new BhError(
+            'How many lines per caller, or which mode?',
+            { hint: 'bh dialer lines <1-5> [--mode parallel|power] --project <project>' },
+            2,
+          )
+        if (o.mode && o.mode !== 'parallel' && o.mode !== 'power')
+          throw new BhError('Which mode?', { hint: '--mode parallel|power' }, 2)
+        return out(
+          await call(config, 'PUT', `/projects/${p()}/dialer/lines`, {
+            ...(arg ? { linesPerCaller: Number(arg) } : {}),
+            ...(o.mode ? { mode: o.mode } : {}),
+            ...(o.queue ? { queue: o.queue } : {}),
           }),
         )
       }

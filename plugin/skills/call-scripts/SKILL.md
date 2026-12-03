@@ -176,7 +176,13 @@ read the file from disk wherever it was saved (`~/Downloads` included).
    show` says why per person), `pending` (not sent yet: briefs go one at a time at the dialer's
    pace, and the engine sends the rest within minutes by itself), `error` (why it stopped; sending
    the same file again sends whatever the dialer has not taken).
-5. `bh calls show <list-id>` shows each person's `reason` and `script` as they stand.
+5. `bh calls show <list-id>` shows each person's `reason` and `script` as they stand, and each
+   call's `number` (the one the dialer rang) and whether it was `transcribed` and `recorded`.
+   `bh calls call <call-id>` reads one call's transcript (`Rep:` / `Prospect:` lines): write a
+   recap or a follow-up from what was said, never from the outcome alone.
+
+A list of mobiles (or of any one kind of number) is made with `bh calls create --only-list-number`:
+the dialer then holds each person's listed number alone and never rings their main line.
 
 A strategy's call-step list (`<strategy> (call steps)`) gains people as they reach the step, each
 with the step's guidance as their reason and the base, filled in, as their script. Find those
