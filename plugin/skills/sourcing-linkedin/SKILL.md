@@ -136,7 +136,9 @@ Decide before spending, and write the reason in one sentence (a note or the sess
 
    A company with no LinkedIn page cannot be searched inside: find its page first — the cache by
    domain, the company's own site, then Generect realtime by name (generect.md, cheapest first) —
-   or leave it.
+   or leave it. A company known only as the employer named on an Apollo people-search row is not
+   one of these: its people come by Apollo's match, which carries the page (apollo.md, "Sourcing a
+   firmographic segment"), not by a name lookup here and a Generect search inside it.
 
    Another project may have bought people there already: `bh cache people <company_link>` lists
    them free (only those bought, so it never proves nobody else fits). Enough who fit the ladder →
@@ -239,3 +241,6 @@ Say which of these it was; a missing title is a persona change for a person to a
 - Calling a company with no row "nobody fits" before asking realtime: the database index may simply
   not hold its people.
 - Keeping a realtime row without checking its employer (`linkedin_company_id`).
+- Looking up the employers of Apollo people-search rows by name on Generect realtime: $0.007 a
+  name for a page Apollo's $0.0065 match carries with the person
+  (21,359 lookups, $163, in one project on 2026-12-03).

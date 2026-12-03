@@ -109,7 +109,17 @@ Strip NUL characters (`\u0000`) from text before writing — Postgres refuses th
 ### A company's page from its domain or name — cheapest first
 
 A company imported by domain (a client list, Trustpilot, a directory) needs its LinkedIn page before
-anyone can be searched inside it. Three ways, in this order:
+anyone can be searched inside it.
+
+**Not for an Apollo row's employer.** A person from Apollo's free people search names the employer
+and nothing else (apollo.md). Do not look that name up here: match the person by id
+(`/people/bulk_match`, $0.0065), and the answer carries the organisation's `linkedin_url`,
+`primary_domain`, size and industry with the person and the address (28,668 of 28,861 matches on
+2026-12-03). One project instead looked up 21,359 such employers by name on realtime that day ($163),
+then enriched them and searched their people on Generect: the Generect company-first path, about
+ten times the Apollo path's cost per lead where the two were measured (apollo.md).
+
+For the companies that do need it, three ways, in this order:
 
 1. **The cache, free**: `bh cache company --domain acme.com` — any project's earlier purchase.
 2. **The company's own site, $0.0009**: most sites link their LinkedIn page in the header or footer.

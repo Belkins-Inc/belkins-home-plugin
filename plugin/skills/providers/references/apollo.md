@@ -234,6 +234,13 @@ Its traps, from that run:
   `email_domain_catchall: true` — do not pay a verifier for those; they go by LinkedIn (email-finding, section B).
 - Both leaks show only after the match is paid for, so match in small batches first and stop when
   the band or the catch-all share makes a segment expensive.
+- **The employer comes with the match, not before it.** A search row names the organisation and
+  nothing else: no domain, no LinkedIn page. Do not resolve those names elsewhere to judge the
+  company before matching — a Generect name lookup is $0.007 a row, and the match it was meant to
+  save is $0.0065 and brings the person and the address too. On 2026-12-03 one
+  project looked up 21,359 employers of search rows by name on Generect realtime ($163) and searched
+  their people there, while the match's own `organization.linkedin_url` was filled for 28,668 of its
+  28,861 matches that day. Match, then judge on the match (step 3).
 
 ## Company enrichment — one credit a company
 
