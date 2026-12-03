@@ -822,8 +822,9 @@ history.
                                          off: --people 5 --confirm
   crm settings <crm> [--body <json> | --body-file <path|->]
                                          what the connection syncs: kinds of activity, every lead or those with
-                                         activity, each field's property (null: none), since, owner,
-                                         createProperties, createAccounts (Salesforce; on unless false), dnc read
+                                         activity, each field's property (null: none), since, owner (not where
+                                         assigns is false: Attio), createProperties (makes: what it makes),
+                                         createAccounts (Salesforce; on unless false), dnc read
                                          back daily, optOuts (opt-outs as the CRM's unsubscribe), stop (a field
                                          meaning do-not-contact: {"object":"companies"|"contacts","property",
                                          "values":[…]}, [] any value; null none); with a body, changes it (a person).
