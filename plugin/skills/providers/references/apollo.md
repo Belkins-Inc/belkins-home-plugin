@@ -33,8 +33,8 @@ bh call apollo POST /people/bulk_match --strategy <id> --body '{
 - `matches[]` follows `details[]` in order; `null` is a person Apollo does not know. **One credit
   ($0.0065) per person matched**, nothing for a miss (`credits_consumed`: 401 for 401 matched of 406).
 - **Email**: `matches[i].email` with `email_status` (`verified`, `extrapolated`, `unavailable`).
-  An Apollo address is a candidate, not an address: it counts only once **Bouncer** says
-  `deliverable` (email-finding). Apollo's `verified` is not a verdict — on 2026-10-07 it called
+  An Apollo address is a candidate, not an address: it counts only once
+  **QuickEmailVerification** says `valid` (email-finding). Apollo's `verified` is not a verdict — on 2026-10-07 it called
   `verified` 8 of 38 addresses that had hard-bounced `no_such_user` for us.
 - Measured 2026-10-07 on 150 contacts whose BetterContact address had been delivered: Apollo gave
   an address for 127, the same one for 99; of the different ones Bouncer checked, 8 of 9 were
@@ -138,7 +138,7 @@ bh call apollo POST /people/match --contact <contact-id> --body '{
   with no link; median 0.3 s. Apollo is silent where it cannot answer — that is why it goes first.
 - A `person` with no `linkedin_url` is not a profile found (you have the person, not the key).
   Then, and only then, try Generect realtime leads (generect.md) and check the employer yourself.
-- Its `email` is a candidate like bulk_match's: Bouncer first. For many people, use bulk_match.
+- Its `email` is a candidate like bulk_match's: verify it first. For many people, use bulk_match.
 - You can also match by `linkedin_url`. Vanity `/in/<slug>` and Sales Navigator `/sales/lead/<URN>`
   match; a URN in the `/in/` form (`/in/ACwAAA…`, starts with `AC` and 25+ more characters)
   answers empty — rewrite it to `/sales/lead/<URN>` first.
@@ -192,7 +192,7 @@ about 32¢ per enrolled lead on that project's Generect company-first path.
    `email_domain_catchall`, and the organisation (`primary_domain`, `estimated_num_employees`,
    `industry`, `country`, `founded_year`, `linkedin_url`).
 3. Judge each company against the segment (`bh companies judge` with the search as its source)
-   before its person stands, then Bouncer on each address (email-finding).
+   before its person stands, then QuickEmailVerification on each address (email-finding).
 4. Phones, when a person wants them, only for the people who will be called (a call list's,
    within `bh calls queue`'s `room`, or leads of a plan with a call step; email-finding, section D),
    once they are contacts: a second `bulk_match` by their `linkedin_url` with
@@ -204,8 +204,8 @@ Its traps, from that run:
 
 - **The size filter leaks**: 10–15 of every 30 matches were outside the segment's band on
   `estimated_num_employees`. Re-check the size on the match and judge by it.
-- **Catch-all shows before Bouncer**: 3–17 of each segment's matches had `email_domain_catchall:
-  true` — do not pay Bouncer for those; they go by LinkedIn (email-finding, section B).
+- **Catch-all shows before verification**: 3–17 of each segment's matches had
+  `email_domain_catchall: true` — do not pay a verifier for those; they go by LinkedIn (email-finding, section B).
 - Both leaks show only after the match is paid for, so match in small batches first and stop when
   the band or the catch-all share makes a segment expensive.
 

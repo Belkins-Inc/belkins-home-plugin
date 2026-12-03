@@ -1,5 +1,11 @@
 # Bouncer
 
+**Off for now.** Bouncer ran out of credits on 2026-12-02. Until a person tops it up, the engine
+refuses its paid calls with `409 provider_off`, and `bh address check` refuses `--provider
+bouncer`. QuickEmailVerification verifies instead, until its prepaid credits are spent:
+[quickemailverification](quickemailverification.md). What follows is how Bouncer works, for when it
+is back and for reading its past answers (`bh call show <call-id>`).
+
 Real-time address verification. Base `https://api.usebouncer.com/v1.1`; the engine sends the key
 as `x-api-key`. **A scheduled agent may call it** (address checks after a bounce).
 

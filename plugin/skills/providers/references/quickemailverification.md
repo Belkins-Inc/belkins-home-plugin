@@ -1,0 +1,90 @@
+# QuickEmailVerification
+
+Real-time address verification: **the verifier that decides** while Bouncer is off (no credits since
+2026-12-02), until QEV's prepaid credits (about four million on 2026-12-03) are spent. Base
+`https://api.quickemailverification.com`; the engine adds the key as the `apikey` query parameter
+(never put one in the path yourself: it is replaced). **A scheduled agent may call it.**
+
+Price: one credit per address, $0.0007 (the list price of the 5M pack, $3,500; read 2026-12-03).
+Bouncer was $0.0056. The account (Belkins' Premium plan) holds persistent credits bought ahead. The
+balance comes back in the `X-QEV-Remaining-Credits` header only, which `bh call` does not show.
+
+`bh address check <contact-id> --address <a> [--reason …]` checks with QEV by default (provider
+`quickemailverification`); `--provider bouncer` is refused while Bouncer is off. In `address_checks`
+a `valid` at a domain that accepts all mail is kept `risky`, and the contact gets `catch_all`, as
+Bouncer's risky catch-all was.
+
+## Verify one address
+
+```sh
+bh call quickemailverification GET "/v1/verify?email=anna.berg%40acme.com" --contact <contact-id>
+```
+
+```json
+{ "result": "invalid", "reason": "rejected_email", "accept_all": "false", "role": "false",
+  "disposable": "false", "free": "false", "email": "anna.berg@acme.com", "domain": "acme.com",
+  "mx_record": "aspmx.l.google.com", "mx_domain": "google.com", "safe_to_send": "false",
+  "did_you_mean": "", "success": "true", "message": "" }
+```
+
+Every value is a string (`"true"`, not `true`).
+
+| `result` | `accept_all` | `email_status` the contact keeps |
+| --- | --- | --- |
+| `valid` | `"false"` | `valid` |
+| `valid` | `"true"` | `catch_all` — QEV answers `valid` for every address at a domain that accepts all mail |
+| `invalid` | — | `invalid` (`rejected_email`, `invalid_domain`, `no_mx_record`, `invalid_email`, `exceeded_storage`) |
+| `unknown` | — | `unknown` (`temporarily_blocked` = greylisted, `timeout`, `no_connect`, `unavailable_smtp`, `unexpected_error`) |
+
+A call with `--contact` on the contact's own address sets its `email_status`, and the
+organisation's own bounces outweigh the verdict: an address that bounced NoSuchUser stays `bounced`,
+and a `valid` at a domain where a verified-valid address (QEV's or Bouncer's) bounced NoSuchUser in
+the last 180 days reads `catch_all`.
+
+## What it is good for (measured 2026-12-03)
+
+Against our own sends (addresses Bouncer had called `deliverable`, checked again with QEV):
+
+| Set | Addresses | QEV `invalid` | QEV `valid` at an accept-all domain | QEV `unknown` |
+| --- | --- | --- | --- | --- |
+| bounced NoSuchUser after Bouncer's deliverable | 127 | 25 (20%) | 26 | 0 |
+| replied (a real mailbox) | 397 | 0 | 141 | 12 |
+| sent, no bounce, 14+ days | 400 | 0 | 96 | 6 |
+
+- Its **`invalid` is trustworthy**: none of 800 mailboxes that took mail was called invalid, and it
+  caught a fifth of the dead mailboxes Bouncer passed.
+- Its **accept-all flag is broad**: it marks about a third of mailboxes that replied. Unlike
+  Bouncer, it does not tell a confident address on such a domain from a doubtful one (Bouncer said
+  `deliverable` or `risky`); QEV calls them all `valid` with `accept_all: "true"`, and the engine
+  reads them `catch_all`. So more addresses are catch-all than under Bouncer: about a third of what
+  Bouncer called deliverable sat on such domains. The strategy's `catch_all_policy` decides whether
+  they are emailed (email-finding, section B).
+- Neither tool catches most dead mailboxes on Google Workspace and Microsoft 365: they accept every
+  address when asked and refuse the mail itself. The organisation's own bounces catch those.
+
+## Slow answers and its rate limit
+
+- **It does not always answer at once.** Most answers take under a second, but one that has to ask
+  a slow mail server takes up to a minute. A greylisting server makes the first answer `unknown`
+  with `reason: temporarily_blocked`; asked again 30 to 60 minutes later (`--again`, a new credit),
+  about 60% settle to a verdict. Do not ask again sooner: it answers the same.
+- **It refuses a burst with `429`** and an empty body, no `Retry-After`. Ten requests at once (about
+  three a second) went through; twenty-five at once had most refused. Run at most **5 calls in
+  parallel**. The engine itself retries a 429 a few times with a pause, so you seldom see one; if
+  one reaches you, wait 10 seconds and send it again. A 429 is not charged.
+- `402`: no credits left — nothing was checked; tell a person. `401`: the key is wrong or was
+  regenerated in the dashboard.
+
+## Test answers (free)
+
+```sh
+bh call quickemailverification GET "/v1/verify/sandbox?email=valid%40example.com"
+```
+
+The sandbox answers fixed results by the address's local part (`valid@`, `invalid@`,
+`accept-all@`, `temporarily-blocked@`, `timeout@` …), for checking a script without spending.
+
+## Lists
+
+QEV's list API (`POST /v1/bulk-verify`) takes a CSV upload, which `bh call` cannot send (JSON only).
+For up to a few thousand addresses, call `/v1/verify` one at a time within the rate limit.

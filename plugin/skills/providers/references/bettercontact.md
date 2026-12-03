@@ -95,7 +95,7 @@ Write the numbers with `bh phones add` (email-finding, section D) — never into
 
 ## After collecting
 
-Every found address is **unverified**. Verify each with Bouncer before it goes to a contact as
+Every found address is **unverified**. Verify each with QuickEmailVerification before it goes to a contact as
 `valid` (email-finding skill). An address not found is recorded as a fact on the contact
 (`facts.email_search`), so nobody pays to ask again next week.
 

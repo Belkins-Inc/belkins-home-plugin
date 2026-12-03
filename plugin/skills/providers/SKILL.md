@@ -1,6 +1,6 @@
 ---
 name: providers
-description: How to call the paid data providers (Apollo, Generect, BetterContact, FullEnrich, Bouncer, Scrubby, Firecrawl, Bright Data, TheirStack, Twilio Lookup) through `bh call`, what each costs and which one answers which question. Use before any provider call, when choosing a provider, or when reading what a call cost.
+description: How to call the paid data providers (Apollo, Generect, BetterContact, FullEnrich, QuickEmailVerification, Bouncer, Scrubby, Firecrawl, Bright Data, TheirStack, Twilio Lookup) through `bh call`, what each costs and which one answers which question. Use before any provider call, when choosing a provider, or when reading what a call cost.
 ---
 
 # Providers through `bh call`
@@ -47,7 +47,7 @@ makes of a leading `/`, and a path may also be written without it.
 
 ```sh
 bh call generect POST /search/database/companies/count/ --body '{"locations":["United Kingdom"]}'
-bh call bouncer GET "/email/verify?email=anna%40acme.com&timeout=20" --contact <contact-id>
+bh call quickemailverification GET "/v1/verify?email=anna%40acme.com" --contact <contact-id>
 bh call bettercontact POST / --body-file batch.json
 ```
 
@@ -123,12 +123,13 @@ Check it before a large order and mention it in `bh session end`.
 | People who used to work at a given company | Generect realtime leads with `past_company_names`, $0.007/row; count with `limit_by: 1` | [generect](references/generect.md) |
 | A person's current title and employer from their LinkedIn URL | Generect lead by link (`/leads/by_link/`), $0.0045, at most two weeks old; free from the cache when a lead by link of the last 30 days is kept (never from a search row) | [generect](references/generect.md) |
 | Which LinkedIn profile is this named person | Apollo `people/match` first, Generect realtime leads only when Apollo is silent | [apollo](references/apollo.md) |
-| A person's email address — first try | Apollo `people/bulk_match` (10 a call), $0.0065 per person matched; Bouncer decides | [apollo](references/apollo.md) |
+| A person's email address — first try | Apollo `people/bulk_match` (10 a call), $0.0065 per person matched; QuickEmailVerification decides | [apollo](references/apollo.md) |
 | A company's LinkedIn page from its domain or name | `bh cache company --domain` (free), then the company's own site (Firecrawl, $0.0009), then Generect realtime companies with `keywords` and `limit_by` 1–3, $0.007/row | [generect](references/generect.md) |
-| A person's email address — second try, for whom Apollo gave nothing Bouncer calls deliverable | BetterContact (async, up to 100 per batch), $0.05 per address found | [bettercontact](references/bettercontact.md) |
+| A person's email address — second try, for whom Apollo gave nothing QuickEmailVerification calls valid | BetterContact (async, up to 100 per batch), $0.05 per address found | [bettercontact](references/bettercontact.md) |
 | A phone number, for the people of a call list the dialer will reach (`bh calls queue`) or leads of a plan with a call step — never a whole sourcing batch | Apollo `bulk_match` with `reveal_phone_number`, $0.032 per number found; BetterContact for whom Apollo has none, ~$0.50 per number | [apollo](references/apollo.md) |
 | A third try for an address or a number | **off** — Apollo and BetterContact only; what they miss goes by LinkedIn | [fullenrich](references/fullenrich.md) |
-| Is this address deliverable, is the domain catch-all | Bouncer, $0.0056/address | [bouncer](references/bouncer.md) |
+| Is this address deliverable, is the domain catch-all | QuickEmailVerification, $0.0007/address; at most 5 calls at once | [quickemailverification](references/quickemailverification.md) |
+| The same, with Bouncer | **off** — no credits since 2026-12-02; QuickEmailVerification verifies until its prepaid credits are spent | [bouncer](references/bouncer.md) |
 | Does this phone number exist, is it a mobile, whose name is it registered to | `bh phones check <phone-id>` (Twilio Lookup), $0.018 | [twilio](references/twilio.md) |
 | Settle a catch-all / unknown address, confirm a guess | **off for now** — such an address goes by LinkedIn. Legacy BH's email validator (the "deep" check that sends from its own Google Workspace mailboxes) is not reachable through `bh`, and its verdicts do not reach `address_checks` | [scrubby](references/scrubby.md) |
 | A web page as text, a site's page list, a web search | Firecrawl scrape / map, $0.0009 each; search $0.0018 per 10 results | [firecrawl](references/firecrawl.md) |
@@ -143,12 +144,13 @@ Rules that cut across providers:
   what you think before a single row is bought.
 - **Page small first.** Ask for 10–25 rows, read them, check they are the market you meant, then
   go wider.
-- **An address is a candidate until Bouncer calls it deliverable.** Apollo's `bulk_match` and
+- **An address is a candidate until QuickEmailVerification calls it valid.** Apollo's `bulk_match` and
   BetterContact/FullEnrich give candidates; Generect's addresses and Apollo's search placeholders are
   ignored.
 - **Nothing sends to an unverified address.** See the `email-finding` skill.
-- **A scheduled agent may call only Bouncer and Scrubby** (Scrubby is off for now: its paid calls are
-  refused with `provider_off`, collecting old checks still works) for address checks after a bounce; every
+- **A scheduled agent may call only QuickEmailVerification, Bouncer and Scrubby** (Bouncer and
+  Scrubby are off for now: their paid calls are refused with `provider_off`, collecting old Scrubby
+  checks still works) for address checks after a bounce; every
   other provider refuses its token with 403. Sourcing is a person's session.
 - A 402 / 429 / 5xx is the provider saying "not now" (balance, rate, outage) — wait and retry; it
   is not a verdict on the data. A 401/403 from the provider is the engine's key — tell a person.
@@ -167,8 +169,8 @@ Rules that cut across providers:
 - Sending Apollo search filters as a JSON body — it has been ignored before (the search became
   "everybody"); send them in the query string (apollo.md).
 - Ordering a Bright Data snapshot without `records_limit`.
-- Taking `email_not_unlocked@…`, a Generect address, or an Apollo address Bouncer has not called
-  deliverable as a contact's address.
+- Taking `email_not_unlocked@…`, a Generect address, or an Apollo address QuickEmailVerification
+  has not called valid as a contact's address.
 - Passing a `webhook_url` to Apollo — the engine adds its own and puts the phones on the contacts
   (`bh phones <contact-id>`).
 - Writing a phone number into `facts` — it is refused; numbers go in with `bh phones add`.

@@ -3,8 +3,9 @@ import type { Contact, State } from './training-state.ts'
 
 // The paid providers behind `bh call`, answered from the scenario's universe in each provider's own
 // answer shape and at its real price (apps/engine/src/modules/providers/catalog.ts): Generect for
-// companies and people, Apollo for matching people to addresses and phones, Bouncer for checking an
-// address, BetterContact for finding one. Nothing is paid; the spend is the mock's.
+// companies and people, Apollo for matching people to addresses and phones, QuickEmailVerification
+// for checking an address (Bouncer, off as on the engine, still answers), BetterContact for finding
+// one. Nothing is paid; the spend is the mock's.
 
 export const APOLLO_CREDIT_USD = 0.006473
 export const BETTERCONTACT_CREDIT_USD = 0.05
@@ -83,6 +84,22 @@ export const CATALOG = [
         'Whether an address takes mail',
       ],
       ['GET', '^\\/credits$', 'other', 0, 0, false, 'Credits left'],
+    ],
+  },
+  {
+    name: 'quickemailverification',
+    usd: null,
+    endpoints: [
+      ['GET', '^\\/v1\\/verify$', 'verification', 0.0007, 0, true, 'verify one address (?email=…)'],
+      [
+        'GET',
+        '^\\/v1\\/verify\\/sandbox$',
+        'other',
+        0,
+        0,
+        false,
+        'a mock answer for a test address (?email=valid@example.com); no credit',
+      ],
     ],
   },
   {
@@ -263,6 +280,38 @@ export function findPerson(sc: Scenario, d: Record<string, unknown>): ScenarioPe
 
 export const companyOfPerson = (sc: Scenario, p: ScenarioPerson) =>
   sc.universe.companies.find((c) => c.domain === p.company)!
+
+/**
+ * What QuickEmailVerification says of an address: the universe's own address takes mail, a guess at
+ * a company it knows does not, and anything else is unknown.
+ */
+export function qevVerdict(sc: Scenario, address: string) {
+  const a = address.trim().toLowerCase()
+  const [user = '', domain = ''] = a.split('@')
+  const own = sc.universe.people.some((p) => p.email === a)
+  const known = sc.universe.companies.some((c) => c.domain === domain)
+  return {
+    result: own ? 'valid' : known ? 'invalid' : 'unknown',
+    reason: own ? 'accepted_email' : known ? 'rejected_email' : 'unavailable_smtp',
+    disposable: 'false',
+    accept_all: 'false',
+    role: 'false',
+    free: 'false',
+    email: a,
+    user,
+    domain,
+    mx_record: `mx.${domain}`,
+    mx_domain: domain,
+    safe_to_send: own ? 'true' : 'false',
+    did_you_mean: '',
+    success: 'true',
+    message: '',
+  }
+}
+
+/** QEV's verdict as a contact keeps it (valid, invalid, unknown: the universe has no catch-all). */
+export const qevStatus = (verdict: { result: string }) =>
+  verdict.result === 'valid' ? 'valid' : verdict.result === 'invalid' ? 'invalid' : 'unknown'
 
 /** What Bouncer says of an address: the universe's own address takes mail, a guess does not. */
 export function bouncerVerdict(sc: Scenario, address: string) {
@@ -460,6 +509,15 @@ export function providerAnswer(
         operation: 'other',
       }
   }
+  if (provider === 'quickemailverification' && method === 'GET' && bare === '/v1/verify')
+    return {
+      status: 200,
+      body: qevVerdict(sc, query.get('email') ?? ''),
+      results: 1,
+      costUsd: 0.0007,
+      credits: null,
+      operation: 'verification',
+    }
   if (provider === 'bettercontact') {
     if (method === 'POST' && /^\/?$/.test(bare)) {
       const data = Array.isArray(body.data) ? body.data : []

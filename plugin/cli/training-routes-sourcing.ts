@@ -12,7 +12,7 @@ import {
   type Route,
   str,
 } from './training-http.ts'
-import { bouncerVerdict, CATALOG, findPerson, providerAnswer } from './training-providers.ts'
+import { CATALOG, findPerson, providerAnswer, qevStatus, qevVerdict } from './training-providers.ts'
 import { brokenBy, describeExclusion, dncEntryFor } from './training-rules.ts'
 import type { Company, Persona, Segment } from './training-state.ts'
 import { live } from './training-view.ts'
@@ -222,7 +222,12 @@ function callProvider(ctx: Ctx) {
       `Training answers: ${known.endpoints.map((e) => `${e[0]} ${readablePath(e[1])}`).join('; ')} (paths are relative to the provider's base, as bh providers shows)`,
     )
   const refs = (ctx.body.refs ?? {}) as Body
-  // Bouncer asked about the address a contact holds sets the contact's status, as the engine does.
+  // A verifier asked about the address a contact holds sets the contact's status, as the engine does.
+  if (provider === 'quickemailverification' && str(refs, 'contactId')) {
+    const contact = ctx.state.contacts.find((c) => c.id === refs.contactId)
+    const verdict = answer.body as { email: string; result: string }
+    if (contact && lower(contact.email) === verdict.email) contact.emailStatus = qevStatus(verdict)
+  }
   if (provider === 'bouncer' && str(refs, 'contactId')) {
     const contact = ctx.state.contacts.find((c) => c.id === refs.contactId)
     const verdict = answer.body as { email: string; status: string }
@@ -525,13 +530,7 @@ function checkAddress(ctx: Ctx) {
       '3 addresses were already checked for this contact',
       'Let the lead go, or find the address another way',
     )
-  const verdict = bouncerVerdict(ctx.sc, address)
-  const status =
-    verdict.status === 'deliverable'
-      ? 'valid'
-      : verdict.status === 'undeliverable'
-        ? 'invalid'
-        : 'unknown'
+  const status = qevStatus(qevVerdict(ctx.sc, address))
   const check = {
     id: id(ctx),
     projectId: c.projectId,
@@ -546,9 +545,9 @@ function checkAddress(ctx: Ctx) {
     id: id(ctx),
     projectId: c.projectId,
     createdAt: nowIso(ctx),
-    provider: 'bouncer',
+    provider: 'quickemailverification',
     operation: 'verification',
-    usd: 0.0056,
+    usd: 0.0007,
     note: null,
   })
   let addressSet = false
@@ -561,7 +560,7 @@ function checkAddress(ctx: Ctx) {
   return {
     id: check.id,
     address,
-    provider: 'bouncer',
+    provider: 'quickemailverification',
     status,
     ...(addressSet ? { addressSet: true } : {}),
   }
@@ -922,8 +921,11 @@ export const sourcingRoutes: Route[] = [
         configured: true,
         baseUrl: `https://training.${c.name}.example`,
         docs: `https://training.${c.name}.example/docs`,
-        agentMayCall: c.name === 'bouncer',
-        off: null,
+        agentMayCall: c.name === 'bouncer' || c.name === 'quickemailverification',
+        off:
+          c.name === 'bouncer'
+            ? 'Bouncer is off for now: QuickEmailVerification verifies addresses instead'
+            : null,
         ...(c.usd ? { usdPerCredit: c.usd, creditsLeft: 5000, creditsLeftAt: null } : {}),
         endpoints: c.endpoints.map(
           ([method, path, operation, perCallUsd, perResultUsd, guardRepeats, what]) => ({
@@ -1040,7 +1042,7 @@ export const sourcingRoutes: Route[] = [
         .map((a) => ({
           id: a.id,
           address: a.address,
-          provider: 'bouncer',
+          provider: 'quickemailverification',
           reason: a.reason,
           status: a.status,
           requestedAt: a.createdAt,

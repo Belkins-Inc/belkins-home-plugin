@@ -159,7 +159,7 @@ there are many:
      `bh thread pause-colleagues <thread-id> --only <enrollment-id>`.
    - When the campaign has an approved `out_of_office` / `referral` first email
      (`bh reply-templates <strategy-id>`), the engine writes to the colleague a reply names by
-     itself, once Bouncer calls the address valid; `named_colleagues` says where each stands
+     itself, once QuickEmailVerification calls the address valid; `named_colleagues` says where each stands
      (`waiting`, `written`, or `dropped` with the reason). Refer by hand only one it dropped for a
      reason a person may overrule.
    - Both refuse a contact on dnc or already live in a strategy; the error says which.

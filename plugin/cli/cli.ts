@@ -1578,7 +1578,7 @@ history.
   reply-template approve <strategy-id> --class interested|meeting|question --body <text> | --body-file <path> [--cc a@x.com,b@y.com]
   reply-template approve <strategy-id> --class out_of_office|referral --subject <s> --body-file <path>
                                          a first email the engine sends on its own to the colleague an away note
-                                         or a referral names, once Bouncer calls their address valid; no --cc;
+                                         or a referral names, once the verifier calls their address valid; no --cc;
                                          slots {first_name} {referrer_first_name} {referrer_name} {company}
                                          ({referrer_name}: the full name, "Gabriel Kesseler said to reach out")
                                          slots {first_name} {company}; --cc copies people in the open; replaces that kind's answer (a person only)
@@ -1613,7 +1613,7 @@ history.
                                          perLead: provider spend per lead enrolled with a valid address, by step,
                                          against the project's limit
   spend add --provider <p> --operation subscription|data_purchase|infrastructure|llm|other --usd <n> [--note <t>]
-  address check <contact-id> --address <a> [--provider bouncer|scrubby] [--reason bounce_replacement|catch_all|new_contact] [--again]
+  address check <contact-id> --address <a> [--provider quickemailverification|bouncer|scrubby] [--reason bounce_replacement|catch_all|new_contact] [--again]
                                          up to three guesses per bounced contact; Scrubby answers later
   address checks <contact-id> | address collect      collect: Scrubby's answers for the project
   address replace <contact-id> --address <a> [--reason <why>]   a confirmed address: the bounced step goes again to it;
@@ -4933,7 +4933,7 @@ async function main(argv: string[]): Promise<void> {
         if (!arg || !o.below)
           throw new BhError(
             'Which tool, below how much?',
-            { hint: 'bh limits set bouncer --below 1000   (or --below off)' },
+            { hint: 'bh limits set apollo --below 1000   (or --below off)' },
             2,
           )
         return out(
@@ -4943,7 +4943,7 @@ async function main(argv: string[]): Promise<void> {
         )
       }
       if (sub === 'reset') {
-        if (!arg) throw new BhError('Which tool?', { hint: 'bh limits reset bouncer' }, 2)
+        if (!arg) throw new BhError('Which tool?', { hint: 'bh limits reset apollo' }, 2)
         return out(await call(config, 'DELETE', `/limits/${seg(arg)}`))
       }
       return out(await call(config, 'GET', '/limits'))

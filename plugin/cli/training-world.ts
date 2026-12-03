@@ -463,7 +463,7 @@ function sendStep(day: Day, e: Enrollment, step: PlanStep, invitesToday: Map<str
         projectId: e.projectId,
         createdAt: sentAt,
         title: `Replace the bounced address ${contact.email}`,
-        body: `Contact ${contact.id} (${contactName(contact)}). The address does not exist. Guess up to three addresses, confirm one (Bouncer valid), and re-send step ${step.position} to it; with none valid, go on by LinkedIn.`,
+        body: `Contact ${contact.id} (${contactName(contact)}). The address does not exist. Guess up to three addresses, confirm one (verified valid), and re-send step ${step.position} to it; with none valid, go on by LinkedIn.`,
         assignee: state.person.email,
         due: null,
         priority: 'normal',
