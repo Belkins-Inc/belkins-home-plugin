@@ -64,9 +64,16 @@ bh call apollo POST /people/bulk_match --strategy <id> --body '{"details":[…],
   address no contact has: `409 not_contacts`, naming the rows (`details.rows`). Upsert them first
   (`bh contacts upsert`) and ask by the `linkedin_url` or `email` they were saved with, or one
   person at a time with `--contact <id>`. (2026-11: ~9,000 people's numbers were bought by Apollo id
-  for people nobody had saved, and landed on nobody.) The raw delivery stays readable with
-  `bh call show <call-id>`:
-  `deliveries[].response.people[]` is
+  for people nobody had saved, and landed on nobody.)
+- **Only for people who will be called.** For contacts on no open call list and before no call
+  step, the engine refuses before Apollo is paid: in a project with no dialer and no strategy with
+  a call step, `409 no_calling` — match without `reveal_phone_number`; in one that calls, more of
+  them than its callers reach in a list's window beyond those waiting and the numbers already
+  bought for no list, `409 call_queue_full` with `details.room` — ask for at most `room`, for the
+  list you are about to make, or `--allow-backlog` when a person wants them anyway. (2026-11:
+  13,500 of 50,000 people's numbers were bought in projects that never called, 16,900 more never
+  reached a list.)
+- The raw delivery stays readable with `bh call show <call-id>`: `deliveries[].response.people[]` is
   `{id, phone_numbers: [{sanitized_number, type_cd, confidence_cd, status_cd, dnc_status_cd}]}`,
   `people[].id` joined to `matches[].id` of the answer; a person with empty `phone_numbers` has none.
 - **A delivery can take ten minutes or more.** It came in 2–38 s until 2026-11-09; on 2026-11-10 it

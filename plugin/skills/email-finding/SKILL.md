@@ -328,8 +328,9 @@ and not "in case": a number bought for a list that is never made is paid for not
    however it is spelled or percent-encoded, else the address) and puts a number on the Do Not Call registry
    on do-not-contact. Check with `bh phones <contact-id>`. **Only contacts**: upsert the people
    first; a call that asks phones for anyone who is no contact (by Apollo id, by name alone) is
-   refused before it is paid (`not_contacts`, apollo.md). Five credits ($0.032) per person a
-   number was found for.
+   refused before it is paid (`not_contacts`, apollo.md). So is one for people nobody will call
+   (`no_calling` in a project that does not call, `call_queue_full` past the callers' `room`;
+   apollo.md). Five credits ($0.032) per person a number was found for.
 2. **BetterContact for whom Apollo found none** (`enrich_phone_number: true`, about $0.50 a number),
    and nothing after it (FullEnrich is off).
 3. **Write** a number that did not come from Apollo with `bh phones add` (`contactId`, `number` with

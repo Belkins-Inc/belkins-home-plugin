@@ -1597,7 +1597,7 @@ history.
   limits                                 what each paid tool has left, how fast it goes, and which are low
   limits read                            read every balance now (an admin)
   limits set <tool> --below <n>|off      alert #home-alerts below this (an admin); limits reset <tool> to the default
-  call <provider> <METHOD> <path?query> [--body <json> | --body-file <path|->] [--again]
+  call <provider> <METHOD> <path?query> [--body <json> | --body-file <path|->] [--again] [--allow-backlog]
        [--strategy <id>] [--segment <id>] [--source <id>] [--search <id>] [--company <id>] [--contact <id>]
                                          the provider's answer on stdout, untouched; cost and refusals on stderr
                                          (a refusal's details.callId names the earlier call); a collect with no refs
@@ -5257,6 +5257,7 @@ async function main(argv: string[]): Promise<void> {
         path: providerPath(path),
         ...(raw === undefined ? {} : { body: raw }),
         ...(o.again ? { again: true } : {}),
+        ...(o['allow-backlog'] ? { allowBacklog: true } : {}),
         ...(Object.keys(refs).length ? { refs } : {}),
       })) as {
         callId: string | null
