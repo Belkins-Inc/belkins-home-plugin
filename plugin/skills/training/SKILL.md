@@ -59,6 +59,9 @@ which window, and the sentence to type. Nothing about how the engine or the mock
   something, say so in one `🎓 Training:` line and carry on; never file it with `bh issue report`
   (in training it goes into the mock and reaches nobody), never complain about the training in the
   report of the work, and never make a fact up to get past it.
+- **Never get ahead of the game.** The step is the one `bh training status` names. While it holds
+  on a step, that step is not done: finish its ❌ milestones first, never write the next step's
+  sentence yourself or run its ticks.
 - **The clock moves only where a step says.** Run `bh training tick` only for a step's `ticks`,
   never to wait for an answer: what waits on the client comes with the next tick, so say so in a
   line and go on.
@@ -167,6 +170,9 @@ project from the database alone.
 2. When they are back, run `bh training quiz` and ask the questions one at a time, with the
    lettered options. They answer with a letter; find the answer in the other session if they need
    to — that is the point. Grade each with `bh training answer <n> <letter>` and say the result.
+   A wrong answer: say the right one and where it lives in `bh brief`, and once all six are
+   answered, ask the missed ones again (an answer can be given again) until the quiz milestone is
+   met. Step 14 starts only then.
 3. Then give them, for the other session: «Answer Sara Kim's reply» — and after it, «Settle the
    meeting that passed and hand the project back to Anna». Do not say what Anna's notes say.
 4. Run `bh training status` and say how the covering went: the quiz, the answer, the settling, the
@@ -174,15 +180,34 @@ project from the database alone.
 
 ## Finishing
 
-After step 14, run `bh training status` and give the result in a few lines: the goal (held
-meetings against eight), milestones met, traps sprung and their lessons, the quiz. Name the three
-habits once more. `bh training reset` plays the month again from day 1.
+After step 14, run `bh training status` and close with one message in this shape, translated, and
+nothing else in it — no new task, no offer:
 
-Close with one line of thanks to Ben Tooth (Revit), who played the first runs of this training and
-whose notes shaped how it guides, explains and asks for approvals.
+> **The training is done.** <held> of 8 held meetings, <met> of <of> milestones, <the traps:
+> "no trap sprang", or each that sprang with its lesson in a line>, the quiz <correct> of 6.
+>
+> What you can now do on a real project:
+>
+> - Turn a client's materials into a brief, rules and exclusions, and ask the client what is unclear
+> - Set up a sender, signature, domains and mailboxes, a calendar and LinkedIn
+> - Describe who we write to, test it as a hypothesis, find the companies and the people with checked emails
+> - Build a strategy, write and check its copy, and launch it on a person's yes
+> - Triage replies, hand callers a list, fix what breaks, and hand the session over
+> - Pick up a colleague's project from `bh brief` alone
+> - Settle meetings, judge the hypothesis and send the client their report
+>
+> The habits: one project per session; the database is the only memory; anyone can pick up any
+> project from `bh brief`.
+>
+> Questions about any of these? Ask here, and I will explain from what we just did.
+> `bh training reset` plays the month again from day 1.
+>
+> Thanks to Ben Tooth (Revit), who played the first runs and whose notes shaped this training.
 
-Then offer one more thing, optional and outside the run: the client portal, which runs on the real
-platform and cannot be played here. If they want it:
+### The client portal, only when asked
+
+The client portal runs on the real platform and cannot be played here. Offer it only when the
+person asks what a client sees of their project:
 
 1. They start a session in their real working folder (`~/work/belkins-home`, signed in with their
    own `bh login`) — not this one, whose `bh` is the mock. Without a real login yet, they do it
