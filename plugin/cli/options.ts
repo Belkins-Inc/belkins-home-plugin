@@ -65,7 +65,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   'agency-workspace': {
     '': [],
     '*': ['org', 'project'],
-    add: ['address', 'all'],
+    add: ['address', 'all', 'project', 'sender'],
     changes: [],
     connect: ['directory-admin', 'domain', 'key'],
     disconnect: ['confirm'],

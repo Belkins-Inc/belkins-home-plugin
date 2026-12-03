@@ -1,6 +1,6 @@
 ---
 name: sending-domains
-description: Buy lookalike sending domains and order mailboxes on them through `bh` — pick the names, quote them, have a person approve the purchase, order the mailboxes, follow them to connected. Use when a project needs a domain or mailboxes to send from ("buy this domain", "we need more mailboxes", "set up sending for the client"), when a domain or mailbox order is stuck or failed, or when a domain should be let go.
+description: Buy lookalike sending domains and order mailboxes on them through `bh` — pick the names, quote them, have a person approve the purchase, order the mailboxes, follow them to connected. Use when a project needs a domain or mailboxes to send from ("buy this domain", "we need more mailboxes", "set up sending for the client"), when a domain or mailbox order is stuck or failed, or when a domain should be let go. Also when someone asks for mailboxes from the agency's own Google Workspace ("which of our Workspace mailboxes are free", "add these addresses from our domain to project X under sender Y").
 ---
 
 # Sending domains and mailboxes
@@ -225,6 +225,24 @@ When something stops:
 microsoft` shows it. The engine buys them itself on the tenant's bill; it asks a person only when
 it may not (the app lacks the billing role) or Microsoft refuses — the task says which.
 - **A DKIM task.** Publish what the person minted: `bh domain dkim <name> --record "<TXT value>"`.
+
+## Mailboxes from the agency's own Google Workspace
+
+An agency may have its own corporate Google Workspace connected (`bh agency-workspace` shows it, with
+its organisational units). Its users inside those units can send for the agency's projects; nobody
+outside them is ever reached. Nothing is bought or made there: the agency's own admins make the
+users and put them in the units.
+
+- **What is available**: `bh agency-workspace users` lists every user inside the units, read from the
+  Workspace now, with the project, sender and status of those already added. Show the person the
+  ones whose `project` is null as free, and the others with where they send.
+- **Add them to a project**: `bh agency-workspace add --project <slug> --sender "<name>" --address
+  <a>,<b>,…` (or `--all` for every free one). Each becomes a mailbox of that project writing as the
+  project's sender of that name, made when the project has none; without `--sender`, each writes as a
+  sender of its own name. A mailbox on another project is refused (move it with `bh mailbox move`),
+  and so is an address outside the units: say so and name it, never work around it.
+- It needs an admin of the agency who works in that project; a mailbox added is warmed and paced as
+  every mailbox is. One whose user later leaves the units is disconnected by the engine.
 
 ## Other DNS, and letting a domain go
 

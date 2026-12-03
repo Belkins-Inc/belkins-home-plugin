@@ -329,11 +329,13 @@ history.
   agency-workspace disconnect --confirm  its key dropped and every one of its mailboxes disconnected (an owner)
   agency-workspace changes               who connected it, set its units, paused, resumed or disconnected it, and when
   agency-workspace users                 the users inside the boundary, read from the directory now: address, name,
-                                         unit, added (a mailbox already, with its mailbox and sender ids)
-  agency-workspace add --address <a> [--address <a>]… | agency-workspace add --all   users of the boundary
-                                         become the agency's senders' mailboxes, one sender per name (--address
-                                         also takes a,b,…); --all every user not added yet; answers added and kept
-                                         (a mailbox already) (an admin)
+                                         unit, and once added the project, sender and status of its mailbox
+  agency-workspace add --project <slug> [--sender <name>] --address <a> [--address <a>]… | … --all
+                                         users of the boundary become mailboxes of the project, writing as the
+                                         project's sender of that name (made when there is none; without
+                                         --sender, a sender of each user's own name); --address also takes
+                                         a,b,…; --all every user not on a project yet; answers added and kept
+                                         (an admin who works in the project)
   kpis list <org> [--month YYYY-MM]      each person's month against their position's targets: an admin or owner
                                          everyone, a manager their line, anyone else on staff themselves
                                          (docs/decisions/agency-kpis.md); this month by default
@@ -4399,6 +4401,9 @@ async function main(argv: string[]): Promise<void> {
           unit: string
           mailboxId: string | null
           senderId: string | null
+          sender: string | null
+          project: string | null
+          status: string | null
         }[]
         return out(
           users.map((u) => ({
@@ -4406,25 +4411,35 @@ async function main(argv: string[]): Promise<void> {
             name: u.name,
             unit: u.unit,
             added: u.mailboxId !== null,
+            project: u.project,
+            sender: u.sender,
+            status: u.status,
             mailboxId: u.mailboxId,
-            senderId: u.senderId,
           })),
         )
       }
       if (sub === 'add') {
         if (o.all && o.address) throw new BhError('Either --address or --all, not both', {}, 2)
+        if (!o.project)
+          throw new BhError(
+            'Which project do they send for?',
+            {
+              hint: 'bh agency-workspace add --project <slug> [--sender <name>] --address <a>…; bh projects lists them',
+            },
+            2,
+          )
         let addresses: string[]
         if (o.all) {
           const users = (await call(config, 'GET', `${ws}/users`)) as {
             address: string
-            mailboxId: string | null
+            project: string | null
           }[]
-          addresses = users.filter((u) => u.mailboxId === null).map((u) => u.address)
+          addresses = users.filter((u) => u.project === null).map((u) => u.address)
           if (!addresses.length)
             return out({
               added: [],
               kept: [],
-              note: 'Every user inside the boundary is a mailbox already',
+              note: 'Every user inside the boundary is on a project already',
             })
         } else {
           // --address is one value elsewhere; here it repeats, and a repeat must not drop the others.
@@ -4440,7 +4455,7 @@ async function main(argv: string[]): Promise<void> {
             throw new BhError(
               'Which users?',
               {
-                hint: 'bh agency-workspace add --address <a> [--address <a>]… or --all; bh agency-workspace users lists them',
+                hint: 'bh agency-workspace add --project <slug> [--sender <name>] --address <a> [--address <a>]… or --all; bh agency-workspace users lists them',
               },
               2,
             )
@@ -4448,6 +4463,8 @@ async function main(argv: string[]): Promise<void> {
         const done: { added: unknown[]; kept: string[] } = { added: [], kept: [] }
         for (let i = 0; i < addresses.length; i += AGENCY_WORKSPACE_ADD_CHUNK) {
           const part = (await call(config, 'POST', `${ws}/senders`, {
+            project: o.project,
+            ...(o.sender ? { sender: o.sender } : {}),
             addresses: addresses.slice(i, i + AGENCY_WORKSPACE_ADD_CHUNK),
           })) as { added: unknown[]; kept: string[] }
           done.added.push(...part.added)
