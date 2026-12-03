@@ -20,6 +20,14 @@ the credits it used (`bh call` prints them); an admin changes the price with
 Up to 10 people a call. Match by `linkedin_url` whenever the contact has one; add the name and
 employer either way.
 
+**Send everyone; the engine pays only for whom we do not know.** Each person a match names (by
+`linkedin_url` or `id`) who was matched in the last 30 days, or in the last 180 with an address at
+the `domain` you name, is answered from what was bought before, free, and only the rest go to
+Apollo; the answer comes back whole and in order, and stderr says how many were answered free. So
+always pass `domain` (the employer's), never filter people out yourself, and use `--again` only when
+a kept address failed verification. A match with `reveal_phone_number` is sent whole
+(docs/decisions/reveal.md).
+
 ```sh
 bh call apollo POST /people/bulk_match --strategy <id> --body '{
   "details": [
