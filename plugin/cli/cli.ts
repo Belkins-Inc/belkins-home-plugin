@@ -806,8 +806,9 @@ history.
                                          one) and --people <n> run one pass that writes no more, those with
                                          activity first; --dry-run counts the same and names whom it would write,
                                          and whom it would refuse and why (a lead with no address while the CRM
-                                         lacks our id field; refused takes no --people place); Salesforce: the
-                                         company of a person added is made an Account where none is theirs
+                                         lacks our id field; refused takes no --people place); Salesforce: a
+                                         person added is a Lead, or with settings addAs contact a Contact, whose
+                                         company is made an Account where none is theirs
                                          (accounts; accountsToCreate in --dry-run; a record of its own, beside
                                          --limit);
                                          with settings optOuts on, a lead who opted out is marked unsubscribed
@@ -827,7 +828,9 @@ history.
                                          activity, each field's property (null: none; onOff: its default or null;
                                          one of the client's own as ownField says), since, owner (not where
                                          assigns is false: Attio), createProperties (makes: what it makes),
-                                         createAccounts (Salesforce; on unless false), dnc read
+                                         addAs ("lead" or "contact": what a person added is; Salesforce, lead
+                                         unless set), createAccounts (Salesforce, for contacts; on unless
+                                         false), dnc read
                                          back daily, optOuts (opt-outs as the CRM's unsubscribe), stop (a field
                                          meaning do-not-contact: {"object":"companies"|"contacts","property",
                                          "values":[…]}, [] any value; null none); with a body, changes it (a person).
