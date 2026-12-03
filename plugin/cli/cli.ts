@@ -1617,6 +1617,7 @@ history.
   limits                                 what each paid tool has left, how fast it goes, and which are low
   limits read                            read every balance now (an admin)
   limits set <tool> --below <n>|off      alert #home-alerts below this (an admin); limits reset <tool> to the default
+  limits renews <tool> --day <n>|off    the day of the month its plan renews (an admin): not low when it renews first
   call <provider> <METHOD> <path?query> [--body <json> | --body-file <path|->] [--again] [--allow-backlog]
        [--strategy <id>] [--segment <id>] [--source <id>] [--search <id>] [--company <id>] [--contact <id>]
                                          the provider's answer on stdout, untouched; cost and refusals on stderr
@@ -5130,6 +5131,19 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'reset') {
         if (!arg) throw new BhError('Which tool?', { hint: 'bh limits reset apollo' }, 2)
         return out(await call(config, 'DELETE', `/limits/${seg(arg)}`))
+      }
+      if (sub === 'renews') {
+        if (!arg || !o.day)
+          throw new BhError(
+            'Which tool, renewing on which day of the month?',
+            { hint: 'bh limits renews apollo --day 12   (or --day off)' },
+            2,
+          )
+        return out(
+          await call(config, 'PUT', `/limits/${seg(arg)}/renewal`, {
+            day: o.day === 'off' ? null : Number(o.day),
+          }),
+        )
       }
       return out(await call(config, 'GET', '/limits'))
     case 'crm': {

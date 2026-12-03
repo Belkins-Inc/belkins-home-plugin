@@ -479,6 +479,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   limits: {
     '*': [],
     read: [],
+    renews: ['day', 'project'],
     reset: ['project'],
     set: ['below', 'project'],
   },
