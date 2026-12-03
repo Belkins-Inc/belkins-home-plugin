@@ -735,22 +735,28 @@ history.
   dnc check <address|domain|number|profile URL|"First Last @ company">… | dnc check --file <csv>
                                          which of them the list blocks (a domain blocks its subdomains) —
                                          before paying a provider to enrich or find anyone there
-  crm                                    the CRMs a client can have (pipedrive, hubspot, attio, close: provider) and the
-                                         project's
-                                         connection to each, its auth: key, or oauth (through our app); keyName:
-                                         what its key is called; asksToWrite: nothing is written there until a
-                                         person agrees; unsubscribes: settings optOuts marks people there, and
-                                         its warning (null: it cannot); link: bh crm invite makes one; oauth: our
-                                         app, where the CRM has one: set up here (available), the accounts it
-                                         reaches, limit, full
-  crm connect <crm> --oauth              a link to allow our app in the CRM (bh crm connect hubspot --oauth; a person
+  crm                                    the CRMs a client can have (pipedrive, hubspot, attio, close,
+                                         salesforce: provider) and the project's connection to each, its auth:
+                                         key, or oauth (through our app); keyName: what its key is called, null
+                                         for a CRM our app alone connects (Salesforce); asksToWrite: nothing is
+                                         written there until a person agrees; unsubscribes: settings optOuts
+                                         marks people there, and its warning (null: it cannot); link: bh crm
+                                         invite makes one; oauth: our app, where the CRM has one: set up here
+                                         (available), the accounts it reaches, limit, full, installUrl (what
+                                         their admin installs first)
+  crm connect <crm> --oauth [--host <address>]
+                                         a link to allow our app in the CRM (bh crm connect hubspot --oauth; a person
                                          who is an admin of the client's account there), opened in the browser from
                                          a terminal; the CRM asks them to allow it, then the browser says it is
-                                         connected. Not their admin: bh crm invite <crm>
+                                         connected. Not their admin: bh crm invite <crm>. Salesforce: an admin
+                                         installs our package first (installUrl in the answer); --host signs in at
+                                         the client's own address (acme.my.salesforce.com, or test.salesforce.com
+                                         for a sandbox) rather than login.salesforce.com
   crm invite <crm>                       a link to send the admin of the client's CRM (bh crm invite hubspot), who
                                          allows our app themselves or pastes a key the page says how to make,
-                                         whether or not our app is set up (a person; open 7 days, used once,
-                                         connects as you)
+                                         whether or not our app is set up (Salesforce has no key: the page gives
+                                         our package to install, then the app to allow) (a person; open 7 days,
+                                         used once, connects as you)
   crm invite <crm> --revoke <id>         take back a link not yet used (its id from bh crm invite <crm>)
   crm connect <crm> --token-stdin        connect it with the client's key, piped in, never on the command line (a
                                          person; checked with the CRM, sealed on the server, never shown again):
@@ -789,19 +795,24 @@ history.
                                          source belkins-home:<project>, activity_id stable; --per-person one row a
                                          person; --json by person; --since keeps what happened from then on
   crm sync <crm> [--since <date>] [--limit <n>] [--people <n>] [--dry-run]
-                                         the same written into the client's CRM (hubspot, attio; a person): the
-                                         export's people (or as the settings widen it) found by address or added with
+                                         the same written into the client's CRM (hubspot, attio, close,
+                                         salesforce; a person): the export's people (or as the settings widen it) found by
+                                         address or added with
                                          their Belkins fields, each thing written once, a meeting or email whose
                                          state changed updated; runs pass after pass until done, until one writes
                                          nothing (more: what is left is refused), or until the CRM's day is spent
                                          (paused). --limit <n> (records, a contact counting as
                                          one) and --people <n> run one pass that writes no more, those with
                                          activity first; --dry-run counts the same and names whom it would write,
-                                         and whom it would refuse and why (a lead with no address while HubSpot
-                                         lacks belkins_lead_id; refused takes no --people place);
+                                         and whom it would refuse and why (a lead with no address while the CRM
+                                         lacks our id field; refused takes no --people place); Salesforce: the
+                                         company of a person added is made an Account where none is theirs
+                                         (accounts; accountsToCreate in --dry-run; a record of its own, beside
+                                         --limit);
                                          with settings optOuts on, a lead who opted out is marked unsubscribed
                                          there (counted in optOuts): HubSpot's from all email, Attio's from its
-                                         sequences, for good (nobody can be taken off that list)
+                                         sequences, for good (nobody can be taken off that list); Salesforce's
+                                         Email Opt Out is ticked
   crm sync <crm> --auto on|off [--confirm]
                                          the same every ten minutes by itself, until switched off (a person).
                                          A CRM that asks first (bh crm: asksToWrite): off until a person agrees,
@@ -811,7 +822,8 @@ history.
                                          off: --people 5 --confirm
   crm settings <crm> [--body <json> | --body-file <path|->]
                                          what the connection syncs: kinds of activity, every lead or those with
-                                         activity, each field's property (null: none), since, owner, dnc read
+                                         activity, each field's property (null: none), since, owner,
+                                         createProperties, createAccounts (Salesforce; on unless false), dnc read
                                          back daily, optOuts (opt-outs as the CRM's unsubscribe), stop (a field
                                          meaning do-not-contact: {"object":"companies"|"contacts","property",
                                          "values":[…]}, [] any value; null none); with a body, changes it (a person).
@@ -5002,6 +5014,7 @@ async function main(argv: string[]): Promise<void> {
         const bounded = Boolean(o.limit || o.people)
         type Pass = {
           contacts: { found: number; created: number; updated?: number }
+          accounts?: number
           created: number
           updated: number
           optOuts?: number
@@ -5013,6 +5026,7 @@ async function main(argv: string[]): Promise<void> {
         }
         const total = {
           contacts: { found: 0, created: 0, updated: 0 },
+          accounts: 0,
           created: 0,
           updated: 0,
           optOuts: 0,
@@ -5029,6 +5043,7 @@ async function main(argv: string[]): Promise<void> {
           total.contacts.found += r.contacts.found
           total.contacts.created += r.contacts.created
           total.contacts.updated += r.contacts.updated ?? 0
+          total.accounts += r.accounts ?? 0
           total.created += r.created
           total.updated += r.updated
           total.optOuts += r.optOuts ?? 0
@@ -5054,7 +5069,7 @@ async function main(argv: string[]): Promise<void> {
           const crms = (await call(config, 'GET', `/projects/${p()}/crm`)) as {
             provider: string
             label: string
-            keyName?: string
+            keyName?: string | null
             oauth: { available: boolean } | null
           }[]
           const known = crms.find((c) => c.provider === crm)
@@ -5064,24 +5079,40 @@ async function main(argv: string[]): Promise<void> {
               { hint: `One of: ${crms.map((c) => c.provider).join(', ')}` },
               2,
             )
-          const key = `the client's ${known.label} ${known.keyName ?? 'key'}, piped in, never on the command line: op read '…' | bh crm connect ${crm} --token-stdin`
+          // A CRM with no key (Salesforce) says so as null; an engine before that says nothing.
+          const key =
+            known.keyName === null
+              ? ''
+              : `the client's ${known.label} ${known.keyName ?? 'key'}, piped in, never on the command line: op read '…' | bh crm connect ${crm} --token-stdin`
           const app = known.oauth?.available
-            ? `bh crm connect ${crm} --oauth (an admin of the client's ${known.label} allows our app), or `
+            ? `bh crm connect ${crm} --oauth (an admin of the client's ${known.label} allows our app)`
             : ''
           throw new BhError(
-            o.oauth
-              ? 'Our app or a key, not both'
-              : app
-                ? 'Our app or a key?'
-                : 'Where is the key?',
-            { hint: `${app}${key}` },
+            !key
+              ? `${known.label} connects through our app`
+              : o.oauth
+                ? 'Our app or a key, not both'
+                : app
+                  ? 'Our app or a key?'
+                  : 'Where is the key?',
+            {
+              hint:
+                [app, key].filter(Boolean).join(', or ') ||
+                `${known.label}'s app is not set up on this engine`,
+            },
             2,
           )
         }
         if (o.oauth) {
-          const link = (await call(config, 'POST', `${path}/authorize`, {})) as {
+          const link = (await call(
+            config,
+            'POST',
+            `${path}/authorize`,
+            o.host ? { host: o.host } : {},
+          )) as {
             label?: string
             url: string
+            installUrl?: string
             expiresInSeconds: number
           }
           const label = link.label ?? crm
@@ -5090,7 +5121,7 @@ async function main(argv: string[]): Promise<void> {
           return out({
             provider: crm,
             ...link,
-            note: `${opened ? 'Opened in the browser' : 'Open it in a browser'} as an admin of the client's ${label} account and allow the app; the browser says "${label} connected" when it is done. Not their admin: bh crm invite ${crm} makes a link to send them.`,
+            note: `${link.installUrl ? `An admin of the client's ${label} installs our package first, once (installUrl). ` : ''}${opened ? 'Opened in the browser' : 'Open it in a browser'} as an admin of the client's ${label} account and allow the app; the browser says "${label} connected" when it is done. Not their admin: bh crm invite ${crm} makes a link to send them.`,
           })
         }
         const token = (await readText('-')).trim()

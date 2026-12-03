@@ -109,9 +109,9 @@ The brief is the first thing a person approves before any money is spent (`segme
      connected): every day, the first time within a quarter of an hour; another CRM: `bh crm dnc <crm>
      --auto on` (a person). See it first with `bh crm dnc <crm> --dry-run` and tell the person the
      counts before outreach starts. The client's own people block their company too while "Also block
-     their whole company" is ticked on the CRM's card, and only themselves when it is not. Those our own
-     sync put there are left out (`ours`). Switching it off takes nobody off the list: `bh dnc remove
-     <id>` does, a person's act.
+     their whole company" is ticked on the CRM's card, and only themselves when it is not. In Salesforce an
+     open Lead blocks only that person. Those our own sync put there are left out (`ours`). Switching it
+     off takes nobody off the list: `bh dnc remove <id>` does, a person's act.
    - Constraints on how we write or send (forbidden topics, tone, compliance, "never claim X") →
      `bh note add --kind rule --title "<the rule>" --body "<source>"`.
    - Choices made with the client or the team (markets in or out, priorities, offer) →

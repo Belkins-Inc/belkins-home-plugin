@@ -272,7 +272,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     '': ['project'],
     '*': ['auto', 'project'],
     call: ['body', 'body-file'],
-    connect: ['oauth', 'project', 'token-stdin'],
+    connect: ['host', 'oauth', 'project', 'token-stdin'],
     disconnect: [],
     dnc: ['auto', 'dry-run', 'no-domains', 'no-emails', 'no-phones'],
     export: ['json', 'out', 'per-person', 'project', 'since'],

@@ -87,6 +87,8 @@ When the client wants each lead's touches in their own CRM, never hand-build it 
   and the `notes`. On their yes, and only then, `bh crm sync <crm> --auto on --confirm`. They want to
   see a few first: `--people 5 --dry-run`, then `--people 5 --confirm` (at most 20 while it is off), and
   the client's admin checks those.
+  Salesforce: people who ask us to stop are marked there only if a person ticks the checkbox for it (off
+  by default). Say before they tick it that it may stop the client's newsletter to them too.
 - All of these write into the client's system: a person's call, never the agent's.
 - What exactly goes where: `bh behaviour crm`.
 
