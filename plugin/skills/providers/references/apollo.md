@@ -25,8 +25,7 @@ employer either way.
 the `domain` you name, is answered from what was bought before, free, and only the rest go to
 Apollo; the answer comes back whole and in order, and stderr says how many were answered free. So
 always pass `domain` (the employer's), never filter people out yourself, and use `--again` only when
-a kept address failed verification. A match with `reveal_phone_number` is sent whole
-(docs/decisions/reveal.md).
+a kept address failed verification (docs/decisions/reveal.md).
 
 **Legacy BH's people answer too.** A person named by `linkedin_url` whom nothing bought stands in
 for, and whom legacy BH knew with an address at the `domain` you name, is answered from legacy:
@@ -71,6 +70,12 @@ bh call apollo POST /people/bulk_match --strategy <id> --body '{"details":[…],
 # the rest arrives later, to the engine: bh call show <call-id> lists it under deliveries
 ```
 
+- **A number we already hold is not bought again.** A person for whom Apollo or BetterContact
+  delivered a number to a contact of any of the organisation's projects (the same profile or
+  address), or legacy BH knew one, is not sent to Apollo when it stands in: a mobile whatever the
+  employer, a direct line only at the `domain` you name (so pass it). The number goes on the
+  contact at once, the person's match carries it in `phone_numbers` with `phones_held`, and stderr
+  says how many; only the rest are paid for and delivered later. `--again` sends everyone.
 - Apollo reveals phones **only to a webhook**: the engine adds its own `webhook_url` (never pass one)
   and books the delivery as a call of its own. The answer itself carries the emails at once; the
   phones come later.
