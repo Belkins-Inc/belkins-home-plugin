@@ -70,7 +70,6 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     connect: ['directory-admin', 'domain', 'key'],
     disconnect: ['confirm'],
     resume: [],
-    units: ['none', 'unit'],
     users: [],
   },
   agent: {

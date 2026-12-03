@@ -316,26 +316,25 @@ history.
   staff changes <org> <employee-id>      the record's trail: who changed what, and when
        staff add and staff set also take --position <position-id>|none: the position their KPIs are judged by
   agency-workspace [--org <slug>]       the agency's own Google Workspace (docs/decisions/agency-workspace.md): its
-                                         domain, client id, directory admin, units, status, mailboxes, last audit and
+                                         domain, client id, directory admin, unit, status, mailboxes, last audit and
                                          sweep, and adminConsoleScopes, the line its owner pastes into the Admin
                                          console's domain-wide delegation; connected: false when none is. Every
                                          agency-workspace command takes --org, else the one agency you belong to
   agency-workspace connect --domain <d> --key <service account JSON file|-> --directory-admin <email>
                                          connect it, or again with a new key (a platform admin; refused until the
                                          owner granted the scopes); the key is sent, never printed
-  agency-workspace units --unit <path> [--unit <path>]… | agency-workspace units --none   the boundary: only
-                                         users in these organisational units are reached (an owner)
   agency-workspace resume                a paused Workspace mints again (an owner)
   agency-workspace disconnect --confirm  its key dropped and every one of its mailboxes disconnected (an owner)
-  agency-workspace changes               who connected it, set its units, paused, resumed or disconnected it, and when
-  agency-workspace users                 the users inside the boundary, read from the directory now: address, name,
+  agency-workspace changes               who connected it, paused, resumed or disconnected it, and when
+  agency-workspace users                 the users of its organisational unit named Sales Outreach (wherever it sits;
+                                         never an admin or a suspended user), read from the directory now: address, name,
                                          unit, and once added the project, sender and status of its mailbox
   agency-workspace add --project <slug> [--sender <name>] --address <a> [--address <a>]… | … --all
                                          users of the boundary become mailboxes of the project, writing as the
                                          project's sender of that name (made when there is none; without
                                          --sender, a sender of each user's own name); --address also takes
                                          a,b,…; --all every user not on a project yet; answers added and kept
-                                         (an admin who works in the project)
+                                         (the agency's owner)
   kpis list <org> [--month YYYY-MM]      each person's month against their position's targets: an admin or owner
                                          everyone, a manager their line, anyone else on staff themselves
                                          (docs/decisions/agency-kpis.md); this month by default
@@ -2630,8 +2629,6 @@ const FLAGS = {
   'reports-to': { type: 'string' },
   manager: { type: 'string' },
   'last-day': { type: 'string' },
-  // bh agency-workspace: a unit's path may hold a comma, so --unit is repeated, not a list
-  unit: { type: 'string', multiple: true },
   'directory-admin': { type: 'string' },
   // bh kpis, bh positions
   month: { type: 'string' },
@@ -4361,22 +4358,6 @@ async function main(argv: string[]): Promise<void> {
           domain: o.domain,
           key,
           directoryAdmin: o['directory-admin'],
-        })) as AgencyWorkspaceAnswer
-        return out(agencyWorkspaceShown(answer))
-      }
-      if (sub === 'units') {
-        const units = o.none ? [] : (o.unit ?? [])
-        if (!o.none && !units.length)
-          throw new BhError(
-            'Which organisational units?',
-            {
-              hint: 'bh agency-workspace units --unit "/Belkins/Service accounts/Sales Outreach" [--unit <path>]…; --none for no boundary (nothing is reached)',
-            },
-            2,
-          )
-        if (o.none && o.unit?.length) throw new BhError('Either --unit or --none, not both', {}, 2)
-        const answer = (await call(config, 'PUT', `${ws}/units`, {
-          units,
         })) as AgencyWorkspaceAnswer
         return out(agencyWorkspaceShown(answer))
       }

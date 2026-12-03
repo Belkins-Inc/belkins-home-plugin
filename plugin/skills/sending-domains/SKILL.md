@@ -228,21 +228,23 @@ it may not (the app lacks the billing role) or Microsoft refuses — the task sa
 
 ## Mailboxes from the agency's own Google Workspace
 
-An agency may have its own corporate Google Workspace connected (`bh agency-workspace` shows it, with
-its organisational units). Its users inside those units can send for the agency's projects; nobody
-outside them is ever reached. Nothing is bought or made there: the agency's own admins make the
-users and put them in the units.
+An agency may have its own corporate Google Workspace connected (`bh agency-workspace` shows it).
+Only the users of its organisational unit named **Sales Outreach** (wherever it sits in their tree;
+never an admin, never a suspended user) can send for the agency's projects; nobody else there is
+ever reached. Nothing is bought or made there: the agency's own admins make the users and put them
+in that unit.
 
-- **What is available**: `bh agency-workspace users` lists every user inside the units, read from the
+- **What is available**: `bh agency-workspace users` lists every user of that unit, read from the
   Workspace now, with the project, sender and status of those already added. Show the person the
   ones whose `project` is null as free, and the others with where they send.
 - **Add them to a project**: `bh agency-workspace add --project <slug> --sender "<name>" --address
   <a>,<b>,…` (or `--all` for every free one). Each becomes a mailbox of that project writing as the
   project's sender of that name, made when the project has none; without `--sender`, each writes as a
   sender of its own name. A mailbox on another project is refused (move it with `bh mailbox move`),
-  and so is an address outside the units: say so and name it, never work around it.
-- It needs an admin of the agency who works in that project; a mailbox added is warmed and paced as
-  every mailbox is. One whose user later leaves the units is disconnected by the engine.
+  and so is an address outside the unit: say so and name it, and say an admin of their Workspace
+  moves the user into Sales Outreach; never work around it.
+- Only the agency's owner may list or add them; anyone else is refused, so tell them to ask the owner.
+  A mailbox added is warmed and paced as every mailbox is. One whose user later leaves the unit is disconnected by the engine.
 
 ## Other DNS, and letting a domain go
 
