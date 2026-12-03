@@ -16,6 +16,7 @@
 | `companyStaggerDays` | int ≥ 0 | 2 | the next person at a company starts this many send days after the previous; on a launched strategy a change moves colleagues not yet started, earlier or later |
 | `catchAllPolicy` | `hold` / `linkedin_only` / `send` | `hold` | what to do with catch-all addresses |
 | `holdUnserved` | bool | false | a lead whose mail provider its mailbox does not write to (`--recipients` names others) waits, stuck `unserved_provider`, for a mailbox that does, instead of going from any; a person's to change once launched |
+| `linkedinAlreadyConnected` | `skip` / `send` | `skip` | a lead the invitation step finds already connected to the account: `skip` the LinkedIn messages (and steps kept for an acceptance) written for a new connection, the rest of the plan going on; `send` them as for an acceptance, when the copy fits people the account already knows; a person's to change once launched |
 | `segments` | segment ids | | replaces the list |
 | `personas` | `[{personaId, maxPerCompany?, angle?}]` in priority order | | replaces the list; position = array order; a persona already on the list keeps the `maxPerCompany` and `angle` its entry leaves out, `null` clears one |
 | `senders` | sender ids | | replaces the list; each brings its mailboxes and LinkedIn account |

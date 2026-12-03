@@ -63,8 +63,11 @@ one that comes after the last email. A lead whose invite is never accepted skips
 `maxWaitDays` after the invite went. Without `"track": "linkedin"` the steps run in one line: the
 message holds email 5 until the acceptance or its `maxWaitDays`, so keep that wait at 7–10 there. A fallback step for that case carries `"condition": "invite_not_accepted"`.
 A lead already connected to the sending account gets no invite: the step is skipped as
-`already_connected` and counts as accepted that moment, so `invite_accepted` messages go on their
-delays from then and an `invite_not_accepted` fallback is skipped (`bh behaviour linkedin`).
+`already_connected` and counts as accepted that moment, and an `invite_not_accepted` fallback is
+skipped. The LinkedIn messages after it are written for a new connection, so by default they are
+skipped as `already_connected` too and only the emails go on; when the copy fits people the
+account already knows, set the strategy's `"linkedinAlreadyConnected": "send"` and they go on their
+delays from then (`bh behaviour linkedin`).
 
 Invitations go without a note by default. Only when the person asks for notes does the invite
 step carry `"withoutNote": false` and a guidance such as "Connection note, under 200 characters.

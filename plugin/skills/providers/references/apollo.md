@@ -28,15 +28,15 @@ always pass `domain` (the employer's), never filter people out yourself, and use
 a kept address failed verification (docs/decisions/reveal.md).
 
 **Legacy BH's people answer too.** A person named by `linkedin_url` whom nothing bought stands in
-for, and whom legacy BH knew with an address at the `domain` you name, is answered from legacy:
-`id` null, `source: "legacy_bh"`, `email_status: "verified"`, and `legacy.verified_by` saying how —
-`quickemailverification` (the engine checked it before answering: valid, booked on the project's
-ledger, so your own check of it is read back free) or null (legacy's campaigns sent to it within 90
-days without a hard bounce: check it as any Apollo address). A match by `id` alone or without
+for, and whom legacy BH knew with an address it bought at the `domain` you name, is answered from
+legacy once the engine has checked that address with QuickEmailVerification and it came back valid
+(booked on the project's ledger, so your own check of it is read back free): `id` null,
+`source: "legacy_bh"`, `email_status: "verified"`, `legacy.verified_by: "quickemailverification"`.
+Addresses a client imported into legacy never answer. A match by `id` alone or without
 `domain` cannot be answered from legacy, so pass both `linkedin_url` and `domain` whenever you have
 them. Company enrichment (`organizations/enrich`, `organizations/bulk_enrich`) is answered from
 Apollo's record kept 180 days, else from legacy's company when it has headcount, industry and
-LinkedIn page (`source: "legacy_bh"`, `id` null); `--again` asks Apollo.
+LinkedIn page and no other legacy company shares the domain (`source: "legacy_bh"`, `id` null); `--again` asks Apollo.
 
 ```sh
 bh call apollo POST /people/bulk_match --strategy <id> --body '{
