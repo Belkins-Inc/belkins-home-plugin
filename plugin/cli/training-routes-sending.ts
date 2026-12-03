@@ -346,6 +346,8 @@ export function mailboxRow(ctx: Ctx, m: Mailbox) {
     outreachHeldSides: [],
     outreachHeldWhy: null,
     recipientEsps: null,
+    // A Google mailbox is in no Microsoft tenant: never held with one.
+    tenantHold: null,
     intake: true,
     disconnectedReason: m.disconnectedReason,
     tenantUser: null,
