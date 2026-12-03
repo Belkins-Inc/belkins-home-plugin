@@ -18,7 +18,10 @@ makes of a leading `/`, and a path may also be written without it.
 2. `bh providers` — which providers this engine has a key for (`configured`), the priced endpoints,
    `perCallUsd` / `perResultUsd`, which ones guard repeats, and for a provider priced by credits
    (BetterContact) `usdPerCredit` and the `creditsLeft` its latest answer reported.
-3. Look for earlier work before paying for it again:
+3. Whom you spend for: `bh brief` → `you.spendWithoutAskingUsd`. For an owner it is $500: a batch
+   or a run that costs up to that goes ahead without asking them about a budget or a cap
+   (`project-orientation`, "Spending without asking"); say what it cost afterwards.
+4. Look for earlier work before paying for it again:
 
    ```sh
    bh sql "select c.at, c.provider, c.endpoint, c.params->'body' as body, c.results

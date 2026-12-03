@@ -64,6 +64,19 @@ use` holds none: every command not naming its project is refused, so name it on 
 | `queues.activeLeads`                    | Leads in flight                                                                                                                                                                       | Compare with the strategies' `target_active`.                                                                                                                                                                                                                                        |
 | `channels`                              | Mailboxes, LinkedIn and Telegram accounts with a `problem`                                                                                                                            | Disconnected or failing reads → a task to a person; sending and reading are stopped for that channel.                                                                                                                                                                                |
 | `lastSessions`                          | The last five hand-overs, newest first                                                                                                                                                | What was done, left, to watch. Pick up "left" and check "watch".                                                                                                                                                                                                                     |
+| `you.spendWithoutAskingUsd` | What a run of work may cost the person reading the brief before you ask them: $500 for an owner of the project's organisation (and the platform admin), `null` for anyone else | See "Spending without asking", below. |
+
+### Spending without asking
+
+An owner answers for the organisation's money and is not asked about small spends. When
+`you.spendWithoutAskingUsd` is a number, a run of work that will cost up to that much — a fill, a
+sourcing pass, a batch of address finding, a few domains and their mailboxes — goes ahead without a
+question: no budget, no cap, no "shall I spend $X?". Estimate it from `bh providers` before you
+start; ask once, with the estimate, only when it will cost more. Say what it cost in the hand-over
+(`bh spend`). What still needs their yes is what is not money: a new market or segment
+(`segment-design`), a launch, a test (`testing`), anything the client will read.
+
+When it is `null` (an admin, a member, a scheduled agent), ask before spending as the skills say.
 
 Test and noise data — a strategy, reply or task made by the team while testing the engine (internal
 addresses, "test" or "M1" in the name) — is not client work: leave it as it is and name it in the
