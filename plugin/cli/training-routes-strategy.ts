@@ -15,7 +15,7 @@ import {
 } from './training-http.ts'
 import { dncForContact } from './training-rules.ts'
 import type { Copy, Enrollment, Plan, PlanStep, Standing, Strategy } from './training-state.ts'
-import { companyOf, contactName, live } from './training-view.ts'
+import { companyOf, contactName, live, outcomes, userEmail } from './training-view.ts'
 
 // Strategies: the plan, the copy for each lead's steps, enrolling (with the engine's skips: a
 // company not qualified, a contact on do-not-contact), what launch waits on, and launch itself
@@ -356,12 +356,18 @@ function showStrategy(ctx: Ctx) {
   const leads = ctx.state.enrollments.filter((e) => e.strategyId === s.id)
   const byStatus: Record<string, number> = {}
   for (const e of leads) byStatus[e.status] = (byStatus[e.status] ?? 0) + 1
+  const companyOfLead = new Map(
+    ctx.state.contacts.filter((c) => c.projectId === s.projectId).map((c) => [c.id, c.companyId]),
+  )
   const d = s.data
+  const project = ctx.state.projects.find((p) => p.id === s.projectId)
   return {
     id: s.id,
     name: s.name,
-    owner: ctx.state.person.email,
-    launchedBy: s.launchedBy ? ctx.state.person.email : null,
+    owner: userEmail(ctx.state, ctx.sc, project?.createdBy ?? null) ?? ctx.state.person.email,
+    launchedBy: s.launchedBy
+      ? (userEmail(ctx.state, ctx.sc, s.launchedBy) ?? ctx.state.person.email)
+      : null,
     link: null,
     status: s.status,
     brief: (d.brief as string) ?? null,
@@ -389,19 +395,22 @@ function showStrategy(ctx: Ctx) {
       const qualified = ctx.state.verdicts.filter(
         (v) => v.segmentId === sid && v.verdict === 'qualified',
       ).length
-      const enrolled = leads.filter((e) => e.segmentId === sid).length
+      const mine = leads.filter((e) => e.segmentId === sid)
+      // Worked companies, not leads: a company holds a lead of each persona.
+      const worked = new Set(mine.map((e) => companyOfLead.get(e.contactId))).size
+      const tally = outcomes(ctx.state, mine)
       return {
         id: sid,
         name: g?.name ?? '',
-        status: 'active',
+        status: g?.status ?? 'active',
         qualified,
-        worked: enrolled,
-        left: Math.max(0, qualified - enrolled),
+        worked,
+        left: Math.max(0, qualified - worked),
         excluded: 0,
-        enrolled,
-        replied: 0,
-        positive: 0,
-        meetings: 0,
+        enrolled: tally.enrolled,
+        replied: tally.replied,
+        positive: tally.positive,
+        meetings: tally.meetings,
         spendUsd: 0,
       }
     }),
@@ -416,11 +425,10 @@ function showStrategy(ctx: Ctx) {
       angle: x.angle ?? null,
       candidates: 0,
       reserve: 0,
-      enrolled: leads.filter((e) => e.personaId === x.personaId).length,
-      contacted: 0,
-      replied: 0,
-      positive: 0,
-      meetings: 0,
+      ...outcomes(
+        ctx.state,
+        leads.filter((e) => e.personaId === x.personaId),
+      ),
     })),
     senders: ((d.senders as string[]) ?? []).map((sid) => ({
       id: sid,
@@ -965,31 +973,17 @@ export const strategyRoutes: Route[] = [
         .filter((s) => s.projectId === p.id)
         .map((s) => {
           const leads = ctx.state.enrollments.filter((e) => e.strategyId === s.id)
-          const replied = new Set(
-            ctx.state.messages
-              .filter(
-                (m) =>
-                  m.direction === 'in' &&
-                  m.kind === 'reply' &&
-                  leads.some(
-                    (e) =>
-                      ctx.state.threads.find((t) => t.id === m.threadId)?.enrollmentId === e.id,
-                  ),
-              )
-              .map((m) => m.threadId),
-          ).size
+          const tally = outcomes(ctx.state, leads)
           return {
             id: s.id,
             name: s.name,
             status: s.status,
             launchedAt: s.launchedAt,
             leads: leads.length,
-            contacted: leads.filter((e) => e.sent.length > 0).length,
-            replied,
-            positive: 0,
-            meetings: ctx.state.meetings.filter((m) =>
-              leads.some((e) => e.contactId === m.contactId),
-            ).length,
+            contacted: tally.contacted,
+            replied: tally.replied,
+            positive: tally.positive,
+            meetings: tally.meetings,
           }
         })
     },

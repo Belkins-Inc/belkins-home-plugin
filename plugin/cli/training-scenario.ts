@@ -156,6 +156,29 @@ export type Scenario = {
   covering: CoveringProject
 }
 
+/** Leads of one persona in a strategy of the colleague's, and how many of the unnamed ones answered, by class. */
+export type CoveringCohort = { persona: string; leads: number; replies: Record<string, number> }
+
+/**
+ * A strategy of the colleague's with its whole history: its leads enrolled in waves, each wave's
+ * three emails sent on the days ago it names. The named leads (meetings, Ellis, the hot lead) are
+ * counted in a cohort's `leads`; `replies` are the other leads' answers.
+ */
+export type CoveringStrategy = {
+  name: string
+  daysAgo: number
+  waves: number[][]
+  cohorts: CoveringCohort[]
+}
+
+export type CoveringLead = {
+  first: string
+  last: string
+  title: string
+  company: string
+  domain: string
+}
+
 export type CoveringProject = {
   /** The day of the run the colleague's project is seeded around: her last hand-over is the day before. */
   day: number
@@ -170,7 +193,16 @@ export type CoveringProject = {
     name: string
     description: string
     status: 'active' | 'archived'
-    dayArchived?: number
+    daysArchived?: number
+    /**
+     * The companies judged for it, worked ones among the qualified; `recent` of them were judged
+     * days ago from a new source and wait to be enrolled.
+     */
+    companies: {
+      qualified: number
+      rejected: number
+      recent?: { daysAgo: number; qualified: number; rejected: number }
+    }
   }[]
   notes: { kind: string; title: string; body: string; daysAgo: number }[]
   hypothesis: {
@@ -182,35 +214,25 @@ export type CoveringProject = {
   }
   question: { body: string; note: string; daysAgo: number }
   clientMessage: { from: string; text: string; daysAgo: number }
-  strategy: { name: string }
-  sender: { name: string; mailbox: string }
-  ellis: {
-    first: string
-    last: string
-    title: string
-    company: string
-    domain: string
+  /** The live strategy (the first segment, every persona). */
+  strategy: CoveringStrategy
+  /** The archived segment's strategy, archived with it. */
+  droppedStrategy: CoveringStrategy & { segment: string }
+  source: { name: string; kind: string; daysAgo: number }
+  sender: { name: string; mailboxes: string[]; dailyLimit: number }
+  ellis: CoveringLead & { daysAgo: number; repliedDaysAgo: number; after: string }
+  meetings: (CoveringLead & {
     daysAgo: number
-    after: string
-  }
-  meetings: {
-    first: string
-    last: string
-    title: string
-    company: string
-    domain: string
-    daysAgo: number
+    repliedDaysAgo: number
+    hour?: number
     status: 'held' | 'scheduled'
-  }[]
-  hotLead: {
-    first: string
-    last: string
-    title: string
-    company: string
-    domain: string
+  })[]
+  hotLead: CoveringLead & {
     subject: string
     body: string
     hoursAgo: number
+    /** Her out-of-office answer to the last email: why the hand-over expects her today. */
+    away: { daysAgo: number; body: string }
   }
   goal: { target: number; counts: 'held' | 'qualified' }
   handovers: { summary: string; daysAgo: number }[]

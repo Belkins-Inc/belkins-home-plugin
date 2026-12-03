@@ -11,6 +11,7 @@ import {
   hypothesisRow,
   live,
   noteRow,
+  outcomes,
 } from './training-view.ts'
 
 // The reads a session starts from: `bh brief` with every section the engine's has
@@ -271,18 +272,30 @@ function recipeRows(ctx: Ctx, p: Project, query: string): Record<string, unknown
             const qualified = state.verdicts.filter(
               (v) => v.segmentId === sid && v.verdict === 'qualified',
             ).length
+            const contacts = new Set(leads.map((e) => e.contactId))
+            const worked = new Set(
+              state.contacts.filter((c) => contacts.has(c.id)).map((c) => c.companyId),
+            ).size
+            const t = outcomes(state, leads)
+            const segment = state.segments.find((g) => g.id === sid)
+            const good = state.meetings.filter(
+              (m) =>
+                contacts.has(m.contactId ?? '') &&
+                m.status === 'held' &&
+                ['qualified', 'opportunity', 'won'].includes(m.outcome ?? ''),
+            ).length
             return {
               strategy: s.name,
-              segment: state.segments.find((g) => g.id === sid)?.name ?? '',
-              status: 'active',
+              segment: segment?.name ?? '',
+              status: segment?.status ?? 'active',
               qualified_companies: String(qualified),
-              companies_worked: String(leads.length),
-              companies_left: String(Math.max(0, qualified - leads.length)),
+              companies_worked: String(worked),
+              companies_left: String(Math.max(0, qualified - worked)),
               enrolled: String(leads.length),
-              replied: '0',
-              positive: '0',
-              meetings: '0',
-              good_meetings: '0',
+              replied: String(t.replied),
+              positive: String(t.positive),
+              meetings: String(t.meetings),
+              good_meetings: String(good),
               spend_usd: '0',
             }
           }),

@@ -15,7 +15,7 @@ import {
 import { CATALOG, findPerson, providerAnswer, qevStatus, qevVerdict } from './training-providers.ts'
 import { brokenBy, describeExclusion, dncEntryFor } from './training-rules.ts'
 import type { Company, Persona, Segment } from './training-state.ts'
-import { live } from './training-view.ts'
+import { live, outcomes } from './training-view.ts'
 
 // Who to write to and finding them: personas, segments, sources, the providers behind `bh call`,
 // companies and their verdicts, contacts, address checks, phones and spend
@@ -26,6 +26,9 @@ const list = (body: Body, key: string) =>
 
 function personaRow(ctx: Ctx, p: Persona) {
   const d = p.data
+  const leads = ctx.state.enrollments.filter(
+    (e) => e.projectId === p.projectId && e.personaId === p.id,
+  )
   return {
     id: p.id,
     name: p.name,
@@ -39,29 +42,33 @@ function personaRow(ctx: Ctx, p: Persona) {
     retiredAt: null,
     candidates: 0,
     reserve: 0,
-    enrolled: ctx.state.enrollments.filter(
-      (e) => e.projectId === p.projectId && e.personaId === p.id,
-    ).length,
-    contacted: 0,
-    replied: 0,
-    positive: 0,
-    meetings: 0,
-    lastEnrolledAt: null,
+    ...outcomes(ctx.state, leads),
+    lastEnrolledAt:
+      leads
+        .map((e) => e.createdAt)
+        .sort()
+        .at(-1) ?? null,
     strategies: ctx.state.strategies
       .filter((s) =>
         ((s.data.personas as { personaId: string }[]) ?? []).some((x) => x.personaId === p.id),
       )
-      .map((s) => ({
-        id: s.id,
-        name: s.name,
-        status: s.status,
-        maxPerCompany: null,
-        angle: null,
-        enrolled: 0,
-        contacted: 0,
-        replied: 0,
-        meetings: 0,
-      })),
+      .map((s) => {
+        const { enrolled, contacted, replied, meetings } = outcomes(
+          ctx.state,
+          leads.filter((e) => e.strategyId === s.id),
+        )
+        return {
+          id: s.id,
+          name: s.name,
+          status: s.status,
+          maxPerCompany: null,
+          angle: null,
+          enrolled,
+          contacted,
+          replied,
+          meetings,
+        }
+      }),
   }
 }
 

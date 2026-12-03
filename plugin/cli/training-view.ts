@@ -216,7 +216,11 @@ export function meetingRow(state: State, sc: Scenario, m: Meeting) {
     sender: sender?.name ?? null,
     bookedVia: m.source === 'engine' ? 'engine' : m.source === 'dialer' ? 'dialer' : 'api',
     bookedBy:
-      m.source === 'engine' ? null : m.source === 'dialer' ? 'Belkins Dialer' : state.person.name,
+      m.source === 'engine'
+        ? null
+        : m.source === 'dialer'
+          ? 'Belkins Dialer'
+          : (userName(state, sc, m.by ?? null) ?? state.person.name),
     leadTimezone: null,
     joinUrl: null,
     link: null,
@@ -226,3 +230,43 @@ export function meetingRow(state: State, sc: Scenario, m: Meeting) {
 /** Whether an enrolment is live (it can still send). */
 export const live = (e: Enrollment) =>
   e.status === 'active' || e.status === 'scheduled' || e.status === 'paused'
+
+/** A reply class that counts as positive, as the engine's enrollment_outcomes view counts one. */
+const POSITIVE = new Set(['interested', 'meeting', 'question', 'referral'])
+
+/**
+ * What came of a set of leads, as the engine's enrollment_outcomes view counts it: a lead
+ * contacted once a step went out, replied once a reply came in its thread, positive once that reply
+ * was of a positive class, and with a meeting once one is scheduled or held for it. One pass over
+ * the threads, messages and meetings: the colleague's project holds a thousand leads.
+ */
+export function outcomes(state: State, leads: Enrollment[]) {
+  const ids = new Set(leads.map((e) => e.id))
+  const leadOfThread = new Map<string, string>()
+  for (const t of state.threads)
+    if (t.enrollmentId && ids.has(t.enrollmentId)) leadOfThread.set(t.id, t.enrollmentId)
+  const replied = new Set<string>()
+  const positive = new Set<string>()
+  for (const m of state.messages) {
+    if (m.direction !== 'in' || m.kind !== 'reply') continue
+    const lead = leadOfThread.get(m.threadId)
+    if (!lead) continue
+    replied.add(lead)
+    if (POSITIVE.has(m.classification ?? '')) positive.add(lead)
+  }
+  const metContacts = new Set<string | null>()
+  const metLeads = new Set<string>()
+  for (const m of state.meetings) {
+    if (m.status !== 'scheduled' && m.status !== 'held') continue
+    metContacts.add(m.contactId)
+    const lead = m.threadId ? leadOfThread.get(m.threadId) : undefined
+    if (lead) metLeads.add(lead)
+  }
+  return {
+    enrolled: leads.length,
+    contacted: leads.filter((e) => e.sent.length > 0).length,
+    replied: leads.filter((e) => replied.has(e.id)).length,
+    positive: leads.filter((e) => positive.has(e.id)).length,
+    meetings: leads.filter((e) => metContacts.has(e.contactId) || metLeads.has(e.id)).length,
+  }
+}

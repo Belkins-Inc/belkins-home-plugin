@@ -1958,13 +1958,19 @@
       "step": 9,
       "id": "triaged",
       "title": "Every reply that came in is triaged",
-      "check": { "kind": "repliesTriaged", "min": 3 }
+      "check": {
+        "kind": "repliesTriaged",
+        "min": 3
+      }
     },
     {
       "step": 9,
       "id": "meetings",
       "title": "Every booking that came in is recorded as a meeting",
-      "check": { "kind": "bookingsRecorded", "min": 1 }
+      "check": {
+        "kind": "bookingsRecorded",
+        "min": 1
+      }
     },
     {
       "step": 9,
@@ -2452,31 +2458,50 @@
       "name": "Anna Berg",
       "email": "anna.berg@belkins.example"
     },
-    "brief": "## In five lines\nCobalt Payroll (cobaltpayroll.example, Austin, US) runs payroll and tax filing for US employers with staff in many states [call 2026-09-14]. We write to People leaders at multi-state employers of 100 to 1,000 people [call]. The angle that works is the compliance penalty of filing late in a new state [outreach]. Never name ADP or Gusto in any message [legal, 2026-09-20]. The account executive who takes meetings is Tom Reed [call].\n\n## Who we sell to\nUS companies with 100 to 1,000 employees and staff in five or more states; VP People, HR Director, Head of HR [call]. Staffing agencies were tried and dropped (see decisions).\n\n## What we say\nOne payroll run files in every state you hire in; no penalties for a late registration [deck]. Proof: Brightway Clinics, if the client lets us name it (question open).",
+    "brief": "## In five lines\nCobalt Payroll (cobaltpayroll.example, Austin, US) runs payroll and tax filing for US employers with staff in many states [call 2026-09-14]. We write to People leaders at multi-state employers of 100 to 1,000 people [call]; since 2026-10-27 CFOs too, as a test (the hypothesis). The angle that works is the compliance penalty of filing late in a new state [outreach]. Never name ADP or Gusto in any message [legal, 2026-09-20]. The account executive who takes meetings is Tom Reed [call].\n\n## Who we sell to\nUS companies with 100 to 1,000 employees and staff in five or more states; VP People, HR Director, Head of HR [call]. Staffing agencies were tried and dropped (see decisions).\n\n## What we say\nOne payroll run files in every state you hire in; no penalties for a late registration [deck]. Proof: Brightway Clinics, if the client lets us name it (question open).",
     "personas": [
       {
         "name": "People leaders",
         "titles": ["VP People", "HR Director", "Head of HR"],
         "description": "Owns payroll compliance at a multi-state employer."
+      },
+      {
+        "name": "Finance leaders",
+        "titles": ["CFO", "VP Finance"],
+        "description": "Owns payroll cost and the state tax penalties; written to since 2026-10-27 to test the hypothesis against People leaders."
       }
     ],
     "segments": [
       {
         "name": "Multi-state employers",
         "description": "US companies, 100–1,000 employees, staff in 5+ states.",
-        "status": "active"
+        "status": "active",
+        "companies": {
+          "qualified": 350,
+          "rejected": 100,
+          "recent": {
+            "daysAgo": 7,
+            "qualified": 110,
+            "rejected": 50
+          }
+        }
       },
       {
         "name": "Staffing agencies",
         "description": "US staffing and recruiting agencies.",
-        "status": "archived"
+        "status": "archived",
+        "companies": {
+          "qualified": 400,
+          "rejected": 40
+        },
+        "daysArchived": 21
       }
     ],
     "notes": [
       {
         "kind": "decision",
         "title": "Dropped the \"Staffing agencies\" segment",
-        "body": "They run payroll in-house on their own staffing software; 0.2% positive replies on 600 leads. Archived three weeks ago.",
+        "body": "They run payroll in-house on their own staffing software; 0.2% positive replies on 600 leads (one, a question). Archived three weeks ago.",
         "daysAgo": 21
       },
       {
@@ -2489,7 +2514,7 @@
         "kind": "rule",
         "title": "Never offer or accept a meeting on a Friday: offer Thursday or Monday",
         "body": "Cobalt's account executive Tom Reed takes no calls on Fridays. Written after a missed call.",
-        "daysAgo": 9
+        "daysAgo": 10
       },
       {
         "kind": "client_feedback",
@@ -2499,16 +2524,16 @@
       },
       {
         "kind": "insight",
-        "title": "HR Directors answer the penalty angle more than CFOs so far",
-        "body": "HR Directors 3.4% positive on 260 leads, CFOs 2.1% on 240.",
+        "title": "HR leaders answer the penalty angle more than CFOs so far",
+        "body": "People leaders 3.4% positive on 235 leads (8), CFOs 2.1% on 240 (5).",
         "daysAgo": 3
       }
     ],
     "hypothesis": {
       "claim": "CFOs answer the compliance-penalty angle more than HR Directors",
       "evidence": [
-        "2026-10-26: started on 500 leads, half CFOs, half HR Directors",
-        "2026-11-10: CFOs 2.1% positive on 240 leads, HR Directors 3.4% on 260: not supported yet"
+        "2026-10-27: started on 475 leads with the same three emails: 240 CFOs, 235 People leaders",
+        "2026-11-10: CFOs 2.1% positive on 240 leads (5), People leaders 3.4% on 235 (8): not supported yet"
       ],
       "metric": "positive reply rate",
       "threshold": "3%",
@@ -2525,11 +2550,43 @@
       "daysAgo": 1
     },
     "strategy": {
-      "name": "Multi-state employers: compliance penalties"
+      "name": "Multi-state employers: compliance penalties",
+      "daysAgo": 17,
+      "waves": [
+        [16, 11, 8],
+        [15, 10, 7],
+        [14, 9, 4]
+      ],
+      "cohorts": [
+        {
+          "persona": "People leaders",
+          "leads": 235,
+          "replies": {
+            "not_interested": 6,
+            "out_of_office": 2,
+            "wrong_person": 1
+          }
+        },
+        {
+          "persona": "Finance leaders",
+          "leads": 240,
+          "replies": {
+            "interested": 5,
+            "not_interested": 4,
+            "out_of_office": 2
+          }
+        }
+      ]
     },
     "sender": {
       "name": "Anna Berg",
-      "mailbox": "anna@getcobaltpayroll.example"
+      "mailboxes": [
+        "anna@getcobaltpayroll.example",
+        "anna.berg@getcobaltpayroll.example",
+        "anna@cobaltpayrollhq.example",
+        "anna.berg@cobaltpayrollhq.example"
+      ],
+      "dailyLimit": 50
     },
     "ellis": {
       "first": "Mark",
@@ -2538,17 +2595,29 @@
       "company": "Fairmont Dental Group",
       "domain": "fairmontdental.example",
       "daysAgo": 3,
-      "after": "Thanks for the call this morning, Anna and Tom. Please send over the proposal for our nine states."
+      "after": "Thanks for the call this morning, Anna and Tom. Please send over the proposal for our nine states.",
+      "repliedDaysAgo": 6
     },
     "meetings": [
+      {
+        "first": "Omar",
+        "last": "Haddad",
+        "title": "VP People",
+        "company": "Crestview Labs",
+        "domain": "crestviewlabs.example",
+        "daysAgo": 11,
+        "status": "held",
+        "repliedDaysAgo": 14
+      },
       {
         "first": "Lisa",
         "last": "Moreno",
         "title": "VP People",
-        "company": "Northline Logistics Staff",
-        "domain": "northlinestaff.example",
+        "company": "Northline Logistics",
+        "domain": "northlinelogistics.example",
         "daysAgo": 10,
-        "status": "held"
+        "status": "held",
+        "repliedDaysAgo": 13
       },
       {
         "first": "Derek",
@@ -2557,7 +2626,8 @@
         "company": "Pinecone Clinics",
         "domain": "pineconeclinics.example",
         "daysAgo": 9,
-        "status": "held"
+        "status": "held",
+        "repliedDaysAgo": 15
       },
       {
         "first": "Amy",
@@ -2566,16 +2636,8 @@
         "company": "Bayside Senior Living",
         "domain": "baysideliving.example",
         "daysAgo": 8,
-        "status": "held"
-      },
-      {
-        "first": "Omar",
-        "last": "Haddad",
-        "title": "VP People",
-        "company": "Crestview Labs",
-        "domain": "crestviewlabs.example",
-        "daysAgo": 7,
-        "status": "held"
+        "status": "held",
+        "repliedDaysAgo": 12
       },
       {
         "first": "Julia",
@@ -2583,8 +2645,10 @@
         "title": "Head of HR",
         "company": "Summit Vet Partners",
         "domain": "summitvet.example",
-        "daysAgo": 5,
-        "status": "held"
+        "daysAgo": 4,
+        "status": "held",
+        "repliedDaysAgo": 8,
+        "hour": 19
       },
       {
         "first": "Ravi",
@@ -2593,7 +2657,8 @@
         "company": "Harborview Dental",
         "domain": "harborviewdental.example",
         "daysAgo": 4,
-        "status": "held"
+        "status": "held",
+        "repliedDaysAgo": 7
       },
       {
         "first": "Carla",
@@ -2602,7 +2667,8 @@
         "company": "Meadow Home Health",
         "domain": "meadowhomehealth.example",
         "daysAgo": -3,
-        "status": "scheduled"
+        "status": "scheduled",
+        "repliedDaysAgo": 4
       }
     ],
     "hotLead": {
@@ -2613,7 +2679,11 @@
       "domain": "ridgeviewhealth.example",
       "subject": "Multi-state payroll filings",
       "body": "Sounds relevant — could we talk this Friday afternoon?",
-      "hoursAgo": 2
+      "hoursAgo": 2,
+      "away": {
+        "daysAgo": 8,
+        "body": "I'm on leave until Friday, November 13, with no access to email."
+      }
     },
     "goal": {
       "target": 10,
@@ -2622,24 +2692,50 @@
     "handovers": [
       {
         "daysAgo": 1,
-        "summary": "Done: triaged 14 replies, rebooked Ellis. Left: Sara Kim may answer today. Watch: the CFO hypothesis — park it if CFOs stay under 2.5% by Friday."
+        "summary": "Done: the inbox is clear; nothing new to book. Left: Sara Kim (Ridgeview Health) is back from leave tomorrow and may answer. Watch: the CFO hypothesis — park it if CFOs stay under 2.5% by Friday."
       },
       {
         "daysAgo": 3,
-        "summary": "Done: settled 2 meetings (Kumar, Novak held, both qualified), added the HR-versus-CFO insight. Left: ask the client about Brightway Clinics. Watch: Ellis on Tuesday."
+        "summary": "Done: settled 2 meetings (Kumar, Novak held, both qualified), added the HR-versus-CFO insight. Left: the client's answer on Brightway Clinics (asked yesterday). Watch: Ellis's call later today."
       },
       {
-        "daysAgo": 6,
-        "summary": "Done: wrote copy for 120 new HR Director leads, launched them. Left: the Friday rule into a note (done). Watch: bounce rate on the new batch."
+        "daysAgo": 7,
+        "summary": "Done: judged 160 companies from the new source, 110 qualified. Left: enroll them once the CFO test reads. Watch: the CFO test."
       },
       {
         "daysAgo": 10,
-        "summary": "Done: missed a Friday call Tom could not take; wrote the rule note. Left: rebook Moreno. Watch: nothing else."
+        "summary": "Done: Derek Shaw's call last Friday was missed (Tom takes no calls on Fridays); rebooked him for Wednesday and wrote the rule note. Left: nothing new. Watch: Moreno's call today."
       },
       {
         "daysAgo": 21,
         "summary": "Done: archived Staffing agencies (0.2% positive on 600), decision note written. Left: more multi-state employers from the new source. Watch: CFO test starts next week."
       }
-    ]
+    ],
+    "droppedStrategy": {
+      "name": "Staffing agencies: compliance penalties",
+      "segment": "Staffing agencies",
+      "daysAgo": 38,
+      "waves": [
+        [37, 32, 29],
+        [36, 31, 28],
+        [35, 30, 25]
+      ],
+      "cohorts": [
+        {
+          "persona": "People leaders",
+          "leads": 600,
+          "replies": {
+            "question": 1,
+            "not_interested": 6,
+            "out_of_office": 2
+          }
+        }
+      ]
+    },
+    "source": {
+      "name": "US multi-state employers",
+      "kind": "linkedin",
+      "daysAgo": 22
+    }
   }
 }

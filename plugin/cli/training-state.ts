@@ -329,6 +329,8 @@ export type Meeting = Row & {
   /** What the scenario says happens when it passes. */
   fate: 'held' | 'no_show' | null
   settledAt: string | null
+  /** Who recorded it, when not the trainee (the colleague's meetings); runs started before it have none. */
+  by?: string | null
 }
 
 export type CallList = Row & {
