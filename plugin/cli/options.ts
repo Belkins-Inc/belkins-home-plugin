@@ -443,8 +443,10 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   issue: {
     '*': [],
+    assign: ['assignee', 'platform'],
     close: ['duplicate-of', 'fixed-in', 'note', 'status'],
     comment: ['body', 'body-file'],
+    part: ['assignee', 'body', 'body-file', 'platform', 'title'],
     reopen: ['duplicate-of', 'fixed-in', 'note', 'status'],
     report: ['body', 'body-file', 'harm', 'kind', 'new', 'project', 'reach', 'title', 'workaround'],
     show: [],
@@ -452,7 +454,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     vote: ['project'],
   },
   issues: {
-    '*': ['kind', 'limit', 'mine', 'org', 'priority', 'status'],
+    '*': ['assignee', 'kind', 'limit', 'mine', 'org', 'platform', 'priority', 'status'],
   },
   kpis: {
     '*': ['month'],

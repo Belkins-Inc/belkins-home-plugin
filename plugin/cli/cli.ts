@@ -401,7 +401,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          --new files it anyway
   issues [--status open|closed|all|in_progress|done|wont_fix|duplicate] [--kind <k>] [--priority p0,p1,…|untriaged] [--mine] [--org <slug>] [--limit <n>]
                                          the reports you see: yours and your organisation's (open by default),
-                                         each with its priority and how many projects ask for it
+                                         each with its priority, how many projects ask for it and its parts
+  issues --platform bh|dialer | --assignee <email|me> [the filters above]   one platform's or one
+                                         person's work: the reports not split into parts, and the parts
   issue vote <number>                    ask for a report too, from the session's project: a wish is planned
                                          once three projects ask
   issue show <number>                    a report, its status and its conversation
@@ -410,6 +412,13 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          settle a report; the note is what its reporter reads (platform admin)
   issue reopen <number> [--note <t>]     (platform admin)
   issue triage <number> --priority p0|p1|p2|p3 [--note <t>]   set or confirm a report's priority (platform admin)
+  issue part <number> --platform bh|dialer --title <t> --body <b> | --body-file <path|-> [--assignee <email>]
+                                         split off the share of a report one platform does, as a report of its
+                                         own under it; the report then follows its parts and is settled when the
+                                         last one is (platform admin)
+  issue assign <number> [--assignee <email>|none] [--platform bh|dialer]   give a report or a part to a
+                                         platform and a person of the platform team, who hears of it in Slack
+                                         (platform admin)
   task open --title <t> --assignee <email> [--priority urgent] [--due <iso>] [--done-when <text>] [--body <b> | --body-file <path|->]
   task list [--status open|done|cancelled]
   task show <id>                        one task whole: every item a task the engine keeps per project lists
@@ -3125,6 +3134,8 @@ async function main(argv: string[]): Promise<void> {
         ...(o.mine ? { mine: 'true' } : {}),
         ...(o.org ? { org: o.org } : {}),
         ...(o.priority ? { priority: o.priority } : {}),
+        ...(o.platform ? { platform: o.platform } : {}),
+        ...(o.assignee ? { assignee: o.assignee } : {}),
         ...(o.limit ? { limit: o.limit } : {}),
       })
       return out(await call(config, 'GET', `/issues?${q}`))
@@ -3168,6 +3179,22 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'POST', `/issues/${number()}/priority`, {
             priority: o.priority,
             ...(o.note ? { note: o.note } : {}),
+          }),
+        )
+      if (sub === 'part')
+        return out(
+          await call(config, 'POST', `/issues/${number()}/parts`, {
+            platform: o.platform,
+            title: o.title,
+            ...withText('body', await textOf('body', o.body, o['body-file'])),
+            ...(o.assignee ? { assignee: o.assignee } : {}),
+          }),
+        )
+      if (sub === 'assign')
+        return out(
+          await call(config, 'POST', `/issues/${number()}/assignment`, {
+            ...(o.assignee ? { assignee: o.assignee === 'none' ? null : o.assignee } : {}),
+            ...(o.platform ? { platform: o.platform } : {}),
           }),
         )
       if (sub === 'comment')
