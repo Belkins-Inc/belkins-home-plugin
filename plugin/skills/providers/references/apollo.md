@@ -27,14 +27,16 @@ Apollo; the answer comes back whole and in order, and stderr says how many were 
 always pass `domain` (the employer's), never filter people out yourself, and use `--again` only when
 a kept address failed verification (docs/decisions/reveal.md).
 
-**Legacy BH's people answer too.** A person named by `linkedin_url` whom nothing bought stands in
-for, and whom legacy BH knew with an address it bought at the `domain` you name, is answered from
-legacy once the engine has checked that address with QuickEmailVerification and it came back valid
-(booked on the project's ledger, so your own check of it is read back free): `id` null,
+**Legacy BH's people answer too.** A person named by `linkedin_url`, or by an Apollo `id` legacy
+saw (about 200,000 people it revealed phones for), whom nothing bought stands in for, and whom
+legacy BH knew with an address it bought at the `domain` you name, is answered from legacy once the
+engine has checked that address with QuickEmailVerification and it came back valid (booked on the
+project's ledger, so your own check of it is read back free): `id` the one you asked by (else null),
 `source: "legacy_bh"`, `email_status: "verified"`, `legacy.verified_by: "quickemailverification"`.
-Addresses a client imported into legacy never answer. A match by `id` alone or without
-`domain` cannot be answered from legacy, so pass both `linkedin_url` and `domain` whenever you have
-them. Company enrichment (`organizations/enrich`, `organizations/bulk_enrich`) is answered from
+Addresses a client imported into legacy never answer. **Without `domain` legacy answers nobody**:
+put the employer's domain on every `details[]` entry you know it for — the contact's company, or
+the domain a people search was narrowed to (`q_organization_domains_list[]`) — and the
+`linkedin_url` too when you have it. Company enrichment (`organizations/enrich`, `organizations/bulk_enrich`) is answered from
 Apollo's record kept 180 days, else from legacy's company when it has headcount, industry and
 LinkedIn page and no other legacy company shares the domain (`source: "legacy_bh"`, `id` null); `--again` asks Apollo.
 
@@ -219,7 +221,8 @@ about 32¢ per enrolled lead on that project's Generect company-first path.
    `organization_industries[]=<Apollo industry name>`, `organization_locations[]=<country>`,
    `organization_num_employees_ranges[]=11,20` (one per band), `per_page=100`, `--segment <id>`.
    Record it with `bh search record` like any search.
-2. `POST /people/bulk_match` with `{"details":[{"id":"<row id>"}, …]}`, 10 a call, one credit
+2. `POST /people/bulk_match` with `{"details":[{"id":"<row id>"}, …]}` (with `"domain"` beside the
+   id when the search named the row's domain), 10 a call, one credit
    ($0.0065) per match: full name, `linkedin_url`, `email`, `email_status`,
    `email_domain_catchall`, and the organisation (`primary_domain`, `estimated_num_employees`,
    `industry`, `country`, `founded_year`, `linkedin_url`).
