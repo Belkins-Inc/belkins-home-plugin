@@ -119,7 +119,7 @@ Every command takes --api <url> (or BH_API) and --token <token|-> (or BH_TOKEN) 
 login. One that works a project or names a row by its id takes --project <slug> (or BH_PROJECT):
 a row of another project is then refused; elsewhere --project is refused. A secret flag given -
 is read from stdin, or asked with the typing hidden at a terminal, so it stays out of the shell's
-history.
+history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catchAllPolicy":"hold"}').
 
   setup [--dir <path>]                  once, after the plugin is installed: the working directory
                                          (~/work/belkins-home) and bh on your terminal's PATH
@@ -151,7 +151,9 @@ history.
   projects [--org <slug>] [--all] | project create <slug> --name <name> [--timezone <tz>] [--org <slug>] [--owner <user-id>]
        [--legal-name <n> --website … --email <e> …]   with its client's company, as company-details set takes it:
                                          a new project sends from a Google organisation and a Microsoft tenant of its own,
-                                         made under that company with its first domains of each
+                                         made under that company with its first domains of each.
+                                         projects --all: archived ones too, and to an organisation's admin every
+                                         project of it, not only those whose team they are on ("mine")
   project members | project member <user-id> [--role owner|member] | project member remove <user-id>
   project move <slug> --org <org>        move a project and all it owns to another organisation (platform admin)
   project copy <from> <to> [--name <name>] [--dry-run]
@@ -1539,9 +1541,12 @@ history.
                                          waiting answer copies them)
   thread pause-colleagues <id> [--only <enrollment-id,…>]   pause those still running or scheduled, reason
                                          colleague_replied; lead unpause lets one go on (a person only)
-  threads [--status open|waiting|closed] [--from <address|domain>] [--lead none|any] [--since <date>] [--limit <n>]
+  threads [--status open|waiting|closed] [--stage <stage>] [--from <address|domain>] [--lead none|any] [--since <date>] [--limit <n>]
                                          the project's conversations, newest first, those with no lead too;
-                                         --from: anyone in it wrote from that address or domain
+                                         --from: anyone in it wrote from that address or domain. --stage: an
+                                         inbox folder (reply, draft, waiting = Waiting on them, meeting, closed…);
+                                         --status waiting is the thread's own: we wrote last, or only a bounce or
+                                         an auto-reply came back
   threads close --note <why> (--ids <id,…> | --file <ids.txt> | the filters above)   closes each as thread
                                          close does; with filters, every conversation they list
   thread forward <id> --to <address> [--messages <id,…>]   copies of what we sent in it, from its own mailbox,
@@ -2389,6 +2394,8 @@ const FLAGS = {
   due: { type: 'string' },
   'done-when': { type: 'string' },
   status: { type: 'string' },
+  // bh threads: an inbox folder (the conversation's stage).
+  stage: { type: 'string' },
   note: { type: 'string' },
   only: { type: 'string' },
   skip: { type: 'string' },
@@ -2892,12 +2899,15 @@ async function main(argv: string[]): Promise<void> {
     case 'health':
       return out(await call(config, 'GET', '/health'))
     case 'projects': {
-      const all = (await call(
-        config,
-        'GET',
-        `/projects${o.org ? `?org=${encodeURIComponent(o.org)}` : ''}`,
-      )) as { status?: string }[]
-      // An archived project is off the list unless asked for (belkins-home-plugin#15).
+      // --all: archived ones too (belkins-home-plugin#15), and for an organisation's admin every
+      // project of it, not only those whose team they are on, as Admin → Projects lists them (#1244).
+      const query = new URLSearchParams({
+        ...(o.org ? { org: o.org } : {}),
+        ...(o.all ? { all: '1' } : {}),
+      })
+      const all = (await call(config, 'GET', `/projects${query.size ? `?${query}` : ''}`)) as {
+        status?: string
+      }[]
       return out(o.all ? all : all.filter((x) => x.status !== 'archived'))
     }
     case 'project':
@@ -5739,6 +5749,7 @@ async function main(argv: string[]): Promise<void> {
     case 'threads': {
       const filters = new URLSearchParams({
         ...(o.status ? { status: o.status } : {}),
+        ...(o.stage ? { stage: o.stage } : {}),
         ...(o.from ? { from: o.from } : {}),
         ...(o.lead ? { lead: o.lead } : {}),
         ...(o.since ? { since: o.since } : {}),

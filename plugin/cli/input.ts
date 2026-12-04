@@ -5,11 +5,13 @@ import readline from 'node:readline'
 import { BhError } from './client.ts'
 
 /**
- * Reads JSON or JSONL from a file, or from stdin when the path is "-". A `.jsonl` file is always
- * JSONL, so one line of it is a list of one; anything else is JSON, else JSONL.
+ * Reads JSON or JSONL from a file, from stdin when the path is "-", or from the argument itself when
+ * it starts with `{` or `[` (`--file '{"catchAllPolicy":"hold"}'`: no file is named so). A `.jsonl`
+ * file is always JSONL, so one line of it is a list of one; anything else is JSON, else JSONL.
  */
 export async function readInput(path: string): Promise<unknown> {
-  const text = path === '-' ? await stdin() : await readFile(path, 'utf8')
+  const inline = /^\s*[[{]/.test(path)
+  const text = path === '-' ? await stdin() : inline ? path : await readFile(path, 'utf8')
   const trimmed = text.trim()
   if (!trimmed) return []
   if (path.endsWith('.jsonl')) return lines(path, trimmed)
@@ -101,8 +103,9 @@ function lines(path: string, text: string): unknown[] {
     try {
       return [JSON.parse(line)]
     } catch (error) {
+      const where = path === '-' ? 'stdin' : /^\s*[[{]/.test(path) ? 'the --file JSON' : path
       throw new BhError(
-        `${path === '-' ? 'stdin' : path}, line ${i + 1}: not JSON`,
+        `${where}, line ${i + 1}: not JSON`,
         {
           error: error instanceof Error ? error.message : String(error),
           hint: 'one JSON object per line, or a JSON array',

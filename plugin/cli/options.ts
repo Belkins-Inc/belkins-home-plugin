@@ -1063,7 +1063,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     stage: ['project'],
   },
   threads: {
-    '*': ['from', 'lead', 'limit', 'project', 'since', 'status'],
+    '*': ['from', 'lead', 'limit', 'project', 'since', 'stage', 'status'],
     close: ['file', 'ids', 'note', 'project'],
   },
   token: {
