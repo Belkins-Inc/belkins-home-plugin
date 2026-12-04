@@ -1,6 +1,6 @@
 ---
 name: providers
-description: How to call the paid data providers (Apollo, Generect, BetterContact, FullEnrich, QuickEmailVerification, Bouncer, Scrubby, Firecrawl, Bright Data, TheirStack, Twilio Lookup) through `bh call`, what each costs and which one answers which question. Use before any provider call, when choosing a provider, or when reading what a call cost.
+description: How to call the paid data providers (Apollo, Generect, BetterContact, FullEnrich, QuickEmailVerification, Bouncer, Scrubby, Firecrawl, Bright Data, TheirStack) through `bh call`, what each costs and which one answers which question. Use before any provider call, when choosing a provider, or when reading what a call cost.
 ---
 
 # Providers through `bh call`
@@ -83,6 +83,22 @@ Pass the refs you know, so spend lands on the right segment, company or contact:
 Before enriching or finding anyone, `bh dnc check <domain|address>…` (or `--file <csv>`): nobody
 pays a provider for a company or a person the do-not-contact list already blocks.
 
+### The daily cap
+
+Every paid provider but the TPS screen has a **daily cap per project** and a **daily ceiling per
+organisation** across its projects, in dollars per UTC day (Apollo $500 / $1,000, Generect $300 /
+$1,000, BetterContact $300 / $500, TheirStack $150 / $300, Firecrawl and Bouncer $100 / $200,
+Bright Data $50 / $100, QuickEmailVerification $30 / $60). Normal work never meets them; a loop over a whole database does. Past one, the call
+is refused before the provider is asked: `409 daily_cap_reached`, `error.details` with `scope`
+(`project` or `organisation`), `capUsd`, `usedUsd` and `resetsAt` (00:00 UTC). Nothing was paid.
+A free answer (a repeat answered from an earlier call, a kept record) never counts.
+
+When you meet it, **stop the loop** — do not retry, split the work across projects or switch to
+another provider to get round it. Say to the person what the run was for and what it has cost
+today (`bh providers caps` shows each cap and today's use). Only an owner of the organisation may
+give the project a cap of its own for a run they decided (`bh providers cap <provider> --usd <n>
+--reason "<why>"`; `default` takes it back): ask them, never set it on your own judgement.
+
 ### The repeat guard
 
 Paid endpoints marked `guardRepeats` refuse the **same request** (method, path, query, body) that
@@ -136,7 +152,7 @@ Check it before a large order and mention it in `bh session end`.
 | A third try for an address or a number | **off** — Apollo and BetterContact only; what they miss goes by LinkedIn | [fullenrich](references/fullenrich.md) |
 | Is this address deliverable, is the domain catch-all | QuickEmailVerification, $0.0007/address (an unknown free); up to 10 calls at once | [quickemailverification](references/quickemailverification.md) |
 | The same, with Bouncer | **off** — no credits since 2026-12-02; QuickEmailVerification verifies until its prepaid credits are spent | [bouncer](references/bouncer.md) |
-| Does this phone number exist, is it a mobile, whose name is it registered to | `bh phones check <phone-id>` (Twilio Lookup), $0.018 | [twilio](references/twilio.md) |
+| Does this phone number exist, is it a mobile, whose name is it registered to | **off** — Twilio Lookup was removed 2026-12-04: about 18,000 checks found two dead numbers and did not change who answered; a wrong number is marked by the call itself (`wrong_number`) | — |
 | Settle a catch-all / unknown address, confirm a guess | **off for now** — such an address goes by LinkedIn. Legacy BH's email validator (the "deep" check that sends from its own Google Workspace mailboxes) is not reachable through `bh`, and its verdicts do not reach `address_checks` | [scrubby](references/scrubby.md) |
 | A web page as text, a site's page list, a web search | Firecrawl scrape / map, $0.0009 each; search $0.0018 per 10 results | [firecrawl](references/firecrawl.md) |
 | Companies with bad (or good) Trustpilot reviews | Bright Data Trustpilot dataset, $2.50 / 1,000 rows | [brightdata](references/brightdata.md) |

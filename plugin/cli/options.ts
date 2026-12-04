@@ -690,7 +690,6 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'project',
       'source',
     ],
-    check: ['again', 'project'],
     set: ['kind', 'project', 'rank', 'reason', 'state'],
   },
   placement: {
@@ -780,6 +779,8 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   providers: {
     '*': [],
+    cap: ['project', 'reason', 'usd'],
+    caps: ['project'],
     price: ['project', 'usd'],
   },
   proxies: {

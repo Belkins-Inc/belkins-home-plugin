@@ -618,7 +618,6 @@ function addPhones(
       kind: 'mobile',
       source: 'apollo',
       state: 'active',
-      checked: false,
     })
   }
 }

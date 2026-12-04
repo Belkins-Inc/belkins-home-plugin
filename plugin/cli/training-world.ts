@@ -316,6 +316,7 @@ function resumePaused({ state, sc, d }: Day) {
       e.status = 'active'
       e.pausedUntil = null
       e.pauseReason = null
+      e.pauseNote = null
     }
 }
 
@@ -851,6 +852,7 @@ export function applyClass(state: State, m: Message, e: Enrollment | undefined, 
         e.status = 'paused'
         e.pausedUntil = new Date(back).toISOString()
         e.pauseReason = 'out_of_office'
+        e.pauseNote = null
       }
       break
     case 'wrong_person':

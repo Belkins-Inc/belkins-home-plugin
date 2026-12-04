@@ -638,7 +638,7 @@ function phoneRow(ctx: Ctx, ph: Ctx['state']['phones'][number], rank: number) {
     invalidReason: null,
     rank,
     onDnc: false,
-    lookup: ph.checked ? { valid: true, lineType: 'mobile' } : null,
+    lookup: null,
     registryHold: null,
     registryCheckedAt: null,
   }
@@ -673,7 +673,6 @@ function addPhonesRoute(ctx: Ctx) {
       kind: str(row, 'kind') ?? 'other',
       source: str(row, 'source') ?? 'manual',
       state: 'active' as const,
-      checked: false,
     }
     ctx.state.phones.push(phone)
     phones.push({ id: phone.id, contactId: contact.id, e164: number })
@@ -1087,41 +1086,6 @@ export const sourcingRoutes: Route[] = [
     },
   ],
   ['POST', '/projects/:slug/phones', addPhonesRoute],
-  [
-    'POST',
-    '/phones/:id/check',
-    (ctx) => {
-      const ph = ownRow(
-        ctx,
-        ctx.state.phones.find((x) => x.id === ctx.params.id),
-        'That phone number',
-      )
-      ph.checked = true
-      ctx.state.spend.push({
-        id: id(ctx),
-        projectId: ph.projectId,
-        createdAt: nowIso(ctx),
-        provider: 'twilio',
-        operation: 'phone_check',
-        usd: 0.018,
-        note: null,
-      })
-      return {
-        phoneId: ph.id,
-        e164: ph.number,
-        valid: true,
-        lineType: 'mobile',
-        carrier: 'Training Mobile',
-        callerName: null,
-        callerType: null,
-        callerMatches: null,
-        state: ph.state,
-        rank: 1,
-        callId: null,
-        costUsd: 0.018,
-      }
-    },
-  ],
 
   // Spend
   ['GET', '/projects/:slug/spend', spendAnswer],

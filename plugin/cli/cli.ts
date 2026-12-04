@@ -789,8 +789,6 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          Apollo's delivered numbers go in by themselves
   phones set <phone-id> [--state active|invalid --reason <why>] [--rank <n>] [--kind <k>]
                                          a dead number (a caller's wrong number marks it by itself), the dial order
-  phones check <phone-id> [--again]      line type and registered name from Twilio Lookup (a person; $0.018): an invalid
-                                         number is marked dead, a landline or VoIP one goes last in the dial order
   esp                                    how many companies and contacts are on each email provider (MX:
                                          google, microsoft, proofpoint, mimecast…; pending = not looked up yet)
   dnc [list] [--q <text>] [--kind email|domain|phone|linkedin|person] [--reason <r>]
@@ -1680,6 +1678,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   reply-template archive <id>            take an automatic answer out of use (a person only)
   providers                              what bh call reaches, whether it is configured, prices, credits left
   providers price <provider> --usd <n>   the dollar price of one credit (an admin); books earlier calls at it
+  providers caps                         each paid provider's daily cap on the project and its organisation's,
+                                         and what today (UTC) used of them; past one a call is refused, unpaid
+  providers cap <provider> --usd <n>|default [--reason <text>]   the project's own daily cap on the provider
+                                         (an owner of its organisation), for a run they decided; the
+                                         organisation's ceiling does not hold it; default goes back to the engine's
   limits                                 what each paid tool has left, how fast it goes, and which are low
   limits read                            read every balance now (an admin)
   limits set <tool> --below <n>|off      alert #home-alerts below this (an admin); limits reset <tool> to the default
@@ -5015,12 +5018,6 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       }
-      if (sub === 'check') {
-        if (!arg) throw new BhError('Which number?', { hint: 'bh phones check <phone-id>' }, 2)
-        return out(
-          await call(config, 'POST', `/phones/${seg(arg)}/check`, o.again ? { again: true } : {}),
-        )
-      }
       if (!sub) throw new BhError('Whose numbers?', { hint: 'bh phones <contact-id>' }, 2)
       return out(await call(config, 'GET', `/contacts/${seg(sub)}/phones`))
     }
@@ -5303,6 +5300,26 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'PUT', `/providers/${seg(arg)}/credit-price`, {
             usdPerCredit: Number(o.usd),
+          }),
+        )
+      }
+      if (sub === 'caps') return out(await call(config, 'GET', `/projects/${p()}/provider-caps`))
+      if (sub === 'cap') {
+        if (!arg || !o.usd)
+          throw new BhError(
+            'Which provider, at what daily cap?',
+            {
+              hint: 'bh providers cap apollo --usd 800 --reason "the sourcing run the client approved"',
+            },
+            2,
+          )
+        const dailyUsd = o.usd === 'default' ? null : Number(o.usd)
+        if (dailyUsd !== null && !(Number.isFinite(dailyUsd) && dailyUsd >= 0))
+          throw new BhError(`${o.usd} is not an amount`, { hint: 'Dollars, or default' }, 2)
+        return out(
+          await call(config, 'PUT', `/projects/${p()}/provider-caps/${seg(arg)}`, {
+            dailyUsd,
+            ...(o.reason ? { reason: o.reason } : {}),
           }),
         )
       }

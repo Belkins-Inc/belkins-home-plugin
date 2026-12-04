@@ -1121,6 +1121,7 @@ export const strategyRoutes: Route[] = [
       e.status = 'paused'
       e.pauseReason = 'manual'
       e.pausedUntil = resumeAt
+      e.pauseNote = str(ctx.body, 'note') ?? null
       return { id: e.id, status: 'paused', pausedUntil: resumeAt }
     },
   ],
@@ -1137,6 +1138,7 @@ export const strategyRoutes: Route[] = [
       e.status = 'active'
       e.pauseReason = null
       e.pausedUntil = null
+      e.pauseNote = null
       return { id: e.id, status: 'active' }
     },
   ],
@@ -1215,6 +1217,7 @@ function leadsPage(ctx: Ctx) {
           kind: e.kind,
           stopReason: e.stopReason,
           pauseReason: e.status === 'paused' && e.pausedUntil ? `until ${e.pausedUntil}` : null,
+          pauseNote: e.status === 'paused' ? (e.pauseNote ?? null) : null,
           stuckReason: e.stuck,
           stuckCode: e.stuck ? 'stuck' : null,
           stuckStep: null,

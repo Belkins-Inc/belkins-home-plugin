@@ -338,15 +338,9 @@ and not "in case": a number bought for a list that is never made is paid for not
    its country code, `kind` mobile|direct|company|other, `source`, `confidence`, `dnc`). Each goes
    after the contact's numbers already there, so the first found is dialled first; `bh phones set
    <phone-id> --rank 1` reorders. A number is never a fact: `facts.phone` is refused.
-4. **Check before anyone dials** (a person's session): `bh phones check
-   <phone-id>` asks Twilio Lookup for the line type and the registered name, $0.018 a number
-   (twilio.md). Apollo marks nearly every number `valid_number` / `high`, so its flags tell nothing
-   apart; the lookup marks a number that does not exist dead, sends a landline or VoIP number last
-   in the dial order, and says whether the registered name is the contact's (`callerMatches`).
-   Check the numbers a call list will dial first, not every number found.
-5. **Do Not Call**: a provider saying a number is on a registry → `"dnc": true` on the row; the
+4. **Do Not Call**: a provider saying a number is on a registry → `"dnc": true` on the row; the
    number goes on do-not-contact and no call list takes it.
-6. **Misses are recorded by the engine**: each contact's `contact_searches` row of kind `phone` reads
+5. **Misses are recorded by the engine**: each contact's `contact_searches` row of kind `phone` reads
    `pending` until Apollo's delivery comes, then `found` or `not_found`; a BetterContact batch's
    rows settle when it is collected. Do not count an empty `deliveries` as a miss while
    `bh call apollo GET /webhook_result/<request_id_str>` (free) is still pending — Apollo is still

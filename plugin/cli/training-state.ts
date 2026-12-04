@@ -142,7 +142,6 @@ export type Phone = Row & {
   kind: string
   source: string
   state: 'active' | 'invalid'
-  checked: boolean
 }
 
 export type Sender = Row & {
@@ -251,6 +250,8 @@ export type Enrollment = Row & {
   pausedUntil: string | null
   /** Why it is paused: an away note, or a person (`bh lead pause`); runs started before it have none. */
   pauseReason?: 'out_of_office' | 'manual' | null
+  /** The note given with the pause (`bh lead pause --note`), while that pause lasts. */
+  pauseNote?: string | null
   mailboxId: string | null
   linkedinAccountId: string | null
   /** Positions of the plan's steps already sent (or skipped), and the day each went. */
