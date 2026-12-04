@@ -1722,8 +1722,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   admins | admin add <email> [--name <n>] | admin remove <user-id|email>   platform admins reach every
                                          organisation without being added to it; nobody removes themselves (platform admin)
   user add --email <e> --name <n> [--admin] | users
-  user set <id> [--email <e>] [--name <n>] [--admin|--no-admin]   correct a person's record (an admin only);
-                                         the email is what Google sign-in matches
+  user set <id> [--email <e>] [--name <n>] [--admin|--no-admin] [--delivery|--no-delivery]   correct a
+                                         person's record (an admin only); the email is what Google sign-in matches;
+                                         --no-delivery: builds the platform, works no project — kept off the team of
+                                         projects they make, and what they launch is the project owner's
   user disable <id> | user enable <id>   refuse or restore every session and token they hold
   slack                                  the workspaces the bot is in (ours is home), each project's channel,
                                          and what is reaching nobody
@@ -2477,6 +2479,8 @@ const FLAGS = {
   selector: { type: 'string' },
   username: { type: 'string' },
   'no-admin': { type: 'boolean' },
+  delivery: { type: 'boolean' },
+  'no-delivery': { type: 'boolean' },
   'no-invite': { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
   provider: { type: 'string' },
@@ -7955,6 +7959,8 @@ async function main(argv: string[]): Promise<void> {
             ...(o.name ? { name: o.name } : {}),
             ...(o.admin ? { isAdmin: true } : {}),
             ...(o['no-admin'] ? { isAdmin: false } : {}),
+            ...(o.delivery ? { delivery: true } : {}),
+            ...(o['no-delivery'] ? { delivery: false } : {}),
           }),
         )
       if (sub === 'disable' || sub === 'enable')

@@ -1100,7 +1100,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     add: ['admin', 'email', 'name'],
     disable: ['project'],
     enable: ['project'],
-    set: ['admin', 'email', 'name', 'no-admin', 'project'],
+    set: ['admin', 'delivery', 'email', 'name', 'no-admin', 'no-delivery', 'project'],
   },
   users: {
     '*': [],
