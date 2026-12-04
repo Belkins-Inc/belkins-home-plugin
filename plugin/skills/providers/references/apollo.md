@@ -72,7 +72,8 @@ bh call apollo POST /people/bulk_match --strategy <id> --body '{"details":[…],
 
 - **A number we already hold is not bought again.** A person for whom Apollo or BetterContact
   delivered a number to a contact of any of the organisation's projects (the same profile or
-  address), or legacy BH knew one, is not sent to Apollo when it stands in: a mobile whatever the
+  address; any project of the agency's own organisations — PPA, Belkins, Revit and the rest), or
+  legacy BH knew one, is not sent to Apollo when it stands in: a mobile whatever the
   employer, a direct line only at the `domain` you name (so pass it). The number goes on the
   contact at once, the person's match carries it in `phone_numbers` with `phones_held`, and stderr
   says how many; only the rest are paid for and delivered later. `--again` sends everyone.
