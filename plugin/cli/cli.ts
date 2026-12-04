@@ -907,8 +907,10 @@ history.
                                          country's (US, CA, AU…): set its timezone or the company's hq_state
   strategy titles <strategy-id> --title <t> | --file <json|jsonl|->   ["<title>", …] or [{"title"}]: the rung of the
                                          ladder each title fits, or why none (free); a ladder title fits as the role itself,
-                                         not in front of another role ("Principal Accountant") nor behind Vice, Assistant,
-                                         Associate, Deputy, Regional or Junior
+                                         not in front of another role ("Principal Accountant", "Principal Trumpet") nor behind
+                                         Vice, Assistant, Associate, Deputy, Regional or Junior; a director alone is the head of
+                                         the company, not of a function ("Directeur Marketing"); word order does not matter
+                                         ("Manager of Supplier Diversity" fits "Supplier Diversity Manager")
   stand <strategy-id> --contact <id> --status candidate|held|rejected [--persona <id>] [--reason <t>]
   stand <strategy-id> --file <json|jsonl|->            [{"contactId","status","personaId","reason"}]
                                          a person live in the strategy stays enrolled (skipped, with why);

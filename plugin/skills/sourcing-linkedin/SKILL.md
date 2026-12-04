@@ -166,9 +166,14 @@ Decide before spending, and write the reason in one sentence (a note or the sess
    `bh strategy titles <strategy-id> --file titles.json` (`["<title>", …]`, free) answers each title
    with the first rung it fits (`rung`, `personaId`, `matched`) or why it fits none. A ladder title
    fits only as the role itself — not in front of another role ("Principal Accountant", "Marketing
-   Director Assistant"), not inside what a role is over ("Assistant to the CEO"), not behind Vice,
-   Assistant, Associate, Deputy, Regional, Junior or Former ("Vice President", "Deputy Managing
-   Partner") — and a rung's excluded titles, as whole words, keep the title off that rung (#1166).
+   Director Assistant", "Principal Trumpet"), not inside what a role is over ("Assistant to the
+   CEO"), not behind Vice, Assistant, Associate, Deputy, Regional, Junior or Former ("Vice
+   President", "Deputy Managing Partner"); a director alone on the ladder (Directeur, Direktør) is
+   the head of the company and fits no director of a function ("Directeur Marketing", "Commercieel
+   Directeur"); a ladder title naming a function fits in any order ("Manager of Supplier
+   Diversity", "Supplier Diversity Compliance Manager" fit "Supplier Diversity Manager") — and a
+   rung's excluded titles, as whole words, keep the title off that rung (#1166). Do not match
+   titles by keyword yourself: what the engine refuses, it says why.
    People who do not fit are not stored — the search's counts and `dropped` keep the record.
 5. **Upsert contacts**: `linkedinUrl` (the vanity `/in/<slug>` form, no query, no trailing slash),
    `firstName` / `lastName` from `full_name` (or pass it as `fullName`: the engine splits it when
