@@ -452,7 +452,8 @@ history.
                                          the wrong person once they are known to be at the company (a person only)
   lead pause <enrollment-id> [--until <YYYY-MM-DD>] [--note <why>] | lead unpause <enrollment-id>   hold a lead by
                                          hand, and let it go on (a person only; unpause also lets go one paused with
-                                         thread pause-colleagues, or one held for a new address its lead gave);
+                                         thread pause-colleagues, one held for a new address its lead gave, or one
+                                         held after a call, which pause also holds anew);
                                          with --until the engine lets it go on when that day
                                          begins (UTC), as after an out-of-office; pausing it again changes the date;
                                          a lead held for an away note is held longer with a later --until and --note
@@ -725,6 +726,11 @@ history.
   contacts move <id> --company <domain|company-id> [--note <t>]   to its real company record (a careers site,
                                          a domain saved by mistake); a domain with no company yet makes one; a live
                                          lead is named, not stopped (a person only)
+  contacts move <id> --company none [--note <t>]   off any company (between jobs): their address at the company
+                                         they left is kept as invalid, so nothing goes to it (a person only)
+  contacts rename <id> [--first-name <n>] [--last-name <n>] [--note <t>]   correct a contact's name (a title
+                                         saved as the first name, a name split wrong); a live lead is named: copy written before
+                                         greets them by the old name
   contacts employer <id> [--confirm --note <how you know>]   whether they work at their company, read now
                                          from their LinkedIn profile ($0.0045, free when read lately), as the
                                          engine does before a first step; --confirm records that you know they
@@ -1083,7 +1089,8 @@ history.
                                          calendar's, then the thread's (a person only); --pending: agreed, but the
                                          client counts it only once the prospect confirms it
   meeting move <id> --at <iso>           on the calendar too (an agent: only to an offered slot); one booked
-                                         outside Home moves in our books only, after it was moved there
+                                         outside Home moves in our books only, after it was moved there; a pending
+                                         one stays pending; a no_show that was in truth moved is corrected (a person)
   meeting cancel <id> [--reason <t>]     after 60 s, on the calendar too; the lead is told (a person only)
   meeting uncancel <id>                  keep it: within the 60 s after cancel
   meeting void <id> --reason <t>         a meeting recorded by mistake (the wrong project, never a meeting): off in our
@@ -4831,6 +4838,21 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'POST', `/contacts/${seg(arg)}/move`, {
             company: o.company,
+            ...(o.note ? { note: o.note } : {}),
+          }),
+        )
+      }
+      if (sub === 'rename') {
+        if (!arg || (!o['first-name'] && !o['last-name']))
+          throw new BhError(
+            'Which contact, and which name?',
+            { hint: 'bh contacts rename <id> --first-name Lillian --last-name Centeno' },
+            2,
+          )
+        return out(
+          await call(config, 'POST', `/contacts/${seg(arg)}/name`, {
+            ...(o['first-name'] ? { firstName: o['first-name'] } : {}),
+            ...(o['last-name'] ? { lastName: o['last-name'] } : {}),
             ...(o.note ? { note: o.note } : {}),
           }),
         )

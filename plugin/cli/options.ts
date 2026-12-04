@@ -247,6 +247,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     merge: ['dry-run', 'project', 'stop'],
     move: ['company', 'note', 'project'],
     namesakes: ['note', 'project'],
+    rename: ['first-name', 'last-name', 'note', 'project'],
     upsert: ['file', 'project'],
   },
   contacts: {
@@ -258,6 +259,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     merge: ['dry-run', 'project', 'stop'],
     move: ['company', 'note', 'project'],
     namesakes: ['note', 'project'],
+    rename: ['first-name', 'last-name', 'note', 'project'],
     upsert: ['file', 'project'],
   },
   copy: {
