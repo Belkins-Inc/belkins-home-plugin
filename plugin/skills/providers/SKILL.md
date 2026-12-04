@@ -17,7 +17,10 @@ makes of a leading `/`, and a path may also be written without it.
    `bh call` refuses a call with no project, so spend always lands on one.
 2. `bh providers` — which providers this engine has a key for (`configured`), the priced endpoints,
    `perCallUsd` / `perResultUsd`, which ones guard repeats, and for a provider priced by credits
-   (BetterContact) `usdPerCredit` and the `creditsLeft` its latest answer reported.
+   (BetterContact, Apollo) `usdPerCredit` and `creditsLeft`: what the account has left now — the
+   balance last stated (`creditsHeard`, an answer's or a read's), less the credits calls booked
+   since (`creditsSpentSince`) and what batches still running may take (`creditsInFlight`);
+   `creditPool` names the kind of credit (Apollo's lead credits).
 3. Whom you spend for: `bh brief` → `you.spendWithoutAskingUsd`. For an owner it is $500: a batch
    or a run that costs up to that goes ahead without asking them about a budget or a cap
    (`project-orientation`, "Spending without asking"); say what it cost afterwards.
@@ -111,8 +114,8 @@ in `bh providers`). When a plan changes, an admin sets the new price with
 ### Spend
 
 `bh spend` (this month by provider and operation) or `bh spend --from 2026-09-01 --to 2026-10-01`.
-Its `balances` are the credits left on each provider account that reports them — the account's, not
-the project's.
+Its `balances` are the credits left on each provider account that reports them, figured as in
+`bh providers` — the account's, not the project's.
 Check it before a large order and mention it in `bh session end`.
 
 ## Which provider for which question

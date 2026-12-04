@@ -52,10 +52,15 @@ bh call bettercontact POST / --strategy <strategy-id> --body-file /tmp/bc/batch1
   settle (email-finding, steps A4 to A6). Rows without a profile and phone-only batches go.
 - **One account, every project.** A batch the balance cannot cover is accepted by BetterContact and
   held (`on hold`) until a top-up, and every project's lookups wait behind it. So the engine refuses
-  a batch that could take more credits than the account holds — one per row for addresses, ten per
-  row for phones — with `409 credits_short`, naming `mostCredits` and `creditsLeft`. Send a smaller
-  batch, or tell a person to top up. (It goes by the balance it last heard and asks BetterContact
-  afresh before refusing, so a top-up shows at once.)
+  a batch that could take more credits than the account has left — one per row for addresses, ten
+  per row for phones — with `409 credits_short`, naming `mostCredits`, `creditsLeft` and
+  `creditsInFlight`. What is left is the balance last stated (a collect's `credits_left` or a read)
+  less what every batch still running, any project's, may take, so many batches submitted at once
+  cannot run the account below zero (it went to -79 on 2026-12-03). Send a smaller batch, wait for
+  running batches to finish and collect them (a collect settles what they took), or tell a platform
+  admin to top up. (It asks BetterContact afresh before refusing, so a top-up shows at once.) A
+  `402` "You ran out of credits" means the account is overdrawn: nothing was submitted; stop
+  submitting and tell a platform admin.
 
 ## Collect (one credit, $0.05, per email found; booked from the answer's own credit count)
 

@@ -118,8 +118,9 @@ or another employer's domain passes a check of the company's own domain.
    (≤ 100 per batch; `custom_fields.contact` = the contact id;
    LinkedIn URL, name, domain, company name — the engine stamps each row's contact by its
    `linkedin_url`, so send it whenever the contact has one). One account serves every project: the engine refuses a
-   batch that could take more credits than it holds (`409 credits_short`) — send a smaller batch or
-   ask a person to top up. Keep the request id: write it down with
+   batch that could take more credits than it has left after the batches still running
+   (`409 credits_short`) — send a smaller batch, collect the running ones first, or ask a platform
+   admin to top up. Keep the request id: write it down with
    `bh note add --kind todo --title "Collect BetterContact batch <id>" --body "<strategy>, <n> contacts"`
    so another session can collect it, and supersede the note once collected.
 7. **Collect once**, when `status` is `terminated` (minutes, sometimes twenty). Match rows by the
