@@ -752,7 +752,7 @@ function play(day: Day, e: Enrollment, personKey: string, r: Reaction) {
       by: 'engine',
     })
   if (r.booking) {
-    const when = bookedAt(sc, d, r.booking)
+    const when = bookedAt(state, sc, e.projectId, d, r.booking)
     const calendar = state.calendars.find((c) => c.projectId === e.projectId)
     const host = state.senders.find((x) => x.id === calendar?.senderId)?.name ?? 'the sender'
     state.bookings.push({
@@ -787,11 +787,30 @@ function play(day: Day, e: Enrollment, personKey: string, r: Reaction) {
  * When a lead's booking lands: the next working day once `afterDays` have passed, or the first
  * `weekday` from then when the lead named one, so the notice says the day their reply did.
  */
-function bookedAt(sc: Scenario, d: number, booking: NonNullable<Reaction['booking']>) {
+/**
+ * When a booking lands: the scenario's day and hour, moved on by the hour past any slot the
+ * project's calendar already holds, as a booking page offers only free times (three people once
+ * took one Monday slot, which no real page allows).
+ */
+function bookedAt(
+  state: State,
+  sc: Scenario,
+  projectId: string,
+  d: number,
+  booking: NonNullable<Reaction['booking']>,
+) {
   let day = nextWorkingDay(sc.start, d + booking.afterDays - 1)
   if (booking.weekday !== undefined)
     while (dateOf(sc.start, day).getUTCDay() !== booking.weekday) day++
-  return isoAt(sc.start, day, booking.hour)
+  const taken = new Set([
+    ...state.bookings.filter((b) => b.projectId === projectId).map((b) => Date.parse(b.at)),
+    ...state.meetings
+      .filter((m) => m.projectId === projectId && m.status === 'scheduled')
+      .map((m) => Date.parse(m.at)),
+  ])
+  let hour = booking.hour
+  while (taken.has(Date.parse(isoAt(sc.start, day, hour))) && hour < 22) hour++
+  return isoAt(sc.start, day, hour)
 }
 
 /** "Wed 18 Nov, 11:00 America/Chicago": a booking's time as the booking page shows it. */
@@ -904,7 +923,7 @@ function dial(day: Day) {
       row.note = reaction?.note ?? sc.callDefault.note
       called++
       if (reaction?.booking && contact) {
-        const when = bookedAt(sc, d, reaction.booking)
+        const when = bookedAt(state, sc, list.projectId, d, reaction.booking)
         const calendar = state.calendars.find((c) => c.projectId === list.projectId)
         state.bookings.push({
           id: mint(state),

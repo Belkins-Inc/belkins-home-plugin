@@ -2399,6 +2399,13 @@
       "body": "When a plan has a LinkedIn invitation step and the step does not ask for a note, the engine sends the\ninvitation bare: going without a note is the default, because LinkedIn allows far fewer invitations\nwith a note. Such a step needs no copy: its messages are ready as soon as the lead is enrolled, and\ncopy written into one is refused with a hint to switch the step back (`withoutNote: false`).\nSwitching a step to a note puts its unsent invitations back to needing copy; switching it off makes\nthem ready again."
     },
     {
+      "topic": "linkedin",
+      "topicTitle": "LinkedIn",
+      "topicSummary": "How the engine carries out the LinkedIn steps of a lead's plan: invitations with or without a note, messages, waiting for an invitation to be accepted, the steps that hang on that outcome, the account's limits and rate limits, and scheduled LinkedIn posts.",
+      "title": "Daily invitation limit and the new-account ramp",
+      "body": "When a LinkedIn account sends invitations, the engine stops for the day at the account's daily\ninvitation limit, and LinkedIn messages at its daily message limit (both set per account with\n`bh linkedin update`, counted per UTC day); due steps wait for the next day, and an account whose\nday is spent is not picked again until then (the sending tick counts its steps as\n`account_daily_limit`). An account with the ramp on (`--ramp yes`, the default for an account\nattached to a sender of an agency's company) starts at 5 invitations a day and gets 5 more each\nweek, never above its own limit. An account connected for a project's own sender (a client's own\nLinkedIn) starts at 15 invitations and 40 messages a day with the ramp off, until a person changes\nthem. A profile we made on LinkedIn (`bh linkedin created`) sends no\ninvitation in its first 14 days, ramp or not; its due invitations wait as `account_daily_limit`."
+    },
+    {
       "topic": "meetings",
       "topicTitle": "Meetings",
       "topicSummary": "What the engine does with meetings: those booked through our own organizer account on a rep's signed-in calendar, free/busy, published calendar or working hours, a client's booking page kept as an external calendar, and the meetings a person records against it.",
