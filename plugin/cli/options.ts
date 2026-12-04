@@ -751,7 +751,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'timezone',
       'website',
     ],
-    'mailbox-limit': ['project', 'reason'],
+    'mailbox-limit': ['guards', 'project', 'reason'],
     member: ['project', 'role'],
     members: ['project'],
     move: ['org', 'project'],

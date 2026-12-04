@@ -168,12 +168,14 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          and answers the checklist (also: bh setup skip <step>; a person only)
   project archive [<slug>] [--undo]     off every list: its agent off, its open tasks cancelled; refused while a
                                          strategy is live; --undo makes it active again (its owner or an org admin)
-  project mailbox-limit <n>|off <slug> [<slug> …] [--reason <text>]   every mailbox made for each project sends
-                                         up to <n> a day (1–200, above the platform's 60): each is set to it now,
-                                         a new one starts at it, none may be set above it; off: back to the
-                                         platform's 60, those above it brought down. Shared agency mailboxes are
-                                         left alone; the ladder, a young domain's caps and the seed holds still
-                                         pace them (an owner of the organisation)
+  project mailbox-limit <n>|off <slug> [<slug> …] [--guards on|off] [--reason <text>]   every mailbox made for
+                                         each project sends up to <n> a day (1–200, above the platform's 60):
+                                         each is set to it now, a new one starts at it, none may be set above it;
+                                         off: back to the platform's 60, those above it brought down, guards on.
+                                         --guards off: a young domain no longer caps them (30 a mailbox, 40 a
+                                         domain) and seed notes in spam no longer hold their outreach; the
+                                         domains may burn. Shared agency mailboxes are left alone; the warm-up
+                                         ladder still paces a mailbox not yet warmed (an owner of the organisation)
   project remove <slug> [--dry-run]      delete a project that never worked for anyone, with its senders, mailboxes,
                                          placement tests, tasks and events, and the domains only it used (platform admin)
   orgs | org create <slug> --name <name> [--billing external|metered]   organisations you belong to (the platform admin: all); metered: a Dylan organisation of our own, for testing
@@ -2503,6 +2505,7 @@ const FLAGS = {
   titles: { type: 'string' },
   value: { type: 'string' },
   reason: { type: 'string' },
+  guards: { type: 'string' },
   contact: { type: 'string' },
   strategy: { type: 'string' },
   segment: { type: 'string' },
@@ -3004,6 +3007,7 @@ async function main(argv: string[]): Promise<void> {
             await call(config, 'PUT', `/projects/${seg(slug)}/mailbox-limit`, {
               dailyLimit,
               ...(o.reason ? { reason: o.reason } : {}),
+              ...(o.guards ? { guards: o.guards } : {}),
             }),
           )
         return out(set.length === 1 ? set[0] : set)
