@@ -380,7 +380,10 @@ own) — so several strategies on one segment no longer need `bh strategy exclud
 hold a company to a few people; **likely the same person as contact X, live already** (the same
 first and last name at the company under another profile: look, then `bh contacts merge`, or
 `--allow-namesakes` when they are two people); no active mailbox among the senders; **already in a
-live strategy** (one contact, one live strategy). Senders and mailboxes are assigned by load, a
+live strategy** (one contact, one live strategy: the skip names that strategy, the lead and the
+channels its plan runs — `on email and LinkedIn at once` means both already go side by side in that
+one lead, so do not try a LinkedIn strategy beside it or read it as "the channels cannot run in
+parallel"). Senders and mailboxes are assigned by load, a
 lead first going to a sender with a mailbox for its mail provider (`bh mailbox update <id>
 --recipients`); `unserved` in the enroll answer counts leads no sender's mailboxes serve.
 **`--recipients` alone never holds a lead back**: a lead whose provider no mailbox serves goes from
