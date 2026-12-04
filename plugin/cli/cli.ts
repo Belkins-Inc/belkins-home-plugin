@@ -274,7 +274,7 @@ history.
   dialer queue <name> [--hours 08:00-18:00] --project <p>   makes the project's queue in its workspace and attaches its lists (its organisation's admin)
   dialer lines [<1-5>] [--mode parallel|power] [--queue <id|name>] --project <p>   how the project's queue rings:
                                          lines per caller (under the dialer organization's cap) and mode; parallel rings
-                                         several people for one caller and hangs up on a second who answers
+                                         2 to 5 people for one caller and hangs up on a second who answers
                                          (ABANDONED_SECOND_ANSWER), power rings one at a time (its organisation's admin)
   dialer key <dialer-org-id>            what our key opens there: scopes, writes, workspaces, expiry (platform admin)
   dialer read <dialer-org-id> <path[?query]>   reads what the dialer holds there, e.g. workspaces/<id>/numbers, coverage (platform admin)
