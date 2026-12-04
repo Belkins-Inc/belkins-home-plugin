@@ -164,11 +164,18 @@ read the file from disk wherever it was saved (`~/Downloads` included).
    first and people already waiting go unheard instead. `bh calls add` checks the same.
    Several callers on one project share every list and its retries on the project's queue; to keep
    a list's people to one caller, add `--caller <their email>` (their own queue, made the first
-   time; `bh behaviour dialer`, "A call list given to one caller"). `bh calls push <list-id>
-   --caller <email|none>` moves a list, `--queue <queue-id|name|none>` puts it on any queue of the
-   project's workspace (`bh dialer queues --project <p>` lists them), and
-   `--attempts/--spacing/--open-days` change its tries in the dialer (a call-step list's are the strategy's `callPolicy`, a call step's own list the
-   step's `callPolicy`, set with `bh plan step`).
+   time; `bh behaviour dialer`, "A call list given to one caller"); every list given to them goes
+   on that one queue, so a list to be dialled apart from their others (its own tries, its own
+   pace) takes `--caller <email> --new-queue <name>`, a queue of its own with them its only agent.
+   `bh calls push <list-id> --caller <email|none>` moves a list, `--queue <queue-id|name|none>`
+   puts it on any queue of the project's workspace (`bh dialer queues --project <p>` lists them),
+   `--new-queue <name>` on a new one for it alone, and `--attempts/--spacing/--open-days` change
+   its tries in the dialer for people still open (a call-step list's are the strategy's
+   `callPolicy`, a call step's own list the step's `callPolicy`, set with `bh plan step`).
+   To call again people already given up (their tries spent, never reached), start the list over:
+   `bh calls restart <list-id>` (by default those nobody reached; `--outcomes follow_up,…` or
+   `all`); a list of call-backs on a queue that already spoke to them rings nobody until started
+   over with `--call-anyway` (`bh behaviour dialer`, "Which list a queue dials first").
    A list that exists (a call-step list, one made earlier, scripts to fix):
    `bh calls briefs <list-id> --file rows.json`; `null` clears a field, a field left out stays.
 4. Read the answer's `dialer`: `scripts` and `briefs` sent, `held` (the dialer had them already),

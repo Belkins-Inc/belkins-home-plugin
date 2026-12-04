@@ -648,7 +648,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          --recording mints a link that plays it, for a few minutes, from the first
                                          address that opens it (a person only)
   calls create --name <n> --file <json|jsonl|-> [--note <t>] [--allow-repeat] [--allow-backlog]   (a person only)
-       [--attempts <1-10>] [--spacing <15-10080 minutes>] [--open-days <1-90>] [--caller <email>] [--only-list-number]
+       [--attempts <1-10>] [--spacing <15-10080 minutes>] [--open-days <1-90>] [--caller <email> [--new-queue <name>]]
+       [--only-list-number]
+                                         --new-queue: the list goes on a queue of its own, made with that name, the
+                                         caller its only agent, dialled apart from their other lists;
                                          --only-list-number: the dialer gets each person's listed number alone, never
                                          their other numbers (a list of mobiles never rings a main line); in a project linked to
                                          a dialer workspace the list goes to the dialer too: tries per person (3), minutes
@@ -666,13 +669,23 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          refused (call_queue_full): the people waiting on its dialer lists and these, at
                                          the pace of the last 14 days, past the list's open days; details.room says how
                                          many fit, --allow-backlog makes it anyway. Find phones for those you list, not before
-  calls push <list-id> [--attempts …] [--caller <email|none> | --queue <queue-id|name|none>]   hand the list to the
-                                         dialer again after a push that failed (a person only); --attempts, --spacing,
+  calls push <list-id> [--attempts …] [--caller <email|none> | --queue <queue-id|name|none>] [--new-queue <name>]
+                                         hand the list to the dialer again after a push that failed (a person only); --attempts, --spacing,
                                          --open-days change the tries of a list the dialer already has (what is left out
                                          stays as it has it; a strategy's call-step list takes them from the strategy's
-                                         "callPolicy", a call step's own list from the step's); --caller moves the list to
+                                         "callPolicy", a call step's own list from the step's) for people still open, never
+                                         reopening those whose tries were spent (calls restart does); --caller moves the list to
                                          that caller's own queue, --queue to any queue of the project's workspace (bh dialer
-                                         queues), it off the one before; none back to the project's
+                                         queues), it off the one before; none back to the project's; --new-queue makes a
+                                         queue of that name for the list alone, its caller (--caller, else the list's) the
+                                         only agent
+  calls restart <list-id> [--outcomes <o,…>|all] [--call-anyway]   start the list over in the dialer: its people whose
+                                         last outcome is one of --outcomes are called again, tries counted afresh and its
+                                         open days from now (default: nobody reached them: never_called, no_outcome,
+                                         no_answer, busy, voicemail, left_voicemail, silent_call, technical_failure; all:
+                                         everyone; follow_up, interested, not_interested, wrong_person, wrong_number, hung_up,
+                                         screener, meeting_booked, do_not_call by name); --call-anyway: the queue calls them
+                                         even if it already called them from another of its lists (a person only)
   calls remove <list-id>                take back a list nobody called from: off the dialer's queue and archived there,
                                          its people's leads on no other live list archived too (leadsArchived),
                                          then gone from Home with its people (a person only)
@@ -2610,6 +2623,9 @@ const FLAGS = {
   'open-days': { type: 'string' },
   caller: { type: 'string' },
   queue: { type: 'string' },
+  'new-queue': { type: 'string' },
+  outcomes: { type: 'string' },
+  'call-anyway': { type: 'boolean' },
   take: { type: 'boolean' },
   feedback: { type: 'string' },
   notes: { type: 'string' },
@@ -3639,6 +3655,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o['allow-backlog'] ? { allowBacklog: true } : {}),
             ...attemptsOf(o),
             ...(o.caller ? { caller: o.caller } : {}),
+            ...(o['new-queue'] ? { newQueue: o['new-queue'] } : {}),
             ...(o['only-list-number'] ? { onlyListNumber: true } : {}),
             contacts: await readRows(need(o.file)),
           }),
@@ -3666,6 +3683,14 @@ async function main(argv: string[]): Promise<void> {
             ...attemptsOf(o),
             ...(o.caller ? { caller: o.caller === 'none' ? null : o.caller } : {}),
             ...(o.queue ? { queue: o.queue === 'none' ? null : o.queue } : {}),
+            ...(o['new-queue'] ? { newQueue: o['new-queue'] } : {}),
+          }),
+        )
+      if (sub === 'restart')
+        return out(
+          await call(config, 'POST', `/call-lists/${seg(arg)}/dialer/restart`, {
+            ...(o.outcomes ? { outcomes: o.outcomes.split(',').map((x) => x.trim()) } : {}),
+            ...(o['call-anyway'] ? { callAnyway: true } : {}),
           }),
         )
       if (sub === 'remove') return out(await call(config, 'DELETE', `/call-lists/${seg(arg)}`))
