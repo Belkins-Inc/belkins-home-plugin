@@ -499,14 +499,15 @@ history.
                                          placed, warming-alone and young-domain mailboxes when the sender has
                                          another; a person only
                  [--even]                   also spread leads on mailboxes that send, by room: a lead moves to the
-                                         sender's mailbox that would send its first email soonest (leads that
-                                         sent nothing over outreach a day), while it starts there no later than
+                                         sender's mailbox that would send its first email soonest (the emails of
+                                         leads that sent nothing over what it starts a day), while it starts there no later than
                                          the ones left behind; so a ramping or placement-held backlog moves to
                                          warmed mailboxes, and mailboxes added after enrollment get their share
                  [--to-provider google|microsoft] [--only <mailbox-id,…>] [--skip <mailbox-id,…>]
                                          where leads may move to; where they come from is unchanged
-                 [--change-sender]          a lead whose sender has no mailbox for its provider, or is no longer on
-                                         the strategy, moves to another sender who has one; only leads with nothing
+                 [--change-sender]          a lead whose sender has no mailbox for its provider that takes new leads
+                                         (intake on), or is no longer on the strategy, moves to another sender
+                                         who has one; only leads with nothing
                                          sent on any channel; written copy that names the old sender is cleared
                                          (needsCopy), the rest and call steps stay; without it the answer counts
                                          them (couldChangeSender)
