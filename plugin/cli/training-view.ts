@@ -36,6 +36,9 @@ export const colleagueId = (sc: Scenario) => idOf(sc.name, -2)
 /** The project row as GET /projects/:slug answers it: the whole row, snake_case. */
 export function projectRow(state: State, p: Project) {
   return {
+    agency_name: null,
+    agency_name_set_by: null,
+    agency_name_set_via: null,
     agent_enabled: false,
     agent_enabled_by: null,
     archived_at: null,

@@ -758,6 +758,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     remove: ['dry-run', 'project'],
     setup: ['project', 'undo'],
     update: [
+      'agency-name',
       'brief',
       'brief-file',
       'copy-allow',

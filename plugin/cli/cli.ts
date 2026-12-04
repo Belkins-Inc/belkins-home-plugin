@@ -374,6 +374,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          that many days and only the overflow goes on; gateway leads go to a
                                          younger Google domain, never to Microsoft. off (default): the engine's
                                          rule, the next ones only when they start it 3 send days sooner
+       [--agency-name <name>|off]        the agency its client is told works it (a white-label client): the
+                                         client portal and its sign-in mail name it, never the organisation;
+                                         off (default): the organisation's own name
   brief [--project <slug>]              read this first, every session
   behaviour [<topic>] | behaviour --search <words>   how the engine behaves ("When …, the engine …"):
                                          the topics, one topic's entries, or the entries with every word;
@@ -2569,6 +2572,7 @@ const FLAGS = {
   'copy-allow': { type: 'string' },
   'seed-hold': { type: 'string' },
   'pairing-wait': { type: 'string' },
+  'agency-name': { type: 'string' },
   reviewer: { type: 'string' },
   'lead-cost-alert': { type: 'string' },
   'max-live-per-company': { type: 'string' },
@@ -3052,6 +3056,10 @@ async function main(argv: string[]): Promise<void> {
                       2,
                     )
                   })()),
+            // The agency its client is told works it (a white-label client); off: its organisation.
+            ...(o['agency-name'] !== undefined
+              ? { agencyName: o['agency-name'] === 'off' ? null : String(o['agency-name']) }
+              : {}),
             ...(o['brief-file']
               ? { brief: await readFile(o['brief-file'], 'utf8') }
               : o.brief
