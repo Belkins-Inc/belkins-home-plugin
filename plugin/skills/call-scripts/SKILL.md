@@ -138,7 +138,9 @@ read the file from disk wherever it was saved (`~/Downloads` included).
    going on.
 3. Their numbers: `bh phones add --file phones.json` with `{"contactId","number","kind","source"}`
    per number (`"source": "apollo"` for an Apollo export; `kind` mobile, direct, company or
-   other). A number is never a contact's fact. People with no number stay off the list.
+   other). A number is never a contact's fact. People with no number stay off the list. A
+   company's main line (switchboard, Impressum) goes on each colleague you will call through it,
+   each with `"kind": "company"`; a personal number stays one person's.
 4. The list: `bh calls create --name <n> --file rows.json` with `{"contactId"}` per person (a
    `reason` and a `script`, written as below, when the person you work with wants them; both can
    follow later with `bh calls briefs`). It goes to the dialer by itself and its answer's `dialer` says who went in and
@@ -189,7 +191,10 @@ read the file from disk wherever it was saved (`~/Downloads` included).
    recap or a follow-up from what was said, never from the outcome alone.
 
 A list of mobiles (or of any one kind of number) is made with `bh calls create --only-list-number`:
-the dialer then holds each person's listed number alone and never rings their main line.
+the dialer then holds each person's listed number alone and never rings their main line. The
+dialer keeps a number on one lead only: of two colleagues listed through the same main line, the
+second is left off the dialer's list with `PHONE_TAKEN` until the dialer can share a line; ask
+reception for them in the first one's brief meanwhile.
 
 A strategy's call-step list (`<strategy> (call steps)`) gains people as they reach the step, each
 with the step's guidance as their reason and the base, filled in, as their script. Find those

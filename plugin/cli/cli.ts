@@ -793,6 +793,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          each after the contact's last number, read as E.164 (+ country code; a national
                                          number reads with the contact's country); --dnc: it also goes on dnc, for the
                                          reason given (registry for a do-not-call registry; other when none is given).
+                                         A number is one contact's, save a company's main line: --kind company goes on
+                                         every colleague at that company too, each then callable through it.
                                          Apollo's delivered numbers go in by themselves
   phones set <phone-id> [--state active|invalid --reason <why>] [--rank <n>] [--kind <k>]
                                          a dead number (a caller's wrong number marks it by itself), the dial order
