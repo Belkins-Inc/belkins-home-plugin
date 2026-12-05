@@ -471,6 +471,7 @@ function linkedinRow(ctx: Ctx, a: Ctx['state']['linkedinAccounts'][number]) {
     limitedUntil: null,
     limitedReason: null,
     notesOffUntil: null,
+    invitesLimitedUntil: null,
     invitesToday: sentToday('invite'),
     messagesToday: sentToday('message'),
   }

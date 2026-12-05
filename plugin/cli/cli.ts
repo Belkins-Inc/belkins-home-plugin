@@ -1458,6 +1458,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   linkedin                               this project's LinkedIn accounts, with today's invites and messages;
                                          notesOffUntil: LinkedIn's custom-note limit reached, invitations go
                                          without their note until then
+                                         invitesLimitedUntil: LinkedIn refuses its invitations (its limit on
+                                         them), they rest until then and messages go
   linkedin available [--workspace main|legacy]   accounts linked in Unipile that no project has attached
                                          (legacy: legacy BH's Unipile workspace, production only)
   linkedin connect <unipile-account-id> [--sender <id>] [--invite-limit <n>] [--message-limit <n>] [--workspace main|legacy]
