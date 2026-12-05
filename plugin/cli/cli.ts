@@ -1703,7 +1703,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          and what it delivered later (Apollo's phones) under deliveries
   cache person <linkedin-url>            what was bought about a person, any project, free; a Generect enrichment by URL
                                          is answered from here by itself (--again buys it anew)
-  cache company <linkedin-url> | cache company --domain <d>    the same for a company
+  cache company <linkedin-url> | cache company --domain <d>    the same for a company; by domain, only the page
+                                         that is the domain's own company, never a subsidiary's or a brand's on its site
   cache people <company-url|linkedin-id> [--former]           the people bought so far who work there (not all of them)
   hiring                                 our copy of companies' public job boards (Greenhouse, Lever, Ashby,
                                          Workable): boards and open postings per ATS, and how fresh; free
