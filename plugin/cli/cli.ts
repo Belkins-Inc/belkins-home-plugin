@@ -1145,14 +1145,16 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          and recording line follows it; --text "" takes it off (a person only)
   meeting update <id> [--status held|no_show|pending|scheduled] [--outcome qualified|not_qualified|opportunity|won|lost]
                   [--feedback <client's words>] [--notes <t>] [--thread <id>] [--lead-timezone <iana>]
-                  [--invite <uid> [--join-url <url>]]   (a person only)
+                  [--invite <uid> [--join-url <url>]] [--invite-sent [--at <iso>]]   (a person only)
                                          --thread ties it to the thread it came from: it counts for that thread's
                                          plan, and takes its sender when it has none; --invite ties it to a calendar
                                          invitation's UID, so the invitation's moves and cancellation follow it (one
                                          recorded by hand for an invitation the engine could not place, with the link
                                          to join that invitation carries); --status pending: not counted
                                          until the prospect confirms it (one no calendar event of ours holds; the lead
-                                         is told nothing), --status scheduled confirms a pending one
+                                         is told nothing), --status scheduled confirms a pending one;
+                                         --invite-sent: its invitation went outside Home (the client's calendar,
+                                         their booking page), at --at or now, and its task to put it there closes
   mailboxes                              each mailbox, with its ladder day, today's outreach and warm-up as the engine
                                          sends them (outreachBudget, warmupBudget: count capacity from these, not
                                          dailyLimit), placement, the receiving sides its outreach
@@ -2642,6 +2644,7 @@ const FLAGS = {
   ref: { type: 'string' },
   invite: { type: 'string' },
   'join-url': { type: 'string' },
+  'invite-sent': { type: 'boolean' },
   at: { type: 'string' },
   'withdraw-after': { type: 'string' },
   through: { type: 'string' },
@@ -6673,6 +6676,8 @@ async function main(argv: string[]): Promise<void> {
             ...(o['lead-timezone'] ? { leadTimezone: o['lead-timezone'] } : {}),
             ...(o.invite ? { inviteUid: o.invite } : {}),
             ...(o['join-url'] ? { joinUrl: o['join-url'] } : {}),
+            ...(o['invite-sent'] ? { inviteSent: true } : {}),
+            ...(o.at ? { inviteSentAt: o.at } : {}),
           }),
         )
       break

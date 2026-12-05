@@ -593,8 +593,10 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     transcript: ['project'],
     uncancel: ['project'],
     update: [
+      'at',
       'feedback',
       'invite',
+      'invite-sent',
       'join-url',
       'lead-timezone',
       'notes',
