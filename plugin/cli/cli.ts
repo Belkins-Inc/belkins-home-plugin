@@ -925,9 +925,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          taken off — what the engine does every 15 minutes; --dry-run counts and
                                          names them, writing nothing, and with --body '{"object",…}' tries a field
                                          before it is set
-  enroll <strategy-id> --file <json|jsonl|-> [--dry-run] [--allow-namesakes] [--allow-written-before]    [{"contactId","segmentId","personaId","senderId"?}]
+  enroll <strategy-id> --file <json|jsonl|-> [--dry-run] [--allow-namesakes] [--allow-written-before]    [{"contactId","segmentId","personaId","senderId"?,"threadId"?}]
                                          senderId: write as that sender of the strategy (skipped with why when they
                                          cannot carry the plan); each result names its senderId and mailbox;
+                                         a contact with an imported email thread goes on that thread's mailbox (thread),
+                                         or the result says why not (notOnThreadMailbox); threadId (a person): continue
+                                         that imported thread from its mailbox, as bh history continue does, or skip with why;
                                          a contact written to here before and stopped is a restart (restartOf):
                                          its own earlier lead takes no second place under the caps, and its first
                                          email goes before the mailbox's never-emailed leads
