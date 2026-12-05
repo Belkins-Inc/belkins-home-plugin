@@ -64,7 +64,7 @@ const isPerson = (value: string) => {
  * row is one value per line.
  */
 export async function readDncCsv(path: string): Promise<DncRow[]> {
-  const rows = parseCsv((await readText(path)).replace(/^\uFEFF/, ''))
+  const rows = parseCsv(await readText(path))
   const [first, ...rest] = rows
   if (!first) return []
   const header = first.map((h) =>

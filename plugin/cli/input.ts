@@ -11,7 +11,7 @@ import { BhError } from './client.ts'
  */
 export async function readInput(path: string): Promise<unknown> {
   const inline = /^\s*[[{]/.test(path)
-  const text = path === '-' ? await stdin() : inline ? path : await readFile(path, 'utf8')
+  const text = path === '-' || !inline ? await readText(path) : path
   const trimmed = text.trim()
   if (!trimmed) return []
   if (path.endsWith('.jsonl')) return lines(path, trimmed)
@@ -22,9 +22,17 @@ export async function readInput(path: string): Promise<unknown> {
   }
 }
 
-/** A text file, or stdin when the path is "-": a report piped straight from another command. */
-export const readText = (path: string): Promise<string> =>
-  path === '-' ? stdin() : readFile(path, 'utf8')
+/**
+ * A text file, or stdin when the path is "-": a report piped straight from another command. A
+ * leading byte-order mark is dropped: Windows PowerShell 5.1 writes one (`Out-File -Encoding utf8`),
+ * and it would otherwise reach a lead as the first character of a body (#1283).
+ */
+export const readText = async (path: string): Promise<string> =>
+  withoutBom(path === '-' ? await stdin() : await readFile(path, 'utf8'))
+
+/** The text without a leading UTF-8 byte-order mark (U+FEFF). */
+export const withoutBom = (text: string): string =>
+  text.charCodeAt(0) === 0xfeff ? text.slice(1) : text
 
 /**
  * A Slack card's blocks, from a file or stdin: Block Kit Builder's list of blocks, or its whole

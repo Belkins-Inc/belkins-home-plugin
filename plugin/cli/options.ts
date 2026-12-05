@@ -1043,6 +1043,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     open: ['assignee', 'body', 'body-file', 'done-when', 'due', 'priority', 'project', 'title'],
     reopen: ['project'],
     show: ['project'],
+    update: ['body', 'body-file', 'done-when', 'note', 'project', 'title'],
   },
   telegram: {
     '': ['project'],

@@ -433,6 +433,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   task open --title <t> --assignee <email> [--priority urgent] [--due <iso>] [--done-when <text>] [--body <b> | --body-file <path|->]
   task list [--status open|done|cancelled]
   task show <id>                        one task whole: every item a task the engine keeps per project lists
+  task update <id> [--title <t>] [--body <b> | --body-file <path|->] [--done-when <text>] [--note <text>]
+                                        change an open task's words; --note adds a line below its body; Slack
+                                        is not told again
   task close <id> [--status done|cancelled] [--note <text>] | task reopen <id>
   task assign <id> --assignee <email> [--note <text>]   hand an open task to someone else; Slack tells them afresh
   session end --summary <text>           the hand-over: done, left, to watch
@@ -985,7 +988,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   senders | sender add --name <n> [--title <t>] [--signature <text>] | sender update <id> [--name] [--title] [--signature]
                                          add, update and share take --signature-html-file <file.html> too: answers sent by
                                          hand (bh reply) then go as text and HTML; plan steps always go as plain text with
-                                         the --signature text, never the HTML or a picture; an empty file clears it
+                                         the --signature text, never the HTML or a picture; an empty file clears it;
+                                         on update an empty --title or --signature "" clears it; a signature that
+                                         starts with -- is given as --signature='--…'
   sender image <id> <file.png|jpg>       a picture for the HTML signature (100 KB at most); use the src it answers
   sender images <id> | sender image-remove <id> <image-id>
   sender photo <id> [<file.jpg|png> | --image <image-id> | --none]   the face beside their name: the engine sets it
@@ -1557,7 +1562,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   linkedin mailbox <id> --workplace      its LinkedIn codes read from its person's workplace mailbox (an account
                                          that was theirs before they joined a company; refused until it is
                                          connected); the address on LinkedIn itself is changed in its browser
-  linkedin archive <id> [--undo]         after the undo window: signed out of Unipile, its IP never given again
+  linkedin archive <id> [--undo]         any account bh linkedin lists, after a minute's undo window: signed out
+                                         of Unipile for good (a managed one's IP never given again)
   linkedin link <id>                     a link to its browser for its owner: opened within 15 minutes, on one
                                          device, which then works in it for an hour; a newer link stops it
   linkedin member list|add <org> [--email <a> --name <n>]   people who sign in to work in their own account
@@ -3111,7 +3117,7 @@ async function main(argv: string[]): Promise<void> {
               ? { agencyName: o['agency-name'] === 'off' ? null : String(o['agency-name']) }
               : {}),
             ...(o['brief-file']
-              ? { brief: await readFile(o['brief-file'], 'utf8') }
+              ? { brief: await readText(o['brief-file']) }
               : o.brief
                 ? { brief: o.brief }
                 : {}),
@@ -3295,6 +3301,17 @@ async function main(argv: string[]): Promise<void> {
             ...(o.due ? { dueAt: o.due } : {}),
             ...(o['done-when'] ? { doneWhen: o['done-when'] } : {}),
             ...withText('body', await textOf('body', o.body, o['body-file'])),
+          }),
+        )
+      }
+      if (sub === 'update') {
+        const body = await textOf('body', o.body, o['body-file'])
+        return out(
+          await call(config, 'PATCH', `/tasks/${seg(arg)}`, {
+            ...(o.title ? { title: o.title } : {}),
+            ...(body !== undefined ? { body } : {}),
+            ...(o['done-when'] !== undefined ? { doneWhen: o['done-when'] } : {}),
+            ...(o.note ? { note: o.note } : {}),
           }),
         )
       }
@@ -5895,7 +5912,7 @@ async function main(argv: string[]): Promise<void> {
         const ids = o.ids
           ? o.ids.split(',').map((s) => s.trim())
           : o.file
-            ? (await readFile(o.file, 'utf8')).split(/\s+/).filter(Boolean)
+            ? (await readText(o.file)).split(/\s+/).filter(Boolean)
             : filters.size
               ? (
                   (await call(config, 'GET', `/projects/${p()}/threads?${filters.toString()}`)) as {
@@ -6059,7 +6076,7 @@ async function main(argv: string[]): Promise<void> {
             },
             2,
           )
-        const text = o['body-file'] ? await readFile(o['body-file'], 'utf8') : o.body
+        const text = o['body-file'] ? await readText(o['body-file']) : o.body
         if (!text)
           throw new BhError('What does it say?', { hint: '--body <text> or --body-file <path>' }, 2)
         return out(
@@ -6112,7 +6129,7 @@ async function main(argv: string[]): Promise<void> {
           )
         return out(
           await call(config, 'POST', `/contacts/${seg(o.contact)}/threads`, {
-            body: o['body-file'] ? await readFile(o['body-file'], 'utf8') : need(o.body),
+            body: o['body-file'] ? await readText(o['body-file']) : need(o.body),
             subject: o.subject,
             ...(o.mailbox ? { mailbox: o.mailbox } : {}),
             ...(o.note ? { note: o.note } : {}),
@@ -6125,7 +6142,7 @@ async function main(argv: string[]): Promise<void> {
         )
       }
       if (sub === 'draft') {
-        const text = o['body-file'] ? await readFile(o['body-file'], 'utf8') : need(o.body)
+        const text = o['body-file'] ? await readText(o['body-file']) : need(o.body)
         return out(
           await call(config, 'POST', `/threads/${seg(arg)}/replies`, {
             body: text,
@@ -6212,7 +6229,7 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'unapprove')
         return out(await call(config, 'POST', `/replies/${seg(arg)}/unapprove`, {}))
       if (sub === 'revise') {
-        const text = o['body-file'] ? await readFile(o['body-file'], 'utf8') : need(o.body)
+        const text = o['body-file'] ? await readText(o['body-file']) : need(o.body)
         return out(
           await call(config, 'POST', `/replies/${seg(arg)}/revise`, {
             body: text,
@@ -6291,8 +6308,9 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'PATCH', `/senders/${seg(arg)}`, {
             ...(o.name ? { name: o.name } : {}),
-            ...(o.title ? { title: o.title } : {}),
-            ...(o.signature ? { signature: o.signature } : {}),
+            // Given empty, a title or a text signature goes: a sender who signs inside the copy (#1227).
+            ...(o.title !== undefined ? { title: o.title || null } : {}),
+            ...(o.signature !== undefined ? { signature: o.signature || null } : {}),
             ...(await signatureHtml(o['signature-html-file'])),
           }),
         )
@@ -6662,7 +6680,7 @@ async function main(argv: string[]): Promise<void> {
           o.text === undefined && !o.file
             ? await call(config, 'GET', `/projects/${p()}/meeting-text`)
             : await call(config, 'PUT', `/projects/${p()}/meeting-text`, {
-                text: o.file ? await readFile(o.file, 'utf8') : o.text || null,
+                text: o.file ? await readText(o.file) : o.text || null,
               }),
         )
       if (sub === 'update')
@@ -6840,8 +6858,8 @@ async function main(argv: string[]): Promise<void> {
               name: o.name,
               directoryId: o['tenant-id'],
               clientId: o['client-id'],
-              key: await readFile(need(o.key), 'utf8'),
-              cert: await readFile(need(o.cert), 'utf8'),
+              key: await readText(need(o.key)),
+              cert: await readText(need(o.cert)),
               ...(o['admin-email'] ? { adminEmail: o['admin-email'] } : {}),
               ...room,
             }),
@@ -6865,7 +6883,7 @@ async function main(argv: string[]): Promise<void> {
           2,
         )
       }
-      const key = o.key ? JSON.parse(await readFile(o.key, 'utf8')) : undefined
+      const key = o.key ? JSON.parse(await readText(o.key)) : undefined
       if (sub === 'add')
         return out(
           await call(config, 'POST', '/tenants', {
@@ -7474,8 +7492,8 @@ async function main(argv: string[]): Promise<void> {
                 ...(o.name ? { name: o.name } : {}),
                 ...(o['tenant-id'] ? { directoryId: o['tenant-id'] } : {}),
                 ...(o['client-id'] ? { clientId: o['client-id'] } : {}),
-                ...(o.key ? { key: await readFile(o.key, 'utf8') } : {}),
-                ...(o.cert ? { cert: await readFile(o.cert, 'utf8') } : {}),
+                ...(o.key ? { key: await readText(o.key) } : {}),
+                ...(o.cert ? { cert: await readText(o.cert) } : {}),
                 // The egress its answers leave through; none takes it away (they are then not sent).
                 ...(o.egress ? { egress: o.egress === 'none' ? null : o.egress } : {}),
                 ...pax8Subscription(o),
@@ -8198,6 +8216,15 @@ async function main(argv: string[]): Promise<void> {
   throw new BhError(`Unknown command: ${pos.join(' ')}`, { hint: 'bh --help' }, 2)
 }
 
+// A reader that stops early (`| head`, PowerShell's `Select-Object -First`) closes the pipe under
+// the answer: what it did not read was not wanted, so bh ends quietly rather than throw EPIPE with
+// a stack trace and exit 255 (#1280). Any other failure to write stays the error it is.
+let readerGone = false
+process.stdout.on('error', (error: NodeJS.ErrnoException) => {
+  if (error.code !== 'EPIPE') throw error
+  readerGone = true
+})
+
 // Read beside the command, not before it: at most two seconds, a few times a day (freshness.ts).
 // A training run reaches no network at all.
 const freshness = isTraining((await loadConfig()).api) ? null : checkFreshness().catch(() => null)
@@ -8231,15 +8258,18 @@ if (stale) process.stderr.write(stale)
 // bh never calls process.exit; this also makes a failed write end non-zero instead of silently.
 await new Promise<void>((resolve) =>
   process.stdout.write('', (error) => {
-    if (error) process.exitCode ||= 1
-    resolve()
+    // A write's callback hears of a closed pipe before the stream's 'error' does: asked a turn later.
+    setImmediate(() => {
+      if (error && !readerGone) process.exitCode ||= 1
+      resolve()
+    })
   }),
 )
 
 /** `--signature-html-file`: the file's HTML, or null to clear it when the file is empty. */
 async function signatureHtml(file: string | undefined) {
   if (!file) return {}
-  const html = (await readFile(file, 'utf8')).trim()
+  const html = (await readText(file)).trim()
   return { signatureHtml: html || null }
 }
 
