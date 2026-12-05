@@ -1144,9 +1144,13 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          lead (one lacking a value it names gets the standard text); the Meet
                                          and recording line follows it; --text "" takes it off (a person only)
   meeting update <id> [--status held|no_show|pending|scheduled] [--outcome qualified|not_qualified|opportunity|won|lost]
-                  [--feedback <client's words>] [--notes <t>] [--thread <id>] [--lead-timezone <iana>]   (a person only)
+                  [--feedback <client's words>] [--notes <t>] [--thread <id>] [--lead-timezone <iana>]
+                  [--invite <uid> [--join-url <url>]]   (a person only)
                                          --thread ties it to the thread it came from: it counts for that thread's
-                                         plan, and takes its sender when it has none; --status pending: not counted
+                                         plan, and takes its sender when it has none; --invite ties it to a calendar
+                                         invitation's UID, so the invitation's moves and cancellation follow it (one
+                                         recorded by hand for an invitation the engine could not place, with the link
+                                         to join that invitation carries); --status pending: not counted
                                          until the prospect confirms it (one no calendar event of ours holds; the lead
                                          is told nothing), --status scheduled confirms a pending one
   mailboxes                              each mailbox, with its ladder day, today's outreach and warm-up as the engine
@@ -2637,6 +2641,7 @@ const FLAGS = {
   as: { type: 'string' },
   ref: { type: 'string' },
   invite: { type: 'string' },
+  'join-url': { type: 'string' },
   at: { type: 'string' },
   'withdraw-after': { type: 'string' },
   through: { type: 'string' },
@@ -6666,6 +6671,8 @@ async function main(argv: string[]): Promise<void> {
             ...(o.notes ? { notes: o.notes } : {}),
             ...(o.thread ? { threadId: o.thread } : {}),
             ...(o['lead-timezone'] ? { leadTimezone: o['lead-timezone'] } : {}),
+            ...(o.invite ? { inviteUid: o.invite } : {}),
+            ...(o['join-url'] ? { joinUrl: o['join-url'] } : {}),
           }),
         )
       break

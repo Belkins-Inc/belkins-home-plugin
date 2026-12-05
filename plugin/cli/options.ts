@@ -592,7 +592,17 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     text: ['file', 'project', 'text'],
     transcript: ['project'],
     uncancel: ['project'],
-    update: ['feedback', 'lead-timezone', 'notes', 'outcome', 'project', 'status', 'thread'],
+    update: [
+      'feedback',
+      'invite',
+      'join-url',
+      'lead-timezone',
+      'notes',
+      'outcome',
+      'project',
+      'status',
+      'thread',
+    ],
     void: ['project', 'reason'],
   },
   meetings: {
