@@ -696,7 +696,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          "callPolicy", a call step's own list from the step's) for people still open, never
                                          reopening those whose tries were spent (calls restart does); --caller moves the list to
                                          that caller's own queue, --queue to any queue of the project's workspace (bh dialer
-                                         queues), it off the one before; none back to the project's; --new-queue makes a
+                                         queues), it off the one before; either none: back on the project's, from any queue; --new-queue makes a
                                          queue of that name for the list alone, its caller (--caller, else the list's) the
                                          only agent
   calls restart <list-id> [--outcomes <o,…>|all] [--call-anyway]   start the list over in the dialer: its people whose
