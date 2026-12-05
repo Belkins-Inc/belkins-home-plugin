@@ -1763,7 +1763,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   slack post (--body <text> | --body-file <path|->) [--blocks-file <path|->] [--to <#channel|email>]
              [--thread <link|ts>] [--mention <email|name|member id, ...>] [--team <workspace>]
                                          the bot says it, in Markdown: to a channel, to a person by
-                                         email, or to the project's channel; --thread answers under
+                                         email, or to the project's channel (a #channel is looked
+                                         for in the workspace of the project's channel, else ours;
+                                         --team names another); --thread answers under
                                          a message (Slack's "Copy link"); --mention notifies people,
                                          found by email, by name as Slack shows it, or by member id;
                                          --blocks-file posts a designed card instead (Block Kit JSON:
@@ -8160,9 +8162,15 @@ async function main(argv: string[]): Promise<void> {
           ...(o.mention ? { mention: list(o.mention) } : {}),
           ...(o.team ? { team: o.team } : {}),
         }
-        // Named somewhere, or answering a thread, it needs no project; otherwise it is the project's channel.
+        // With no --to or --thread it is the project's channel. A channel named with --to still goes
+        // under the current project when there is one: it is looked for in the workspace of the
+        // project's channel, not only ours (#1358). A person or a thread needs no project.
+        const channelTo =
+          !!o.to && !(o.to.includes('@') && !o.to.trim().startsWith('#')) && !o.thread
+        const underProject =
+          o.project || (!o.to && !o.thread) || (channelTo && current && !current.several)
         return out(
-          o.project || (!o.to && !o.thread)
+          underProject
             ? await call(config, 'POST', `/projects/${p()}/slack/post`, message)
             : await call(config, 'POST', '/slack/post', message),
         )
