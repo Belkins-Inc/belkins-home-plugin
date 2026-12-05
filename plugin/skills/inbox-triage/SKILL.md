@@ -189,8 +189,13 @@ there are many:
   (`bh replies`) first, and edit the body or subject in the same call if it needs a change.
 - An answer the law requires to a lead on do-not-contact — a data-subject request (where their data
   came from, what is held, erase it) from someone who unsubscribed — goes with
-  `bh reply approve <id> --allow-dnc --reason "<the request>"`: that one answer only, recorded; the
-  entry stays. Never use it for anything that sells.
+  `bh reply approve <id> --allow-dnc --reason "<the request>"`: that one answer only, to the address
+  that wrote, no copies, no times, recorded; the entry stays. A plain approval to them is refused,
+  and one that failed on the list goes again with `bh reply retry <id> --allow-dnc --reason …`.
+  Never use it for anything that sells.
+- Someone who asks to be erased is told first, then erased: approve the confirmation as above, and
+  once it has gone (`bh replies --status sent`) an admin runs `bh org erase <org> --email <address>`.
+  The erasure is refused while the confirmation waits, and nothing can reach them after it.
 - After approving, tell the person what the answer carries: it goes **from `from`** (the thread's
   mailbox — often not theirs, so it shows in that mailbox's Sent, not in their own) **to `to`** at
   `sendsAt` (a minute's undo first), and `link` opens the conversation. Home → Sent lists it for a

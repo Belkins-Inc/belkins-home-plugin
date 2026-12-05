@@ -189,7 +189,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   org lead-cap <slug> <n>|off          new leads its projects may enroll a day, UTC (platform admin)
   org approve <slug>                    let an organisation that signed itself up send and buy (platform admin)
   org erase <slug> [--email <e>] [--linkedin <url>] [--note <t>]   forget a person who asked, in every project of the
-                                         organisation; only hashes stay, so it never writes to them again (its admin; final)
+                                         organisation; only hashes stay, so it never writes to them again (its admin; final).
+                                         Confirm it in their thread first (bh reply approve <id> --allow-dnc --reason ...):
+                                         it is refused while that answer has not gone, and nothing reaches them after
   org erasures <slug> [--limit <n>]     when people were erased and by whom, never who
   org leave <slug> [--reason <t>]      close a signed-up organisation's account: strategies paused, agents' keys revoked,
                                          tenants and domains let go, its personal data erased 30 days later (its admin; final)
@@ -1658,10 +1660,13 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   reply approve <id> [--body <final text>] [--cc …] [--bcc …] [--subject <s>] [--send-at <iso|"">]
        [--approve-by <iso|"">]           (a person only); --send-at "" sends it as soon as it may
        [--allow-dnc --reason <why>]       it goes even to an address on do-not-contact: a compliance answer (a data-
-                                         subject request) on the lead's own thread; recorded, the entry stays
+                                         subject request, an erasure confirmed) to whoever wrote last in their own
+                                         thread, copying nobody, no times; one per message of theirs; recorded, the
+                                         entry stays. Without it an answer to someone on do-not-contact is refused
   reply discard <id>                     withdraws a draft, an approved reply not gone yet, or a failed one
-  reply retry <id>                       sends a failed reply again as it was, after the undo minute (a person only);
-                                         a LinkedIn answer that may have gone is looked for in its chat first
+  reply retry <id> [--allow-dnc --reason <why>]   sends a failed reply again as it was, after the undo minute (a
+                                         person only); --allow-dnc as for approve; a LinkedIn answer that may have
+                                         gone is looked for in its chat first
   reply check <id>                       a failed LinkedIn answer looked for in its chat, sending nothing: found,
                                          it is recorded as sent; not found, it stays failed
   reply resend <id> --mailbox <address> --reason <why> [--subject <s>] [--send-at …] [--approve-by …] [--reviewer …]
@@ -6180,7 +6185,15 @@ async function main(argv: string[]): Promise<void> {
             ...(o['allow-dnc'] ? { allowDnc: dncOverride(o.reason) } : {}),
           }),
         )
-      if (sub === 'retry') return out(await call(config, 'POST', `/replies/${seg(arg)}/retry`, {}))
+      if (sub === 'retry')
+        return out(
+          await call(
+            config,
+            'POST',
+            `/replies/${seg(arg)}/retry`,
+            o['allow-dnc'] ? { allowDnc: dncOverride(o.reason) } : {},
+          ),
+        )
       if (sub === 'check') return out(await call(config, 'POST', `/replies/${seg(arg)}/check`, {}))
       if (sub === 'resend') {
         if (!o.mailbox)

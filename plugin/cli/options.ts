@@ -879,7 +879,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     ],
     reschedule: ['project', 'send-at'],
     resend: ['approve-by', 'mailbox', 'project', 'reason', 'reviewer', 'send-at', 'subject'],
-    retry: ['project'],
+    retry: ['allow-dnc', 'project', 'reason'],
     revise: [
       'approve-by',
       'attach',
