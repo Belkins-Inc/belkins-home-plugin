@@ -17,6 +17,7 @@
 | `catchAllPolicy` | `hold` / `linkedin_only` / `send` | `hold` | what to do with catch-all addresses |
 | `holdUnserved` | bool | false | a lead whose mail provider its mailbox does not write to (`--recipients` names others) waits, stuck `unserved_provider`, for a mailbox that does, instead of going from any; a person's to change once launched |
 | `linkedinAlreadyConnected` | `skip` / `send` | `skip` | a lead the invitation step finds already connected to the account: `skip` the LinkedIn messages (and steps kept for an acceptance) written for a new connection, the rest of the plan going on; `send` them as for an acceptance, when the copy fits people the account already knows; a person's to change once launched |
+| `linkedinInviteShare` | int 1–100 | 1 | its share of the daily invitations of a LinkedIn account it shares with other strategies: the account's invitations go to the strategies with one due in turn, in proportion to their shares (equal at 1 each; 7 and 6 split an account's 13 a day 7 and 6; a higher share for a small hand-picked list sends it first). It changes which strategy's invitation goes next, never the account's limit; a person's to change once launched |
 | `segments` | segment ids | | replaces the list |
 | `personas` | `[{personaId, maxPerCompany?, angle?}]` in priority order | | replaces the list; position = array order; a persona already on the list keeps the `maxPerCompany` and `angle` its entry leaves out, `null` clears one |
 | `senders` | sender ids | | replaces the list; each brings its mailboxes and LinkedIn account |

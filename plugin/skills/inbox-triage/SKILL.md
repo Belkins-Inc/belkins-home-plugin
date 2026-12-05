@@ -130,6 +130,9 @@ there are many:
    `bh reply revise` and `bh reply approve` take `--send-at` and `--approve-by` too (`""` takes one
    off); `bh reply reschedule <id> --send-at <iso|now>` moves a draft or an approved reply without
    a new id (an approved one: a person only). A new `--note` on unchanged text keeps the same id.
+   An approved answer, timed or not, does not go if the lead writes in the thread before it does
+   (an away note aside): it comes back as a draft, and its reviewer is told, to approve, revise or
+   discard against what they said.
    The draft's Slack notice goes to you when you draft in your own session; `--reviewer <email>`
    names someone else, and `bh reply assign <id> --reviewer <email>` hands a waiting draft over.
    A project's `--reply-cc` (bh project update) is copied on every answer unless `--cc` says
