@@ -37,8 +37,11 @@ Addresses a client imported into legacy never answer. **Without `domain` legacy 
 put the employer's domain on every `details[]` entry you know it for — the contact's company, or
 the domain a people search was narrowed to (`q_organization_domains_list[]`) — and the
 `linkedin_url` too when you have it. Company enrichment (`organizations/enrich`, `organizations/bulk_enrich`) is answered from
-Apollo's record kept 180 days, else from legacy's company when it has headcount, industry and
-LinkedIn page and no other legacy company shares the domain (`source: "legacy_bh"`, `id` null); `--again` asks Apollo.
+Apollo's record kept 180 days, never from legacy's companies (they carry no description, keywords,
+funding or parent); `--again` asks Apollo. An organization with `source: "legacy_bh"` in an answer
+from before 2026-12-05 is legacy's: enrich that domain again before judging on it (a request the
+same as one legacy answered whole is refused as a repeat: send those domains in a new batch, or with
+`--again`).
 
 ```sh
 bh call apollo POST /people/bulk_match --strategy <id> --body '{
