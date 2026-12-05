@@ -482,7 +482,8 @@ function pickMailbox(ctx: Ctx, senderId: string | null, planned: string[] = []) 
 }
 
 /** Countries one zone does not cover: a lead timed by their main one may be hours off (platform/regions.ts). */
-const MULTI_ZONE = new Set(['US', 'CA', 'AU', 'BR', 'MX', 'RU', 'ID', 'KZ', 'CD', 'CL', 'AR', 'MN'])
+// As platform/regions.ts MULTI_ZONE_COUNTRIES: Argentina and Kazakhstan keep one clock.
+const MULTI_ZONE = new Set(['US', 'CA', 'AU', 'BR', 'MX', 'RU', 'ID', 'CD', 'CL', 'MN'])
 
 /** The company facts that name its region, as leads/zones.ts reads them (plain or `{value}`). */
 const REGION_FACTS = ['hq_state', 'state', 'region', 'hq_region']
