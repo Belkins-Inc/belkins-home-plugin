@@ -256,6 +256,10 @@ nobody followed yet. For each:
    the strategy not active, enrolled before): open the "Refer <colleague> from <lead>" task above.
    Refused with `in_thread` (the colleague is already in the conversation): nothing to refer; the
    answer in the thread reaches them. Say so in the summary.
+   Refused because they were enrolled before, under another address (a guess at a catch-all
+   domain): when the reply wrote their address from its own domain and it carries their name before
+   the @, `bh address replace <their-contact-id> --address <e>` takes it with no check — the
+   company's own message confirms it — and their lead goes on to it.
 4. Say in the summary whom each lead pointed to and what became of them.
 
 ## Record

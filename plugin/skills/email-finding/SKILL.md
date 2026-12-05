@@ -293,7 +293,11 @@ task **"Replace the bounced address <address>"**.
    verified address bounced NoSuchUser in the last 180 days is kept `risky` too, whichever verifier
    gave it.
 4. **Replace**: `bh address replace <contact-id> --address <confirmed>`. It refuses an address with no
-   `valid` check. The engine then updates the contact, re-sends the bounced step to the new address,
+   `valid` check, unless a word that is no guess gives it as this contact's — their own note giving
+   it as their new address, their own call (the transcript or the caller's note, spelled aloud
+   too), or their company's own message writing it from the domain it is at (a colleague's
+   auto-reply "please contact Jane Roe jane.roe@acme.com"), with the contact's name before the @:
+   that confirms it with no check, at a catch-all domain too, and the answer needs nothing paid. The engine then updates the contact, re-sends the bounced step to the new address,
    restores the remaining email steps (reopening the lead if the bounce had ended it) and closes the
    task.
 5. **No guess confirmed** after three: let the email channel go —
