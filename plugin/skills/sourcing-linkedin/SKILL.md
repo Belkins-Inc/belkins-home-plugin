@@ -56,8 +56,8 @@ Decide before spending, and write the reason in one sentence (a note or the sess
    **Default filters for every new source**, unless the segment is about one of them: a project
    aims at no more than $0.05 a verified enrolled lead (`bh spend` → `perLead`; a task opens above
    the project's limit), and most of that is company rows bought and then disqualified. So:
-   - exclude what the project already holds (`exclude_domains`, generect.md) instead of paging a
-     cursor that hands back paid duplicates;
+   - exclude what the project already holds from other sources (`exclude_domains`, generect.md);
+     what this source bought the engine leaves out by itself (step 3);
    - exclude the recurring disqualifiers by industry and company type: banks and credit unions,
      investment managers and VC, government and non-profits, games studios, staffing, resellers;
    - check the employee floor on `headcount_exact` as well as the band: a company in the 11–50 band
@@ -69,13 +69,22 @@ Decide before spending, and write the reason in one sentence (a note or the sess
    - two people a company (`max_per_company`, 2 by default), at different personas.
 2. **Count (free)** with the same body. Adjust until the number is the market you meant (a count of
    2 million is a missing filter; 0 is a misspelled value). `bh source update <id> --estimate <n>`.
-3. **Page from the cursor.** `segment_sources.cursor` is the next `offset_by` (empty = 0). Start
-   with `limit_by` 25, read the rows, then go wider (100–500).
+3. **Page from offset 0, always with `--source`.** The engine adds to `exclude_ids` every company
+   this source has bought (on any day, by any session), so each page at `offset_by` 0 is the next
+   companies nobody bought for it; stderr says how many it left out. Never page by offset: Generect
+   inserts rows inside its order from one day to the next, and a saved offset re-bought some rows and
+   skipped others (#1324). The engine refuses a source's page at any other offset. Start with
+   `limit_by` 25, read the rows, then go wider (100–500). A count with `--source` is what is left.
 
    ```sh
    bh call generect POST /search/database/companies/ --segment <seg> --source <src> \
-     --body '{…query…, "limit_by": 100, "offset_by": 200}' > /tmp/li/p3.json 2> /tmp/li/p3.meta
+     --body '{…query…, "limit_by": 100, "offset_by": 0}' > /tmp/li/p3.json 2> /tmp/li/p3.meta
    ```
+
+   Every company a page bought is kept with the source and in the cache, even rows you did not
+   upsert and an answer too long for `bh call show` to give whole: read them back free with
+   `bh sql "select lc.domain, lc.data from source_rows_bought b join linkedin_companies lc
+   on lc.linkedin_id = b.row_id where b.source_id = '<src>'"`.
 4. **Record the search** — before anything else, so the cursor moves even if the session dies:
 
    ```sh
@@ -86,8 +95,9 @@ Decide before spending, and write the reason in one sentence (a note or the sess
    EOF
    ```
 
-   `cursor` is the next offset to ask for; the source's cursor moves with it. Duplicates: domains
-   already in `companies` (check with `bh sql` before recording).
+   Leave `cursor` out for a Generect company source (the engine walks it by what it bought; an
+   old offset there means nothing). Duplicates: domains already in `companies` (check with
+   `bh sql` before recording).
 5. **Upsert** (`bh companies upsert --file rows.jsonl`): `domain` (the company's own site: a
    provider's `website` is often a bit.ly, linktr.ee, a jobs portal or a LinkedIn page, which the
    engine refuses with `not_a_company_domain` — take the site from the company's page or a search;
@@ -108,8 +118,9 @@ Decide before spending, and write the reason in one sentence (a note or the sess
    The engine refuses to qualify a company that breaks a client exclusion and says which; that is
    not an error to work around. The index's industry is loose (a garage labelled Software
    Development) — judge what the company does, from its description.
-7. **Repeat** until the page is empty → `bh source update <id> --status exhausted`. Past 10,000 rows,
-   walk by `exclude_domains` instead of the offset (generect.md).
+7. **Repeat** until the page is empty → `bh source update <id> --status exhausted`. There is no
+   10,000-row wall: each page starts at 0. A source refused for leaving out more than 50,000 is
+   exhausted too: split what is left of its query into new sources.
 
 ## B. People for a strategy
 
@@ -215,9 +226,10 @@ Say which of these it was; a missing title is a persona change for a person to a
 
 ## Rules
 
-- Count before paging; page small before paging wide; never re-run a page the cursor has passed.
+- Count before paging; page small before paging wide; a company page names its `--source` and
+  starts at `offset_by` 0.
 - One source = one query. A different query is a new source (or `bh source add` with the same name
-  to update its query) — otherwise the cursor means nothing.
+  to update its query); what the source bought under the old query is still left out.
 - Every paid search is recorded with its call ids. A search not recorded is money nobody can see.
 - A page paid for but lost from the scratch file: `bh call show <call-id>`, not the same call again.
 - Never invent a company, a person, a domain or a title. A row without a domain is dropped.

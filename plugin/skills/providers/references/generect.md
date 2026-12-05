@@ -46,7 +46,7 @@ Filters (database):
 | `locations`, `exclude_locations` | country names as LinkedIn writes them: `"United Kingdom"`, `"United States"` |
 | `headcounts` | exactly: `1-10`, `11-50`, `51-200`, `201-500`, `501-1000`, `1001-5000`, `5001-10000`, `10 000+` (note the space) |
 | `company_types` | case-sensitive, exactly: `Privately Held`, `Public Company`, `Partnership`, `Self Employed`, `Self Owned`, `Non Profit`, `Educational`, `Government Agency` |
-| `exclude_domains`, `exclude_names`, `exclude_ids` | applied whole (50,000 values accepted), case-folded; the count applies them too |
+| `exclude_domains`, `exclude_names`, `exclude_ids` | applied whole (50,000 values accepted), case-folded; the count applies them too. `exclude_ids` takes the row's `linkedin_id` (`id`), as a string |
 | `limit_by` 1–10,000, `offset_by` 0–9,999 | the walk stops at 10,000 rows per filter. A lead row is about 20 KB: keep a people page to 1,000 rows or fewer. The engine refuses an answer over 64 MB (`answer_too_large`) and books it at the whole page's price |
 
 **Industry names** are LinkedIn's (its industry taxonomy V2), spelled exactly: a wrong one answers
@@ -73,10 +73,16 @@ Gotchas:
   **charges** $0.007.
 - `keywords` is refused on database (`Use realtime endpoint`). An unknown field is refused by name,
   often with "Did you mean …" — read it.
-- Order is deterministic, pages do not overlap, a page past the end is empty and free: **an empty
-  page is the end of the selection.**
-- **Past 10,000 rows**, walk by exclusion: send the domains you already hold in `exclude_domains`
-  with `offset_by: 0` — it returns exactly the rows a plain offset would, and more.
+- Pages asked minutes apart do not overlap, and a page past the end is empty and free: **an empty
+  page is the end of the selection.** But the order is **not stable from day to day**: Generect
+  inserts new rows inside it (#1324: the same body counted 2,364 on 25 Nov and 2,671 on 4 Dec, and
+  the page at offset 488 held other domains), so an offset saved yesterday re-buys some rows and
+  skips others.
+- **So a source is walked by exclusion, not by offset**: name it (`--source <id>`) and ask
+  `offset_by: 0` every time. The engine adds every company that source bought to `exclude_ids`
+  (LinkedIn ids, exact; `exclude_domains` also drops other pages sharing a domain) and refuses a
+  source's page at any other offset. Excluding is free and has no 10,000-row wall; a source past
+  50,000 bought companies is refused (split its query).
 - **Realtime people search ignores `company_industries`** (count and search; checked 2026-11-19:
   HR Director in Ukraine counted 243 with five IT industries and 243 without, and the rows were
   banks, retail and consulting), and its rows carry no employer industry. The engine refuses such a
