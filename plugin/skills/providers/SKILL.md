@@ -95,8 +95,8 @@ A free answer (a repeat answered from an earlier call, a kept record) never coun
 
 When you meet it, **stop the loop** — do not retry, split the work across projects or switch to
 another provider to get round it. Say to the person what the run was for and what it has cost
-today (`bh providers caps` shows each cap and today's use). Only an owner of the organisation may
-give the project a cap of its own for a run they decided (`bh providers cap <provider> --usd <n>
+today (`bh providers caps` shows each cap and today's use). Only an admin or an owner of the
+organisation may give the project a cap of its own for a run they decided (`bh providers cap <provider> --usd <n>
 --reason "<why>"`; `default` takes it back): ask them, never set it on your own judgement.
 
 ### The repeat guard

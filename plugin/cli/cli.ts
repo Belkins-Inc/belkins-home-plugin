@@ -177,7 +177,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          --guards off: a young domain no longer caps them (30 a mailbox, 40 a
                                          domain) and seed notes in spam no longer hold their outreach; the
                                          domains may burn. Shared agency mailboxes are left alone; the warm-up
-                                         ladder still paces a mailbox not yet warmed (an owner of the organisation)
+                                         ladder still paces a mailbox not yet warmed (an admin or owner of the
+                                         organisation; --guards off an owner alone)
   project remove <slug> [--dry-run]      delete a project that never worked for anyone, with its senders, mailboxes,
                                          placement tests, tasks and events, and the domains only it used (platform admin)
   orgs | org create <slug> --name <name> [--billing external|metered]   organisations you belong to (the platform admin: all); metered: a Dylan organisation of our own, for testing
@@ -1775,7 +1776,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   providers caps                         each paid provider's daily cap on the project and its organisation's,
                                          and what today (UTC) used of them; past one a call is refused, unpaid
   providers cap <provider> --usd <n>|default [--reason <text>]   the project's own daily cap on the provider
-                                         (an owner of its organisation), for a run they decided; the
+                                         (an admin or owner of its organisation), for a run they decided; the
                                          organisation's ceiling does not hold it; default goes back to the engine's
   limits                                 what each paid tool has left, how fast it goes, and which are low
   limits read                            read every balance now (an admin)
