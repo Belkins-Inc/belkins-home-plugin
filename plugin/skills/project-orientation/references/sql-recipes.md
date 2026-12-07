@@ -130,3 +130,35 @@ select provider, endpoint, count(*) as calls, sum(results) as results, sum(cost_
 from provider_calls where project_id = @project and at > now() - interval '2 hours'
 group by provider, endpoint order by usd desc nulls last
 ```
+
+## Other agencies' projects — `bh sql --agencies`
+
+When the project opens a market its agency never wrote to, another agency may have. If the
+platform admin opened your agency to the others (`bh orgs` shows `agencySql: true`),
+`bh sql --agencies "<query>"` reads every project of every such agency, yours included: leads,
+companies, strategies and their texts, replies, mailboxes, placement. No money, and another
+agency's staff, senders and domains are not there. `bh schema --agencies` lists what it reads.
+
+The answer's `organisations` lists the agencies read, `yours: true` on your own. Name a row's
+agency by its project's organisation (`projects.organisation_id` → `organisations.slug`), never by
+`projects.agency_name`: that is the name the leads see, and one agency's project may carry another's.
+When you report a figure, say whose projects it came from.
+
+One read at a time, 10 s, one core: filter to the market first, then group. `busy` means another
+read is running; read again in a few seconds.
+
+```sql
+select o.slug as organisation, co.industry,
+       count(*) filter (where eo.contacted) as contacted,
+       count(*) filter (where eo.replied) as replied,
+       count(*) filter (where eo.positive) as positive
+from enrollment_outcomes eo
+join enrollments e on e.id = eo.enrollment_id
+join contacts c on c.id = e.contact_id
+join companies co on co.id = c.company_id
+join strategies s on s.id = eo.strategy_id
+join projects p on p.id = s.project_id
+join organisations o on o.id = p.organisation_id
+where co.industry ilike '%logistics%'
+group by 1, 2 order by contacted desc
+```

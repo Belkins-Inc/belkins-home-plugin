@@ -640,6 +640,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   org: {
     '*': [],
     add: ['email', 'name', 'no-invite', 'project', 'role'],
+    'agency-sql': ['project'],
     approve: ['project'],
     autopause: ['project'],
     billing: ['project'],
@@ -922,7 +923,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     unsubscribe: ['email'],
   },
   schema: {
-    '*': [],
+    '*': ['agencies'],
   },
   search: {
     '*': [],
@@ -989,7 +990,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     add: ['note', 'operation', 'project', 'provider', 'strategy', 'usd'],
   },
   sql: {
-    '*': ['limit', 'project'],
+    '*': ['agencies', 'limit', 'project'],
   },
   staff: {
     '*': ['project'],

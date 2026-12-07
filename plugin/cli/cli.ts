@@ -182,6 +182,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          placement tests, tasks and events, and the domains only it used (platform admin)
   orgs | org create <slug> --name <name> [--billing external|metered]   organisations you belong to (the platform admin: all); metered: a Dylan organisation of our own, for testing
   org billing <slug> external          billed outside the platform, as the agencies are (platform admin)
+  org agency-sql <slug> on|off          its people read every such agency through bh sql --agencies, and they
+                                         read its rows (platform admin)
   org rename <slug> [--slug <new>] [--name <new>]   a new slug or name (platform admin)
   org delete <slug> [--to <org>] [--dry-run]   delete an organisation its projects left, for good; its issues and
                                          erasures move to --to; --dry-run only counts (platform admin)
@@ -401,7 +403,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          read it before answering "what happens when …"
   sql "<select …>" [--limit <n>]        read anything, read-only; @project stands for the current project's id
                                          where it stands on its own (inside quotes, as in 'a@projects.io', it is text)
-  schema [<table>]                      the tables and views bh sql reads: columns, checks, references
+  sql --agencies "<select …>"           every project of every agency that reads the others (bh org agency-sql),
+                                         no money; the answer names each organisation and yours: name a row's
+                                         organisation by projects.organisation_id, not projects.agency_name
+  schema [<table>] [--agencies]         the tables and views bh sql reads: columns, checks, references
   note add --kind <decision|insight|client_feedback|rule|todo> --title <t> [--body <b> | --body-file <path|->] [--supersedes <id,id>]
        [--strategy <id>] [--segment <id>]
   note list [--kind <k>] [--all]
@@ -2465,6 +2470,7 @@ const FLAGS = {
   body: { type: 'string' },
   supersedes: { type: 'string' },
   all: { type: 'boolean' },
+  agencies: { type: 'boolean' },
   assignee: { type: 'string' },
   priority: { type: 'string' },
   harm: { type: 'string' },
@@ -3172,13 +3178,17 @@ async function main(argv: string[]): Promise<void> {
         await call(config, 'POST', '/sql', {
           query,
           ...(o.limit ? { limit: Number(o.limit) } : {}),
+          ...(o.agencies ? { scope: 'agencies' } : {}),
         }),
       )
     }
-    case 'schema':
-      return out(
-        await call(config, 'GET', `/schema${sub ? `?${new URLSearchParams({ table: sub })}` : ''}`),
-      )
+    case 'schema': {
+      const q = new URLSearchParams({
+        ...(sub ? { table: sub } : {}),
+        ...(o.agencies ? { scope: 'agencies' } : {}),
+      }).toString()
+      return out(await call(config, 'GET', `/schema${q ? `?${q}` : ''}`))
+    }
     case 'history':
       if (sub === 'continue') {
         const ids = (v: string | undefined) =>
@@ -4338,6 +4348,15 @@ async function main(argv: string[]): Promise<void> {
         )
       if (sub === 'billing')
         return out(await call(config, 'PATCH', `/orgs/${seg(arg)}`, { billing: pos[3] }))
+      if (sub === 'agency-sql') {
+        if (pos[3] !== 'on' && pos[3] !== 'off')
+          throw new BhError(
+            `agency-sql takes on or off, not ${pos[3] ?? 'nothing'}`,
+            { hint: 'bh org agency-sql <slug> on|off' },
+            2,
+          )
+        return out(await call(config, 'PATCH', `/orgs/${seg(arg)}`, { agencySql: pos[3] === 'on' }))
+      }
       if (sub === 'rename') {
         if (!o.slug && !o.name)
           throw new BhError('Name a new slug or name', {
