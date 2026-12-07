@@ -1164,6 +1164,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'tenant-id',
     ],
     status: ['project'],
+    'trust-trial': ['days', 'reason'],
   },
   whoami: {
     '*': [],

@@ -1440,6 +1440,16 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          six weeks after the last domain drawn
   warmup ladder-trial end [--reason <text>]
                                          ends the running trial: its gentle domains climb the usual ladder again
+  warmup trust-trial                     trials of seeds that live like a company: first contacts in each side's
+                                         spam (pooled and within each sending domain), the domains leaning on
+                                         each side with the control's strangers, the treated seeds' own mail,
+                                         over the trial and the 14 days before it (platform admin)
+  warmup trust-trial start [--days 42]   the engine pairs our Google seed organisations by age and treats one
+                                         of each pair at random: their seeds write to colleagues and partners
+                                         and answer each other; it ends the trial itself when its days are
+                                         over, or early when the treated side looks harmed (platform admin)
+  warmup trust-trial end [--reason <text>]
+                                         ends the running trial: its seeds stop writing to each other at once
   warmup seeds <admin email> --provider microsoft --name <n> --tenant-id <directory id> --client-id <app id>
       --key <private key PEM> --cert <certificate PEM> [--count <n>] [--egress <host name|none>]
       [--pax8-subscription <id|none>]
@@ -7662,6 +7672,33 @@ async function main(argv: string[]): Promise<void> {
         throw new BhError(
           `bh warmup cap-trial ${arg} is not a command`,
           { hint: 'bh warmup cap-trial [start|end]' },
+          2,
+        )
+      }
+      // Seeds that live like a company, tried on half our Google seed organisations beside the rest.
+      if (sub === 'trust-trial') {
+        if (!arg) return out(await call(config, 'GET', '/warmup/trust-trials'))
+        if (arg === 'start')
+          return out(
+            await call(
+              config,
+              'POST',
+              '/warmup/trust-trials',
+              o.days !== undefined ? { days: Number(o.days) } : {},
+            ),
+          )
+        if (arg === 'end')
+          return out(
+            await call(
+              config,
+              'POST',
+              '/warmup/trust-trials/end',
+              o.reason ? { reason: o.reason } : {},
+            ),
+          )
+        throw new BhError(
+          `bh warmup trust-trial ${arg} is not a command`,
+          { hint: 'bh warmup trust-trial [start|end]' },
           2,
         )
       }
