@@ -110,6 +110,11 @@ cold lead a link to book themselves (inbox-triage offers two or three times and 
 lead picks), and a bare URL on a first touch is weighed by spam filters. The booking link lives in
 the HTML one, which only answers in a thread carry. The website and phone stay as plain text.
 
+Three lines at most, and the website as a bare domain (`acme.com`), never `https://` or `www.`:
+Microsoft counts the signature in a message's length and junks four messages in five that carry
+a link (copywriting skill, "Written for Outlook"). An address block or a tagline costs the body
+the lines it takes.
+
 ## 4. Set it
 
 ```sh

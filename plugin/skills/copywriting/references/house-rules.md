@@ -52,7 +52,7 @@ message; the rest is the writer's to hold. Read your copy against every line, th
 2. **What they get for a yes**: one concrete, free deliverable or diagnostic matched to that pain.
 3. **The question** (`<10` words) asking for it.
 
-### Archetype B — Verifiable External Signal + Free Asset (target 55–80 words; three beats, then the question)
+### Archetype B — Verifiable External Signal + Free Asset (target 45–60 words; three beats, then the question)
 1. **Why we write to them, their footprint**: a verifiable operational fact from `signal` or `facts`
    (sites, markets, open roles, reviews), in their terms. "Northwind Dental runs 34 clinics across
    three states." It may open reason first: "I'm writing to you because Northwind Dental opened
@@ -113,11 +113,14 @@ Step guidance may fix the question word for word per persona; then use it word f
   "We". The reason-first opener "I'm writing to you because <company> <the reason>" passes: it
   is about them.
 - **Length** (checked, words after the greeting): the first email at most 120, a follow-up at most
-  100, the last email at most 70. A few short paragraphs, one idea. Vary paragraph length; a
+  100, the last email at most 70. Aim well under: 40–55 on a first email, the whole message
+  (signature included) within 10 line breaks and about 350 characters ("Written for Outlook" in
+  the skill). A few short paragraphs, one idea. Vary paragraph length; a
   one-sentence paragraph is how a person writes.
 - **Plain text** (checked): blank lines between paragraphs. No markdown (`**`, `#`, list bullets,
   `[text](url)`), no HTML, no bulleted lists.
-- **Links** (checked): none on step 1. Later only if the guidance calls for one.
+- **Links** (checked): none on step 1, and none later either: a link puts four Outlook notes in
+  five in Junk ("Written for Outlook" in the skill). Only where the client insists.
 - **Spelling** (checked): American for a recipient in the United States (the contact's country, or
   the company's): center, fueled, program, organize, color. Elsewhere follow the brief. The lead's
   own names (their company's name and domain) and any capitalised proper name are written as they

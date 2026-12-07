@@ -140,7 +140,7 @@ These are the floor. The house rules below are stricter; `bh copy write` does no
      or operational bottleneck from the brief/persona angle + one concrete free deliverable the
      reader gets for a yes + one `<10`-word question asking for it. Use whenever `signal` is absent
      or generic, or as Variant A against Archetype B.
-  2. **Archetype B — Verifiable External Signal + Free Asset (target 55–80 words):** three tight
+  2. **Archetype B — Verifiable External Signal + Free Asset (target 45–60 words):** three tight
      beats, then the question — why we write to this company (a specific operational fact from
      `signal` or `facts`; may open reason-first, "I'm writing to you because <company> <fact>"),
      what that footprint usually means for this reader (hedged: "usually", "often"), what the
@@ -169,11 +169,12 @@ These are the floor. The house rules below are stricter; `bh copy write` does no
   `{"greeting": "Hey {first},"}` (`null` goes back to "Hi {first},"). No first
   name → no greeting at all ("Hi there" is worse). The first sentence does not start with "I" or
   "We", except the reason-first opener "I'm writing to you because ...", which is about them.
-- **Short.** Aim for **35–80 words** on a first email (35–55 for Archetype A, 55–80 for Archetype
-  B) and **30–65 words** on follow-ups; `bh copy check` enforces hard ceilings of 120 words on the
-  first email, 100 on a follow-up, and 70 on the last (after the greeting). A few short paragraphs
-  of uneven length, one idea, one ask. Plain text, blank lines between paragraphs; no markdown,
-  lists, HTML; no link on step 1.
+- **Short.** Aim for **40–60 words** on a first email (35–55 for Archetype A, 45–60 for Archetype
+  B) and **30–55 words** on follow-ups: the shape in "Written for Outlook" below, which every email
+  follows. `bh copy check` enforces hard ceilings of 120 words on the first email, 100 on a
+  follow-up, and 70 on the last (after the greeting), but anything past 60 already costs inbox at
+  Microsoft. Two short paragraphs and the question, one idea, one ask. Plain text, blank lines
+  between paragraphs; no markdown, lists, HTML; no link.
 - **American spelling for US recipients** (center, fueled, program, organize).
 - **No sign-off, no signature.** The engine appends the sender's `signature` to every email; the
   body ends on its last sentence. No "Best regards". Where a client rule asks for a short sign-off
@@ -186,6 +187,56 @@ These are the floor. The house rules below are stricter; `bh copy write` does no
   it last, from the email.
 - **No dash as punctuation** (—, –, or a spaced hyphen); hyphens inside words are fine. Straight
   quotes and "..." rather than typographic ones.
+
+## Written for Outlook
+
+Microsoft (Outlook and Microsoft 365) is the receiving side that junks our sales copy: on its
+seeds the same mailbox's neutral mail lands in the inbox while its sales copy goes to Junk.
+Microsoft hosts more of our leads' domains than Google does, and a queue item does not say which
+side a lead is on, so **every email is written for Outlook**; Google takes the same shape without
+loss.
+
+What Microsoft weighs is the whole message as it arrives: the body, the sender's plain-text
+signature the engine appends, and the opt-out line where the engine adds one. On 2,772 sales-copy
+placement notes at Microsoft 365 (30 days to 2026-12-07), Junk by shape:
+
+| Whole message | Junk |
+| --- | --- |
+| a link (`http…` or `www.`) anywhere | 79–97% at every length |
+| no link, body under 50 words | 22% |
+| no link, body 50–80 words | 31% |
+| no link, body 80+ words | 69% |
+| 250–350 characters, 9–10 line breaks | 18–24% |
+| 450+ characters, 11+ line breaks | 76% |
+
+Microsoft marks a long message itself (rule `704161211799003` in `X-Forefront-Antispam-Report`
+fires on nine or more line breaks, or about 350 characters), and its spam score (SCL) climbs with
+length on neutral notes too. Under about 40 words gains nothing more.
+
+**The shape** (where the copy that places best sits):
+
+```text
+Hi Kim,
+
+One or two sentences about them: the signal, or a peer's result in numbers.
+
+One sentence on what they get for a yes.
+
+The question, under ten words?
+```
+
+- **Body 40–55 words**: the greeting, two short paragraphs, the question. Never a third paragraph.
+- **The whole message at most 10 line breaks and about 350 characters**, signature included; past
+  450 characters or 11 line breaks it is Junk three times in four. The body above is 6 line
+  breaks, which leaves the blank line and a signature of three lines. A longer signature, or the
+  engine's opt-out line, takes from the body: cut a sentence, not the question.
+- **No link on any step**, in the body or the signature: a link alone puts four Outlook notes in
+  five in Junk.
+- **Follow-ups the same**, shorter: one paragraph and the question.
+
+To check a message before it goes out, `bh preview <message-id>` shows it as sent (signature
+included); count its lines. A "Rewrite step <n> of <strategy>: strangers file it in spam" task that
+names Microsoft is rewritten to this shape first.
 
 ## Follow-ups and threads
 
