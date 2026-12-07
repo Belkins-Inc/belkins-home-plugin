@@ -1080,6 +1080,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     'console-credentials': ['email', 'project', 'remove', 'totp'],
     'console-login': [],
     'console-retry': ['project'],
+    delegate: ['dry-run', 'project'],
     seats: ['project'],
     take: ['project'],
     update: ['admin-email', 'pax8-subscription', 'project', 'status'],

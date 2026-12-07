@@ -1345,6 +1345,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          project whose mailboxes send from each, else the agency's own; one another
                                          organisation sends from, or one we bought, is skipped and said why. Run it
                                          again when the agency adds a domain in its Google (an admin)
+  tenant delegate <id> [--dry-run]      an agency's own tenant: its mailboxes connected by signing in, on the domains
+                                         taken in, reach Gmail through our service account's delegation instead; each
+                                         moves once Google gives its token and Gmail opens, a disconnected one comes
+                                         back, and one another organisation's or Google refuses is skipped and said
+                                         why (an admin)
   tenant update <id> [--status active|paused] [--max-domains <n>] [--max-users <n>] [--default-pool yes|no]
                      [--role clients|network] [--admin-email <e>] [--key <file>] [--seat-usd <n>]   (an admin); --seat-usd is what
                                          a mailbox's seat costs a month, which Spend counts
@@ -7022,6 +7027,17 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'take') {
         if (!arg) throw new BhError('Which tenant?', { hint: 'bh tenants lists them' }, 2)
         return out(await call(config, 'POST', `/tenants/${seg(arg)}/take`, {}))
+      }
+      if (sub === 'delegate') {
+        if (!arg) throw new BhError('Which tenant?', { hint: 'bh tenants lists them' }, 2)
+        return out(
+          await call(
+            config,
+            'POST',
+            `/tenants/${seg(arg)}/delegate`,
+            o['dry-run'] ? { dryRun: true } : {},
+          ),
+        )
       }
       if (sub === 'console-login') {
         if (!arg) throw new BhError('Which tenant?', { hint: 'bh tenants lists them' }, 2)
