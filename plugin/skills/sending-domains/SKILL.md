@@ -178,6 +178,17 @@ bh mailbox order getacme.com --sender <id> --file mailboxes.jsonl   # [{"firstNa
   `_` or `-` between (`jane`, `jane.doe`; never a single letter like `d`, which the engine refuses
   and with it the whole order). Check every username in a preview before a person approves it. One sender may have mailboxes on several domains; at most 5 per domain.
 
+### On a domain the agency already has (its own Google tenant)
+
+A project moved from the old platform may send from domains in the agency's own Google tenant
+(`bh domains` shows them with `purchase: "agency"` and the tenant's name). Mailboxes are ordered on
+them the same way, with `bh mailbox order <domain>`: no domain is bought, and the engine makes the
+user in the agency's Google. The mailboxes already on the domain count towards the 5; a username one
+of the agency's people already has is refused, so pick another. A domain of theirs that `bh domains`
+does not list yet is not taken in: say so and ask a platform admin to run `bh tenant take` for that
+tenant (docs/decisions/agency-tenants.md). Never buy a new domain into that tenant: the engine
+refuses it, and lookalikes for more volume are bought into our tenants as usual.
+
 ## 5. Follow it to connected
 
 ```sh

@@ -1329,13 +1329,21 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          user for want of a licence (fullAt) (an admin); anyone else sees each
                                          client tenant's room before an order: domains, users, free seats, fullAt
   tenant add --name <n> --admin-email <super admin> --key <service account JSON file> | --key-from <tenant>
-             [--max-domains <n>] [--max-users <n>] [--role clients|network] [--default-pool yes|no]
+             [--max-domains <n>] [--max-users <n>] [--role clients|network] [--default-pool yes|no] [--org <slug>]
                                          the key is proved against the tenant before it is kept (an admin);
                                          --key-from shares the key another tenant holds, opened in the engine,
                                          --max-users caps its users (default 250; Google's Business cap is 300),
                                          --role: clients' domains (default) or a pod's network companies — never
                                          both, and a network one is out of the default pool; --default-pool no
-                                         takes only domains approved into it with --tenant
+                                         takes only domains approved into it with --tenant. --org: an agency's own
+                                         Google customer in our partner account, fenced to that organisation, its
+                                         domains taken in at once (tenant take); none is ever bought or moved into
+                                         it (docs/decisions/agency-tenants.md)
+  tenant take <id>                       an agency's own tenant: the verified domains its Google holds become the
+                                         agency's in the engine, ready for mailbox orders (bh mailbox order), on the
+                                         project whose mailboxes send from each, else the agency's own; one another
+                                         organisation sends from, or one we bought, is skipped and said why. Run it
+                                         again when the agency adds a domain in its Google (an admin)
   tenant update <id> [--status active|paused] [--max-domains <n>] [--max-users <n>] [--default-pool yes|no]
                      [--role clients|network] [--admin-email <e>] [--key <file>] [--seat-usd <n>]   (an admin); --seat-usd is what
                                          a mailbox's seat costs a month, which Spend counts
@@ -6948,16 +6956,26 @@ async function main(argv: string[]): Promise<void> {
         )
       }
       const key = o.key ? JSON.parse(await readText(o.key)) : undefined
-      if (sub === 'add')
-        return out(
-          await call(config, 'POST', '/tenants', {
-            name: o.name,
-            adminEmail: o['admin-email'],
-            ...(o['key-from'] ? { keyFrom: o['key-from'] } : { key }),
-            ...room,
-            ...maxUsers,
-          }),
-        )
+      if (sub === 'add') {
+        const added = (await call(config, 'POST', '/tenants', {
+          name: o.name,
+          adminEmail: o['admin-email'],
+          ...(o['key-from'] ? { keyFrom: o['key-from'] } : { key }),
+          ...(typeof o.org === 'string' ? { organisation: o.org } : {}),
+          ...room,
+          ...maxUsers,
+        })) as { id: string }
+        // An agency's own tenant: its domains are taken in at once (docs/decisions/agency-tenants.md).
+        if (typeof o.org !== 'string') return out(added)
+        return out({
+          ...added,
+          domains: await call(config, 'POST', `/tenants/${seg(added.id)}/take`, {}),
+        })
+      }
+      if (sub === 'take') {
+        if (!arg) throw new BhError('Which tenant?', { hint: 'bh tenants lists them' }, 2)
+        return out(await call(config, 'POST', `/tenants/${seg(arg)}/take`, {}))
+      }
       if (sub === 'console-login') {
         if (!arg) throw new BhError('Which tenant?', { hint: 'bh tenants lists them' }, 2)
         return out(await consoleLogin(config, arg))
