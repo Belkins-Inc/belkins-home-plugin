@@ -1011,6 +1011,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   strategy: {
     '*': [],
     archive: ['project'],
+    'confirm-employers': ['dry-run', 'note', 'project'],
     create: ['file', 'project'],
     exclude: ['company', 'file', 'project', 'reason'],
     include: ['company', 'file', 'project', 'reason'],

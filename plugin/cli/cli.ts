@@ -529,6 +529,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          replies in Slack, whose answers queue and tasks they reach; whoever launched it
                                          until a person names someone else of ours on the project; --clear gives them
                                          back to the launcher (a person only)
+  strategy confirm-employers <id> --note <how you know> [--dry-run]   confirm at once where every contact of its
+                                         leads held for their employer works who has no LinkedIn profile to check
+                                         (moved from legacy BH, say); those with a profile stay with the check;
+                                         --dry-run counts them and names a few (a person only)
   strategy respread <id> [--dry-run]     count again the start dates of a launched strategy's leads that sent nothing,
                                          on its send days, colleagues companyStaggerDays apart: earlier as well as
                                          later; a sendDays or companyStaggerDays update does it by itself (a person only)
@@ -3536,6 +3540,22 @@ async function main(argv: string[]): Promise<void> {
           t && typeof t === 'object' && 'title' in t ? (t as { title: unknown }).title : t,
         )
         return out(await call(config, 'POST', `/strategies/${seg(arg)}/titles`, { titles }))
+      }
+      if (sub === 'confirm-employers') {
+        if (!o.note && !o['dry-run'])
+          throw new BhError(
+            'Say how you know they work there',
+            {
+              hint: 'bh strategy confirm-employers <id> --note "<how you know>"; --dry-run counts them first',
+            },
+            2,
+          )
+        return out(
+          await call(config, 'POST', `/strategies/${seg(arg)}/employer-confirmations`, {
+            dryRun: Boolean(o['dry-run']),
+            ...(o.note ? { note: o.note } : {}),
+          }),
+        )
       }
       if (sub === 'respread')
         return out(
