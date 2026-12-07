@@ -1348,7 +1348,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   tenant delegate <id> [--dry-run]      an agency's own tenant: its mailboxes connected by signing in, on the domains
                                          taken in, reach Gmail through our service account's delegation instead; each
                                          moves once Google gives its token and Gmail opens, a disconnected one comes
-                                         back, and one another organisation's or Google refuses is skipped and said
+                                         back (paused if it was never connected here), and one another organisation's or Google refuses is skipped and said
                                          why (an admin)
   tenant update <id> [--status active|paused] [--max-domains <n>] [--max-users <n>] [--default-pool yes|no]
                      [--role clients|network] [--admin-email <e>] [--key <file>] [--seat-usd <n>]   (an admin); --seat-usd is what
