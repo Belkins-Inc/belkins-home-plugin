@@ -920,7 +920,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          false), dnc read
                                          back daily, optOuts (opt-outs as the CRM's unsubscribe), stop (a field
                                          meaning do-not-contact: {"object":"companies"|"contacts","property",
-                                         "values":[…]}, [] any value; null none); with a body, changes it (a person).
+                                         "values":[…]}, [] any value; null none), companyFields (HubSpot: a segment
+                                         signal key onto a company property, written on each synced contact's
+                                         primary company: {"tier":"belkins_tier"}; null stops one); with a body,
+                                         changes it (a person).
                                          hubspot: also what an admin who makes the Belkins properties by hand
                                          needs: each field's internal name (default), label, type (string:
                                          single-line text; enumeration: a dropdown) and a dropdown's options (each
