@@ -1632,6 +1632,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   linkedin phone-number <id>             types its number into LinkedIn's phone form in its open browser and sends it,
                                          then types the code LinkedIn texts to it
   linkedin phone-code <id>               types LinkedIn's latest texted code (last 10 minutes) into its open browser
+  linkedin texted-code <id>              shows LinkedIn's latest code texted to its number (last 10 minutes), typing
+                                         nothing: a person types it in themselves (an organisation admin)
   linkedin mailbox <id> --workplace      its LinkedIn codes read from its person's workplace mailbox (an account
                                          that was theirs before they joined a company; refused until it is
                                          connected); the address on LinkedIn itself is changed in its browser
@@ -8100,6 +8102,7 @@ async function main(argv: string[]): Promise<void> {
       }
       if (sub === 'phone-number' || sub === 'phone-code')
         return out(await call(config, 'POST', `${account()}/browser/${sub}`, {}))
+      if (sub === 'texted-code') return out(await call(config, 'GET', `${account()}/texted-code`))
       if (sub === 'mailbox') {
         if (!o.workplace)
           throw new BhError(
