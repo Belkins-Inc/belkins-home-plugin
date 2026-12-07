@@ -28,6 +28,17 @@ The brief is the first thing a person approves before any money is spent (`segme
   what this market answers. What to ask for and how to read it:
   [references/materials.md](references/materials.md#previous-outreach).
 
+## A project being made
+
+A project sends from a Google organisation and a Microsoft tenant of its own, made under its
+client's company. When it is made, ask for four things and no more: the client's **legal name**, its
+**address** (street, city, postal code, country) and the **first and last name** of a person there,
+and pass them to `bh project create <slug> --name … --legal-name … --address … --city …
+--postal-code … --country … --first … --last …` (or later `bh company-details set --project <slug>`).
+Never ask for the client's email: Google's and Microsoft's mail goes to the owner the organisation
+chose (`bh org tenant-contact <org>`), not to the client. The website and phone Pax8 needs are asked
+by a task once a Microsoft tenant is ordered.
+
 ## Procedure
 
 1. **Inventory the materials.** Label each by what it is: website, discovery call, agreement, sales

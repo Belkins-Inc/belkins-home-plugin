@@ -153,7 +153,7 @@ function companyDetails(body: Body) {
     contact: {
       firstName: need(contact, 'firstName'),
       lastName: need(contact, 'lastName'),
-      email: need(contact, 'email').toLowerCase(),
+      ...(str(contact, 'email') ? { email: str(contact, 'email')!.toLowerCase() } : {}),
       ...(str(contact, 'phone') ? { phone: str(contact, 'phone') } : {}),
     },
   }
@@ -163,9 +163,11 @@ function companyDetailsAnswer(p: Project) {
   const d = p.companyDetails as Record<string, unknown> | null
   const has = (key: string) => !!d && d[key] !== undefined
   const missing = (fields: string[]) => fields.filter((f) => !has(f))
+  // The training's organisation chose its owner for the providers' mail (bh org tenant-contact).
   return {
     ownTenants: true,
     details: d,
+    notices: { email: 'owner@training.test', name: 'The owner', from: 'owner' },
     missing: {
       google: missing(['legalName', 'address', 'contact']),
       microsoft: missing(['legalName', 'website', 'address', 'phone', 'contact']),

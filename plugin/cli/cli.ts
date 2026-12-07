@@ -149,9 +149,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          word (bh brief acme) is refused, never dropped for the pick
   whoami | health
   projects [--org <slug>] [--all] | project create <slug> --name <name> [--timezone <tz>] [--org <slug>] [--owner <user-id>]
-       [--legal-name <n> --website … --email <e> …]   with its client's company, as company-details set takes it:
-                                         a new project sends from a Google organisation and a Microsoft tenant of its own,
-                                         made under that company with its first domains of each.
+       [--legal-name <n> --address … --city … --postal-code … --country … --first <n> --last <n>]
+                                         with its client's company, as company-details set takes it (the website, phone and
+                                         --email are optional for a project): a new project sends from a Google organisation
+                                         and a Microsoft tenant of its own, made under that company with its first domains of
+                                         each; their mail goes to the owner bh org tenant-contact chose.
                                          projects --all: archived ones too, and to an organisation's admin every
                                          project of it, not only those whose team they are on ("mine")
   project members | project member <user-id> [--role owner|member] | project member remove <user-id>
@@ -187,6 +189,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          with no slug, the organisation of the current project
   org autopause <slug> on|off          on: a strategy past a health limit is paused by the engine, not only flagged (platform admin)
   org lead-cap <slug> <n>|off          new leads its projects may enroll a day, UTC (platform admin)
+  org tenant-contact <slug> [<user-id>|off]   the owner who receives Google's and Microsoft's mail for its projects'
+                                         own tenants, in place of the client's contact (an owner chooses one of its owners;
+                                         off: the client's contact's address again, where a project gave one)
   org approve <slug>                    let an organisation that signed itself up send and buy (platform admin)
   org erase <slug> [--email <e>] [--linkedin <url>] [--note <t>]   forget a person who asked, in every project of the
                                          organisation; only hashes stay, so it never writes to them again (its admin; final).
@@ -210,7 +215,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
        [--region <r>] --postal-code <p> --country <US> --first <n> --last <n> --email <e> [--contact-phone <p>]
        [--org <slug> | --project <slug>]
                                          given once for both providers, until a provider's tenant is made with them; the
-                                         contact receives the providers' notices: not on a domain being bought (its admin)
+                                         contact receives the providers' notices: not on a domain being bought (its admin).
+                                         For a project: --legal-name, the address and --first/--last are asked; Pax8's
+                                         --website and --phone once a Microsoft tenant is ordered; --email only where the
+                                         organisation chose no owner for the mail (bh org tenant-contact)
   google-org [--org <slug>]             its own Google Workspace organisation, where bought Google mailboxes live:
                                          made on the first Google domain bought; state, what it waits for, the terms link
   google-org details --company <legal name> --address <street[; line 2]> --city <c> [--region <r>]
@@ -4406,6 +4414,21 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       }
+      if (sub === 'tenant-contact') {
+        if (!arg)
+          throw new BhError(
+            'Which organisation?',
+            { hint: 'bh org tenant-contact <slug> [<user-id>|off]' },
+            2,
+          )
+        if (pos[3] === undefined)
+          return out(await call(config, 'GET', `/orgs/${seg(arg)}/tenant-contact`))
+        return out(
+          await call(config, 'PUT', `/orgs/${seg(arg)}/tenant-contact`, {
+            userId: pos[3] === 'off' ? null : pos[3],
+          }),
+        )
+      }
       if (sub === 'approve') return out(await call(config, 'POST', `/orgs/${seg(arg)}/approve`))
       if (sub === 'leave')
         return out(
@@ -8378,7 +8401,7 @@ function companyDetailsOf(values: Record<string, unknown>) {
     contact: {
       firstName: o.first,
       lastName: o.last,
-      email: o.email,
+      ...(o.email ? { email: o.email } : {}),
       ...(o['contact-phone'] ? { phone: o['contact-phone'] } : {}),
     },
   }

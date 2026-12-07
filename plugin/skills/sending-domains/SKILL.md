@@ -56,9 +56,13 @@ years. It goes from lookalikes that 301-redirect to the client's site:
   platform order that tenant, and they wait for it — hours for Microsoft, up to a day for Google.
   Never name a tenant for such a project. The order needs the client's company:
   `bh company-details --project <slug>` shows what is missing, and
-  `bh company-details set --project <slug> --legal-name … --website … --phone … --address … --city …
-  --postal-code … --country … --first … --last … --email …` gives it; the contact is a person of the
-  client, on a domain they already read mail on.
+  `bh company-details set --project <slug> --legal-name … --address … --city … --postal-code …
+  --country … --first … --last …` gives it (Pax8 also wants `--website` and `--phone`, asked once a
+  Microsoft tenant is ordered). The contact is a person of the client, named only: never ask the
+  client for an email. Google's and Microsoft's mail (Google's alternate email, the Microsoft
+  Customer Agreement's) goes to the owner the organisation chose, `bh org tenant-contact <org>`
+  (`notices` in `bh company-details`); when it chose none, the order waits and its task asks an
+  owner to choose with `bh org tenant-contact <org> <user-id>`.
 
 ## 2. Quote
 
