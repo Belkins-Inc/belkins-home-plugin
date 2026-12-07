@@ -409,7 +409,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          organisation by projects.organisation_id, not projects.agency_name
   schema [<table>] [--agencies]         the tables and views bh sql reads: columns, checks, references
   note add --kind <decision|insight|client_feedback|rule|todo> --title <t> [--body <b> | --body-file <path|->] [--supersedes <id,id>]
-       [--strategy <id>] [--segment <id>]
+       [--strategy <id>] [--segment <id>]   --supersedes: the notes it replaces, each by its id or the
+                                         start of it (8 characters or more); one it cannot find refuses the note
   note list [--kind <k>] [--all]
   history                               what the project holds from another platform (legacy BH): imported
                                          threads and their messages, calls and transcripts, leads continuing a thread
@@ -1571,6 +1572,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   linkedin invite --sender <id>          a link for the sender's owner to sign in to their LinkedIn without
                                          access to the tool; a disconnected account is signed in again
   linkedin update <id> [--invite-limit <n>] [--message-limit <n>] [--delay-min <s>] [--delay-max <s>] [--status active|paused|archived]
+       [--reason <t>]                    with --status paused|active: why, kept in bh linkedin history with who
+                                         paused or resumed it
        [--ramp yes|no]                   yes: invitations climb again from 5 a day, starting now
        [--withdraw-after <1-30|off>]     withdraw its invitations still unaccepted after that many days where their
                                          step sets none (off by default; never one sent by hand; a person only)
@@ -1690,6 +1693,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          close does; with filters, every conversation they list
   thread forward <id> --to <address> [--messages <id,…>]   copies of what we sent in it, from its own mailbox,
                                          to a team address; each message goes once (a person only)
+       [--whole] [--subject <t>] [--meeting]   the whole conversation, both ways, as one email (again on
+                                         every ask); --subject: its subject (--whole implied); --meeting:
+                                         titled from the thread's meeting (the lead, company, time in the
+                                         lead's zone), its details above the conversation
   thread close <id> --note <why>         no answer needed: it leaves Needs reply until the lead
                                          writes again; the note says why, for whoever reads the
                                          thread later (again on a closed thread: replaces the note)
@@ -2746,6 +2753,8 @@ const FLAGS = {
   invite: { type: 'string' },
   'join-url': { type: 'string' },
   'invite-sent': { type: 'boolean' },
+  whole: { type: 'boolean' },
+  meeting: { type: 'boolean' },
   at: { type: 'string' },
   'withdraw-after': { type: 'string' },
   through: { type: 'string' },
@@ -6098,6 +6107,9 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'POST', `/threads/${seg(arg)}/forward`, {
             to: o.to,
             ...(o.messages ? { messageIds: o.messages.split(',').map((s) => s.trim()) } : {}),
+            ...(o.whole ? { whole: true } : {}),
+            ...(o.subject ? { subject: o.subject } : {}),
+            ...(o.meeting ? { meeting: true } : {}),
           }),
         )
       }
@@ -6785,7 +6797,16 @@ async function main(argv: string[]): Promise<void> {
             ...(o['lead-timezone'] ? { leadTimezone: o['lead-timezone'] } : {}),
           }),
         )
-      if (sub === 'record')
+      if (sub === 'record') {
+        // A meeting is recorded with its time; one agreed but not yet set waits for it (#1391).
+        if (!o.at)
+          throw new BhError(
+            'When is it? --at is required, --pending too: a meeting is recorded once its time is set',
+            {
+              hint: 'bh meeting record --thread <id> --through <where> --at 2026-12-09T15:00:00Z [--pending]; until the time is agreed: bh task open',
+            },
+            2,
+          )
         return out(
           await call(config, 'POST', `/projects/${p()}/meetings/record`, {
             ...(o.thread ? { threadId: o.thread } : {}),
@@ -6799,6 +6820,7 @@ async function main(argv: string[]): Promise<void> {
             at: o.at,
           }),
         )
+      }
       if (sub === 'move')
         return out(
           await call(config, 'POST', `/meetings/${seg(arg)}/move`, {
@@ -8222,6 +8244,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o['delay-min'] ? { delayMinSeconds: Number(o['delay-min']) } : {}),
             ...(o['delay-max'] ? { delayMaxSeconds: Number(o['delay-max']) } : {}),
             ...(o.status ? { status: o.status } : {}),
+            ...(o.reason ? { reason: o.reason } : {}),
             ...yesNo('ramp', o.ramp),
             ...(o['withdraw-after'] !== undefined
               ? {

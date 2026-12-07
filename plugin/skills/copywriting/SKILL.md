@@ -117,7 +117,8 @@ A `ready` message can also be cleared back to `needs_copy` by a person (`bh copy
 - `angle` is required (non-empty) on every message.
 
 These are the floor. The house rules below are stricter; `bh copy write` does not refuse on them
-(its answer lists them), `bh copy check` reports the ones a script can read, and the rest
+(its answer lists them), save a follow-up whose subject differs from its thread's first email (it
+goes under "Re: " and that subject anyway); `bh copy check` reports the ones a script can read, and the rest
 (substance, specificity, one story) you hold. Full rules, lists and examples: [references/house-rules.md](references/house-rules.md),
 [references/examples.md](references/examples.md).
 
