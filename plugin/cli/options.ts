@@ -977,6 +977,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     '*': ['calendar', 'days', 'limit', 'project'],
     link: ['calendar', 'project'],
     offer: ['calendar', 'project', 'slots'],
+    release: ['project'],
   },
   source: {
     '*': [],

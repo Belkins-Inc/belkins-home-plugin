@@ -1137,11 +1137,15 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                   [--sales-email <address>|none]   the client's salesperson invited to every meeting on it
                                          beside its owner (one of our own); booked ones: bh meeting reinvite
   calendar archive <id>                  out of booking for good; connecting again writes a new row
-  slots [--days <n>] [--calendar <id>] [--limit <n>]   free slots, soonest first (not yet offered to anyone)
+  slots [--days <n>] [--calendar <id>] [--limit <n>]   free slots, soonest first (not yet offered to anyone);
+                                         --days up to 60 (a calendar of our own lists as far as its window,
+                                         Cal.com 15 days)
   slots offer <thread-id> --slots <iso,iso> [--calendar <id>]
                                          holds them for this lead for 72 h; a newer offer replaces an older one and
                                          may keep the times the thread already holds. For times a reply sent later
                                          offers, use bh reply draft --slots: the 72 h start when it is sent
+  slots release <thread-id>              lets go the times the thread holds, so bh slots lists them again
+                                         (times a waiting reply offers go with it: bh reply revise --slots "")
   slots link <thread-id> [--calendar <id>]   a page for the lead to book a time themselves (a week, one
                                          meeting; calendars of our own): its link and the soonest three
                                          times as links that open it with that time chosen
@@ -6707,6 +6711,8 @@ async function main(argv: string[]): Promise<void> {
             o.calendar ? { calendarId: o.calendar } : {},
           ),
         )
+      if (sub === 'release')
+        return out(await call(config, 'POST', `/threads/${seg(arg)}/slots/release`, {}))
       if (sub === 'offer')
         return out(
           await call(config, 'POST', `/threads/${seg(arg)}/slots`, {
