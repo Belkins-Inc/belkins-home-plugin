@@ -1013,6 +1013,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          egresses, sent, bounces, Gmail's refusals, replies and blocks by receiving
                                          side (Google, Microsoft, Proofpoint, Mimecast, other gateways), seed
                                          verdicts — worst first
+  benchmark <org> [--days 30|90]         its leads contacted over the last days (90) and the share that replied,
+                                         replied positively and booked, in total and by channels, seniority,
+                                         industry, size and country, beside the other agencies' rates, unnamed
+                                         (an admin)
   review subscribe <org> [--email <e>] [--timezone <tz>] [--reviews on|off] [--alerts on|off]
                                          hear the weekly review (Monday 09:00 in --timezone, Europe/Berlin by
                                          default) and alerts about your projects in Slack; an admin may add --email
@@ -7485,6 +7489,11 @@ async function main(argv: string[]): Promise<void> {
       if (!sub) throw new BhError('Which organisation?', { hint: 'bh mail-health belkins' }, 2)
       const q = o.days ? `?days=${Number(o.days)}` : ''
       return out(await call(config, 'GET', `/orgs/${encodeURIComponent(sub)}/mail-health${q}`))
+    }
+    case 'benchmark': {
+      if (!sub) throw new BhError('Which organisation?', { hint: 'bh benchmark belkins' }, 2)
+      const q = o.days ? `?days=${Number(o.days)}` : ''
+      return out(await call(config, 'GET', `/orgs/${encodeURIComponent(sub)}/benchmark${q}`))
     }
     case 'bounces': {
       if (!sub) throw new BhError('Which organisation?', { hint: 'bh bounces belkins' }, 2)

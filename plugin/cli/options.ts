@@ -88,6 +88,10 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   behaviour: {
     '*': ['search'],
   },
+  benchmark: {
+    '': [],
+    '*': ['days'],
+  },
   bounces: {
     '': [],
     '*': ['days', 'project'],
@@ -1164,6 +1168,7 @@ export const ARGUMENTS: Record<string, number> = {
   agent: 3,
   answers: 1,
   behaviour: 2,
+  benchmark: 2,
   bounces: 2,
   brief: 1,
   calendars: 1,
