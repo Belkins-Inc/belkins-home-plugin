@@ -363,6 +363,8 @@ export function mailboxRow(ctx: Ctx, m: Mailbox) {
     outreachBudget: m.status === 'active' ? Math.max(0, 30 - sentToday) : 0,
     warmupBudget: 4,
     ladderDay: null,
+    domainAgeDays: null,
+    intakeLeft: m.status === 'active' ? 30 : 0,
   }
 }
 

@@ -1195,7 +1195,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          their booking page), at --at or now, and its task to put it there closes
   mailboxes                              each mailbox, with its ladder day, today's outreach and warm-up as the engine
                                          sends them (outreachBudget, warmupBudget: count capacity from these, not
-                                         dailyLimit), placement, the receiving sides its outreach
+                                         dailyLimit), domainAgeDays as the young domain's caps read it (from the
+                                         registry's first registration; under 60: 30 a mailbox, 40 outreach a domain),
+                                         intakeLeft (emails new leads may still commit it to today: at 0 its new leads
+                                         wait on mailbox_room), placement, the receiving sides its outreach
                                          is held on (outreachHeldSides: google, microsoft) since outreachHeldAt and why,
                                          disconnectedReason, and a warning the provider gave ahead of a disconnect
   mailboxes plan [--strategy <id>] [--per-day <n>]   the mailboxes the project's leads need under the pairing

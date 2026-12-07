@@ -23,7 +23,7 @@ reputation, and strategy health opens a task at 3% hard bounces.
 | Status | Means | The engine at enrollment |
 | --- | --- | --- |
 | `valid` | QEV `valid` on a domain that does not accept all mail (Bouncer `deliverable` before 2026-12-03) | email steps go |
-| `catch_all` | the domain accepts every address (QEV `valid` with `accept_all: "true"`); this mailbox is unconfirmed | the strategy's `catch_all_policy`: `hold` (held when there is no LinkedIn), `linkedin_only`, or `send` |
+| `catch_all` | the domain accepts every address (QEV `valid` with `accept_all: "true"`, or `valid` while a made-up address at the domain is valid too: the call's `notice` says so); this mailbox is unconfirmed | the strategy's `catch_all_policy`: `hold` (held when there is no LinkedIn), `linkedin_only`, or `send` |
 | `unknown` | the check could not settle (greylisting, timeout, a low score) | no email; LinkedIn only if there is a profile |
 | `invalid` | QEV `invalid` (Bouncer `undeliverable` before) | no email; LinkedIn only if there is a profile |
 | none | never checked | no email; LinkedIn only if there is a profile — check it with QEV first |
@@ -99,8 +99,12 @@ or another employer's domain passes a check of the company's own domain.
 5. **Verify every Apollo address with QEV**, one call each, tied to the contact:
    `bh call quickemailverification GET "/v1/verify?email=<urlencoded>" --contact <id>` ($0.0007, an
    `unknown` free; up to 10 calls at once, quickemailverification.md). Map the answer: `valid` with
-   `accept_all: "false"` → `valid`; `valid` with `accept_all: "true"` → `catch_all`; `invalid` →
-   `invalid`; `unknown` → `unknown`. When the address is the one the contact already holds, the
+   `accept_all: "false"` → `valid`, **unless the answer's `notice` says it is catch-all**; `valid`
+   with `accept_all: "true"` → `catch_all`; `invalid` → `invalid`; `unknown` → `unknown`. At some
+   domains that accept all mail QEV says `valid` with `accept_all: "false"` for any address (larue,
+   2026-12-07), so with `--contact` the engine also asks about a made-up address at the domain
+   (one call a domain, reused for 30 days): valid too, the `notice` says the address is catch-all,
+   not valid. Never call QEV without `--contact` to settle an address: that answer is QEV's alone. When the address is the one the contact already holds, the
    engine writes that status to `contacts.email_status` itself (as `bh address check <contact-id>
    --address <a> --reason new_contact` does). An Apollo candidate is not on the contact yet, so
    nothing is written for it: **only `valid` settles the contact** — write the address with
@@ -381,7 +385,8 @@ and not "in case": a number bought for a list that is never made is paid for not
 - Choosing between two spellings on a catch-all domain because both "verified".
 - Reading a check's `risky` as invalid (it is catch-all, or a valid doubted at its domain) or
   Scrubby's `Risky` as valid.
-- Reading QEV's `valid` with `accept_all: "true"` as valid: it is catch-all.
+- Reading QEV's `valid` with `accept_all: "true"` as valid: it is catch-all. So is a `valid` whose
+  `notice` says a made-up address at its domain was valid too.
 - Running more than 5 QEV calls at once: it refuses a burst with 429. The engine retries a few
   times; if a 429 still reaches you, wait 10 seconds and send it again.
 - Paying `--again` for an address the organisation checked within 30 days: `bh address check`

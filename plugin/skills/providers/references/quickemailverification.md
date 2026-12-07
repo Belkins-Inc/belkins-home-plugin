@@ -32,10 +32,18 @@ Every value is a string (`"true"`, not `true`).
 
 | `result` | `accept_all` | `email_status` the contact keeps |
 | --- | --- | --- |
-| `valid` | `"false"` | `valid` |
+| `valid` | `"false"` | `valid`, unless a made-up address at the domain is valid too: then `catch_all` (below) |
 | `valid` | `"true"` | `catch_all` — QEV answers `valid` for every address at a domain that accepts all mail |
 | `invalid` | — | `invalid` (`rejected_email`, `invalid_domain`, `no_mx_record`, `invalid_email`, `exceeded_storage`) |
 | `unknown` | — | `unknown` (`temporarily_blocked` = greylisted, `timeout`, `no_connect`, `unavailable_smtp`, `unexpected_error`) |
+
+**QEV does not always flag a domain that accepts all mail** (BH issue 1385: at larue's a made-up
+address came back `valid`, `accept_all: "false"`, `safe_to_send: "true"`, where BetterContact said
+catch-all). So before a `valid` is kept — `bh address check`, a call with `--contact`, a legacy
+address answered in place of Apollo — the engine asks QEV about a made-up address at the same domain
+(`zq-<12 hex>-nobody@<domain>`, the same one each time, so one paid call a domain, read again for 30
+days). Valid too: the address is catch-all, the check `risky`, and the call's `notice` says so.
+Refused: it is valid. Unknown: QEV's word stands. A call without `--contact` is not probed.
 
 A call with `--contact` on the contact's own address sets its `email_status`, and the
 organisation's own bounces outweigh the verdict: an address that bounced NoSuchUser stays `bounced`,
