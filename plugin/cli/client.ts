@@ -38,9 +38,11 @@ const TIMEOUT_MS = Number(process.env.BH_TIMEOUT_MS) || 120_000
 
 /**
  * Requests known to take long, given ten minutes: a call through to a provider or a client's CRM,
- * a CRM's activity pass, a CSV the engine builds from a whole project.
+ * a CRM's activity pass, a CSV the engine builds from a whole project, a seed client's key Google
+ * may take a couple of minutes to know.
  */
 const SLOW = [
+  /^\/warmup\/clients$/,
   /^\/providers\/[^/]+\/call$/,
   /\/crm\/[^/]+\/(call|activity)$/,
   /\/csv$/,
