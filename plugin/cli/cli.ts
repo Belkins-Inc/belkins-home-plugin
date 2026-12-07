@@ -1429,6 +1429,17 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          looks harmed beside the control (platform admin)
   warmup cap-trial end [--provider google|microsoft] [--reason <text>]
                                          ends the running trial: its organisations go back to 15 at once
+  warmup ladder-trial                    trials of a gentler ladder for new domains: each arm's domains, outreach
+                                         and warm-up a domain a day and first contacts in Google seeds' spam by
+                                         domain week, the measure over days 21–41, and the leads' reply rate
+                                         (platform admin)
+  warmup ladder-trial start [--assign-days 28]
+                                         for n days the engine draws every new domain of ours, once a day, to the
+                                         gentle ladder (half the outreach over its first six weeks) or the usual
+                                         one, kept even within each project; it ends the trial at its read-out,
+                                         six weeks after the last domain drawn
+  warmup ladder-trial end [--reason <text>]
+                                         ends the running trial: its gentle domains climb the usual ladder again
   warmup seeds <admin email> --provider microsoft --name <n> --tenant-id <directory id> --client-id <app id>
       --key <private key PEM> --cert <certificate PEM> [--count <n>] [--egress <host name|none>]
       [--pax8-subscription <id|none>]
@@ -2730,6 +2741,7 @@ const FLAGS = {
   'max-seats': { type: 'string' },
   'placement-notes': { type: 'string' },
   'per-day': { type: 'string' },
+  'assign-days': { type: 'string' },
   'max-microsoft': { type: 'string' },
   'max-seeds': { type: 'string' },
   off: { type: 'boolean' },
@@ -7650,6 +7662,33 @@ async function main(argv: string[]): Promise<void> {
         throw new BhError(
           `bh warmup cap-trial ${arg} is not a command`,
           { hint: 'bh warmup cap-trial [start|end]' },
+          2,
+        )
+      }
+      // A gentler ladder for new domains, tried on half of them beside the usual one.
+      if (sub === 'ladder-trial') {
+        if (!arg) return out(await call(config, 'GET', '/warmup/ladder-trials'))
+        if (arg === 'start')
+          return out(
+            await call(
+              config,
+              'POST',
+              '/warmup/ladder-trials',
+              o['assign-days'] !== undefined ? { assignDays: Number(o['assign-days']) } : {},
+            ),
+          )
+        if (arg === 'end')
+          return out(
+            await call(
+              config,
+              'POST',
+              '/warmup/ladder-trials/end',
+              o.reason ? { reason: o.reason } : {},
+            ),
+          )
+        throw new BhError(
+          `bh warmup ladder-trial ${arg} is not a command`,
+          { hint: 'bh warmup ladder-trial [start|end]' },
           2,
         )
       }
