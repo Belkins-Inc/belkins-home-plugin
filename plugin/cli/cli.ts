@@ -1418,6 +1418,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          when it started), in the name of whoever set it; 0 stops it. Without
                                          --per-day: how far it is — the organisations left, today's share of
                                          notes they took, when the last should leave (platform admin)
+  warmup observers [--days 14]           the observer seeds, which never act on a note: how many each side has,
+                                         and where their first-contact notes landed over the days, the share in
+                                         spam by sending domain and by week of the domain's age (platform admin)
   warmup cap-trial                       trials of a higher daily cap for our own seeds: each side's notes a seed
                                          a day, answers in our spam, notes in the seeds' spam, failed seed
                                          actions, seeds lost and organisations down, over the trial and the 14
@@ -7639,6 +7642,15 @@ async function main(argv: string[]): Promise<void> {
             : await call(config, 'PUT', '/warmup/phase-out', {
                 perDay: Number(o['per-day']),
               }),
+        )
+      // The observer seeds, which only look: where the notes they took landed.
+      if (sub === 'observers')
+        return out(
+          await call(
+            config,
+            'GET',
+            `/warmup/observers${o.days !== undefined ? `?days=${encodeURIComponent(o.days)}` : ''}`,
+          ),
         )
       // A higher daily cap for our own seeds, tried on some organisations beside a control.
       if (sub === 'cap-trial') {

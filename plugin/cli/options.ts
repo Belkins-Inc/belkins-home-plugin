@@ -1149,6 +1149,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     'cap-trial': ['cap', 'count', 'days', 'provider', 'reason'],
     grow: ['max-microsoft', 'max-orgs'],
     'ladder-trial': ['assign-days', 'reason'],
+    observers: ['days'],
     off: [],
     on: [],
     'phase-out': ['per-day'],
