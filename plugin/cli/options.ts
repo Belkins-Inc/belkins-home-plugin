@@ -1147,6 +1147,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     '': ['project'],
     '*': [],
     'cap-trial': ['cap', 'count', 'days', 'provider', 'reason'],
+    clients: ['cancel', 'key', 'share', 'to'],
     grow: ['max-microsoft', 'max-orgs'],
     'ladder-trial': ['assign-days', 'reason'],
     observers: ['days'],
@@ -1268,7 +1269,6 @@ export const ARGUMENTS: Record<string, number> = {
   user: 3,
   users: 1,
   wallet: 3,
-  warmup: 3,
   whoami: 1,
   worked: 2,
 }

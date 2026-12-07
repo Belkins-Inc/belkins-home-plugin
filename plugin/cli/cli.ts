@@ -1432,6 +1432,22 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          looks harmed beside the control (platform admin)
   warmup cap-trial end [--provider google|microsoft] [--reason <text>]
                                          ends the running trial: its organisations go back to 15 at once
+  warmup clients                         the Google seed organisations' clients: WARMUP_SEED_KEY's and the new
+                                         ones, each with the organisations it serves and those moving to it,
+                                         the split and its read-out date, the moves not done and what holds
+                                         each (platform admin)
+  warmup clients add <name> --key <file|->
+                                         keeps a new seed client: a service account in a Google Cloud project of
+                                         its own (Admin SDK and Gmail APIs on), its JSON key read from the file
+                                         or stdin, sealed; Google is asked its client id (platform admin)
+  warmup clients split [--share 50]      draws that share of our ready seed organisations at random and moves
+                                         each to a new client in turn; the console service grants it, the
+                                         engine proves the grant, then the organisation names it. Once 90% have
+                                         moved, the domains that start warming draw a side at the same share
+                                         and write to Google seeds of that side only (platform admin)
+  warmup clients move <domain> --to <client> | --cancel
+                                         moves one seed organisation to a client (a pilot before the split),
+                                         or cancels its pending move (platform admin)
   warmup ladder-trial                    trials of a gentler ladder for new domains: each arm's domains, outreach
                                          and warm-up a domain a day and first contacts in Google seeds' spam by
                                          domain week, the measure over days 21–41, and the leads' reply rate
@@ -2743,6 +2759,9 @@ const FLAGS = {
   upcoming: { type: 'boolean' },
   count: { type: 'string' },
   'max-orgs': { type: 'string' },
+  // bh warmup clients split: the share of seed organisations; move --cancel: drop a pending move.
+  share: { type: 'string' },
+  cancel: { type: 'boolean' },
   'max-licences': { type: 'string' },
   'max-orgs-day': { type: 'string' },
   'google-key': { type: 'string' },
@@ -7643,6 +7662,54 @@ async function main(argv: string[]): Promise<void> {
                 perDay: Number(o['per-day']),
               }),
         )
+      // The seed organisations' clients: one OAuth client no longer acts in all of them.
+      if (sub === 'clients') {
+        if (!arg) return out(await call(config, 'GET', '/warmup/clients'))
+        if (arg === 'add') {
+          const name = pos[3]
+          if (!name || o.key === undefined)
+            throw new BhError(
+              'Which client, and its key?',
+              { hint: 'bh warmup clients add <name> --key <file|->' },
+              2,
+            )
+          return out(
+            await call(config, 'POST', '/warmup/clients', {
+              name,
+              key: await readText(String(o.key)),
+            }),
+          )
+        }
+        if (arg === 'split')
+          return out(
+            await call(
+              config,
+              'POST',
+              '/warmup/clients/split',
+              o.share !== undefined ? { share: Number(o.share) } : {},
+            ),
+          )
+        if (arg === 'move') {
+          const org = pos[3]
+          if (!org || (o.to === undefined && !o.cancel))
+            throw new BhError(
+              'Which organisation, and to which client?',
+              { hint: 'bh warmup clients move <domain> --to <client> | --cancel' },
+              2,
+            )
+          return out(
+            await call(config, 'POST', '/warmup/clients/move', {
+              org,
+              to: o.cancel ? null : String(o.to),
+            }),
+          )
+        }
+        throw new BhError(
+          `bh warmup clients ${arg} is not a command`,
+          { hint: 'bh warmup clients [add|split|move]' },
+          2,
+        )
+      }
       // The observer seeds, which only look: where the notes they took landed.
       if (sub === 'observers')
         return out(
