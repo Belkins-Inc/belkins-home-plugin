@@ -275,6 +275,14 @@ Held contacts to revisit:
 The engine marks the contact `bounced`, ends its email steps (LinkedIn steps go on) and opens a
 task **"Replace the bounced address <address>"**.
 
+**A step goes to one lead twice at most** (#1407): its first send and one second chance — a soft
+bounce's retry or a replacement's re-send, not both. So no task opens when the bounced send was
+already the step's second, or when three addresses were already guessed for the contact: the
+engine lets email go by itself (skip reason "the address bounced, and … : email to this lead is let
+go"), and the lead goes on by LinkedIn if its plan has LinkedIn steps, else stops with
+`no_channel_left`. Never work around it: no `bh lead restart` or new enrollment to send the step a
+third time.
+
 1. Find them: `bh task list`, then
    `bh sql "select k.id, k.first_name, k.last_name, k.email, c.domain from contacts k left join companies c on c.id = k.company_id where k.email_status = 'bounced' and k.project_id = @project"`
    and `bh address checks <contact-id>` (guesses already made count toward the three).
@@ -299,7 +307,8 @@ task **"Replace the bounced address <address>"**.
    auto-reply "please contact Jane Roe jane.roe@acme.com"), with the contact's name before the @:
    that confirms it with no check, at a catch-all domain too, and the answer needs nothing paid. The engine then updates the contact, re-sends the bounced step to the new address,
    restores the remaining email steps (reopening the lead if the bounce had ended it) and closes the
-   task.
+   task. If the step already went twice (a full mailbox retried, then bounced again), nothing is
+   re-sent: the contact takes the address, the task closes, and the answer's `notResent` says why.
 5. **No guess confirmed** after three: let the email channel go —
    `bh task close <task-id> --status cancelled --note "three guesses checked, none valid"`. The lead
    continues on LinkedIn if it has a plan there.
