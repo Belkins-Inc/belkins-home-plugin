@@ -338,6 +338,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     dkim: ['project', 'record', 'selector'],
     dmarc: ['dry-run', 'policy', 'project', 'record'],
     dns: ['content', 'host', 'priority', 'project', 'ttl', 'type'],
+    external: ['auto-renew', 'dns', 'expires', 'project', 'registrar', 'remove'],
     move: ['confirm', 'project', 'tenant', 'with-mailboxes'],
     platform: ['project'],
     quote: ['project'],

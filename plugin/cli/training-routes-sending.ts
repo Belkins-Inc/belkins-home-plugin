@@ -150,6 +150,10 @@ const domainRow = (d: Domain) => ({
   dkim: d.status === 'ready' ? true : null,
   dmarc: d.status === 'ready' ? true : null,
   dmarcPolicy: d.status === 'ready' ? 'none' : null,
+  // Only a domain we did not buy carries these (bh domain external); the training buys its own.
+  externalRegistrar: null,
+  externalAutoRenew: null,
+  dnsHeldBy: null,
 })
 
 const isSendingDomain = (d: string) =>

@@ -1257,7 +1257,15 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          sender (--sender; the project's only one when left out); its old threads stay
                                          in the first project, its domain follows once no other mailbox is left on it.
                                          An admin of the organisation
-  domains                                the project's bought domains: state, tenant, DNS, cost, expiry
+  domains                                the project's domains: the bought ones (state, tenant, DNS, cost, expiry)
+                                         and those we did not buy that a person put on it (status external)
+  domain external <name> [--registrar <name>] [--expires <YYYY-MM-DD>] [--auto-renew yes|no|unknown]
+                  [--dns <who holds it>]   a domain we did not buy (a client's own, one that came over
+                                         from legacy BH) put on the project, or what is known of it
+                                         changed (none clears a field): listed in bh domains, its
+                                         expiry and registrar read from the registry every day, and
+                                         the project warned a month before it lapses (a person only)
+  domain external <name> --remove        takes it off the project (a person only)
   domain quote <name> [<name>…]          availability and price at the registrar (free), and its credit
                                          (balanceCents; null with balanceError when the registrar does not say),
                                          and the mailboxes the project's leads need (mailboxPlan, as mailboxes plan)
@@ -2608,6 +2616,10 @@ const FLAGS = {
   redirect: { type: 'string' },
   auth: { type: 'string' },
   record: { type: 'string' },
+  registrar: { type: 'string' },
+  expires: { type: 'string' },
+  'auto-renew': { type: 'string' },
+  dns: { type: 'string' },
   type: { type: 'string' },
   host: { type: 'string' },
   content: { type: 'string' },
@@ -6917,6 +6929,30 @@ async function main(argv: string[]): Promise<void> {
             ...(o.selector ? { selector: o.selector } : {}),
           }),
         )
+      if (sub === 'external') {
+        if (!arg)
+          throw new BhError(
+            'Which domain?',
+            { hint: 'bh domain external acme.com --registrar GoDaddy --dns "the client"' },
+            2,
+          )
+        const path = `/projects/${p()}/domains/${seg(arg.toLowerCase())}/external`
+        if (o.remove) return out(await call(config, 'DELETE', path))
+        const clear = (v: string | undefined) =>
+          v === undefined ? undefined : v === 'none' ? null : v
+        const renew = o['auto-renew']
+        if (renew !== undefined && !['yes', 'no', 'unknown'].includes(renew))
+          throw new BhError('--auto-renew takes yes, no or unknown', {}, 2)
+        return out(
+          await call(config, 'PUT', path, {
+            registrar: clear(o.registrar),
+            expiresAt: clear(o.expires),
+            autoRenew:
+              renew === undefined ? undefined : renew === 'unknown' ? null : renew === 'yes',
+            dnsHeldBy: clear(o.dns),
+          }),
+        )
+      }
       if (sub === 'release')
         return out(await call(config, 'POST', `/domains/${await domainId(arg)}/release`, {}))
       if (sub === 'transfer')
