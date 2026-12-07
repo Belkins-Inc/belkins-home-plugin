@@ -350,7 +350,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          project's sender of that name (made when there is none; without
                                          --sender, a sender of each user's own name); --address also takes
                                          a,b,…; --all every user not on a project yet; answers added and kept
-                                         (the agency's owner)
+                                         (an admin or owner of the agency; an admin in a project they work in)
   kpis list <org> [--month YYYY-MM]      each person's month against their position's targets: an admin or owner
                                          everyone, a manager their line, anyone else on staff themselves
                                          (docs/decisions/agency-kpis.md); this month by default

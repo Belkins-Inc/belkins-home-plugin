@@ -243,7 +243,8 @@ in that unit.
   sender of its own name. A mailbox on another project is refused (move it with `bh mailbox move`),
   and so is an address outside the unit: say so and name it, and say an admin of their Workspace
   moves the user into Sales Outreach; never work around it.
-- Only the agency's owner may list or add them; anyone else is refused, so tell them to ask the owner.
+- An admin or owner of the agency lists them and adds them to a project they work in; a member is
+  refused, and an admin off the project's team is told to join it first (Admin → Projects).
   A mailbox added is warmed and paced as every mailbox is. One whose user later leaves the unit is disconnected by the engine.
 
 ## Other DNS, and letting a domain go
