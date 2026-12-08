@@ -20,9 +20,7 @@ makes of a leading `/`, and a path may also be written without it.
    (BetterContact, Apollo) `usdPerCredit` and `creditsLeft`: what the account has left now — the
    balance last stated (`creditsHeard`, an answer's or a read's), less the credits calls booked
    since (`creditsSpentSince`) and what batches still running may take (`creditsInFlight`);
-   `creditPool` names the kind of credit (Apollo's lead credits), and `creditsPerDay` what a day of
-   work takes from the account. A call's `notice` says when what is left is under a day: send what
-   matters first and tell a platform admin.
+   `creditPool` names the kind of credit (Apollo's lead credits).
 3. Whom you spend for: `bh brief` → `you.spendWithoutAskingUsd`. For an owner it is $500: a batch
    or a run that costs up to that goes ahead without asking them about a budget or a cap
    (`project-orientation`, "Spending without asking"); say what it cost afterwards.

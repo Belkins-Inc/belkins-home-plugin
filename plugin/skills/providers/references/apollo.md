@@ -317,12 +317,10 @@ posts (`organization_job_postings[]`: `title`, `url`, `city`, `state`, `country`
 - The credits are the account's **lead credits** — one pool that matches, phone reveals and company
   enrichment all draw on — shared with whoever else uses the key (the legacy platform spends it too,
   unseen by the ledger). `bh providers` shows `creditsLeft` for it now: the last read less what
-  calls booked since, and `creditsPerDay` what a day of work takes from it (the legacy platform's
-  use included); an answer says when what is left is under a day. A match or bulk match that could take more than that (a credit a person, six
+  calls booked since. A match or bulk match that could take more than that (a credit a person, six
   with `reveal_phone_number`) is refused with `409 credits_short` before Apollo is asked. A `422`
   "You have insufficient credits! … lead credits" is Apollo's own refusal, nothing charged: do not
   retry it in a loop — the engine refuses the next one itself until a fresh read finds a top-up;
-  tell a platform admin, and source meanwhile from what does not spend lead credits — addresses
-  from BetterContact, which takes profiles Apollo was never asked about while the pool is out.
+  tell a platform admin, and source meanwhile from what does not spend lead credits.
 - Apollo's matching behaviour can change without notice — if a match suddenly answers nothing for
   obvious people, note it (`bh note add --kind insight`) and tell a person.
