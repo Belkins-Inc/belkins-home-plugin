@@ -266,8 +266,10 @@ export async function linkedinOpen(config: BhConfig, id: string, chromePath?: st
       '--remote-debugging-pipe',
       '--no-first-run',
       '--no-default-browser-check',
-      // WebRTC would otherwise reach out over UDP from this computer's own address, past the proxy.
-      '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
+      // WebRTC would otherwise reach out over UDP from this computer's own address, past the proxy
+      // (seen through a US IP, 2026-12-08: the person's home address beside the account's IP).
+      // Chrome 158 knows the switch by this name; `--force-webrtc-ip-handling-policy` does nothing.
+      '--webrtc-ip-handling-policy=disable_non_proxied_udp',
       '--lang=en-US',
       'about:blank',
     ],
