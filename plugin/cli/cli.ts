@@ -984,6 +984,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          written to there in the last 90 days (bh history; --allow-written-before when
                                          this lead continues that conversation, then bh history continue)
                                          youngDomain counts gateway leads placed on a domain under 90 days old;
+                                         linkedinPaused counts leads on a paused LinkedIn account (their
+                                         LinkedIn steps wait until it resumes; emails go meanwhile);
                                          zoneWarning on a lead timed by the project's zone or a guess at its
                                          country's (US, CA, AU…): set its timezone or the company's hq_state
   strategy titles <strategy-id> --title <t> | --file <json|jsonl|->   ["<title>", …] or [{"title"}]: the rung of the
