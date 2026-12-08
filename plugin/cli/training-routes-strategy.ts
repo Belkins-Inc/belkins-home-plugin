@@ -1030,6 +1030,7 @@ export const strategyRoutes: Route[] = [
         passed: 0,
         ended: 0,
         noChannel: 0,
+        linkedinPaused: 0,
         dryRun,
       }
     },
