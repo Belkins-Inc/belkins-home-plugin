@@ -309,7 +309,8 @@ real limits:
 - **Other caps** — `projects.daily_domain_cap` (3 by default) is sends per recipient company domain
   per day across the whole project, and binds when several people at one company are enrolled; a
   mailbox shared across projects gives this one only its `daily_share` of the sender; `dailyLimit` on the strategy
-  caps first touches.
+  caps first touches; `{"dailyLimit": 0}` (a person only) starts no new lead while the leads already
+  written to go on with their follow-ups, where pausing the strategy would stop them too.
 - **The engine's own brake** — a mailbox starts each day only as many new leads as their whole
   sequences fit its daily limit (a four-email plan on 40 a day: ten new leads), and sends follow-ups
   before first emails. Enrolling more than the mailboxes carry does not break sequences; it starts
