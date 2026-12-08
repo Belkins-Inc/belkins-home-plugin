@@ -1430,6 +1430,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the rung), why it is behind (behind.why), and its domain's mail-health
                                          state and issues; pool: what the seed network carries today, and why
                                          it does not grow when short (held)
+  warmup notes <domain> neutral|copy --reason <t>   what one sending domain's warm-up notes carry: neutral
+                                         never carries the project's copy (as many notes, each neutral), for a
+                                         domain whose copy lands in spam while neutral notes reach the inbox;
+                                         copy is the default again. warmup status lists neutralDomains (a person only)
   warmup seeds                           our own seed organisations, Google and Microsoft 365: seeds held and
                                          ready, today's notes, the last week's spam and tabs (an admin)
   warmup seeds <admin email> [--count <n>]   adds an organisation lent to us, or tends it again: the engine keeps
@@ -7740,6 +7744,23 @@ async function main(argv: string[]): Promise<void> {
     }
     case 'warmup':
       if (!sub || sub === 'status') return out(await call(config, 'GET', `/projects/${p()}/warmup`))
+      // What one sending domain's notes carry (#1338): all neutral, or the project's copy again.
+      if (sub === 'notes') {
+        const notes = pos[3]
+        if (!arg || (notes !== 'neutral' && notes !== 'copy'))
+          throw new BhError(
+            'Which domain, and neutral or copy?',
+            { hint: 'bh warmup notes slapshot.ai neutral --reason "<why>" --project <slug>' },
+            2,
+          )
+        if (!o.reason) throw new BhError('Why?', { hint: '--reason "<why>": kept on the event' }, 2)
+        return out(
+          await call(config, 'PUT', `/projects/${p()}/warmup/notes/${seg(arg)}`, {
+            notes,
+            reason: o.reason,
+          }),
+        )
+      }
       if (sub === 'seeds')
         return out(
           arg

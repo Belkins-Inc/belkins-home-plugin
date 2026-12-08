@@ -1156,6 +1156,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     clients: ['cancel', 'key', 'share', 'to'],
     grow: ['max-microsoft', 'max-orgs'],
     'ladder-trial': ['assign-days', 'reason'],
+    notes: ['project', 'reason'],
     observers: ['days'],
     off: [],
     on: [],
