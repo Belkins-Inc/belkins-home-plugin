@@ -8,8 +8,9 @@ description: Works a project's inbox — confirms or corrects the engine's class
 The engine has already acted on every reply before you see it: at ingest, any human reply stopped
 the lead's plan; seconds later the classifier gave it one of eleven classes and ran that class's
 rules. An auto-reply does not stop the plan at ingest, except one that plainly says the person has
-left the company ("I am no longer with Lactalis"): that stops it at once (`stop_reason =
-wrong_person`) and marks the contact departed, so no strategy enrolls them again. Your job is to confirm or correct the class (a new class or date re-runs the rules), answer
+left the company ("I am no longer with Lactalis"), from the lead's address or one carrying their
+name elsewhere (their old mailbox forwarding to their new employer's): that stops it at once
+(`stop_reason = wrong_person`) and marks the contact departed, so no strategy enrolls them again. Your job is to confirm or correct the class (a new class or date re-runs the rules), answer
 what needs an answer, and hand dated follow-ups to the right place. Replies that wait cost meetings: in the
 simulation four confirmed meetings were lost to a week of untriaged replies.
 
