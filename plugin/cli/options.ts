@@ -584,6 +584,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     move: ['at', 'project'],
     record: [
       'at',
+      'booked-at',
       'calendar',
       'contact',
       'minutes',
@@ -602,6 +603,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     uncancel: ['project'],
     update: [
       'at',
+      'booked-at',
       'feedback',
       'invite',
       'invite-sent',
