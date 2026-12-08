@@ -94,8 +94,13 @@ or another employer's domain passes a check of the company's own domain.
    Match rows to your contacts by `contact_id` or the LinkedIn URL and take those candidates straight
    to QEV (step 5). On one project stored answers covered 205 of 333 people for nothing.
 4. **Ask Apollo** for the rest (`people/bulk_match`, 10 a call, $0.0065 per person matched;
-   apollo.md): LinkedIn URL, name, domain, company name. Keep the contact id beside each `details[]`
-   entry — `matches[]` comes back in the same order.
+   apollo.md): LinkedIn URL, `first_name`, `last_name`, domain, company name. Keep the contact id
+   beside each `details[]` entry — `matches[]` comes back in the same order. **The engine guesses
+   first**: for each person asked with a full name and the domain it tries the addresses the
+   domain's likeliest patterns write (up to three, each checked with QEV) and answers with the
+   first valid one, `source: "pattern"`, before Apollo is paid; at a domain that accepts all mail
+   it guesses nothing (apollo.md). Always send both names: a guess needs them. Write such an
+   address with `"source":"pattern"` in step 8; its QEV check in step 5 is read back free.
 5. **Verify every Apollo address with QEV**, one call each, tied to the contact:
    `bh call quickemailverification GET "/v1/verify?email=<urlencoded>" --contact <id>` ($0.0007, an
    `unknown` free; up to 10 calls at once, quickemailverification.md). Map the answer: `valid` with
@@ -118,7 +123,9 @@ or another employer's domain passes a check of the company's own domain.
    employer.
 6. **Submit the rest to BetterContact** — only people Apollo was asked about: the engine refuses an
    address search for anyone with a LinkedIn profile and no Apollo search stamped
-   (`409 apollo_first`, naming the rows; ask Apollo for those first)
+   (`409 apollo_first`, naming the rows; ask Apollo for those first). While Apollo's lead credits
+   cannot cover them (`bh providers`: Apollo's `creditsLeft` near 0, a bulk_match refused
+   `credits_short`) the rule lets them through: send them here rather than wait for a top-up
    (≤ 100 per batch; `custom_fields.contact` = the contact id;
    LinkedIn URL, name, domain, company name — the engine stamps each row's contact by its
    `linkedin_url`, so send it whenever the contact has one). One account serves every project: the engine refuses a
@@ -139,7 +146,8 @@ or another employer's domain passes a check of the company's own domain.
              "mx":{"value":"aspmx.l.google.com","source":"quickemailverification"}}}
    ```
 
-   `source` is the provider the address came from (`apollo`, `bettercontact`, `fullenrich`).
+   `source` is where the address came from (`apollo`, `bettercontact`, `fullenrich`, `pattern`
+   for a guess the engine checked, `legacy_bh`).
    Store `invalid` addresses too (with `emailStatus: "invalid"`) so nobody buys them again.
    The engine matches the URL by the profile it names (http or https, `www.`, a trailing slash or a
    query do not make another contact). A row whose address belongs to nobody but whose profile

@@ -49,7 +49,9 @@ bh call bettercontact POST / --strategy <strategy-id> --body-file /tmp/bc/batch1
   or `people/bulk_match` of any outcome, a stamp in `contact_searches`. Apollo finds most of them at
   $0.0065 a person matched against $0.05 an address here (on one project Apollo had an address for
   79% of those BetterContact found). Ask Apollo, verify with QEV, and send here only those it did not
-  settle (email-finding, steps A4 to A6). Rows without a profile and phone-only batches go.
+  settle (email-finding, steps A4 to A6). Rows without a profile and phone-only batches go, and so
+  does everyone while Apollo's lead credits cannot cover a match of each (the engine asks Apollo for
+  its balance first; once topped up, Apollo goes first again).
 - **One account, every project.** A batch the balance cannot cover is accepted by BetterContact and
   held (`on hold`) until a top-up, and every project's lookups wait behind it. So the engine refuses
   a batch that could take more credits than the account has left — one per row for addresses, ten
