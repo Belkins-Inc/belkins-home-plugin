@@ -123,9 +123,12 @@ or another employer's domain passes a check of the company's own domain.
    employer.
 6. **Submit the rest to BetterContact** — only people Apollo was asked about: the engine refuses an
    address search for anyone with a LinkedIn profile and no Apollo search stamped
-   (`409 apollo_first`, naming the rows; ask Apollo for those first). While Apollo's lead credits
-   cannot cover them (`bh providers`: Apollo's `creditsLeft` near 0, a bulk_match refused
-   `credits_short`) the rule lets them through: send them here rather than wait for a top-up
+   (`409 apollo_first`, naming the rows; ask Apollo for those first). **Apollo out of credits is no
+   reason to come here**: while Apollo's lead credits cannot cover them (`bh providers`: Apollo's
+   `creditsLeft` near 0, a bulk_match refused `credits_short`) the engine refuses every row Apollo
+   was never asked about, with or without a profile, address or phone (`409 apollo_out`). Wait for
+   the top-up and tell a platform admin; meanwhile send here only people Apollo was already asked
+   about
    (≤ 100 per batch; `custom_fields.contact` = the contact id;
    LinkedIn URL, name, domain, company name — the engine stamps each row's contact by its
    `linkedin_url`, so send it whenever the contact has one). One account serves every project: the engine refuses a
@@ -362,7 +365,9 @@ and not "in case": a number bought for a list that is never made is paid for not
    (`no_calling` in a project that does not call, `call_queue_full` past the callers' `room`;
    apollo.md). Five credits ($0.032) per person a number was found for.
 2. **BetterContact for whom Apollo found none** (`enrich_phone_number: true`, about $0.50 a number),
-   and nothing after it (FullEnrich is off).
+   and nothing after it (FullEnrich is off). While Apollo's lead credits are out, the engine refuses
+   a phone search for anyone Apollo was never asked for a phone (`409 apollo_out`): wait for the
+   top-up.
 3. **Write** a number that did not come from Apollo with `bh phones add` (`contactId`, `number` with
    its country code, `kind` mobile|direct|company|other, `source`, `confidence`, `dnc`). Each goes
    after the contact's numbers already there, so the first found is dialled first; `bh phones set

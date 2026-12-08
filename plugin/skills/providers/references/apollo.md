@@ -332,7 +332,8 @@ posts (`organization_job_postings[]`: `title`, `url`, `city`, `state`, `country`
   with `reveal_phone_number`) is refused with `409 credits_short` before Apollo is asked. A `422`
   "You have insufficient credits! … lead credits" is Apollo's own refusal, nothing charged: do not
   retry it in a loop — the engine refuses the next one itself until a fresh read finds a top-up;
-  tell a platform admin, and source meanwhile from what does not spend lead credits — addresses
-  from BetterContact, which takes profiles Apollo was never asked about while the pool is out.
+  tell a platform admin, and source meanwhile from what does not spend lead credits (finding
+  companies and people). Not BetterContact: while the pool is out it refuses everyone Apollo was
+  never asked about (`409 apollo_out`); their addresses and phones wait for the top-up.
 - Apollo's matching behaviour can change without notice — if a match suddenly answers nothing for
   obvious people, note it (`bh note add --kind insight`) and tell a person.
