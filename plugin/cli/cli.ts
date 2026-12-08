@@ -1878,8 +1878,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   user add --email <e> --name <n> [--admin] | users
   user set <id> [--email <e>] [--name <n>] [--admin|--no-admin] [--delivery|--no-delivery]   correct a
                                          person's record (an admin only); the email is what Google sign-in matches;
-                                         --no-delivery: builds the platform, works no project — kept off the team of
-                                         projects they make, and what they launch is the project owner's
+                                         --no-delivery: builds the platform, works no project — on no project's team
+                                         (handing on a project they own takes them off it), and what they launch is the
+                                         project owner's
   user disable <id> | user enable <id>   refuse or restore every session and token they hold
   slack                                  the workspaces the bot is in (ours is home), each project's channel,
                                          and what is reaching nobody
