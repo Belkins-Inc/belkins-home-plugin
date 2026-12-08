@@ -1601,6 +1601,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
        [--ramp yes|no]                   yes: invitations climb again from 5 a day, starting now
        [--withdraw-after <1-30|off>]     withdraw its invitations still unaccepted after that many days where their
                                          step sets none (off by default; never one sent by hand; a person only)
+  linkedin settle-archived <id> [--dry-run]   (a person) the live leads of an account archived for good: one that
+                                         sent nothing on LinkedIn goes on with another active account of its
+                                         sender, the others' unsent LinkedIn steps are skipped so they complete after
+                                         their last email; the engine does it by itself for accounts archived from
+                                         8 Dec 2026, so this is for one archived before
   linkedin withdrawals [<id>] [--days <1-30|off>]   the invitations the engine would withdraw on its next read of
                                          the account (each of this project's without <id>), asking LinkedIn nothing;
                                          --days: as if the account were set so
@@ -8337,6 +8342,14 @@ async function main(argv: string[]): Promise<void> {
               : {}),
           }),
         )
+      if (sub === 'settle-archived') {
+        if (!arg) throw new BhError('Which LinkedIn account?', { hint: 'bh linkedin' }, 2)
+        return out(
+          await call(config, 'POST', `/linkedin-accounts/${seg(arg)}/archived-leads`, {
+            dryRun: Boolean(o['dry-run']),
+          }),
+        )
+      }
       if (sub === 'withdrawals') {
         const q = o.days !== undefined ? `?${new URLSearchParams({ days: String(o.days) })}` : ''
         if (arg)

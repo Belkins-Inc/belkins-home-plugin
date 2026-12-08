@@ -533,6 +533,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     posts: ['project', 'status'],
     'profile-posts': [],
     requests: ['day'],
+    'settle-archived': ['dry-run', 'project'],
     show: [],
     'sign-in': ['browser'],
     'texted-code': [],
