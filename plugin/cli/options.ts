@@ -174,7 +174,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'project',
       'spacing',
     ],
-    outcome: ['contact', 'note', 'outcome', 'project'],
+    outcome: ['at', 'contact', 'note', 'outcome', 'project'],
     push: ['attempts', 'caller', 'new-queue', 'open-days', 'project', 'queue', 'spacing'],
     queue: ['caller', 'open-days', 'project'],
     remove: ['project'],

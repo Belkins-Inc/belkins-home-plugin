@@ -759,6 +759,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   calls rename <list-id> --name <n>     the list's name only, in the dialer too for a list it has (callers see the new
                                          name); the same name again sends it to the dialer once more
   calls outcome <list-id> --contact <contact-id> --outcome no_answer|voicemail|wrong_number|not_interested|call_back|meeting|other|none [--note <t>]
+                                         call_back --at <iso, with its zone> sets or moves the call-back on the person's
+                                         latest call of the list in the dialer, which rings them then; their plans wait a
+                                         day past it
   goals | goal set <YYYY-MM> --target <meetings> [--counts qualified|held] | goal done <YYYY-MM> --done <n>   (a person only)
   goal remove <YYYY-MM>                  the month has no goal, as though none were set (a person only)
   contacts upsert --file <json|jsonl|->                [{"email","linkedinUrl","firstName","lastName","fullName","title","companyDomain","companyLinkedinUrl","emailStatus","facts",
@@ -3997,6 +4000,7 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'PATCH', `/call-lists/${seg(arg)}/contacts/${seg(o.contact)}`, {
             outcome: o.outcome === 'none' ? null : o.outcome,
             ...(o.note ? { note: o.note } : {}),
+            ...(o.at ? { followUpAt: o.at } : {}),
           }),
         )
       }
