@@ -1672,6 +1672,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   linkedin checkpoint <id> [--code <c>]  the code LinkedIn asked for; no code waits for an approval in the app
   linkedin code|password <id>            its authenticator code now, or its password (both recorded)
   linkedin created|verified <id> [--owner <user id|none>] [--undo]   marks it made on LinkedIn, or through its checks
+  linkedin password-change <id>          (an organisation admin) its LinkedIn password changed in its browser to a new
+                                         one the engine makes and keeps sealed, every other session left signed in
+                                         (Unipile's too); due 7 days after it is marked verified, one a day at most
+  linkedin devices <id>                  (an organisation admin) opens LinkedIn's Where you're signed in in its
+                                         browser, to end the phone session of its ID check by hand (never Sign out
+                                         of all sessions: that ends Unipile's); phone-signed-out <id> records it
   linkedin chats <id>                    (a managed account) the chats where someone who is not its lead wrote last
                                          (two weeks at most), with who they are and the latest messages, and the
                                          answers left today (three a day) — to warm it up
@@ -8304,6 +8310,12 @@ async function main(argv: string[]): Promise<void> {
       }
       if (sub === 'email-link')
         return out(await call(config, 'POST', `${account()}/browser/email-link`, {}))
+      if (sub === 'password-change')
+        return out(await call(config, 'POST', `${account()}/browser/password`, {}))
+      if (sub === 'devices')
+        return out(await call(config, 'POST', `${account()}/browser/devices`, {}))
+      if (sub === 'phone-signed-out')
+        return out(await call(config, 'PUT', `${account()}/phone-signed-out`, {}))
       if (sub === 'phone') {
         if (!o.rent)
           throw new BhError(
