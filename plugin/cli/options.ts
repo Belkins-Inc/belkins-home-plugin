@@ -740,6 +740,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     '*': [],
     'add-step': ['after', 'dry-run', 'file', 'plan', 'project'],
     'add-template': ['file', 'project'],
+    files: ['attach', 'no-attach', 'project'],
     remove: ['project'],
     set: ['file', 'project'],
     step: ['file', 'project'],

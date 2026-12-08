@@ -35,7 +35,7 @@ stands.
   <threadId> --attach <file>`. A PDF is best; at most three files, 2 MB together, no macros,
   scripts or passwords, and only in an email thread where they wrote to us, or, attached by a
   person, to a lead who met us or talked to us on a call (`bh reply draft --contact <id> --attach`
-  for the email after a call); never in a plan step (`bh reply draft` says why it refuses one).
+  for the email after a call); never in an email plan step (`bh reply draft` says why it refuses one; a LinkedIn message step takes files with `bh plan files`).
   Say in a few words what the file is; never a message that is only the file.
 - **Do not say back what the thread already says**: their dates, their number, the time already
   agreed, what you are about to do anyway. Repeating it is the clearest sign nobody is typing.

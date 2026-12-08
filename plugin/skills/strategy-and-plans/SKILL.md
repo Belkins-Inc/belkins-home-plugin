@@ -187,6 +187,13 @@ Accepted values:
   <step-id> --file` with `{"withoutNote": true}` switches a frozen template's invite step (a person
   only): its unsent invitations drop their notes at once; `false` puts the ones left bare back in
   the copy queue.
+- Files on a `linkedin_message` step (a short video, a PDF one-pager or case, a picture): `bh plan
+  files <strategy-id> <step-id> --attach <file>…` (a person only; up to three, PDF, PNG, JPEG, MP4
+  or .mov, 15 MB together; `--no-attach` takes them off). Every lead's message of the step goes
+  with them, those already written included, so the step's guidance should say what the file is
+  and the copy should introduce it ("a 40-second video of how it works"). Only a LinkedIn message
+  step: an email step never carries a file (docs/decisions/attachments.md), it offers or links to
+  it. `bh strategy show` lists each step's files.
 - `withdrawAfterDays` (`linkedin_invite` only, 1 to 30, default none): an invitation still
   unaccepted this many days after it went is withdrawn on LinkedIn, so the account stays under
   LinkedIn's cap on pending invitations (an account at it sends no more). The steps waiting on

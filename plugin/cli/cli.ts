@@ -629,6 +629,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the strategy lacks, launched too (an email_only beside email_and_linkedin);
                                          its other templates and enrolled leads' plans stay; leads enrolled later
                                          whose data picks that kind get it (a person only)
+  plan files <strategy-id> <step-id> --attach <file>… | --no-attach
+                                         the files a LinkedIn message step sends with every lead's message of it, in
+                                         place of the ones it had (--no-attach: none): PDF, PNG, JPEG, MP4 or .mov, at
+                                         most 3 and 15 MB together, no scripts or passwords; its messages not yet sent
+                                         carry them; strategy show lists them on the step; never an email step (a person only)
   plan remove <strategy-id> <step-id>   take a step out, frozen templates too: its unsent messages are cancelled; the
                                          last step: a lead whose next step it was ends there; one in the middle: the steps
                                          after it move one place back and the next counts its delay from the one before,
@@ -1770,7 +1775,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          (left out: the project's, bh project update --reply-bcc; "" for none)
        [--attach <file>]…                 a file to send with it (repeat for more): only in an answer to a lead who
                                          wrote in this email thread (or, attached by a person, who met us, talked
-                                         to us on a call or replied in another thread); never in a plan step;
+                                         to us on a call or replied in another thread); never in an email plan step;
                                          PDF, PNG, JPEG, .docx, .xlsx or .pptx, at most 3 and 2 MB together, no
                                          macros, scripts or passwords
        [--slots <iso,iso> [--calendar <id>]]   the times it offers (from bh slots, or the thread's own): held with
@@ -3717,6 +3722,20 @@ async function main(argv: string[]): Promise<void> {
         if (!pos[3])
           throw new BhError('Which step?', { hint: 'bh strategy show <id> lists its step ids' }, 2)
         return out(await call(config, 'DELETE', `/strategies/${seg(arg)}/steps/${seg(pos[3])}`))
+      }
+      if (sub === 'files') {
+        if (!pos[3])
+          throw new BhError('Which step?', { hint: 'bh strategy show <id> lists its step ids' }, 2)
+        const given = await attached(o)
+        if (!given.files)
+          throw new BhError(
+            'Which files?',
+            { hint: '--attach <file> for each (repeat it), or --no-attach to take them off' },
+            2,
+          )
+        return out(
+          await call(config, 'PUT', `/strategies/${seg(arg)}/steps/${seg(pos[3])}/files`, given),
+        )
       }
       break
     case 'companies':
