@@ -521,7 +521,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     feed: [],
     history: [],
     invite: ['project', 'sender'],
-    link: [],
+    link: ['email'],
     login: ['totp', 'username'],
     mailbox: ['workplace'],
     member: ['email', 'name'],

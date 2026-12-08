@@ -1713,8 +1713,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          connected); the address on LinkedIn itself is changed in its browser
   linkedin archive <id> [--undo]         any account bh linkedin lists, after a minute's undo window: signed out
                                          of Unipile for good (a managed one's IP never given again)
-  linkedin link <id>                     a link to its browser for its owner: opened within 15 minutes, on one
-                                         device, which then works in it for an hour; a newer link stops it
+  linkedin link <id> --email <address>   a link to its browser for its owner: opened within 15 minutes, it mails
+                                         a 6-digit code to the person's own address, and the code lets one device
+                                         in for an hour; a newer link stops it, a new address stops every link
+                                         still waiting (the address is kept for the next link)
   linkedin member list|add <org> [--email <a> --name <n>]   people who sign in to work in their own account
   linkedin member password|disable|enable <org> <user id>   (an organisation admin; passwords asked hidden)
   proxy list                             the LinkedIn IP pool: free, in use, failing, retired (the platform admin's)
@@ -8357,7 +8359,17 @@ async function main(argv: string[]): Promise<void> {
       }
       if (sub === 'archive')
         return out(await call(config, 'POST', `${account()}/archive${o.undo ? '/undo' : ''}`, {}))
-      if (sub === 'link') return out(await call(config, 'POST', `${account()}/links`, {}))
+      if (sub === 'link') {
+        if (!o.email)
+          throw new BhError(
+            'Whose address gets the code?',
+            {
+              hint: `bh linkedin link ${arg ?? '<id>'} --email <their own address>: opening the link mails a code there (bh linkedin show prints the last one)`,
+            },
+            2,
+          )
+        return out(await call(config, 'POST', `${account()}/links`, { email: o.email }))
+      }
       if (sub === 'member') {
         // The people who sign in to work in their own account's browser: bh linkedin member <verb> <org> …
         const [verb, org, who] = [arg, pos[3], pos[4]]
