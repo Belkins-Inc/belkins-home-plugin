@@ -118,7 +118,9 @@ or another employer's domain passes a check of the company's own domain.
    employer.
 6. **Submit the rest to BetterContact** — only people Apollo was asked about: the engine refuses an
    address search for anyone with a LinkedIn profile and no Apollo search stamped
-   (`409 apollo_first`, naming the rows; ask Apollo for those first)
+   (`409 apollo_first`, naming the rows; ask Apollo for those first). While Apollo's lead credits
+   cannot cover them (`bh providers`: Apollo's `creditsLeft` near 0, a bulk_match refused
+   `credits_short`) the rule lets them through: send them here rather than wait for a top-up
    (≤ 100 per batch; `custom_fields.contact` = the contact id;
    LinkedIn URL, name, domain, company name — the engine stamps each row's contact by its
    `linkedin_url`, so send it whenever the contact has one). One account serves every project: the engine refuses a
