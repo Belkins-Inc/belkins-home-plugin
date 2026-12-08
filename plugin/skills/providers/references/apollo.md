@@ -66,7 +66,7 @@ bh call apollo POST /people/bulk_match --strategy <id> --body '{
 
 ### Phones: add `"reveal_phone_number": true`
 
-Only for people a caller will dial — a call list's, no more than `bh calls queue` gives `room` for,
+Only for people a caller will dial — a call list's, no more than `bh calls queue` gives `phones.room` for,
 or leads of a plan with a call step (email-finding, section D) — never on a batch's sourcing match.
 
 ```sh
@@ -99,8 +99,9 @@ bh call apollo POST /people/bulk_match --strategy <id> --body '{"details":[…],
   step, the engine refuses before Apollo is paid: in a project with no dialer and no strategy with
   a call step, `409 no_calling` — match without `reveal_phone_number`; in one that calls, more of
   them than its callers reach in a list's window beyond those waiting and the numbers already
-  bought for no list, `409 call_queue_full` with `details.room` — ask for at most `room`, for the
-  list you are about to make, or `--allow-backlog` when a person wants them anyway. (2026-11:
+  bought for no list, `409 call_queue_full` with `details.room` (the `phones.room` that
+  `bh calls queue` answers beforehand) — ask for at most `room`, for the list you are about to
+  make, or `bh call … --allow-backlog` when a person wants them anyway. (2026-11:
   13,500 of 50,000 people's numbers were bought in projects that never called, 16,900 more never
   reached a list.)
 - The raw delivery stays readable with `bh call show <call-id>`: `deliveries[].response.people[]` is
@@ -232,7 +233,7 @@ about 32¢ per enrolled lead on that project's Generect company-first path.
 3. Judge each company against the segment (`bh companies judge` with the search as its source)
    before its person stands, then QuickEmailVerification on each address (email-finding).
 4. Phones, when a person wants them, only for the people who will be called (a call list's,
-   within `bh calls queue`'s `room`, or leads of a plan with a call step; email-finding, section D),
+   within `bh calls queue`'s `phones.room`, or leads of a plan with a call step; email-finding, section D),
    once they are contacts: a second `bulk_match` by their `linkedin_url` with
    `reveal_phone_number` (above), not one for everyone this search found. Never add
    `reveal_phone_number` to step 2's match by id — the engine refuses it, for the numbers would

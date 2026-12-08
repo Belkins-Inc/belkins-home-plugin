@@ -305,6 +305,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   dialer: {
     '*': [],
     agents: ['project'],
+    archive: ['project'],
     invite: ['project', 'role'],
     key: [],
     lines: ['mode', 'project', 'queue'],
@@ -312,7 +313,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     numbers: ['area-code', 'city', 'country', 'project', 'region', 'type'],
     orgs: [],
     people: ['project'],
-    queue: ['hours', 'project'],
+    queue: ['hours', 'project', 'replace'],
     queues: ['project'],
     read: [],
     remove: ['project'],

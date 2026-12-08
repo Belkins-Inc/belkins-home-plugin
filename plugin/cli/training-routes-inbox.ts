@@ -1217,6 +1217,7 @@ export const inboxRoutes: Route[] = [
         perDay: 40,
         reachable: null,
         room: 40 - waiting,
+        phones: { room: 40 - waiting, perDay: 40, waiting, unlisted: 0 },
       }
     },
   ],

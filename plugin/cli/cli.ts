@@ -294,7 +294,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          one of its own (an organisation made now gets one by itself) (platform admin)
   dialer | dialer snapshot <dialer-org-id>   the dialer's link, journals and inbox; a new journal mark after an expiry (platform admin)
   dialer users <dialer-org-id>          its people, their roles and workspaces: who can work a queue (platform admin)
-  dialer queue <name> [--hours 08:00-18:00] --project <p>   makes the project's queue in its workspace and attaches its lists (its organisation's admin)
+  dialer queue <name> [--hours 08:00-18:00] [--replace] --project <p>   makes the project's queue in its workspace and attaches its
+                                         lists (its organisation's admin); a queue's id is refused as a name, and a name other
+                                         than the project's queue's own needs --replace (a new queue takes its place and lists)
+  dialer archive <queue-id> --project <p>   detaches every list from a queue made by mistake and archives it; not the
+                                         project's own, one a caller works or one a call list was put on (its organisation's admin)
   dialer lines [<1-5>] [--mode parallel|power] [--queue <id|name>] --project <p>   how the project's queue rings:
                                          lines per caller (under the dialer organization's cap) and mode; parallel rings
                                          2 to 5 people for one caller and hangs up on a second who answers
@@ -313,7 +317,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          invitation; ownLists are lists given to them alone (its organisation's admin)
   dialer queues --project <p>           the queues of the project's dialer workspace a list can go on (calls push --queue):
                                          the project's own (project: true), callers' own, any made on the dialer's desktop,
-                                         each with the project's call lists on it
+                                         each with the dialer's lists on it (listIds) and the project's call lists among them
   dialer numbers buy <1-10> [--country US|CA|DE|…] [--type local|mobile] [--region NY] [--area-code 212] [--city <c>] --project <p>   caller numbers for the project's workspace, a month of rent each from the dialer budget; outside the US and Canada only under a bundle the dialer's operator mapped (platform admin, a person)
   dialer agents <email,…> --project <p>  who works the project's queue; replaces the set (its organisation's admin)
   dialer orgs                           the dialer organizations our key can see, and the organisation linked to each (platform admin)
@@ -686,7 +690,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          dialled first from a list in the last 14 days (dialled, perDay), and how many more a
                                          list open --open-days (14) would see dialled (room; null with no calls to judge by):
                                          read it before finding phones for a list; mode (parallel|power) and linesPerCaller
-                                         say how it rings (bh dialer lines)
+                                         say how it rings (bh dialer lines); phones is what a phone search meets across the
+                                         project's lists, phones.room how many people numbers may still be bought for (0: the
+                                         project does not call; null: not held back), past it bh call … --allow-backlog
   calls call <call-id> [--recording]    one call (its id or the dialer's, as calls show lists it): the number rung, how
                                          it went, its transcript (Rep: / Prospect: lines) and whether it was recorded;
                                          --recording mints a link that plays it, for a few minutes, from the first
@@ -4019,6 +4025,7 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'POST', `/projects/${p()}/dialer/queue`, {
             name: pos.slice(2).join(' '),
             ...callingHours(o.hours),
+            ...(o.replace ? { replace: true } : {}),
           }),
         )
       }
@@ -4139,6 +4146,17 @@ async function main(argv: string[]): Promise<void> {
         )
       }
       if (sub === 'queues') return out(await call(config, 'GET', `/projects/${p()}/dialer/queues`))
+      if (sub === 'archive') {
+        if (!arg)
+          throw new BhError(
+            'Which queue?',
+            { hint: 'bh dialer queues --project <project> lists them' },
+            2,
+          )
+        return out(
+          await call(config, 'POST', `/projects/${p()}/dialer/queues/${seg(arg)}/archive`, {}),
+        )
+      }
       if (sub === 'agents') {
         if (!arg)
           throw new BhError(

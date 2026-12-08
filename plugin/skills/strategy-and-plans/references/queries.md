@@ -125,4 +125,5 @@ order by e.created_at
 ```
 
 The rows go to `bh calls create` (a person only) with each `contactId` and a `reason`, no more of
-them than `bh calls queue` has `room` for; find numbers only for those (email-finding, section D).
+them than `bh calls queue` has `room` for; find numbers only for those, within its `phones.room`
+(email-finding, section D).

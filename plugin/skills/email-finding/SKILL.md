@@ -331,8 +331,12 @@ rest were in email-only strategies, never enrolled, or waited on lists until the
   reach: `bh calls queue` answers `room`, how many more people the project's callers dial before a
   list's 14 days close (`--open-days` for another window, `--caller <email>` for the queue of a
   list given to that caller); `bh calls create` and `bh calls add`
-  refuse a list past it (`call_queue_full`, `details.room`). `room` 0 → no new list and no phones:
-  say so to the person, who decides whether to wait, take back a list or pass `--allow-backlog`;
+  refuse a list past it (`call_queue_full`, `details.room`). Apollo's phones meet a figure of their
+  own: `phones.room` in the same answer, how many people numbers may still be bought for across
+  the project's lists, counting the numbers bought in two weeks for nobody on a list (`phones.unlisted`);
+  a `bulk_match` with `reveal_phone_number` past it is refused the same way. Either room 0 → no new
+  list and no phones: say so to the person, who decides whether to wait, take back a list or pass
+  `--allow-backlog` (`bh calls create|add` for a list, `bh call … --allow-backlog` for phones);
 - **leads of a strategy whose plan has a `call` step**, enrolled, before they reach it (a lead with
   no number has the step skipped). A strategy that only emails needs no phones.
 
