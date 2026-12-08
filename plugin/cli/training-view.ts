@@ -231,6 +231,8 @@ export function meetingRow(state: State, sc: Scenario, m: Meeting) {
           ? 'Belkins Dialer'
           : (userName(state, sc, m.by ?? null) ?? state.person.name),
     leadTimezone: null,
+    place: 'video',
+    location: null,
     joinUrl: null,
     link: null,
   }

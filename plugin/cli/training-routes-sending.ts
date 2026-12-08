@@ -383,6 +383,8 @@ function calendarRow(ctx: Ctx, c: Ctx['state']['calendars'][number]) {
     ownerName: null,
     ownerEmail: null,
     salesEmail: null,
+    meetingPlace: 'video',
+    meetingLocation: null,
     sharedCalendars: null,
     timezone: c.timezone,
     eventType: null,

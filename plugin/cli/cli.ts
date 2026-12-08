@@ -1133,8 +1133,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          booking.md): a Google calendar that shares its free/busy with the
                                          organizer, a published calendar's feed (Outlook's ICS link), or
                                          working hours alone; the address gets the invitations
-  calendar invite --sender <id>          a link for the sender's owner to connect their Cal.com without
-                                         access to the tool (7 days; the first link used closes the rest)
+  calendar invite --sender <id> [--organize]
+                                         a link for the sender's owner to connect their calendar without
+                                         access to the tool (7 days; the first link used closes the rest);
+                                         --organize: they sign in with Microsoft and let us write their
+                                         Outlook calendar, so each meeting is their own event with a Teams
+                                         link, the invitation from them
   calendar add-external --url <booking link> [--sender <id>] [--name <t>] [--minutes <n>] [--timezone <iana>]
                                          a booking page Home has no integration with (a client's Calendly): Claude
                                          reads its free times and books it in a browser, then records the meeting
@@ -1149,6 +1153,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          (their ids, names, owners) and which of them count
                   [--sales-email <address>|none]   the client's salesperson invited to every meeting on it
                                          beside its owner (one of our own); booked ones: bh meeting reinvite
+                  [--place video|in_person] [--location <address>|none]   where its meetings are held
+                                         unless a booking says (one of our own); booked ones: bh meeting place
   calendar archive <id>                  out of booking for good; connecting again writes a new row
   slots [--days <n>] [--calendar <id>] [--limit <n>]   free slots, soonest first (not yet offered to anyone);
                                          --days up to 60 (a calendar of our own lists as far as its window,
@@ -1164,6 +1170,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          times as links that open it with that time chosen
   meetings [--upcoming]                  each with its joinUrl and leadTimezone (null when nobody knows the lead's zone)
   meeting book --calendar <id> --at <iso> --thread <id> [--contact <id>] | --contact <id> [--lead-timezone <iana>]
+               [--place video|in_person [--location <address>]]   (the calendar's place unless said)
                                          asks the calendar again, then writes the event with the guest invited;
                                          --thread alone: the guest is whoever wrote the thread's last reply (the lead,
                                          or a colleague at their company, made a contact); --thread with --contact:
@@ -1186,6 +1193,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          books and out of every count, nobody told, no calendar change; one whose
                                          invitation the lead holds for a time to come is cancelled instead (a person only)
   meeting retry <id>                     write the event again after a calendar error (found, not doubled)
+  meeting place <id> video|in_person [--location <address>]   where a meeting to come is held; one
+                                         through the organizer gets its invitation again (a person only)
   meeting reinvite <id>                  send the invitation again, the time unchanged, as things are now: the
                                          calendar's owner and salesperson, the project's recording (a person only)
   meeting recording [on|off]             whether our host bot joins and records the project's meetings through the
@@ -2770,6 +2779,9 @@ const FLAGS = {
   'send-at': { type: 'string' },
   'lead-timezone': { type: 'string' },
   'sales-email': { type: 'string' },
+  place: { type: 'string' },
+  organize: { type: 'boolean' },
+  location: { type: 'string' },
   'delay-min': { type: 'string' },
   'delay-max': { type: 'string' },
   warmed: { type: 'boolean' },
@@ -6732,6 +6744,7 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'POST', `/projects/${p()}/invites`, {
             channel: 'calendar',
             senderId: o.sender,
+            ...(o.organize ? { organize: true } : {}),
           }),
         )
       if (sub === 'update')
@@ -6748,6 +6761,8 @@ async function main(argv: string[]): Promise<void> {
                   salesEmail: o['sales-email'] === 'none' ? null : o['sales-email'],
                 }
               : {}),
+            ...(o.place ? { meetingPlace: o.place } : {}),
+            ...(o.location ? { meetingLocation: o.location === 'none' ? null : o.location } : {}),
             ...(o.shared
               ? {
                   shared:
@@ -6849,6 +6864,8 @@ async function main(argv: string[]): Promise<void> {
             calendarId: o.calendar,
             at: o.at,
             ...(o['lead-timezone'] ? { leadTimezone: o['lead-timezone'] } : {}),
+            ...(o.place ? { place: o.place } : {}),
+            ...(o.location ? { location: o.location } : {}),
           }),
         )
       if (sub === 'record') {
@@ -6894,6 +6911,21 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'retry') return out(await call(config, 'POST', `/meetings/${seg(arg)}/retry`, {}))
       if (sub === 'reinvite')
         return out(await call(config, 'POST', `/meetings/${seg(arg)}/reinvite`, {}))
+      if (sub === 'place') {
+        const place = pos[3]
+        if (place !== 'video' && place !== 'in_person')
+          throw new BhError(
+            'Where? video or in_person',
+            { hint: `bh meeting place ${arg ?? '<id>'} in_person --location "<address>"` },
+            2,
+          )
+        return out(
+          await call(config, 'PUT', `/meetings/${seg(arg)}/place`, {
+            place,
+            ...(o.location ? { location: o.location } : {}),
+          }),
+        )
+      }
       if (sub === 'recording') {
         if (arg === undefined)
           return out(await call(config, 'GET', `/projects/${p()}/meeting-recording`))
