@@ -878,8 +878,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          HubSpot's is a Service Key (Settings → Integrations → Service Keys; a
                                          legacy private app's token still works) with crm.objects.contacts.read
                                          and crm.objects.contacts.write, refused without them, and
-                                         crm.schemas.contacts.write and crm.objects.owners.read, said when
-                                         missing; Pipedrive's an admin's API token (Personal preferences → API);
+                                         crm.schemas.contacts.write, crm.objects.owners.read,
+                                         crm.objects.companies.read and crm.objects.companies.write, said
+                                         when missing; Pipedrive's an admin's API token (Personal preferences → API);
                                          Attio's an API key (Workspace settings → Developers; an admin) with
                                          record_permission:read-write and object_configuration:read, refused
                                          without them, and read-write on activity_configuration,
