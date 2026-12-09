@@ -140,7 +140,7 @@ Decide before spending, and write the reason in one sentence (a note or the sess
    ```
 
    `strategy_companies` is what the strategy has already worked: the engine raises a company to
-   `contacts_found` and `enrolled` as its people stand, and step 6 below writes the two words only
+   `contacts_found` and `enrolled` as its people stand, and step 7 below writes the two words only
    a search can say. `excluded` marks a company a person kept out of this strategy (`bh strategy
    exclude`). `strategy_segment_usage.companies_left` counts the same rows, so the screen and this
    query agree on what is still to do.
@@ -191,20 +191,66 @@ Decide before spending, and write the reason in one sentence (a note or the sess
    the parts are empty), `title`, `companyDomain` (or, for an employer with no
    site of its own, `companyLinkedinUrl`: its LinkedIn company page), `country` / `timezone` from
    `location` when plain, `source: "generect"`, `facts` (e.g. how long in role, which persona rung
-   the title matched). No email yet — leave `email` and `emailStatus` out. Then mark each kept
-   person for the strategy: `bh stand <strategy-id> --contact <id> --status candidate` (one call per
+   the title matched). No email yet — leave `email` and `emailStatus` out. Nobody stands yet.
+6. **Look at each person yourself, then stand them** ("Look at each person yourself before they stand", below). Only the people you looked at
+   and who passed stand: `bh stand <strategy-id> --contact <id> --status candidate` (one call per
    contact); several at once with `bh stand <strategy-id> --file people.jsonl`, one
-   `{"contactId","status","personaId"}` per line.
+   `{"contactId","status","personaId"}` per line. The ones who failed stand `rejected` with what
+   you saw as the reason.
 
-6. **Say what the search came to** — `bh worked <strategy-id> --file companies.jsonl`, one
+7. **Say what the search came to** — `bh worked <strategy-id> --file companies.jsonl`, one
    `{"domain","status"}` per line: `no_match` when the company was searched (realtime too) and nobody fits,
    `exhausted` when there is nobody left to find there. Both are refused for a company whose people
    already stand in this strategy, because the counts would then grow back over work being done.
    Companies with people found need no row — standing them wrote it.
-7. **Addresses** next: the `email-finding` skill. A contact with a LinkedIn URL and no address can
+8. **Addresses** next: the `email-finding` skill. A contact with a LinkedIn URL and no address can
    still go on a LinkedIn-only plan.
-8. A stored contact that turns out wrong for the strategy:
+9. A stored contact that turns out wrong for the strategy:
    `bh stand <strategy-id> --contact <id> --status rejected --reason "<why>"` — never looked at again.
+
+## Look at each person yourself before they stand
+
+A provider's row is a claim, not a lead. Apollo's and Generect's index rows can be months old, name
+a namesake, carry a title the person left, or sit at a company the filter let through. **By
+default, nobody stands as a candidate, and nobody is enrolled, until you have looked at them
+yourself** — in a person's session, in auto mode and in a scheduled run alike. Only a person saying
+so in this session ("enroll them without checking, I have looked") lifts it, for that batch, and
+the session summary says so. A filter, a count, `bh strategy titles` or the engine's own check
+before the first step is not your look: the engine's check comes days later, after the copy is
+written and the lead is counted as in hand.
+
+For each person you mean to stand (the batch you will enroll, not every row a page bought):
+
+1. **Read their profile as LinkedIn shows it now**:
+   `bh call generect POST /leads/by_link/ --contact <id> --body '{"url":"<their linkedinUrl>"}'`
+   ($0.0045, from the cache when bought in the last 30 days: `bh cache person <url>` first). The
+   engine's check before the first step reads the same profile and takes it from the cache, so
+   reading it now costs nothing over what the lead would cost anyway. A row a database search bought
+   never stands in for it (#1139). An Apollo match carries no fresh profile either: read it the same way.
+2. **Check, on that profile**:
+   - **The employer**: a current position at this company — its LinkedIn page or its site, not a
+     name that only looks alike; no newer full-time job elsewhere in the headline.
+   - **The role**: the title today, not the index's, fits a rung of the ladder
+     (`bh strategy titles`), at the level the persona means; read the headline and the position's
+     own words, not only the title.
+   - **The territory**: where they sit and what the title covers is inside the strategy's region
+     (persona-design, "Judge the role's territory").
+   - **The person**: a real profile (a name, a photo or a history, not a placeholder or a
+     recruiter's shell), and not someone already held under another profile (`bh sql` by name at
+     the company).
+3. **Check the company once per company**, not per person: what it does fits the segment, from its
+   description or its site rather than the index's industry label, and its size on the match, not
+   the search's band (Apollo's size filter leaks: apollo.md).
+4. **Decide and record**: passed → stand `candidate`, with what you checked on the contact's
+   `facts` (`{"checked": {"value": "current at <company> as <title>", "source": "generect lead by
+   link", "note": "<date>"}}` through `bh contacts upsert`); failed → `bh stand … --status rejected
+   --reason "<what the profile showed>"` ("LinkedIn shows them at Acme since 2026-03", "Project
+   Engineer, not COO"); left the company → `bh contacts move <id> --company none --note "<what the
+   profile showed>"` (a person's session) or `rejected` with that reason.
+
+When you hand over (`bh session end`, a summary, a message to a person), say how many you looked at,
+how many passed, and why the others were dropped. Never say a list is ready, fine or good to send
+without that.
 
 ## Why a lead was not found
 
@@ -226,6 +272,8 @@ Say which of these it was; a missing title is a persona change for a person to a
 
 ## Rules
 
+- Nobody stands as a candidate on a provider's row alone: read their profile first ("Look at each
+  person yourself before they stand").
 - Count before paging; page small before paging wide; a company page names its `--source` and
   starts at `offset_by` 0.
 - One source = one query. A different query is a new source (or `bh source add` with the same name
@@ -255,6 +303,8 @@ Say which of these it was; a missing title is a persona change for a person to a
 - Writing `hq_country` ("United Kingdom") as the company's country — it must be `GB`.
 - Qualifying from the provider's industry label alone.
 - Enrolling former employees (`is_current: false`).
+- Standing people as candidates, or telling a person the leads are fine, from the index rows and a
+  title match without having read each one's profile.
 - Calling a company with no row "nobody fits" before asking realtime: the database index may simply
   not hold its people.
 - Keeping a realtime row without checking its employer (`linkedin_company_id`).

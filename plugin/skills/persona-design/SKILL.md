@@ -149,7 +149,8 @@ how to search it.
 ## Judging people found
 
 When a contact search returns people, judge each title against the persona's description, not by
-keyword. People who do not fit a strategy: `bh stand <strategy-id> --contact <id> --status rejected
+keyword, and on the title their profile shows today rather than the index row's
+(sourcing-linkedin, "Look at each person yourself before they stand"). People who do not fit a strategy: `bh stand <strategy-id> --contact <id> --status rejected
 --reason "<title> — not <persona>"` so no session looks at them again; a fitting person held back
 (e.g. a catch-all address) is `--status held`.
 

@@ -386,7 +386,14 @@ smaller sprint batch, or a later goal.
 
 ### 6. Enroll
 
-Input: `[{"contactId","segmentId","personaId"}]` (JSON or JSONL, ≤ 500 per call). Always:
+Input: `[{"contactId","segmentId","personaId"}]` (JSON or JSONL, ≤ 500 per call).
+
+Enroll only people you looked at yourself: each one's profile read as LinkedIn shows it now, with
+the employer, the role and the territory checked against it (sourcing-linkedin, "Look at each person
+yourself before they stand"). A provider's row, a title match or the engine's check before the
+first step is not that look. People stood as candidates by another session without a recorded
+check (`facts.checked`) are checked before they go in. Only a person saying so in this session
+skips it, for that batch. Always:
 
 1. `bh enroll <id> --file leads.json --dry-run` — per lead the template it would get and its start,
    or why it is skipped.
@@ -481,7 +488,7 @@ contact/company time zones). Also check: client's DNC list received (`bh questio
 fewer are live or candidates run out; finding and enrolling more is a person's session. Check:
 queries in [references/queries.md](references/queries.md) (live count vs target,
 `strategy_segment_usage.companies_left`, candidates waiting). When short: enroll `candidate`
-contacts first, then source more (segment and sourcing skills; a new market goes through the
+contacts first (looked at first, section 6), then source more (segment and sourcing skills; a new market goes through the
 approval first), then enroll and write copy. New
 leads on an active strategy start sending as soon as their copy is ready, so write it the same session.
 
@@ -525,6 +532,8 @@ their contacts are free for another strategy; the history stays.
 
 ## Common mistakes
 
+- Enrolling people straight off an Apollo or Generect row, or telling a person the leads are fine,
+  without having read each one's profile and checked where they work and what they do.
 - Buying people or addresses for a strategy on a market no person approved, or on choices that
   changed since the approval.
 - An email-only plan by default while the client's history says LinkedIn answers and email does not.

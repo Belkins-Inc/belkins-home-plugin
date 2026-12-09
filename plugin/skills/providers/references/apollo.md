@@ -241,7 +241,10 @@ about 32¢ per enrolled lead on that project's Generect company-first path.
    `email_domain_catchall`, and the organisation (`primary_domain`, `estimated_num_employees`,
    `industry`, `country`, `founded_year`, `linkedin_url`).
 3. Judge each company against the segment (`bh companies judge` with the search as its source)
-   before its person stands, then QuickEmailVerification on each address (email-finding).
+   before its person stands, then read each person's profile as LinkedIn shows it now and check
+   employer, role and territory yourself before they stand (sourcing-linkedin, "Look at each person
+   yourself before they stand"): a match is Apollo's record, not proof they are there today. Then
+   QuickEmailVerification on each address (email-finding).
 4. Phones, when a person wants them, only for the people who will be called (a call list's,
    within `bh calls queue`'s `phones.room`, or leads of a plan with a call step; email-finding, section D),
    once they are contacts: a second `bulk_match` by their `linkedin_url` with
