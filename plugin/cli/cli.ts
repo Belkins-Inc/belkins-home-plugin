@@ -1818,8 +1818,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
        [--slots <iso,iso> [--calendar <id>]]   the times it offers (from bh slots, or the thread's own): held with
                                          it while it waits and for 72 h once it is sent; dropped, they are let go
        [--to <address>] [--in-reply-to <message-id>]   whom it goes to, under which message of the thread (left
-                                         out: whoever wrote last, under their message; a new version keeps the
-                                         waiting draft's): someone a message there names — its writer, or whom it
+                                         out: whoever had written last as it was drafted, under their message,
+                                         whoever writes after; a new version keeps the waiting draft's, and
+                                         must name one once someone else wrote since): someone a message there names — its writer, or whom it
                                          was written to or copied, such as a colleague the lead introduced in an
                                          email of its own. --to alone: under the newest message naming them;
                                          --in-reply-to alone: to whoever wrote it. Copies default to the rest of
@@ -1864,7 +1865,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
        [--to <address>] [--in-reply-to <message-id>] [--slots <iso,iso|""> [--calendar <id>]]
                                          a new version of a draft; --to/--in-reply-to address it to someone else
                                          in the thread as reply draft does, copying the rest of that message unless
-                                         --cc says (left out: it goes where it went); --cc/--bcc replace its copies
+                                         --cc says (left out: it goes where it went, and once someone else wrote
+                                         after the message it answers it must say whom); --cc/--bcc replace its copies
                                          ("" for none),
                                          --subject its subject (left out: it keeps it; "" for the lead's own),
                                          --attach its files (left out: it keeps them), --no-attach takes them off;
@@ -3186,7 +3188,13 @@ async function main(argv: string[]): Promise<void> {
       const all = (await call(config, 'GET', `/projects${query.size ? `?${query}` : ''}`)) as {
         status?: string
       }[]
-      return out(o.all ? all : all.filter((x) => x.status !== 'archived'))
+      const listed = o.all ? all : all.filter((x) => x.status !== 'archived')
+      // An empty list is a person on no project's team yet, not a fault (#1483): said so.
+      if (!listed.length)
+        process.stderr.write(
+          "none: a member sees the projects whose team they are on; a project's owner or the organisation's admin adds them (bh project member <user-id> --project <slug>, or Admin → Projects)\n",
+        )
+      return out(listed)
     }
     case 'project':
       if (sub === 'create')
