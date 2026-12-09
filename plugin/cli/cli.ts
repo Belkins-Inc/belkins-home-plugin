@@ -740,7 +740,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          no_answer, busy, voicemail, left_voicemail, silent_call, technical_failure; all:
                                          everyone; follow_up, interested, not_interested, wrong_person, wrong_number, hung_up,
                                          screener, meeting_booked, do_not_call by name); --call-anyway: the queue calls them
-                                         even if it already called them from another of its lists (a person only)
+                                         even if it already called them from another of its lists; it hands the list over
+                                         again first (pushed), so numbers added since (bh phones add) reach the dialer (a person only)
   calls remove <list-id>                take back a list nobody called from: off the dialer's queue and archived there,
                                          its people's leads on no other live list archived too (leadsArchived),
                                          then gone from Home with its people (a person only)
@@ -749,7 +750,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          spread over the dialer's rate: "dialer" says scripts and briefs sent, held (the dialer
                                          had them already), skipped (no lead there), pending (what the engine sends within
                                          minutes); anything the dialer has not taken goes again with the same file
-  calls show <list-id> [--out <file.csv>]   its people in call order; --out writes the caller's CSV
+  calls show <list-id> [--out <file.csv>]   its people in call order, each with their latest call from it
+                                         (lastCallId, lastDialerCallId), and its calls (id, dialerCallId): bh calls call
+                                         takes either; --out writes the caller's CSV (call_id, dialer_call_id)
   calls add <list-id> --file <json|jsonl|-> [--allow-repeat] [--allow-backlog]   [{"contactId","phone","reason","script"}]
                                          people added after the ones on the list, checked as calls create checks them
                                          (the dialer's queue included), all or nothing;
@@ -766,7 +769,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   calls outcome <list-id> --contact <contact-id> --outcome no_answer|voicemail|wrong_number|not_interested|call_back|meeting|other|none [--note <t>]
                                          call_back --at <iso, with its zone> sets or moves the call-back on the person's
                                          latest call of the list in the dialer, which rings them then; their plans wait a
-                                         day past it
+                                         day past it; wrong_number marks dead the number their latest call from the list
+                                         rang (wrongNumber says which), the list's own when none was
   goals | goal set <YYYY-MM> --target <meetings> [--counts qualified|held] | goal done <YYYY-MM> --done <n>   (a person only)
   goal remove <YYYY-MM>                  the month has no goal, as though none were set (a person only)
   contacts upsert --file <json|jsonl|->                [{"email","linkedinUrl","firstName","lastName","fullName","title","companyDomain","companyLinkedinUrl","emailStatus","facts",
@@ -828,9 +832,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          reason given (registry for a do-not-call registry; other when none is given).
                                          A number is one contact's, save a company's main line: --kind company goes on
                                          every colleague at that company too, each then callable through it.
-                                         Apollo's delivered numbers go in by themselves
+                                         Apollo's delivered numbers go in by themselves; a call list the dialer has gets
+                                         them at its next bh calls push or bh calls restart, not before
   phones set <phone-id> [--state active|invalid --reason <why>] [--rank <n>] [--kind <k>]
-                                         a dead number (a caller's wrong number marks it by itself), the dial order
+                                         a dead number (a caller's wrong number marks it by itself; it comes off the
+                                         person's dialer lead within a minute), the dial order
   esp                                    how many companies and contacts are on each email provider (MX:
                                          google, microsoft, proofpoint, mimecast…; pending = not looked up yet)
   dnc [list] [--q <text>] [--kind email|domain|phone|linkedin|person] [--reason <r>]
