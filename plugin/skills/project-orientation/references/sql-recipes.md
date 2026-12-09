@@ -98,7 +98,7 @@ Hand-overs only: add `and type = 'agent.session'`.
 
 ## Spend
 
-A project's money (its spend, a call's or a search's cost) is read by the people on its team and the organisation's owners (docs/decisions/agency-access.md); a server run reads none, and `bh sql` refuses it a cost column. What a call will cost is in `bh providers`. The team reads it so:
+A project's money (its spend, a call's or a search's cost) is read by the people on its team and the organisation's admins and owners (docs/decisions/agency-access.md; an admin reads every project's spend rows, those off their teams by project id, and `bh org spend` names them); a server run reads none, and `bh sql` refuses it a cost column. What a call will cost is in `bh providers`. The team reads it so:
 
 ```sql
 select provider, count(*) as calls, sum(cost_usd) as usd

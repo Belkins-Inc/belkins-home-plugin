@@ -188,6 +188,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   org rename <slug> [--slug <new>] [--name <new>]   a new slug or name (platform admin)
   org delete <slug> [--to <org>] [--dry-run]   delete an organisation its projects left, for good; its issues and
                                          erasures move to --to; --dry-run only counts (platform admin)
+  org spend [<slug>] [--month YYYY-MM]   what the organisation spent in a month (this one unless named): in
+                                         total, by service and operation, by project (every project's, though you
+                                         are not on its team), the agent's runs; with no slug, the organisation of
+                                         the current project (an admin or owner of it)
   org protections [<slug>]             whether the engine pauses its unhealthy strategies, its daily lead cap, today's count;
                                          with no slug, the organisation of the current project
   org autopause <slug> on|off          on: a strategy past a health limit is paused by the engine, not only flagged (platform admin)
@@ -409,7 +413,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   sql "<select …>" [--limit <n>]        read anything, read-only; @project stands for the current project's id
                                          where it stands on its own (inside quotes, as in 'a@projects.io', it is text)
   sql --agencies "<select …>"           every project of every agency that reads the others (bh org agency-sql),
-                                         no money; the answer names each organisation and yours: name a row's
+                                         no money but your own organisation's spend rows (its admins and owners);
+                                         the answer names each organisation and yours: name a row's
                                          organisation by projects.organisation_id, not projects.agency_name
   schema [<table>] [--agencies]         the tables and views bh sql reads: columns, checks, references
   note add --kind <decision|insight|client_feedback|rule|todo> --title <t> [--body <b> | --body-file <path|->] [--supersedes <id,id>]
@@ -4590,7 +4595,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.to ? { to: o.to } : {}),
           }),
         )
-      if (sub === 'protections') {
+      if (sub === 'protections' || sub === 'spend') {
         // No slug: the organisation of the project this command acts on (plugin#205).
         let org = arg
         if (!org) {
@@ -4598,7 +4603,7 @@ async function main(argv: string[]): Promise<void> {
             throw new BhError(
               'Which organisation?',
               {
-                hint: 'bh org protections <slug>, or name a project: --project <slug>',
+                hint: `bh org ${sub} <slug>, or name a project: --project <slug>`,
               },
               2,
             )
@@ -4613,11 +4618,19 @@ async function main(argv: string[]): Promise<void> {
           if (!found)
             throw new BhError(
               `The organisation of project ${current.slug} is not one of yours`,
-              { hint: 'bh orgs lists them; bh org protections <slug>' },
+              { hint: `bh orgs lists them; bh org ${sub} <slug>` },
               2,
             )
           org = found.slug
         }
+        if (sub === 'spend')
+          return out(
+            await call(
+              config,
+              'GET',
+              `/orgs/${encodeURIComponent(org)}/spend${o.month ? `?month=${encodeURIComponent(o.month)}` : ''}`,
+            ),
+          )
         return out(await call(config, 'GET', `/orgs/${encodeURIComponent(org)}/protections`))
       }
       if ((sub === 'autopause' || sub === 'lead-cap') && pos[3] === undefined)

@@ -27,7 +27,7 @@ what worked and why, what changes next, what we need from them.
 
 1. **Run the queries** in [references/queries.md](references/queries.md) with the period
    substituted: volume (1), funnel (2), classes (3), goal and meetings (4), strategy × segment (5),
-   the cuts that matter (6), angles and steps (7), cost (8) if the engagement reports it (the project's team and the owners read it), removals
+   the cuts that matter (6), angles and steps (7), cost (8) if the engagement reports it (the project's team and the organisation's admins and owners read it), removals
    (9), leads in flight (10). Keep every query's exact text and its result.
 2. **Check the figures against each other** before writing a word: sent ≥ people contacted;
    positives ≥ meetings that came from replies; reply classes sum to the replies; goal `achieved`

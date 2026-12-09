@@ -674,6 +674,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     remove: ['project'],
     rename: ['name', 'project', 'slug'],
     role: ['project', 'role'],
+    spend: ['month', 'project'],
     'tenant-contact': ['project'],
     tier: ['grant', 'note', 'price', 'project'],
   },

@@ -38,7 +38,7 @@ makes of a leading `/`, and a path may also be written without it.
    ```
 
    `bh sql` is not scoped to a project: filter by `@project` (replaced with the current project's id)
-   or by an id. What a call or a search cost (`cost_usd`) and the project's spend (`bh spend`) are read by the people on the project's team and the organisation's owners (docs/decisions/agency-access.md): add `cost_usd` to the queries above to see what a batch cost. A server run reads no money, and `bh sql` refuses it a cost column; that is why the queries above name none. What a call will cost is in `bh providers`.
+   or by an id. What a call or a search cost (`cost_usd`) and the project's spend (`bh spend`) are read by the people on the project's team and the organisation's admins and owners (docs/decisions/agency-access.md; an admin reads every project's spend with `bh spend --project <slug>` and the organisation's with `bh org spend`): add `cost_usd` to the queries above to see what a batch cost. A server run reads no money, and `bh sql` refuses it a cost column; that is why the queries above name none. What a call will cost is in `bh providers`.
 
    LinkedIn people and companies bought by **any** project are kept and free to read:
    `bh cache person <linkedin-url>`, `bh cache company <linkedin-url>` (or `--domain <d>`),

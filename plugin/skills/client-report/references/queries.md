@@ -132,7 +132,7 @@ select s.name as strategy, sg.name as segment, u.status,
 `replied`, `positive` and `meetings` are leads, counted by `enrollment_outcomes` as every screen
 counts them: replied = wrote back, positive = interested, meeting, question or referral, meetings =
 scheduled or held. `spend_usd` holds only spend tagged with both the strategy and the segment; it is
-money, which the project's team and the owners read (section 8).
+money, which the project's team and the organisation's admins and owners read (section 8).
 
 ## 6. Per persona (or segment, country, sender): contacted, replied, positive
 
@@ -211,9 +211,9 @@ select count(*) filter (where tm.reply_to_message_id is null) as unattributed, c
 
 ## 8. Cost
 
-A project's money is read by the people on its team and the organisation's owners
+A project's money is read by the people on its team and the organisation's admins and owners
 (docs/decisions/agency-access.md): for anyone else `spend` answers no rows, the cost columns are
-refused, and `bh spend` too. Someone off the team asks one on it, or an owner, for this section.
+refused, and `bh spend` too. A member off the team asks someone on it, or an admin, for this section.
 
 ```sql
 select sp.operation, sp.provider, count(*) as rows, round(sum(sp.cost_usd), 2) as usd
