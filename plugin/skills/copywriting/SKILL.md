@@ -95,7 +95,10 @@ A `ready` message can also be cleared back to `needs_copy` by a person (`bh copy
   subject"; subject over 90 — "the subject is longer than 90 characters".
 - `linkedin_invite`: body 1–200 characters on a step set `"withoutNote": false` (1–300 when the lead's LinkedIn account has Premium; over that: "the note is longer than 200 characters, the most LinkedIn takes from an account without Premium"); refused outright
   on any other ("the step sends its invitation without a note"), as invitations go bare by default; `linkedin_message`: body 1–1 900 characters; either with
-  a subject — "a LinkedIn message has no subject"; `telegram_message`: body 1–4 096 characters, no
+  a subject — "a LinkedIn message has no subject", save on a step marked `inmail` (`bh copy queue`
+  shows `"inmail": true`), which goes as a Sales Navigator InMail and needs a subject of at most 200
+  characters — "an InMail needs a subject" (write it like a short email subject; the body may
+  open without "Thanks for connecting", as the lead is not connected); `telegram_message`: body 1–4 096 characters, no
   subject — "a Telegram message has no subject"; a LinkedIn or Telegram message with more than one
   question mark — "N questions; ask one".
 - any channel: "a placeholder was left in the copy" when body or subject contains `{{` or `}}`,

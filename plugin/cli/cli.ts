@@ -597,6 +597,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          knows (a peer matched to the contact: bh telegram match), else it is skipped;
                                          a linkedin_invite step goes without a note unless it says "withoutNote": false;
                                          "withdrawAfterDays" (1-30) on it withdraws an invitation still unaccepted that long;
+                                         "inmail": true on a linkedin_message step sends it to a lead the account is not
+                                         connected to as an InMail from its Sales Navigator, under the copy's subject (one
+                                         credit; none to an open profile), and as a message to a connection; on no
+                                         condition it waits for no acceptance, "condition": "invite_not_accepted" sends it
+                                         once the invitation went unaccepted; skipped with why when the account has no
+                                         Sales Navigator or credits, or LinkedIn takes no InMail for the lead
                                          "track": "linkedin" (an invite or LinkedIn message) runs it beside the emails:
                                          timed on its own track, it never holds an email; "delayHours" (0-23) adds
                                          hours to "delayDays"; "variants": [{"name","withoutNote","guidance"},…] (2-4)

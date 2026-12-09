@@ -192,6 +192,17 @@ Accepted values:
   <step-id> --file` with `{"withoutNote": true}` switches a frozen template's invite step (a person
   only): its unsent invitations drop their notes at once; `false` puts the ones left bare back in
   the copy queue.
+- `inmail` (`linkedin_message` only, default false): the step goes as a Sales Navigator InMail to
+  a lead the account is not connected to (a connection gets it as an ordinary message). It waits
+  for no acceptance, so give it no condition (a first touch, or after a bare invitation) or
+  `invite_not_accepted` (the invitation's fallback), never `anchor`/`condition`
+  `invite_accepted`. Its copy needs a subject (at most 200 characters). Each InMail spends one of
+  the account's monthly credits (an open profile none); an account without Sales Navigator, a
+  lead LinkedIn takes no InMail for, or no credits left skips the step as `not_connected`, with
+  the reason. Accounts moved from legacy BH send none. Check `bh linkedin` before proposing it:
+  the account must run Sales Navigator in Unipile. `bh plan add-step <strategy-id> --after <position> --file` with
+  `{"channel": "linkedin_message", "inmail": true, "condition": "invite_not_accepted", …}` adds
+  one to a launched strategy (a person only).
 - Files on a `linkedin_message` step (a short video, a PDF one-pager or case, a picture): `bh plan
   files <strategy-id> <step-id> --attach <file>…` (a person only; up to three, PDF, PNG, JPEG, MP4
   or .mov, 15 MB together; `--no-attach` takes them off). Every lead's message of the step goes
