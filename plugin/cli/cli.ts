@@ -1750,12 +1750,13 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          connected); the address on LinkedIn itself is changed in its browser
   linkedin archive <id> [--undo]         any account bh linkedin lists, after a minute's undo window: signed out
                                          of Unipile for good (a managed one's IP never given again)
-  linkedin link <id> --email <address>   a link to its browser for its owner: opened within 15 minutes, it mails
-                                         a 6-digit code to the person's own address, and the code lets one device
-                                         in for an hour; a newer link stops it, a new address stops every link
-                                         still waiting (the address is kept for the next link)
-  linkedin member list|add <org> [--email <a> --name <n>]   people who sign in to work in their own account
-  linkedin member password|disable|enable <org> <user id>   (an organisation admin; passwords asked hidden)
+  linkedin verifier list|invite <org> [--email <a> --name <n>]   the people who verify the accounts given to
+                                         them (bh linkedin owner): invited by mail, they sign in with Google at that
+                                         address and see only those accounts, until each is verified
+  linkedin verifier give <id> --email <a> [--name <n>]   gives the account to a verifier by their own address:
+                                         one already of the organisation, or someone new (with --name), invited now
+  linkedin verifier resend|disable|enable <org> <user id>   the invite again (once a minute); stop them signing
+                                         in (their sessions end), or let them again (an organisation admin)
   proxy list                             the LinkedIn IP pool: free, in use, failing, retired (the platform admin's)
   proxy add --country <US> --host <h> --port <n> --username <u> --provider <name> [--paid-until <YYYY-MM-DD>]
             [--usd-month <n>]           checked through itself first; the password is asked hidden; --usd-month
@@ -8459,55 +8460,53 @@ async function main(argv: string[]): Promise<void> {
       }
       if (sub === 'archive')
         return out(await call(config, 'POST', `${account()}/archive${o.undo ? '/undo' : ''}`, {}))
-      if (sub === 'link') {
-        if (!o.email)
-          throw new BhError(
-            'Whose address gets the code?',
-            {
-              hint: `bh linkedin link ${arg ?? '<id>'} --email <their own address>: opening the link mails a code there (bh linkedin show prints the last one)`,
-            },
-            2,
-          )
-        return out(await call(config, 'POST', `${account()}/links`, { email: o.email }))
-      }
-      if (sub === 'member') {
-        // The people who sign in to work in their own account's browser: bh linkedin member <verb> <org> …
+      if (sub === 'verifier') {
+        // The people who verify the accounts given to them: bh linkedin verifier <verb> <org> …
         const [verb, org, who] = [arg, pos[3], pos[4]]
+        if (verb === 'give') {
+          const id = pos[3]
+          if (!id || !o.email)
+            throw new BhError(
+              'Which account, to whom?',
+              {
+                hint: 'bh linkedin verifier give <account id> --email <their own address> [--name <n>]',
+              },
+              2,
+            )
+          return out(
+            await call(config, 'POST', `/linkedin-accounts/${seg(id)}/verifier`, {
+              email: o.email,
+              ...(o.name ? { name: o.name } : {}),
+            }),
+          )
+        }
         if (!org)
-          throw new BhError('Which organisation?', { hint: 'bh linkedin member list belkins' }, 2)
+          throw new BhError('Which organisation?', { hint: 'bh linkedin verifier list belkins' }, 2)
         const base = `/orgs/${encodeURIComponent(org)}/linkedin-members`
         if (verb === 'list') return out(await call(config, 'GET', base))
-        if (verb === 'add') {
+        if (verb === 'invite') {
           if (!o.email || !o.name)
             throw new BhError(
               'Who?',
-              { hint: 'bh linkedin member add <org> --email <a> --name <n>' },
+              { hint: 'bh linkedin verifier invite <org> --email <their own address> --name <n>' },
               2,
             )
-          const [secret] = await readSecrets(['Their password (12 characters or more): '])
-          return out(
-            await call(config, 'POST', base, {
-              email: o.email,
-              name: o.name,
-              password: secret,
-            }),
-          )
+          return out(await call(config, 'POST', base, { email: o.email, name: o.name }))
         }
-        if (!who) throw new BhError('Which member?', { hint: `bh linkedin member list ${org}` }, 2)
-        if (verb === 'password') {
-          const [secret] = await readSecrets(['New password (12 characters or more): '])
-          return out(
-            await call(config, 'PUT', `${base}/${who}/password`, {
-              password: secret,
-            }),
-          )
-        }
+        if (!who)
+          throw new BhError('Which verifier?', { hint: `bh linkedin verifier list ${org}` }, 2)
+        if (verb === 'resend') return out(await call(config, 'POST', `${base}/${who}/invite`, {}))
         if (verb === 'disable' || verb === 'enable')
           return out(
             await call(config, 'PATCH', `${base}/${who}`, {
               disabled: verb === 'disable',
             }),
           )
+        throw new BhError(
+          `No such verb: ${verb ?? ''}`,
+          { hint: 'bh linkedin verifier list|invite|give|resend|disable|enable' },
+          2,
+        )
       }
       if (sub === 'update')
         return out(
