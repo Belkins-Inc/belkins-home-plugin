@@ -633,10 +633,16 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          delayDays (not the first step; a person only): send days after the step before;
                                          leads enrolled later get it and every lead's unsent message of the step moves
                                          track ("main" | "linkedin"; a LinkedIn step; a person only): unsent messages of the step move
-  plan add-step <strategy-id> --after <position> --file <step.json> [--plan <plan-id>] [--dry-run]
+  plan add-step <strategy-id> --after <position> --file <step.json> [--plan <plan-id>] [--leads <json|jsonl|->] [--dry-run]
                                          put a step after <position>, running leads too: later steps move one place on,
                                          each live lead that sent nothing past that point gets it (needing copy, bh copy
                                          queue); leads past it or ended do not; --plan when the strategy has several (a person only)
+                                         --leads [{"enrollmentId"}] (or ids): only those leads get it, and no lead enrolled
+                                         later: a LinkedIn invite or message on "track": "linkedin", beside their emails
+                                         (a LinkedIn track for a strategy's best leads while the rest stay on email; add
+                                         each step of the track with the same --leads); the answer lists each chosen lead
+                                         that did not get it and why (skipped: not_on_plan, ended, passed,
+                                         no_linkedin_profile, no_linkedin_account: its sender has none)
   plan add-template <strategy-id> --file <template.json>   {"appliesWhen","name","steps"}: one template of a kind
                                          the strategy lacks, launched too (an email_only beside email_and_linkedin);
                                          its other templates and enrolled leads' plans stay; leads enrolled later
@@ -2788,6 +2794,7 @@ const FLAGS = {
   'with-mailboxes': { type: 'boolean' },
   after: { type: 'string' },
   plan: { type: 'string' },
+  leads: { type: 'string' },
   replace: { type: 'boolean' },
   q: { type: 'string' },
   waiting: { type: 'string' },
@@ -3784,6 +3791,13 @@ async function main(argv: string[]): Promise<void> {
             after: Number(need(o.after)),
             step: await readInput(need(o.file)),
             ...(o.plan ? { planId: o.plan } : {}),
+            ...(o.leads
+              ? {
+                  leads: (await readRows(o.leads)).map((r) =>
+                    typeof r === 'string' ? r : (r as { enrollmentId?: unknown }).enrollmentId,
+                  ),
+                }
+              : {}),
             dryRun: Boolean(o['dry-run']),
           }),
         )

@@ -461,6 +461,9 @@ function showStrategy(ctx: Ctx) {
         delayHours: 0,
         guidance: st.data.guidance ?? null,
         hypothesis: st.data.hypothesis ?? null,
+        // The training gives no step to chosen leads alone (add-step --leads).
+        chosenOnly: false,
+        chosenLeads: null,
       })),
     })),
     enrollments: byStatus,

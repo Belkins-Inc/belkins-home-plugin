@@ -354,7 +354,10 @@ real limits:
   step.json [--dry-run]` (a person only): later steps move one place on; leads enrolled later get it,
   and each live lead that has sent nothing past that point gets it, needing copy (`bh copy queue`).
   Leads already past it, or ended, keep their plans. A LinkedIn step reaches only leads with a
-  profile whose sender has an account.
+  profile whose sender has an account. With `--leads <file>` (`[{"enrollmentId"}]`) a LinkedIn
+  step on `"track": "linkedin"` goes to those leads alone (a LinkedIn track for a strategy's best
+  leads beside their emails), never to a lead enrolled later; `skipped` in the answer says who did
+  not get it and why (`no_linkedin_account`: their sender has no LinkedIn account).
 - **A step too many in a frozen plan** — `bh plan remove <strategy-id> <step-id>` takes a step out
   (a person only, never the first): leads enrolled later do not get it and its unsent messages are
   cancelled. The last step's leads end there; a step in the middle moves the later steps back a

@@ -752,7 +752,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   plan: {
     '*': [],
-    'add-step': ['after', 'dry-run', 'file', 'plan', 'project'],
+    'add-step': ['after', 'dry-run', 'file', 'leads', 'plan', 'project'],
     'add-template': ['file', 'project'],
     files: ['attach', 'no-attach', 'project'],
     remove: ['project'],

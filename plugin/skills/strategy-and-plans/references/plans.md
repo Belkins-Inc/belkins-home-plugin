@@ -154,6 +154,11 @@ before they reach it (telegram-peers skill).
   and enrolled leads stay as they are; enroll gives the new kind to leads it fits. No twin strategy.
 - A step added to a running plan: `bh plan add-step <strategy-id> --after <position> --file step.json`
   (a person only; `--dry-run` first). Each live lead that has sent nothing past that point gets it.
+- A LinkedIn track for some of a strategy's leads only (its directors, those active on LinkedIn),
+  the rest staying on email: the same command with `--leads leads.json` (`[{"enrollmentId"}]`),
+  each step `"track": "linkedin"` (an invite, then messages with the same list). Only those leads
+  get it, never a lead enrolled later; the answer's `skipped` says which chosen lead did not and
+  why. Not a second strategy: a contact is live in one at a time.
 - Templates frozen, a lead's plan wrong: there is no `bh` command to edit one lead's messages;
   open a task for a person (`bh task open`) naming the enrollment and the change.
 - A new shape of plan: create a new strategy and enroll into it (one contact, one live strategy).
