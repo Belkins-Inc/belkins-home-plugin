@@ -147,8 +147,9 @@ Step guidance may fix the question word for word per persona; then use it word f
 - Written last, out of the email; never a headline or a pitch. Good: "reply times at northwind",
   "your trustpilot reviews". Bad: "Transform Your Customer Support Today!".
 - Follow-ups in a thread go out as "Re: <the thread's first subject>" whatever you write; repeat it
-  exactly (one subject across a thread). The thread is step 1's unless the step says `threadOf`
-  (that earlier step's thread); a `newThread` step starts its own.
+  exactly (one subject across a thread). The thread is the latest one opened before the step (step
+  1's, or a later `newThread` step's) unless the step says `threadOf` (that earlier step's thread);
+  a `newThread` step starts its own.
 - No "Re:" on an email that opens its thread: it goes out as written, a reply to nothing. The one
   exception is a step marked `earlierThread`, a lead continued from another platform or an earlier
   sequence: its subject is that thread's "Re: <the subject sent then>", and its follow-ups repeat it.

@@ -241,8 +241,9 @@ names Microsoft is rewritten to this shape first.
 
 ## Follow-ups and threads
 
-- An email step after the first goes in the first email's thread unless `newThread` (its own
-  thread) or `threadOf` (the thread of that earlier email step, e.g. 3): the engine sends it with
+- An email step after the first goes in the latest thread opened before it (the first email's, or
+  a later `newThread` step's) unless `newThread` (its own thread) or `threadOf` (the thread of that
+  earlier email step, e.g. 1): the engine sends it with
   subject `Re: <that thread's first email's subject>` and threading headers. Still give every email
   a valid subject (the check requires it); use that thread's first subject so the record reads
   cleanly (`bh copy check` compares them).

@@ -613,7 +613,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          leads reaching it from then on go on its own list with these tries; null shares the
                                          strategy's list again (leads on its own list keep their block)
                                          newThread (a follow-up email; a person only): true starts its own thread; false answers
-                                         in the thread of threadOf, the position of an earlier email step (null: the first email's),
+                                         in the thread of threadOf, the position of an earlier email step (null: the latest thread opened before it),
                                          as "Re: <that thread's first subject>"; every email not yet sent follows
                                          earlierThread (an email opening a thread in the plan; a person only): true when it
                                          continues a thread opened before the plan (another platform, an earlier sequence),

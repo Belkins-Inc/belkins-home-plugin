@@ -136,8 +136,8 @@ before they reach it (telegram-peers skill).
   Leads enrolled later get it; every lead's message of that step not yet sent is timed again from
   the step before it. Sent messages stay as they went.
 - One follow-up's thread: `{"threadOf": 3}` (continue email 3's thread), `{"threadOf": null}` (the
-  first email's) or `{"newThread": true}` (its own), a person only. Every email of it not yet sent
-  follows.
+  latest thread opened before it, the house rule) or `{"newThread": true}` (its own), a person only.
+  Every email of it not yet sent follows, and the move is recorded (`strategy.step_thread_changed`).
 - An email opening a thread that continues one from before the plan (leads picked up from another
   platform or an earlier sequence): `{"earlierThread": true}`, a person only. Its "Re: …" subject
   then passes `bh copy check`.

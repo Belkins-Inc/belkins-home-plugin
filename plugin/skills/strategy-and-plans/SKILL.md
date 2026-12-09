@@ -163,9 +163,14 @@ Accepted values:
   skipped and the next one is scheduled.
 - `newThread` (email, default false): start a new thread with its own subject instead of "Re:".
 - `threadOf` (a follow-up email, default null): the position of the earlier email step whose
-  thread it continues; null is the plan's first email. A two-thread sequence (emails 1 and 2, then
-  3 and 4) is step 3 `"newThread": true` and step 4 `"threadOf": 3`: email 4 goes as
-  "Re: <email 3's subject>" in email 3's thread. `bh plan step <strategy-id> <step-id> --file` with
+  thread it continues; null is the thread of the latest earlier email that opened one. That is the
+  house rule, every project's: an email with a subject of its own (`newThread`) opens a thread, and
+  one without answers the latest thread opened. A two-thread sequence (emails 1 and 2, then 3 and 4)
+  is step 3 `"newThread": true` and step 4 with no `threadOf`: email 4 goes as
+  "Re: <email 3's subject>" in email 3's thread. Name `threadOf` only to send a follow-up back to an
+  older thread, and only when the person asked for it (until 2026-12-08 null meant the first email's
+  thread, so a fourth email took the lead back to the first thread). Before a launch, read the
+  plan's threads in `bh strategy show` against that rule. `bh plan step <strategy-id> <step-id> --file` with
   `{"newThread": false}` or `{"threadOf": 3}` moves a frozen template's follow-up into another
   thread (a person only); every email of it not yet sent follows, written ones included (their own
   subject is then not used).
