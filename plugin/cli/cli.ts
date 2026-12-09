@@ -1899,9 +1899,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the new address the contact's own note gave needs no check, and a lead held
                                          for it goes on
   reengage <message-id> [--on <yyyy-mm-dd>]           write again from that day; the id is the reply's, from bh inbox (a person only)
-  refer <message-id> --email <e> [--first-name <n>] [--last-name <n>] [--title <t>]   the colleague they named (a person; the server agent only from a lead's referral, to a checked valid address);
+  refer <message-id> --email <e> [--first-name <n>] [--last-name <n>] [--title <t>] [--linkedin <url>]   the colleague they named (a person; the server agent only from a lead's referral, to a checked valid address);
                                          names given set theirs on a contact already held; the lead's whole plan is
-                                         copied and its steps need copy (bh copy queue)
+                                         copied and its steps need copy (bh copy queue); the company's cap does not count them
+  refer --call <call-id> --email <e> [--first-name <n>] [--last-name <n>] [--title <t>] [--linkedin <url>]   the colleague named on a call
+                                         (the id in its "Referral from a call" task): as from a reply, the plan of the
+                                         person called copied; the server agent only to the address the caller took down
   token create --name <n> [--kind scheduled_agent] [--for <email>] | token list | token revoke <id> | token unrevoke <id>
   oauth-client add --name <n> --redirect <uri,...> [--auth basic|post]   a confidential client of Dylan's
                                          OAuth server, for an agent platform that asks for an id and a
@@ -2715,6 +2718,7 @@ const FLAGS = {
   'approve-by': { type: 'string' },
   on: { type: 'string' },
   'first-name': { type: 'string' },
+  call: { type: 'string' },
   'last-name': { type: 'string' },
   usd: { type: 'string' },
   below: { type: 'string' },
@@ -6107,15 +6111,26 @@ async function main(argv: string[]): Promise<void> {
           o.on ? { on: o.on } : {},
         ),
       )
-    case 'refer':
-      return out(
-        await call(config, 'POST', `/thread-messages/${seg(sub)}/refer`, {
-          email: o.email,
-          ...(o['first-name'] ? { firstName: o['first-name'] } : {}),
-          ...(o['last-name'] ? { lastName: o['last-name'] } : {}),
-          ...(o.title ? { title: o.title } : {}),
-        }),
-      )
+    case 'refer': {
+      const body = {
+        email: o.email,
+        ...(o['first-name'] ? { firstName: o['first-name'] } : {}),
+        ...(o['last-name'] ? { lastName: o['last-name'] } : {}),
+        ...(o.title ? { title: o.title } : {}),
+        ...(o.linkedin ? { linkedinUrl: o.linkedin } : {}),
+      }
+      // A colleague named on a call (#1468): the call's id, as its task gives it.
+      if (o.call !== undefined) {
+        if (sub)
+          throw new BhError(
+            'Give a reply or a call, not both',
+            { hint: 'bh refer <message-id> … or bh refer --call <call-id> …' },
+            2,
+          )
+        return out(await call(config, 'POST', `/calls/${seg(o.call)}/refer`, body))
+      }
+      return out(await call(config, 'POST', `/thread-messages/${seg(sub)}/refer`, body))
+    }
     case 'inbox':
       if (sub === 'test-send')
         return out(

@@ -693,6 +693,8 @@ function copyQueue(ctx: Ctx) {
           referredBy: e.referredBy
             ? contactName(ctx.state.contacts.find((x) => x.id === e.referredBy))
             : null,
+          // The training's referrals come from replies, never a call.
+          referredOnCall: null,
           position: c.position,
           channel: step?.channel ?? 'email',
           condition: step?.condition ?? null,
