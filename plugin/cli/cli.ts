@@ -1700,12 +1700,15 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   linkedin checkpoint <id> [--code <c>]  the code LinkedIn asked for; no code waits for an approval in the app
   linkedin code|password <id>            its authenticator code now, or its password (both recorded)
   linkedin created|verified <id> [--owner <user id|none>] [--undo]   marks it made on LinkedIn, or through its checks
+                                         (verified: the engine then signs the ID check's phone out, as devices does)
   linkedin password-change <id>          (an organisation admin) its LinkedIn password changed in its browser to a new
                                          one the engine makes and keeps sealed, every other session left signed in
                                          (Unipile's too); due 7 days after it is marked verified, one a day at most
-  linkedin devices <id>                  (an organisation admin) opens LinkedIn's Where you're signed in in its
-                                         browser, to end the phone session of its ID check by hand (never Sign out
-                                         of all sessions: that ends Unipile's); phone-signed-out <id> records it
+  linkedin devices <id>                  (an organisation admin) the engine signs the ID check's phone out in its
+                                         browser: on LinkedIn's Where you're signed in, every session that is not the
+                                         browser's own nor on the account's IP, one by one (never Sign out of all
+                                         sessions: that ends Unipile's), and records it; anything unexpected stops it,
+                                         saying why, for you to finish by hand; phone-signed-out <id> records that
   linkedin chats <id>                    (a managed account) the chats where someone who is not its lead wrote last
                                          (two weeks at most), with who they are and the latest messages, and the
                                          answers left today (three a day) — to warm it up
