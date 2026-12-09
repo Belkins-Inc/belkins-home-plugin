@@ -1183,12 +1183,16 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          books only a slot offered in the thread (or to this lead)
   meeting record --thread <id> | --contact <id> --at <iso> --calendar <external id> | --through <where>
                  [--minutes <n>] [--sender <id>] [--notes <t>] [--pending] [--booked-at <iso>]
+                 [--channel email|linkedin|call]
                                          a meeting booked outside Home (an external calendar, the client's own
                                          link): counted, written to no calendar; the sender defaults to the
                                          calendar's, then the thread's (a person only); --pending: agreed, but the
                                          client counts it only once the prospect confirms it; --booked-at: when it
                                          was booked there, if before now (the client's figures count a meeting in
-                                         the period it was booked)
+                                         the period it was booked); --channel: where it was booked from, when the
+                                         thread it lands on does not say (a call, a conversation not in Home): the
+                                         client's Outreach and Results count it there; a time
+                                         passed is recorded too, then marked: bh meeting update <id> --status held
   meeting move <id> --at <iso>           on the calendar too (an agent: only to an offered slot); one booked
                                          outside Home moves in our books only, after it was moved there; a pending
                                          one stays pending; a no_show that was in truth moved is corrected (a person)
@@ -1214,7 +1218,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   meeting update <id> [--status held|no_show|pending|scheduled] [--outcome qualified|not_qualified|opportunity|won|lost]
                   [--feedback <client's words>] [--notes <t>] [--thread <id>] [--lead-timezone <iana>]
                   [--invite <uid> [--join-url <url>]] [--invite-sent [--at <iso>]] [--booked-at <iso>]
-                  [--minutes <n>] [--sender <id>]
+                  [--at <iso>] [--channel email|linkedin|call|none] [--minutes <n>] [--sender <id>]
                                          (a person only)
                                          --thread ties it to the thread it came from: it counts for that thread's
                                          plan, and takes its sender when it has none; --invite ties it to a calendar
@@ -1227,6 +1231,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          their booking page), at --at or now, and its task to put it there closes;
                                          --booked-at: when a meeting booked outside Home was booked there (one
                                          carried over from legacy BH), the period the client's figures count it in;
+                                         --at (without --invite-sent): when a past meeting booked outside Home took
+                                         place (one carried from legacy BH with no time of its own came in at the
+                                         time it was recorded there; with --booked-at when the booking was later);
+                                         a time to come is bh meeting move; --channel: where it was booked from
+                                         (none: as its thread or call says), the channel the client's figures
+                                         count it under;
                                          --minutes: how long one booked outside Home is (5-480; Home's own lasts as
                                          its calendar event); --sender: the project's sender it is credited to
   mailboxes                              each mailbox, with its ladder day, today's outreach and warm-up as the engine
@@ -2826,6 +2836,7 @@ const FLAGS = {
   'join-url': { type: 'string' },
   'invite-sent': { type: 'boolean' },
   'booked-at': { type: 'string' },
+  channel: { type: 'string' },
   whole: { type: 'boolean' },
   meeting: { type: 'boolean' },
   at: { type: 'string' },
@@ -6934,6 +6945,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.notes ? { notes: o.notes } : {}),
             ...(o.pending ? { pending: true } : {}),
             ...(o['booked-at'] ? { bookedAt: o['booked-at'] } : {}),
+            ...(o.channel ? { channel: o.channel } : {}),
             at: o.at,
           }),
         )
@@ -7002,8 +7014,10 @@ async function main(argv: string[]): Promise<void> {
             ...(o.invite ? { inviteUid: o.invite } : {}),
             ...(o['join-url'] ? { joinUrl: o['join-url'] } : {}),
             ...(o['invite-sent'] ? { inviteSent: true } : {}),
-            ...(o.at ? { inviteSentAt: o.at } : {}),
+            // --at is when the invitation went with --invite-sent, else when the meeting took place.
+            ...(o.at ? (o['invite-sent'] ? { inviteSentAt: o.at } : { at: o.at }) : {}),
             ...(o['booked-at'] ? { bookedAt: o['booked-at'] } : {}),
+            ...(o.channel ? { channel: o.channel === 'none' ? null : o.channel } : {}),
             ...(o.minutes ? { minutes: Number(o.minutes) } : {}),
             ...(o.sender ? { senderId: o.sender } : {}),
           }),

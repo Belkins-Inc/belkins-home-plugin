@@ -592,6 +592,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'at',
       'booked-at',
       'calendar',
+      'channel',
       'contact',
       'minutes',
       'notes',
@@ -610,6 +611,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     update: [
       'at',
       'booked-at',
+      'channel',
       'feedback',
       'invite',
       'invite-sent',
