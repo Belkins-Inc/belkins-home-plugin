@@ -1214,6 +1214,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   meeting update <id> [--status held|no_show|pending|scheduled] [--outcome qualified|not_qualified|opportunity|won|lost]
                   [--feedback <client's words>] [--notes <t>] [--thread <id>] [--lead-timezone <iana>]
                   [--invite <uid> [--join-url <url>]] [--invite-sent [--at <iso>]] [--booked-at <iso>]
+                  [--minutes <n>] [--sender <id>]
                                          (a person only)
                                          --thread ties it to the thread it came from: it counts for that thread's
                                          plan, and takes its sender when it has none; --invite ties it to a calendar
@@ -1225,7 +1226,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          --invite-sent: its invitation went outside Home (the client's calendar,
                                          their booking page), at --at or now, and its task to put it there closes;
                                          --booked-at: when a meeting booked outside Home was booked there (one
-                                         carried over from legacy BH), the period the client's figures count it in
+                                         carried over from legacy BH), the period the client's figures count it in;
+                                         --minutes: how long one booked outside Home is (5-480; Home's own lasts as
+                                         its calendar event); --sender: the project's sender it is credited to
   mailboxes                              each mailbox, with its ladder day, today's outreach and warm-up as the engine
                                          sends them (outreachBudget, warmupBudget: count capacity from these, not
                                          dailyLimit), domainAgeDays as the young domain's caps read it (from the
@@ -7001,6 +7004,8 @@ async function main(argv: string[]): Promise<void> {
             ...(o['invite-sent'] ? { inviteSent: true } : {}),
             ...(o.at ? { inviteSentAt: o.at } : {}),
             ...(o['booked-at'] ? { bookedAt: o['booked-at'] } : {}),
+            ...(o.minutes ? { minutes: Number(o.minutes) } : {}),
+            ...(o.sender ? { senderId: o.sender } : {}),
           }),
         )
       break
