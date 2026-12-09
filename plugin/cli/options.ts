@@ -196,6 +196,12 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     add: ['project'],
     remove: ['project'],
   },
+  commitment: {
+    '': ['project'],
+    '*': [],
+    remove: ['project'],
+    set: ['counts', 'from', 'meetings', 'months', 'project'],
+  },
   companies: {
     '*': [],
     breaks: ['project'],
@@ -1214,6 +1220,7 @@ export const ARGUMENTS: Record<string, number> = {
   calls: 3,
   client: 3,
   'client-access': 3,
+  commitment: 2,
   'company-details': 2,
   domains: 1,
   enroll: 2,

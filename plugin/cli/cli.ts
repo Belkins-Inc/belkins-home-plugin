@@ -778,6 +778,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          rang (wrongNumber says which), the list's own when none was
   goals | goal set <YYYY-MM> --target <meetings> [--counts qualified|held] | goal done <YYYY-MM> --done <n>   (a person only)
   goal remove <YYYY-MM>                  the month has no goal, as though none were set (a person only)
+  commitment                             the project's commitment: meetings sold, months, from when, and how much
+                                         is delivered against the plan its goals make
+  commitment set --meetings <n> --months <n> --from <YYYY-MM> [--counts qualified|held]   (a person only)
+  commitment remove                      the project has no commitment (a person only)
   contacts upsert --file <json|jsonl|->                [{"email","linkedinUrl","firstName","lastName","fullName","title","companyDomain","companyLinkedinUrl","emailStatus","facts",
                                           "country","timezone"}]   country: ISO 3166 two letters (PL); timezone: IANA
                                          (Europe/Warsaw) — the lead's send window and meeting times go by them
@@ -2951,6 +2955,9 @@ const FLAGS = {
   kpis: { type: 'string' },
   // bh training runs
   scenario: { type: 'string' },
+  // bh commitment set
+  meetings: { type: 'string' },
+  months: { type: 'string' },
 } as const
 
 /**
@@ -5161,6 +5168,26 @@ async function main(argv: string[]): Promise<void> {
       return out(await call(config, 'GET', `/orgs/${encodeURIComponent(sub)}/network`))
     case 'company':
       return company(config, sub, pos.slice(2), o)
+    case 'commitment':
+      if (!sub) return out(await call(config, 'GET', `/projects/${p()}/commitment`))
+      if (sub === 'remove') return out(await call(config, 'DELETE', `/projects/${p()}/commitment`))
+      if (sub === 'set') {
+        if (!o.meetings || !o.months || !o.from)
+          throw new BhError(
+            'How many meetings, over how many months, from which month?',
+            { hint: 'bh commitment set --meetings <n> --months <n> --from <YYYY-MM>' },
+            2,
+          )
+        return out(
+          await call(config, 'PUT', `/projects/${p()}/commitment`, {
+            meetings: Number(o.meetings),
+            months: Number(o.months),
+            starts: o.from,
+            ...(o.counts ? { counts: o.counts } : {}),
+          }),
+        )
+      }
+      break
     case 'goal':
       if (sub === 'remove')
         return out(await call(config, 'DELETE', `/projects/${p()}/goals/${seg(arg)}`))
