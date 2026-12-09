@@ -500,7 +500,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          --label: the lead or its company carries it
   lead show <enrollment-id>              one lead's plan step by step
   lead resume <enrollment-id>            put back a lead a reply stopped when the reply needed nothing, or one stopped as
-                                         the wrong person once they are known to be at the company (a person only)
+                                         the wrong person once they are known to be at the company, or one do-not-contact
+                                         stopped once nothing on it blocks the person (a person only)
   lead pause <enrollment-id> [--until <YYYY-MM-DD>] [--note <why>] | lead unpause <enrollment-id>   hold a lead by
                                          hand, and let it go on (a person only; unpause also lets go one paused with
                                          thread pause-colleagues, one held for a new address its lead gave, or one
