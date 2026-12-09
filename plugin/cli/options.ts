@@ -548,6 +548,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     show: [],
     'sign-in': ['browser'],
     'texted-code': [],
+    'two-step-off': [],
     update: ['delay-max', 'delay-min', 'project', 'ramp', 'reason', 'status', 'withdraw-after'],
     verified: ['owner', 'undo'],
     warmup: ['comments-a-day', 'likes-a-day', 'topics'],
