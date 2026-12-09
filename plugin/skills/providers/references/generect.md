@@ -219,7 +219,9 @@ A realtime row is looser than a database row — check every one:
   vice president of an unrelated firm in another country.
 - **One person, several profiles**: the same `full_name` at the same company three times (duplicate
   profiles) — keep the one with the latest `job_started_on`, once.
-- `is_current` must be true; `job_started_on` / `started_at_company` say how long in the role.
+- `is_current`, where the row carries it, must be true. `job_started_on` (the same month as
+  `started_at_position`, e.g. `"May 2024"`) says how long in the role; a realtime row carries no
+  start at the company, so tenure there is read only through `years_in_company` (below).
 - The title still has to match the ladder (realtime matches words, as Sales Navigator does).
 - **No vanity URL**: `linkedin_url` is null; `lead_simple_sales_link` is
   `https://www.linkedin.com/in/<sales_id>`. Store that as the contact's `linkedinUrl` — the engine
@@ -235,6 +237,36 @@ as a repeat: the row is already in the count's answer (`bh call show <call-id>`)
 To see why a company gave nothing, count it free before paying: `{"company_link": …}` alone says how
 many of its people the index holds, the same body with the ladder how many of them fit. Few or none
 held → realtime; many held and none fit → the ladder, not the index, is the gap.
+
+### Tenure and recent moves (realtime only, $0.007 per row)
+
+Realtime leads take LinkedIn's Sales Navigator filters on time in the job (docs.generect.com,
+realtime leads; read 2026-12-08). The database index has none of them, and refuses them by name.
+
+| Field | Type | What it keeps |
+| --- | --- | --- |
+| `years_in_company` | list of codes | time at the current company |
+| `years_in_position` | list of codes | time in the current position |
+| `years_of_experience` | list of codes | total years of work |
+| `changed_jobs` | `true` | people who changed jobs in the last 90 days (LinkedIn's window, fixed) |
+| `posted_on_linkedin` | `true` | people who posted on LinkedIn in the last 30 days (fixed) |
+
+The codes are the same for the three lists: `1` under a year, `2` 1–2 years, `3` 3–5 years, `4`
+6–10 years, `5` over 10 years. Several codes widen the band (`[1, 2]` is under three years). They
+are codes, not years: `0` makes Generect fail with 500. Other names
+(`years_in_current_company`) are refused free with 400. Combine them with the usual filters:
+
+```sh
+bh call generect POST /search/realtime/leads/ --strategy <strategy> --company <company-id> --body '{
+  "company_link": "https://www.linkedin.com/company/acme-inc", "job_titles": ["Medical Affairs"],
+  "years_in_company": [1], "limit_by": 10, "offset_by": 0
+}'
+```
+
+LinkedIn's bands are loose: one such page (`years_in_company: [1]`, a large company) held 8 rows of
+10 that started their position that year and 2 that started it two years before (a move inside the
+company). Read `job_started_on` on each row before a message says "new in the role"; the row has
+no start at the company to check the company band against.
 
 ### Off the segment, no company named (same price; the employer comes on the row)
 
