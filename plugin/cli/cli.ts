@@ -1211,7 +1211,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          --thread alone: the guest is whoever wrote the thread's last reply (the lead,
                                          or a colleague at their company, made a contact); --thread with --contact:
                                          that contact, the meeting counted for the thread's plan; a scheduled agent
-                                         books only a slot offered in the thread (or to this lead)
+                                         books only a slot offered in the thread (or to this lead); the answer's
+                                         confirmation is what the lead is told, in the language of the call it was
+                                         booked from, their threads, or what the project writes to their company or
+                                         country: it goes after a minute, and bh reply unapprove <id> takes it back
+                                         to a draft to revise
   meeting record --thread <id> | --contact <id> --at <iso> --calendar <external id> | --through <where>
                  [--minutes <n>] [--sender <id>] [--notes <t>] [--pending] [--booked-at <iso>]
                  [--channel email|linkedin|call]
