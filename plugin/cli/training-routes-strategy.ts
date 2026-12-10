@@ -731,6 +731,9 @@ function copyQueue(ctx: Ctx) {
           segment: ctx.state.segments.find((x) => x.id === e.segmentId)?.name ?? '',
           sender: sender?.name ?? '',
           signature: sender?.signature ?? null,
+          // The training world's leads take their LinkedIn from their own sender (#1558).
+          linkedinFrom: null,
+          emailSender: sender?.name ?? '',
           problem:
             e.kind === 'first' && !signal
               ? 'no signal: nothing is known about why this company is in the segment; write from the brief and make no observation'

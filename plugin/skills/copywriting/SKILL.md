@@ -35,7 +35,8 @@ wrote is refused with who wrote it and when: read theirs (`bh preview`), and rep
    "Hi {first},"), the contact (`firstName`, `lastName`,
    `title`, `email`, `timezone`, `contactFacts`, `referredBy` — the referrer's name or null), the
    company (`company`, `domain`, `companyFacts`, `signal` — why it is in the segment, null when
-   there is none), `persona`, `personaAngle`, `segment`, `sender`, `signature`, `earlierSteps`
+   there is none), `persona`, `personaAngle`, `segment`, `sender` (who writes the step),
+   `signature`, `linkedinFrom` and `emailSender` (see "LinkedIn"), `earlierSteps`
    (subject and body of this lead's steps already written), and `problem` — set when a first-contact
    lead has **no signal**: nothing specific is known, so its copy makes no observation (see "Specific
    or silent"). Tell the person how many leads in the batch have no signal before writing them.
@@ -293,6 +294,11 @@ project has taken carries none.
   connecting; no pitch; no greeting needed.
 - `linkedin_message`: two to four sentences (well under the 1 900 limit); no subject, no greeting
   line unless the strategy's guidance asks for one (`bh copy check` warns on it), no signature; one ask.
+- A LinkedIn step with `linkedinFrom` set goes from a colleague's profile the strategy names, not
+  from the lead's sender (`emailSender`), who writes its emails: `sender` is then that colleague.
+  Write it as the colleague, in their own voice, and never as if they had written the emails: no
+  "following up on my email", no "as I wrote", no sender's name of the emails. It may stand alone
+  (Pepper's approved LinkedIn copy never mentions the emails).
 
 ## Telegram
 
