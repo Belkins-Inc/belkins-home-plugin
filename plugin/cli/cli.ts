@@ -1963,6 +1963,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          answers in their thread go to it from now on; --reason is kept with the change;
                                          the new address the contact's own note gave needs no check, and a lead held
                                          for it goes on
+  address replace <contact-id> --address <a> --confirmed-by-person --note <how you know it>
+                                         a person (never an agent) confirms an address nothing else does (a catch-all
+                                         one two providers found, spelled on a call); it stands as catch-all: a
+                                         one-off email goes to it, the strategy's catch-all policy decides its steps
   reengage <message-id> [--on <yyyy-mm-dd>]           write again from that day; the id is the reply's, from bh inbox (a person only)
   refer <message-id> --email <e> [--first-name <n>] [--last-name <n>] [--title <t>] [--linkedin <url>]   the colleague they named (a person; the server agent only from a lead's referral, to a checked valid address);
                                          names given set theirs on a contact already held; the lead's whole plan is
@@ -2766,6 +2770,7 @@ const FLAGS = {
   search: { type: 'string' },
   company: { type: 'string' },
   again: { type: 'boolean' },
+  'confirmed-by-person': { type: 'boolean' },
   checked: { type: 'boolean' },
   domain: { type: 'string' },
   former: { type: 'boolean' },
@@ -6210,6 +6215,8 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'POST', `/contacts/${seg(arg)}/replace-address`, {
             address: o.address,
             ...(o.reason ? { reason: o.reason } : {}),
+            ...(o['confirmed-by-person'] ? { confirmedByPerson: true } : {}),
+            ...(o['confirmed-by-person'] && o.note ? { note: o.note } : {}),
           }),
         )
       break

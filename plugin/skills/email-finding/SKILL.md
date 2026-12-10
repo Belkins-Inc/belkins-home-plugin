@@ -272,6 +272,12 @@ Scrubby is off for now (the engine refuses its paid calls), so neither is settle
   address. A better address for a contact that has one: check it, then
   `bh address replace <contact-id> --address <a>` — an upsert of the profile with the new address is
   refused, so the person is never saved twice.
+  At a catch-all domain no check confirms a guess (`not_confirmed`). When the person you work with
+  knows the address — two providers gave the same one and a colleague spelled it on a call — and
+  tells you to use it, they confirm it themselves: `bh address replace <contact-id> --address <a>
+  --confirmed-by-person --note "<how they know it>"`, from their own session, never a scheduled
+  agent's token and never on your own judgement. It stands as `catch_all`: a one-off email
+  (`bh reply draft --contact`) goes to it; the strategy's `catch_all_policy` still decides its steps.
 
 **Two spellings on a catch-all domain is not an address.** When two sources give one person two
 addresses at the same domain — our waterfall against the client's list, BetterContact against

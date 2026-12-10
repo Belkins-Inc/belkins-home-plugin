@@ -8,7 +8,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     check: ['address', 'again', 'project', 'provider', 'reason'],
     checks: ['project'],
     collect: ['project'],
-    replace: ['address', 'project', 'reason'],
+    replace: ['address', 'confirmed-by-person', 'note', 'project', 'reason'],
   },
   admin: {
     '*': [],
