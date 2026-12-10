@@ -353,6 +353,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     quote: ['project'],
     reclaim: ['project', 'record'],
     redirect: ['project'],
+    registered: ['on', 'project', 'reason'],
     release: ['project'],
     retry: ['project'],
     transfer: ['project'],

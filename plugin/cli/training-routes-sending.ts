@@ -140,6 +140,7 @@ const domainRow = (d: Domain) => ({
   claimedAt: null,
   registeredAt: d.registeredAt,
   firstRegisteredAt: d.registeredAt,
+  firstRegisteredFrom: null,
   expiresAt: d.registeredAt
     ? new Date(Date.parse(d.registeredAt) + 365 * 86_400_000).toISOString()
     : null,

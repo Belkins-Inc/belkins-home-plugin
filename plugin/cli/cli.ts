@@ -1339,6 +1339,15 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          expiry and registrar read from the registry every day, and
                                          the project warned a month before it lapses (a person only)
   domain external <name> --remove        takes it off the project (a person only)
+  domain registered <name> --on <YYYY-MM-DD> --reason <why>
+                                         when the domain was first registered (its registry's WHOIS
+                                         Creation Date), for one whose registry gives none or a wrong
+                                         one: its age, the young-domain caps and the aged-domain pick
+                                         count from it, and the engine never replaces it. The
+                                         project's domain or one its mailboxes send from; not one we
+                                         registered new (a person only). bh domains shows where each
+                                         date came from (firstRegisteredFrom: registry, whois, person,
+                                         estimate — no registry answered, so taken as young)
   domain quote <name> [<name>…]          availability and price at the registrar (free), and its credit
                                          (balanceCents; null with balanceError when the registrar does not say),
                                          and the mailboxes the project's leads need (mailboxPlan, as mailboxes plan)
@@ -7176,6 +7185,26 @@ async function main(argv: string[]): Promise<void> {
               renew === undefined ? undefined : renew === 'unknown' ? null : renew === 'yes',
             dnsHeldBy: clear(o.dns),
           }),
+        )
+      }
+      if (sub === 'registered') {
+        if (!arg || !o.on || !o.reason)
+          throw new BhError(
+            arg ? 'When, and why?' : 'Which domain?',
+            {
+              hint: 'bh domain registered acme.co --on 2026-10-28 --reason "registry WHOIS: Creation Date"',
+            },
+            2,
+          )
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(o.on))
+          throw new BhError('--on takes a date, YYYY-MM-DD', {}, 2)
+        return out(
+          await call(
+            config,
+            'PUT',
+            `/projects/${p()}/domains/${seg(arg.toLowerCase())}/registered`,
+            { registeredAt: o.on, reason: o.reason },
+          ),
         )
       }
       if (sub === 'release')
