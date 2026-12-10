@@ -4411,7 +4411,7 @@ async function main(argv: string[]): Promise<void> {
         )
       }
       if (sub === 'route') {
-        const queue = pos[2]
+        const queue = pos[3]
         if (!arg || !queue)
           throw new BhError(
             'Which workspace and queue?',
@@ -4421,7 +4421,7 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'PUT', `/dialer/queue-routes/${encodeURIComponent(queue)}`, {
             workspaceId: arg,
-            project: pos[3] === 'none' ? null : p(),
+            project: pos[4] === 'none' ? null : p(),
           }),
         )
       }
