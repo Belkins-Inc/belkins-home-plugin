@@ -162,6 +162,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     add: ['allow-backlog', 'allow-repeat', 'file', 'project'],
     briefs: ['file', 'project'],
     call: ['project', 'recording'],
+    claim: ['contact', 'project'],
     create: [
       'allow-backlog',
       'allow-repeat',
