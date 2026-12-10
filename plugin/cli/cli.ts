@@ -1604,15 +1604,26 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          ends the running trial: its gentle domains climb the usual ladder again
   warmup sending-seeds                   seed organisations of ours on Google whose domain also sends for
                                          projects while every seed of theirs stays a seed, each with its
-                                         mailboxes, egress and what it waits for (platform admin)
+                                         mailboxes, what it waits for, the project it is on and where its
+                                         domain forwards (platform admin)
   warmup sending-seeds enable <domain> [--senders 4]
                                          makes a seed organisation a sending one: its seeds are kept when its
                                          domain sends, no mailbox on it writes to them, each answers at most 5
                                          notes a day, and it leaves a running trust trial with its pair; the
-                                         engine then has our sending account granted in it and makes a mailbox
-                                         on each of its oldest ready seeds (1 to 6), on one egress
+                                         engine then makes a mailbox on each of its oldest ready seeds (1 to 6),
+                                         warming through the Gmail API until a project has them
   warmup sending-seeds disable <domain>  makes it a plain one again; refused while a mailbox of ours is on its
                                          domain
+  warmup sending-seeds assign <domain> --project <slug> [--redirect <url>]
+                                         gives it to one project, whole: its senders write for the project,
+                                         its mailboxes leave through the project's egress, and its domain
+                                         forwards to --redirect, or where most of the project's domains
+                                         forward; only a project of an organisation switched on
+  warmup sending-seeds release <domain>  gives it back once none of its senders writes for the project; the
+                                         forward goes
+  warmup sending-seeds access [enable|disable <organisation>]
+                                         the organisations whose projects may take sending seeds; switching
+                                         one off leaves what its projects have
   warmup trust-trial                     trials of seeds that live like a company: first contacts in each side's
                                          spam (pooled and within each sending domain), the domains leaning on
                                          each side with the control's strangers, the treated seeds' own mail,
@@ -8295,9 +8306,58 @@ async function main(argv: string[]): Promise<void> {
             ),
           )
         }
+        if (arg === 'assign' || arg === 'release') {
+          const domain = pos[3]
+          if (!domain || (arg === 'assign' && !o.project))
+            throw new BhError(
+              domain ? 'Which project?' : 'Which sending seed organisation, by its domain?',
+              {
+                hint:
+                  arg === 'assign'
+                    ? 'bh warmup sending-seeds assign <domain> --project <slug> [--redirect <url>]'
+                    : 'bh warmup sending-seeds release <domain>',
+              },
+              2,
+            )
+          return out(
+            await call(
+              config,
+              'POST',
+              `/warmup/sending-seeds/${arg}`,
+              arg === 'assign'
+                ? { domain, project: o.project, ...(o.redirect ? { redirect: o.redirect } : {}) }
+                : { domain },
+            ),
+          )
+        }
+        if (arg === 'access') {
+          const verb = pos[3]
+          if (!verb) return out(await call(config, 'GET', '/warmup/sending-seeds/access'))
+          const organisation = pos[4]
+          if ((verb !== 'enable' && verb !== 'disable') || !organisation)
+            throw new BhError(
+              verb === 'enable' || verb === 'disable'
+                ? 'Which organisation, by its slug?'
+                : `bh warmup sending-seeds access ${verb} is not a command`,
+              { hint: 'bh warmup sending-seeds access [enable|disable <organisation>]' },
+              2,
+            )
+          return out(
+            await call(
+              config,
+              'POST',
+              verb === 'enable'
+                ? '/warmup/sending-seeds/access'
+                : '/warmup/sending-seeds/access/disable',
+              { organisation },
+            ),
+          )
+        }
         throw new BhError(
           `bh warmup sending-seeds ${arg} is not a command`,
-          { hint: 'bh warmup sending-seeds [enable|disable] <domain>' },
+          {
+            hint: 'bh warmup sending-seeds [enable|disable|assign|release] <domain>, or bh warmup sending-seeds access',
+          },
           2,
         )
       }
