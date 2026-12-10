@@ -251,6 +251,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          forwarding confirmation's link and code (platform admin)
   microsoft-seeds update <ref> --retry   the console service signs in now, not after a refused sign-in's wait;
                                          <ref> is the number, the name (belkinsmailNN), the domain or the id (platform admin)
+  microsoft-seeds move <ref>            moves a ready seed tenant's seeds onto a new domain: buys one, adds and
+                                         verifies it in the tenant with Exchange's records and DKIM, then renames each
+                                         seed onto it (its old address an alias; its mailbox and its circles stay); for
+                                         one whose seeds' answers Gmail files as spam for its domain (platform admin)
   google-org record <org> --customer-id <C0…>   Google's customer, made in Partner Sales Console: the engine gives
                                          the customer the terms link and carries on (platform admin)
   partner <org>                         a partner (Folderly): its Google service account, scopes, ceiling and the
@@ -4645,6 +4649,10 @@ async function main(argv: string[]): Promise<void> {
               }),
         )
       if (sub === 'mailbox') return out(await call(config, 'POST', '/microsoft-seeds/mailbox', {}))
+      if (sub === 'move' && arg)
+        return out(
+          await call(config, 'POST', `/microsoft-seeds/${encodeURIComponent(arg)}/seed-domain`, {}),
+        )
       if (sub === 'update' && arg && o.retry)
         return out(
           await call(config, 'PATCH', `/microsoft-seeds/${encodeURIComponent(arg)}`, {
@@ -4652,7 +4660,7 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       throw new BhError(
-        'bh microsoft-seeds [make [--for seeds|sending] [<domain>] [--seeds <n>] | grow [--free-domains <n>] | update <ref> --retry]',
+        'bh microsoft-seeds [make [--for seeds|sending] [<domain>] [--seeds <n>] | grow [--free-domains <n>] | move <ref> | update <ref> --retry]',
         { hint: 'bh microsoft-seeds lists them' },
         2,
       )

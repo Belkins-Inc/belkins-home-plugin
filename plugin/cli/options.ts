@@ -647,6 +647,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     grow: ['free-domains'],
     mailbox: [],
     make: ['for', 'seeds'],
+    move: [],
     update: [],
   },
   network: {
