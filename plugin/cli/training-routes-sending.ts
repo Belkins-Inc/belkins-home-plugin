@@ -14,7 +14,7 @@ import {
   type Route,
   str,
 } from './training-http.ts'
-import type { Domain, Mailbox, Sender } from './training-state.ts'
+import type { Domain, Mailbox, MailboxOrder, Sender } from './training-state.ts'
 
 // Sending: senders and their signatures, the registrar's lookalike domains, mailbox orders and the
 // mailboxes they make, the booking calendar and the LinkedIn account (apps/engine/src/modules/
@@ -127,8 +127,11 @@ function photoAnswer(ctx: Ctx, sender: Sender) {
   }
 }
 
-/** A domain's row as `bh domains` lists it, with the project that holds it. */
-const domainRow = (d: Domain, project: string) => ({
+/**
+ * A domain's row as `bh domains` lists it, with the project that holds it and the mailboxes it
+ * carries: its orders but the failed ones, against the five a domain is held to.
+ */
+const domainRow = (d: Domain, project: string, orders: readonly MailboxOrder[]) => ({
   id: d.id,
   domain: d.domain,
   project,
@@ -156,6 +159,8 @@ const domainRow = (d: Domain, project: string) => ({
   externalRegistrar: null,
   externalAutoRenew: null,
   dnsHeldBy: null,
+  mailboxes: orders.filter((o) => o.domainId === d.id && o.status !== 'failed').length,
+  mailboxCap: 5,
 })
 
 const isSendingDomain = (d: string) =>
@@ -317,9 +322,10 @@ function orderMailboxes(ctx: Ctx) {
   })
   return {
     ordered,
+    undoUntil: nowIso(ctx, 1),
     note:
       d.status === 'ready'
-        ? 'The engine makes these on its next pass'
+        ? 'The engine makes these on its first pass a minute from now; cancelled before then, one leaves nothing behind'
         : `The engine makes these once ${d.domain} is verified in its tenant and carries DKIM`,
   }
 }
@@ -723,7 +729,7 @@ export const sendingRoutes: Route[] = [
       return ctx.state.domains
         .filter((d) => d.projectId === p.id)
         .sort((a, b) => a.domain.localeCompare(b.domain))
-        .map((d) => domainRow(d, p.slug))
+        .map((d) => domainRow(d, p.slug, ctx.state.mailboxOrders))
     },
   ],
   ['POST', '/domains/:id/mailboxes', orderMailboxes],
@@ -741,6 +747,7 @@ export const sendingRoutes: Route[] = [
             id: o.id,
             domain: d.domain,
             username: o.username,
+            senderId: o.senderId,
             status: m && m.status !== 'active' ? m.status : o.status,
             mailboxStatus: m?.status ?? null,
             disconnectedReason: m?.disconnectedReason ?? null,
