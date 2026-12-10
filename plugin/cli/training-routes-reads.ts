@@ -159,8 +159,6 @@ function brief(ctx: Ctx) {
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       .slice(0, 5)
       .map((h) => ({ at: h.createdAt, via: 'session', by: h.byName, summary: h.summary })),
-    // The trainee is a teammate, not the agency's owner: their session asks before it spends.
-    you: { spendWithoutAskingUsd: null },
   }
 }
 

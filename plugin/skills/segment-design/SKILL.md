@@ -142,9 +142,6 @@ below). Paid enrichment stays a person's.
    hypotheses not chosen (`bh segment update <id> --status archived`); then `bh task close <id>
    --note "decision <note-id>"`. A new geography, industry or segment later goes through the same
    gate; more batches from an approved segment do not.
-   The gate approves the market, not a budget: for an owner (`bh brief` →
-   `you.spendWithoutAskingUsd`) the batches of an approved segment are bought without asking them
-   for a cap, up to that much a run (`project-orientation`, "Spending without asking").
 
    **A market that is not the main line becomes a hypothesis**, never a note or a line in chat: a
    vertical the client has not confirmed (mines in an aggregates segment), a company type whose

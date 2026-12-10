@@ -23,10 +23,7 @@ makes of a leading `/`, and a path may also be written without it.
    `creditPool` names the kind of credit (Apollo's lead credits), and `creditsPerDay` what a day of
    work takes from the account. A call's `notice` says when what is left is under a day: send what
    matters first and tell a platform admin.
-3. Whom you spend for: `bh brief` → `you.spendWithoutAskingUsd`. For an owner it is $500: a batch
-   or a run that costs up to that goes ahead without asking them about a budget or a cap
-   (`project-orientation`, "Spending without asking"); say what it cost afterwards.
-4. Look for earlier work before paying for it again:
+3. Look for earlier work before paying for it again:
 
    ```sh
    bh sql "select c.at, c.provider, c.endpoint, c.params->'body' as body, c.results
