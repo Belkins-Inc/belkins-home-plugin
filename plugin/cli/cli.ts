@@ -694,6 +694,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          sizing a segment before its strategy exists, its segmentId
   exclusions | exclusion add --kind country|country_outside|industry|business_model|employees_below|employees_above|rating_above|other --value <v> [--note <why>]
   exclusion remove <id>
+  exclusion except <id> --company <domain> --approved-by <who> --reason <why>   (a person only) the client approved
+                                         this company despite the exclusion: it may be qualified while the exclusion
+                                         keeps refusing the rest; bh exclusions lists each exclusion's exceptions
+  exclusion except <id> --company <domain> --remove   holds the company to the exclusion again
   client messages [--all] [--limit <n>] what the client wrote in the project's Slack channel and nobody
                                          has handled; --all for the whole channel, the team's included
   client handle <id> --as note|answer|task|nothing [--ref <note|question|task id>] [--title <t>]
@@ -2790,6 +2794,7 @@ const FLAGS = {
   titles: { type: 'string' },
   value: { type: 'string' },
   reason: { type: 'string' },
+  'approved-by': { type: 'string' },
   guards: { type: 'string' },
   contact: { type: 'string' },
   strategy: { type: 'string' },
@@ -3957,6 +3962,34 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       if (sub === 'remove') return out(await call(config, 'DELETE', `/exclusions/${seg(arg)}`))
+      if (sub === 'except') {
+        if (!arg)
+          throw new BhError('Which exclusion?', { hint: 'bh exclusions lists their ids' }, 2)
+        if (!o.company)
+          throw new BhError(
+            'Which company?',
+            { hint: '--company <domain>, as bh companies lists it' },
+            2,
+          )
+        if (o.remove)
+          return out(
+            await call(config, 'DELETE', `/exclusions/${seg(arg)}/exceptions/${seg(o.company)}`),
+          )
+        if (!o['approved-by'])
+          throw new BhError(
+            'Who on the client side approved it?',
+            { hint: '--approved-by "Jeremy, in the 11-30 batch review"' },
+            2,
+          )
+        if (!o.reason) throw new BhError('Why?', { hint: '--reason <t>' }, 2)
+        return out(
+          await call(config, 'POST', `/exclusions/${seg(arg)}/exceptions`, {
+            company: o.company,
+            approvedBy: o['approved-by'],
+            reason: o.reason,
+          }),
+        )
+      }
       break
     case 'questions':
       return out(

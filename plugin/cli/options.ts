@@ -383,6 +383,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   exclusion: {
     '*': [],
     add: ['kind', 'note', 'project', 'value'],
+    except: ['approved-by', 'company', 'project', 'reason', 'remove'],
     remove: ['project'],
   },
   exclusions: {

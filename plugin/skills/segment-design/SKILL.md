@@ -194,6 +194,10 @@ Details and examples in [references/judging.md](references/judging.md). The core
   the project's owner; the engine keeps its count current and closes it when none waits. Held
   companies are not counted.
 - `other` exclusions are never checked by the tool; check them yourself on every verdict.
+- **The client approved one company despite an exclusion** (they reviewed the list and OK'd it):
+  a person records it, `bh exclusion except <exclusion-id> --company <domain> --approved-by "<who,
+  where>" --reason "<why>"`, and the company then qualifies while the rule keeps refusing the rest.
+  Never lift the rule for the whole project or understate a headcount to get one company through.
 - **Size**: a segment's employee band and the client's size rules read a headcount the verdict
   checked (`"signal": {"headcount": 88}`) before the company's `employeeCount`; a count that is only
   the lower bound of a size band in its facts (51 for 51–200) passes when the band reaches the floor.
