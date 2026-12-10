@@ -752,6 +752,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          queues), it off the one before; either none: back on the project's, from any queue; --new-queue makes a
                                          queue of that name for the list alone, its caller (--caller, else the list's) the
                                          only agent
+  calls claim <list-id> [--contact <id,…>]   the people the dialer left off the list as IDENTITY_CONFLICT for a lead it
+                                         holds (legacy BH's, or one made on its desktop): the one live lead with their
+                                         e-mail becomes theirs (re-keyed to the contact; its calls come to Home from then
+                                         on) and the list is handed over again; who could not be claimed is named with
+                                         why (a person only)
   calls restart <list-id> [--outcomes <o,…>|all] [--call-anyway]   start the list over in the dialer: its people whose
                                          last outcome is one of --outcomes are called again, tries counted afresh and its
                                          open days from now (default: nobody reached them: never_called, no_outcome,
@@ -1979,7 +1984,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          names given set theirs on a contact already held; the lead's whole plan is
                                          copied and its steps need copy (bh copy queue); the company's cap does not count them
   refer --call <call-id> --email <e> [--first-name <n>] [--last-name <n>] [--title <t>] [--linkedin <url>]   the colleague named on a call
-                                         (the id in its "Referral from a call" task): as from a reply, the plan of the
+                                         (Home's id, as its "Referral from a call" task gives it, or the dialer's): as from a reply, the plan of the
                                          person called copied; the server agent only to the address the caller took down
   token create --name <n> [--kind scheduled_agent] [--for <email>] | token list | token revoke <id> | token unrevoke <id>
   oauth-client add --name <n> --redirect <uri,...> [--auth basic|post]   a confidential client of Dylan's
@@ -4098,6 +4103,15 @@ async function main(argv: string[]): Promise<void> {
             ...(o.queue ? { queue: o.queue === 'none' ? null : o.queue } : {}),
             ...(o['new-queue'] ? { newQueue: o['new-queue'] } : {}),
           }),
+        )
+      if (sub === 'claim')
+        return out(
+          await call(
+            config,
+            'POST',
+            `/call-lists/${seg(arg)}/dialer/claim`,
+            o.contact ? { contactIds: o.contact.split(',').map((x) => x.trim()) } : {},
+          ),
         )
       if (sub === 'restart')
         return out(
