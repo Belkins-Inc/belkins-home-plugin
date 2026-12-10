@@ -1593,6 +1593,13 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          six weeks after the last domain drawn
   warmup ladder-trial end [--reason <text>]
                                          ends the running trial: its gentle domains climb the usual ladder again
+  warmup sending-seeds                   seed organisations of ours on Google whose domain also sends for
+                                         projects while every seed of theirs stays a seed (platform admin)
+  warmup sending-seeds enable <domain>   makes a seed organisation a sending one: its seeds are kept when its
+                                         domain sends, no mailbox on it writes to them, each answers at most 5
+                                         notes a day, and it leaves a running trust trial with its pair
+  warmup sending-seeds disable <domain>  makes it a plain one again; refused while a mailbox of ours is on its
+                                         domain
   warmup trust-trial                     trials of seeds that live like a company: first contacts in each side's
                                          spam (pooled and within each sending domain), the domains leaning on
                                          each side with the control's strangers, the treated seeds' own mail,
@@ -8191,6 +8198,33 @@ async function main(argv: string[]): Promise<void> {
         throw new BhError(
           `bh warmup cap-trial ${arg} is not a command`,
           { hint: 'bh warmup cap-trial [start|end]' },
+          2,
+        )
+      }
+      // Sending seeds (docs/decisions/sending-seeds.md): seed organisations whose domain also sends
+      // for projects while their seeds stay seeds.
+      if (sub === 'sending-seeds') {
+        if (!arg) return out(await call(config, 'GET', '/warmup/sending-seeds'))
+        if (arg === 'enable' || arg === 'disable') {
+          const domain = pos[3]
+          if (!domain)
+            throw new BhError(
+              'Which seed organisation, by its domain?',
+              { hint: `bh warmup sending-seeds ${arg} <domain>` },
+              2,
+            )
+          return out(
+            await call(
+              config,
+              'POST',
+              arg === 'enable' ? '/warmup/sending-seeds' : '/warmup/sending-seeds/disable',
+              { domain },
+            ),
+          )
+        }
+        throw new BhError(
+          `bh warmup sending-seeds ${arg} is not a command`,
+          { hint: 'bh warmup sending-seeds [enable|disable] <domain>' },
           2,
         )
       }
