@@ -1832,6 +1832,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          address and see only those accounts, until each is verified
   linkedin verifier give <id> --email <a> [--name <n>]   gives the account to a verifier by their own address:
                                          one already of the organisation, or someone new (with --name), invited now
+  linkedin verifier link <id> --email <a> | --verifier <user id>   a verify link to the account (24 hours) for
+                                         a verifier, someone new named from their address or one already of the
+                                         organisation; the account is theirs now, no invite goes: send the link
+                                         yourself, and opened it mails them a code that signs them in
   linkedin verifier resend|disable|enable <org> <user id>   the invite again (once a minute); stop them signing
                                          in (their sessions end), or let them again (an organisation admin)
   proxy list                             the LinkedIn IP pool: free, in use, failing, retired (the platform admin's)
@@ -2933,6 +2937,7 @@ const FLAGS = {
   key: { type: 'string' },
   'event-type': { type: 'string' },
   owner: { type: 'string' },
+  verifier: { type: 'string' },
   url: { type: 'string' },
   day: { type: 'string' },
   days: { type: 'string' },
@@ -8762,6 +8767,25 @@ async function main(argv: string[]): Promise<void> {
             }),
           )
         }
+        if (verb === 'link') {
+          const id = pos[3]
+          if (!id || Boolean(o.email) === Boolean(o.verifier))
+            throw new BhError(
+              'Which account, for whom?',
+              {
+                hint: 'bh linkedin verifier link <account id> --email <their own address> | --verifier <user id>',
+              },
+              2,
+            )
+          return out(
+            await call(
+              config,
+              'POST',
+              `/linkedin-accounts/${seg(id)}/verify-link`,
+              o.email ? { email: o.email } : { verifierId: o.verifier },
+            ),
+          )
+        }
         if (!org)
           throw new BhError('Which organisation?', { hint: 'bh linkedin verifier list belkins' }, 2)
         const base = `/orgs/${encodeURIComponent(org)}/linkedin-members`
@@ -8786,7 +8810,7 @@ async function main(argv: string[]): Promise<void> {
           )
         throw new BhError(
           `No such verb: ${verb ?? ''}`,
-          { hint: 'bh linkedin verifier list|invite|give|resend|disable|enable' },
+          { hint: 'bh linkedin verifier list|invite|give|link|resend|disable|enable' },
           2,
         )
       }
