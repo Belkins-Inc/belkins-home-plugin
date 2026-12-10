@@ -226,54 +226,65 @@ bh call apollo POST "/mixed_people/api_search?q_organization_domains_list[]=acme
 - Tag every call with `--segment` or `--strategy`: a free call carries no cost, so the tag (and the
   query the engine keeps) is all that says which segment it served.
 
-### Sourcing a firmographic segment: a sample first, then the people of companies that fit
+### Sourcing a firmographic segment: companies first, screened on their row, then one match each
 
-Measured on one project, 2026-10-16 (three segments): about 2–3.5¢ per Bouncer-valid address, against
-about 32¢ per enrolled lead on that project's Generect company-first path — **when most of the
-companies the search finds fit**. A match is a credit for one person at one company, and the company
-is judged only on what the match brings, so every company that turns out not to fit is a credit
-thrown away. On 2026-12-09 one session matched 50,489 people a people search had found, one a
-company, in 100 minutes, judging as it went: 70% of one strategy's companies were disqualified and
-about 8,000 people stood, $327 for what a sample of 100 would have shown in a minute. Never match
-more than you have judged.
+A segment defined by industry, country and size. A match is a credit for one person, and it brings
+the company's whole record (industry, description, keywords, size), the same record an enrichment
+sells for the same credit. So the cheapest order is: find the companies almost free, drop what their
+search row shows plainly, read what we already hold, and spend the one credit only on the rest, as a
+match, judging the company on what the match brings.
 
-1. `POST /mixed_people/api_search` (free) with `person_titles[]` (the persona ladder),
-   `organization_industries[]=<Apollo industry name>`, `organization_locations[]=<country>`,
-   `organization_num_employees_ranges[]=11,20` (one per band), `per_page=100`, `--strategy <id>`
-   (or `--segment <id>` before a strategy exists). Record it with `bh search record` like any search.
-   `pagination.total_entries` sizes it.
-2. **A sample**: one person a company for the first 100 companies, matched with
-   `POST /people/bulk_match` and `{"details":[{"id":"<row id>"}, …]}`, 10 a call, one credit
-   ($0.0065) a match: full name, `linkedin_url`, `email`, `email_status`, `email_domain_catchall`,
-   and the organisation (`primary_domain`, `estimated_num_employees`, `industry`, `country`,
-   `founded_year`, `linkedin_url`).
-3. **Judge all 100** against the segment (`bh companies judge` with the search as its source) before
-   anything else is matched. The share qualified is what every further match buys:
-   - **Half or more qualified**: go on in batches of a few hundred, each batch judged before the next
-     is matched, and the share read again each time (it falls as a search goes deeper).
-   - **Under half**: do not scale it. Narrow the search (a closer industry, keyword tags, excluded
-     keywords, the size band) and sample again; or go company first (step 4). The engine holds you to
-     it: once 60% of the last 200 companies the strategy's segments judged (at least 100) were
-     disqualified, a match by search row is refused with `judge_first` unless each person comes with
-     the `domain` of a company qualified there (`details.refused` lists the others).
-4. **Company first**, when the companies need judging before their people are worth a credit:
-   `POST /mixed_companies/search` with the same firmographic filters (one credit a page of 100,
-   "Company search" below), judge what each row shows — name, domain, `naics_codes`, LinkedIn page,
-   the site when in doubt (sourcing-web) — and enrich only those the row cannot decide (one credit a
-   company, below). Then search people inside the qualified ones (`q_organization_domains_list[]`,
-   about 25 a call, free), tell each row's company by its `organization.name` against the companies
-   asked, and match each person with the domain beside the id:
-   `{"details":[{"id":"<row id>","domain":"acme.com"}, …]}`.
-5. Before a matched person stands, read their profile as LinkedIn shows it now and check employer,
+Replayed on 507 companies of one strategy whose people were matched blind on 2026-12-09 (one
+person a company, 23% of the companies qualified): matching all of them took 507 credits for 119
+qualified companies; this recipe takes about 270 credits for 111 of them (2.4 credits a qualified
+company against 4.3). That run itself matched 50,489 people in 100 minutes with no company looked at
+first; 70% of one strategy's companies were disqualified afterwards.
+
+1. **Find the companies**: `POST /mixed_companies/search` with the segment's firmographic filters
+   (`organization_locations[]`, `organization_num_employees_ranges[]`, `q_organization_keyword_tags[]`,
+   `per_page=100`; "Company search" below), one credit a page of 100, `--segment <id>`. Record it
+   with `bh search record`. Exclude in the query what the segment never takes, where a filter says
+   it (`organization_not_locations[]` and the like).
+2. **Screen each row** — free, before anything is paid. A row carries `name`, `primary_domain`,
+   `naics_codes`, `linkedin_url`, `founded_year`, `owned_by_organization_id` and
+   `publicly_traded_symbol`, and no industry or description. Disqualify (`bh companies judge`) only
+   on what the row shows plainly: an agency, consultancy, recruiter or staffing firm (NAICS
+   5416xx, 5418xx, 5613xx), a non-profit, academic or public body, a listed company (a symbol), a unit
+   of a group (an owner), a bank, insurer or fund — whatever the segment's own definition rules out.
+   Leave everything else to the match: in the replay, rejecting on an industry guessed from the name
+   and NAICS lost a third of the companies that qualified.
+3. **Read what we hold** — free. A company Apollo enriched for anyone in the last 180 days is in the
+   data cache (`bh sql "select key, data from data_cache where provider = 'apollo' and kind = 'company'
+   and key = any(array['acme.com', …])"`): judge it on that record now. A third of the replayed
+   companies were there. A company already judged in the segment is not judged again.
+4. **People inside the rest**: `POST /mixed_people/api_search` (free) with the persona ladder in
+   `person_titles[]` and `q_organization_domains_list[]` (about 25 domains a call), `--strategy <id>`.
+   Tell each row's company by its `organization.name` against the domains asked. Take the top rung's
+   person at each company, up to the strategy's cap.
+5. **Match them with the domain beside the id**: `POST /people/bulk_match` with
+   `{"details":[{"id":"<row id>","domain":"acme.com"}, …]}`, 10 a call, one credit ($0.0065) a match:
+   full name, `linkedin_url`, `email`, `email_status`, `email_domain_catchall`, and the organisation
+   (`primary_domain`, `estimated_num_employees`, `industry`, `keywords`, `short_description`,
+   `country`, `linkedin_url`). Never match a person with no domain: nobody looked at their company.
+6. **Judge each company on the match** (`bh companies judge` with the search as its source) before its
+   person stands. Work in pages: a page of companies screened, matched and judged before the next
+   page is fetched. Read the share qualified on each page: under a third, the filters are finding the
+   wrong companies — narrow them (a closer keyword tag or industry, the size band) before the next.
+7. Before a matched person stands, read their profile as LinkedIn shows it now and check employer,
    role and territory yourself (sourcing-linkedin, "Look at each person yourself before they
    stand"): a match is Apollo's record, not proof they are there today. Then QuickEmailVerification
    on each address (email-finding).
-6. Phones, when a person wants them, only for the people who will be called (a call list's,
+8. Phones, when a person wants them, only for the people who will be called (a call list's,
    within `bh calls queue`'s `phones.room`, or leads of a plan with a call step; email-finding, section D),
    once they are contacts: a second `bulk_match` by their `linkedin_url` with
    `reveal_phone_number` (above), not one for everyone this search found. Never add
    `reveal_phone_number` to a match by id — the engine refuses it, for the numbers would
    reach nobody.
+
+The engine holds the recipe: a match by a search row's id is refused with `company_disqualified` for
+a person at a company the strategy's segments disqualified, and with `judge_first` for a person with
+no domain while 60% of the last 200 companies those segments judged (at least 100, within 7 days)
+were disqualified. `details.refused` lists the places refused; send the rest again.
 
 Its traps:
 
@@ -281,15 +292,15 @@ Its traps:
   `estimated_num_employees` (2026-10-16). Re-check the size on the match and judge by it.
 - **Catch-all shows before verification**: 3–17 of each segment's matches had
   `email_domain_catchall: true` — do not pay a verifier for those; they go by LinkedIn (email-finding, section B).
-- **Keyword tags and industries leak too**: a search for "embedded" or "healthcare" companies with
-  an engineering title found logistics firms and mediators (2026-12-09). The sample shows it; a
-  run of thousands shows it too late.
-- **Do not resolve a search row's employer elsewhere to judge it.** A search row names the
-  organisation and nothing else: no domain, no LinkedIn page. A Generect name lookup is $0.007 a row,
-  dearer than the match it was meant to save ($0.0065, which brings the person and the address too):
-  on 2026-12-03 one project looked up 21,359 employers of search rows by name on Generect realtime
-  ($163) while the match's own `organization.linkedin_url` was filled for 28,668 of its 28,861
-  matches. Judge a sample on the match (steps 2–3), or find the companies first (step 4).
+- **Keyword tags and industries leak**: a search for "embedded" or "healthcare" companies with an
+  engineering title found logistics firms and mediators (2026-12-09). The share qualified on the
+  first page shows it; a run of thousands shows it too late.
+- **Enrich only what a match cannot settle.** An enrichment costs the credit a match costs and brings
+  no person: enriching a company that then qualifies and matching its person pays twice.
+- **Do not resolve a people search row's employer elsewhere.** Its row names the organisation and
+  nothing else: no domain, no LinkedIn page. A Generect name lookup is $0.007 a row, dearer than the
+  match it was meant to save: on 2026-12-03 one project looked up 21,359 employers of search rows by
+  name on Generect realtime ($163). Find the companies with the company search instead (step 1).
 
 ## Company enrichment — one credit a company
 
