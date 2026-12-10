@@ -178,7 +178,7 @@ bh mailbox order getacme.com --sender <id> --file mailboxes.jsonl   # [{"firstNa
   `_` or `-` between (`jane`, `jane.doe`; never a single letter like `d`, which the engine refuses
   and with it the whole order). Check every username in a preview before a person approves it. One sender may have mailboxes on several domains; at most 5 per domain.
 - A person can also order one from the web app: "Order mailbox" on a sender's Mailboxes block (a
-  project's Senders, Admin → Senders for the agency's own). The engine leaves every new order,
+  project's Senders, a person's page in Admin → Sending for the agency's own). The engine leaves every new order,
   however it came, alone for its first minute, so a cancel in that minute (the web app's Undo,
   `bh mailbox cancel`) leaves nothing behind.
 
