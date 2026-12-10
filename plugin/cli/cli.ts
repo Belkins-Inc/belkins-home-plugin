@@ -869,8 +869,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          platform admin's alone); linkedin: a profile URL (kept as its key: the /in/
                                          name), for someone reached there alone; person: "First Last @ <domain or
                                          company name>" ("Last, First @ …" for a last name of several words), the
-                                         person at that company whatever address they turn up with, short first
-                                         names read as one (Chris, Christopher). A value already there keeps its
+                                         person at that company whatever address they turn up with; kept as
+                                         given, a short first name and its full one read as one both ways (Sam:
+                                         Samuel or Samantha; Samantha: Sam, never Samuel). A value already there keeps its
                                          entry; another reason or note corrects it (updated: from, to)
                                          --reason: unsubscribed|complaint|bounced|competitor|existing_customer|client_request|registry|crm|other
                                          (say more in --note)
@@ -882,7 +883,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          answers {added, already, refused, invalid}; a refused row exits 1
   dnc check <address|domain|number|profile URL|"First Last @ company">… | dnc check --file <csv>
                                          which of them the list blocks (a domain blocks its subdomains) —
-                                         before paying a provider to enrich or find anyone there
+                                         before paying a provider to enrich or find anyone there; every
+                                         value is checked (one word holding several, split by commas or
+                                         spaces, is split); one it cannot read is under "invalid", exits 1
   crm                                    the CRMs a client can have (pipedrive, hubspot, attio, close,
                                          salesforce: provider) and the project's connection to each, its auth:
                                          key, or oauth (through our app); keyName: what its key is called, null
@@ -5542,7 +5545,17 @@ async function main(argv: string[]): Promise<void> {
         const answers: unknown[] = []
         for (const part of parts)
           answers.push(await call(config, 'POST', `/projects/${p()}/dnc/check`, part))
-        return out(merge(answers))
+        const answer = merge(answers)
+        out(answer)
+        // A value the engine could not read is not "not blocked": say so and fail (#1486).
+        const invalid = (answer as { invalid?: unknown[] }).invalid?.length ?? 0
+        if (invalid) {
+          process.stderr.write(
+            `not checked: ${invalid} ${invalid === 1 ? 'value' : 'values'}, see "invalid"\n`,
+          )
+          process.exitCode = 1
+        }
+        return
       }
       break
     case 'enroll':
