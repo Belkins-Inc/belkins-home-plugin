@@ -538,6 +538,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          to it, else on the one of its sender's that would start it soonest; its first
                                          email goes with the mailbox's follow-ups, by due age, before its never-emailed
                                          leads; the caps do not count it again; --file: [{"enrollmentId"}] (a person only)
+  lead skip-invite <enrollment-id>... --note <why> [--file <json|jsonl|->] [--dry-run]   do not send the
+                                         leads' LinkedIn invitations that have not gone: each is skipped with the
+                                         note, its lead's emails go on, and its LinkedIn messages that waited on the
+                                         acceptance are skipped; nothing is withdrawn; --file: [{"enrollmentId"}]
+                                         (a person only)
   strategy unlaunch <id>                 undo a launch or resume within a minute, before anything is sent (a person only)
   strategy owner <id> --email <e> | strategy owner <id> --clear   whose its leads are: the person mentioned on their
                                          replies in Slack, whose answers queue and tasks they reach; whoever launched it
@@ -6944,6 +6949,34 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'POST', '/enrollments/restart', {
             enrollmentIds: ids,
+            dryRun: Boolean(o['dry-run']),
+          }),
+        )
+      }
+      if (sub === 'skip-invite') {
+        const ids = o.file
+          ? (await readRows(o.file)).map((r) =>
+              typeof r === 'string' ? r : (r as { enrollmentId?: unknown }).enrollmentId,
+            )
+          : pos.slice(2)
+        if (!ids.length)
+          throw new BhError(
+            'Which leads?',
+            {
+              hint: 'bh lead skip-invite <enrollment-id>... --note <why>, or --file [{"enrollmentId"}]',
+            },
+            2,
+          )
+        if (!o.note || typeof o.note !== 'string' || !o.note.trim())
+          throw new BhError(
+            'Why is the invitation skipped?',
+            { hint: '--note "<why>": the lead and its history keep it' },
+            2,
+          )
+        return out(
+          await call(config, 'POST', '/enrollments/skip-invite', {
+            enrollmentIds: ids,
+            note: o.note,
             dryRun: Boolean(o['dry-run']),
           }),
         )
