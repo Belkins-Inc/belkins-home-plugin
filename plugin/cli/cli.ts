@@ -326,6 +326,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   dialer agents <email,…> --project <p>  who works the project's queue; replaces the set (its organisation's admin)
   dialer orgs                           the dialer organizations our key can see, and the organisation linked to each (platform admin)
   dialer workspaces <dialer-org-id>     its workspaces and their queues, and the project linked to each (platform admin)
+  dialer route <workspace-id> <queue-id> [none]   the calls dialed from a queue of a workspace linked to another
+                                         project are the project's (--project): kept here, their people matched
+                                         among its contacts; none takes the route away (platform admin)
   dialer link <workspace-id> [--queue <queue-id>] [--take] | dialer link none   link the project to a dialer workspace: its new
                                          call lists go there and are attached to the queue, its own one made there
                                          when --queue is left out; --take claims one another app's externalRef holds
@@ -4353,6 +4356,21 @@ async function main(argv: string[]): Promise<void> {
         if (!arg) throw new BhError('Which dialer organization?', { hint: 'bh dialer' }, 2)
         return out(
           await call(config, 'GET', `/dialer/organizations/${encodeURIComponent(arg)}/workspaces`),
+        )
+      }
+      if (sub === 'route') {
+        const queue = pos[2]
+        if (!arg || !queue)
+          throw new BhError(
+            'Which workspace and queue?',
+            { hint: 'bh dialer route <workspace-id> <queue-id> --project <p>' },
+            2,
+          )
+        return out(
+          await call(config, 'PUT', `/dialer/queue-routes/${encodeURIComponent(queue)}`, {
+            workspaceId: arg,
+            project: pos[3] === 'none' ? null : p(),
+          }),
         )
       }
       if (sub === 'link') {

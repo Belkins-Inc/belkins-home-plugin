@@ -328,6 +328,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     remove: ['project'],
     resend: ['project'],
     role: ['project'],
+    route: ['project'],
     snapshot: [],
     users: [],
     workspaces: [],
