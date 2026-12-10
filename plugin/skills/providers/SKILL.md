@@ -160,7 +160,7 @@ Check it before a large order and mention it in `bh session end`.
 | Companies with bad (or good) Trustpilot reviews | Bright Data Trustpilot dataset, $2.50 / 1,000 rows | [brightdata](references/brightdata.md) |
 | Who reacted to, commented on or follows a company's LinkedIn page or posts | **not available** — no provider we hold returns the people, only counts; do not promise it to a client | [brightdata](references/brightdata.md#linkedin-post-engagement-not-available) |
 | Companies hiring for given roles now (a hiring signal), with the job posts | `bh hiring companies` first (free, our copy of Greenhouse, Lever, Ashby and Workable boards); then TheirStack company search with `job_filters`, $0.06/company, for Workday and job-site postings; or Apollo company search with job titles, one credit ($0.0065) a page | [segment-design hiring](../segment-design/references/hiring.md), [theirstack](references/theirstack.md), [apollo](references/apollo.md) |
-| People with given titles in a segment defined by industry, country and size | Apollo people search (free), then `bulk_match` by id, $0.0065 a match | [apollo](references/apollo.md) |
+| People with given titles in a segment defined by industry, country and size | Apollo people search (free), a sample of 100 matched by id ($0.0065 a match) and judged, then the rest only while half or more qualify | [apollo](references/apollo.md) |
 
 Rules that cut across providers:
 
