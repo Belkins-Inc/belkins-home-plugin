@@ -1722,11 +1722,14 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          browser's own nor on the account's IP, one by one (never Sign out of all
                                          sessions: that ends Unipile's), and records it; anything unexpected stops it,
                                          saying why, for you to finish by hand; phone-signed-out <id> records that
-  linkedin two-step-off <id>             (an organisation admin) the engine turns LinkedIn's two-step sign-in off in its
-                                         browser (a CLEAR ID check turns it on with the person's phone): Turn off, the
-                                         password and the emailed code typed, then checks LinkedIn shows it off; a code
-                                         from the phone, an approval in the app or anything unexpected stops it, saying
-                                         why; due the day after the phone sign-out, one security change a day at most
+  linkedin two-step <id>                 (an organisation admin) the engine sets LinkedIn's two-step sign-in up with BH's
+                                         own authenticator key in its browser: where it is on with the person's phone (a
+                                         CLEAR ID check does that), Turn off first; then Set up, Authenticator app, the
+                                         password and the emailed code typed where asked, the key read and a code from
+                                         it typed, and it checks LinkedIn shows it on before the key is the account's; a
+                                         code from the phone, a phone number, an approval in the app or anything
+                                         unexpected stops it, saying why; due the day after the ID check on accounts BH
+                                         made, one security change a day at most
   linkedin chats <id>                    (a managed account) the chats where someone who is not its lead wrote last
                                          (two weeks at most), with who they are and the latest messages, and the
                                          answers left today (three a day) — to warm it up
@@ -8435,8 +8438,8 @@ async function main(argv: string[]): Promise<void> {
         return out(await call(config, 'POST', `${account()}/browser/password`, {}))
       if (sub === 'devices')
         return out(await call(config, 'POST', `${account()}/browser/devices`, {}))
-      if (sub === 'two-step-off')
-        return out(await call(config, 'POST', `${account()}/browser/two-step-off`, {}))
+      if (sub === 'two-step')
+        return out(await call(config, 'POST', `${account()}/browser/two-step`, {}))
       if (sub === 'phone-signed-out')
         return out(await call(config, 'PUT', `${account()}/phone-signed-out`, {}))
       if (sub === 'phone') {

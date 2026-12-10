@@ -546,7 +546,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     show: [],
     'sign-in': ['browser'],
     'texted-code': [],
-    'two-step-off': [],
+    'two-step': [],
     update: ['delay-max', 'delay-min', 'project', 'ramp', 'reason', 'status', 'withdraw-after'],
     verified: ['owner', 'undo'],
     verifier: ['email', 'name', 'project'],
