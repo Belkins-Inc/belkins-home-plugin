@@ -1,13 +1,13 @@
 ---
 name: email-finding
-description: Finding and verifying email addresses and phone numbers — Apollo first, then BetterContact async enrichment (FullEnrich is off), QuickEmailVerification (QEV) verification (Bouncer is off), catch-all and unknown handling (LinkedIn instead of email; Scrubby is off), the email_status values, and replacing an address after a hard bounce with up to three checked guesses. Use when contacts need addresses, when an address's status is in doubt, or when a "Replace the bounced address" task is open.
+description: Finding and verifying email addresses and phone numbers — Apollo first, then FullEnrich while its prepaid credits last, then BetterContact async enrichment, QuickEmailVerification (QEV) verification (Bouncer is off), catch-all and unknown handling (LinkedIn instead of email; Scrubby is off), the email_status values, and replacing an address after a hard bounce with up to three checked guesses. Use when contacts need addresses, when an address's status is in doubt, or when a "Replace the bounced address" task is open.
 ---
 
 # Finding and verifying addresses
 
 Provider mechanics: [apollo](../providers/references/apollo.md),
 [bettercontact](../providers/references/bettercontact.md),
-[fullenrich](../providers/references/fullenrich.md) (off),
+[fullenrich](../providers/references/fullenrich.md) (before BetterContact while its credits last),
 [quickemailverification](../providers/references/quickemailverification.md),
 [bouncer](../providers/references/bouncer.md) (off for now), [scrubby](../providers/references/scrubby.md) (off for now).
 
@@ -59,12 +59,12 @@ or another employer's domain passes a check of the company's own domain.
 
    (Contacts just found and not yet in `strategy_contacts`: select them by `company_id` or
    `created_at` instead.) `contact_searches` is the engine's own stamp: every Apollo `match` /
-   `bulk_match` and BetterContact batch marks the contacts it named — by LinkedIn profile or address,
+   `bulk_match` and every FullEnrich and BetterContact batch marks the contacts it named — by LinkedIn profile or address,
    so upsert contacts before the call — with the provider, the kind (`email`, `phone`), when, and the
    outcome (`found`, `not_found`, `pending` until the batch or the phones come back, `unknown` for a
    call stamped after its answer was cleared). A session needs no fact of its own to skip them;
    `facts.email_search` still records why a contact was held out without a call.
-2. **Hold out incomplete names from the providers that need them.** BetterContact and a pattern guess
+2. **Hold out incomplete names from the providers that need them.** FullEnrich, BetterContact and a pattern guess
    build an address from the last name. A contact whose last name is missing or a single letter
    (with or without a period) — LinkedIn initials like "Karen A", "Grant R.", "Ben L" — is not
    submitted to them: several of 15 misses in a batch of 128 were these. **Apollo still takes them**:
@@ -114,15 +114,28 @@ or another employer's domain passes a check of the company's own domain.
    --address <a> --reason new_contact` does). An Apollo candidate is not on the contact yet, so
    nothing is written for it: **only `valid` settles the contact** — write the address with
    `emailStatus: "valid"` (`"source":"apollo"`, step 8). Everyone else — no match, no email,
-   catch-all, unknown, invalid — goes on to BetterContact; do not write Apollo's address for them.
+   catch-all, unknown, invalid — goes on to FullEnrich (step 6); do not write Apollo's address for them.
    An `unknown` with `reason: "temporarily_blocked"` is a greylisting server: asked again 30 to 60
    minutes later with `--again`, most settle (about 60% did in our test) — do that before paying
-   BetterContact for the person.
+   FullEnrich or BetterContact for the person.
    **Valid is not enough when the address is at another organisation** (section A2): QEV says only
    that the mailbox exists, and Apollo often answers with a person's address at a new or second
    employer.
-6. **Submit the rest to BetterContact** — only people Apollo was asked about: the engine refuses an
-   address search for anyone with a LinkedIn profile and no Apollo search stamped
+6. **Submit the rest to FullEnrich first, then BetterContact.** FullEnrich holds prepaid credits
+   (4,010 on 2026-12-10, switched on again to spend them), and while they last the engine refuses a
+   BetterContact search for a contact FullEnrich was not asked about for the same thing
+   (`409 fullenrich_first`, naming the `rows`, and the rows whose FullEnrich batch is still
+   `running`: collect it first). So: submit them to FullEnrich
+   (`bh call fullenrich POST /contact/enrich/bulk`, ≤ 100 a batch, `enrich_fields:
+   ["contact.emails"]`, `custom.contact` = the contact id, LinkedIn URL, both names, domain and
+   company name; [fullenrich](../providers/references/fullenrich.md)), save the `enrichment_id` in a
+   todo note as below, collect it once `status` is `FINISHED`, verify what it found with QEV as in
+   step 5 and write it with `"source":"fullenrich"` (step 8). Only those FullEnrich did not settle
+   (nothing found, or an address QEV does not call valid) go on to BetterContact. Once FullEnrich's
+   credits are spent (`bh providers`: its `creditsLeft` near 0) the engine lets BetterContact take
+   everyone again by itself, and this step is BetterContact's alone.
+   **BetterContact** — only people Apollo was asked about: the engine refuses an
+   address search (FullEnrich's too) for anyone with a LinkedIn profile and no Apollo search stamped
    (`409 apollo_first`, naming the rows; ask Apollo for those first). **Apollo out of credits is no
    reason to come here**: while Apollo's lead credits cannot cover them (`bh providers`: Apollo's
    `creditsLeft` near 0, a bulk_match refused `credits_short`) the engine refuses every row Apollo
@@ -173,10 +186,9 @@ or another employer's domain passes a check of the company's own domain.
    address, and saving it would turn the contact (and the copy written to greet them) into the
    other person (#233). The contact stays as it was; this person's address is still to find. Only
    when it is the same person corrected (a misspelt name) send the row again with `"samePerson": true`.
-9. **Not found** by either →
-   `"facts":{"email_search":{"value":"not_found","source":"apollo,bettercontact","note":"2026-10-07"}}`.
-   There is no third try: FullEnrich is off (the engine refuses a submission with
-   `409 provider_off`). The contact goes LinkedIn-only.
+9. **Not found** by any of them →
+   `"facts":{"email_search":{"value":"not_found","source":"apollo,fullenrich,bettercontact","note":"2026-12-10"}}`.
+   There is no further try. The contact goes LinkedIn-only.
 
 ## A2. An address at another organisation's domain
 
@@ -370,8 +382,11 @@ and not "in case": a number bought for a list that is never made is paid for not
    refused before it is paid (`not_contacts`, apollo.md). So is one for people nobody will call
    (`no_calling` in a project that does not call, `call_queue_full` past the callers' `room`;
    apollo.md). Five credits ($0.032) per person a number was found for.
-2. **BetterContact for whom Apollo found none** (`enrich_phone_number: true`, about $0.50 a number),
-   and nothing after it (FullEnrich is off). While Apollo's lead credits are out, the engine refuses
+2. **FullEnrich, then BetterContact, for whom Apollo found none**: FullEnrich with
+   `enrich_fields: ["contact.phones"]` (ten credits, about $0.55, a number found) while its credits
+   last — the engine refuses BetterContact's phone search for a contact FullEnrich was not asked for
+   a phone (`409 fullenrich_first`) — then BetterContact (`enrich_phone_number: true`, about $0.50 a
+   number) for whom FullEnrich found none. While Apollo's lead credits are out, the engine refuses
    a phone search for anyone Apollo was never asked for a phone (`409 apollo_out`): wait for the
    top-up.
 3. **Write** a number that did not come from Apollo with `bh phones add` (`contactId`, `number` with
