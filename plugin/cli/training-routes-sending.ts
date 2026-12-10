@@ -127,10 +127,11 @@ function photoAnswer(ctx: Ctx, sender: Sender) {
   }
 }
 
-/** A domain's row as `bh domains` lists it. */
-const domainRow = (d: Domain) => ({
+/** A domain's row as `bh domains` lists it, with the project that holds it. */
+const domainRow = (d: Domain, project: string) => ({
   id: d.id,
   domain: d.domain,
+  project,
   status: d.status,
   registrar: 'porkbun',
   supplier: 'workspace',
@@ -722,7 +723,7 @@ export const sendingRoutes: Route[] = [
       return ctx.state.domains
         .filter((d) => d.projectId === p.id)
         .sort((a, b) => a.domain.localeCompare(b.domain))
-        .map(domainRow)
+        .map((d) => domainRow(d, p.slug))
     },
   ],
   ['POST', '/domains/:id/mailboxes', orderMailboxes],
