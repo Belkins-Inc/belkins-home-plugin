@@ -599,7 +599,11 @@ function enroll(ctx: Ctx) {
       continue
     }
     const senderId = str(lead, 'senderId') ?? senders[0] ?? null
-    const mailbox = pickMailbox(ctx, senderId, planned)
+    // A row may name the mailbox, as a dry run answered it (BH issue 1533).
+    const named = ctx.state.mailboxes.find(
+      (m) => m.id === str(lead, 'mailboxId') && m.senderId === senderId && m.status === 'active',
+    )
+    const mailbox = named ?? pickMailbox(ctx, senderId, planned)
     if (dryRun && mailbox) planned.push(mailbox.id)
     seen.push(company.id)
     const row: Record<string, unknown> = {
@@ -608,6 +612,7 @@ function enroll(ctx: Ctx) {
       ...zoneWarning(ctx, s.projectId, company),
       senderId,
       mailbox: mailbox?.address ?? null,
+      mailboxId: mailbox?.id ?? null,
       startsAt: nowIso(ctx),
     }
     if (!dryRun) {

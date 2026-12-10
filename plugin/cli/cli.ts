@@ -536,8 +536,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   lead restart <enrollment-id>... [--file <json|jsonl|->] [--dry-run]   send a lead already written to again from step 1
                                          as a new lead of its strategy, its copy kept: on its mailbox while that sends
                                          to it, else on the one of its sender's that would start it soonest; its first
-                                         email goes before the mailbox's never-emailed leads; the caps do not count it
-                                         again; --file: [{"enrollmentId"}] (a person only)
+                                         email goes with the mailbox's follow-ups, by due age, before its never-emailed
+                                         leads; the caps do not count it again; --file: [{"enrollmentId"}] (a person only)
   strategy unlaunch <id>                 undo a launch or resume within a minute, before anything is sent (a person only)
   strategy owner <id> --email <e> | strategy owner <id> --clear   whose its leads are: the person mentioned on their
                                          replies in Slack, whose answers queue and tasks they reach; whoever launched it
@@ -562,7 +562,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          sender's mailbox that would send its first email soonest (the emails of
                                          leads that sent nothing over what it starts a day), while it starts there no later than
                                          the ones left behind; so a ramping or placement-held backlog moves to
-                                         warmed mailboxes, and mailboxes added after enrollment get their share
+                                         warmed mailboxes, and mailboxes added after enrollment get their share;
+                                         a restart is weighed by the follow-ups due on a mailbox over its outreach
+                                         a day, as its first email waits with them; stayed: kept, soonest,
+                                         pairing, dedicated (only mailboxes dedicated to other strategies would
+                                         send it: name them on this one), nowhere
                  [--to-provider google|microsoft] [--only <mailbox-id,…>] [--skip <mailbox-id,…>]
                                          where leads may move to; where they come from is unchanged
                  [--change-sender]          a lead whose sender has no mailbox for its provider that takes new leads
@@ -1008,15 +1012,18 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          taken off — what the engine does every 15 minutes; --dry-run counts and
                                          names them, writing nothing, and with --body '{"object",…}' tries a field
                                          before it is set
-  enroll <strategy-id> --file <json|jsonl|-> [--dry-run] [--allow-namesakes] [--allow-written-before]    [{"contactId","segmentId","personaId","senderId"?,"threadId"?}]
+  enroll <strategy-id> --file <json|jsonl|-> [--dry-run] [--allow-namesakes] [--allow-written-before]    [{"contactId","segmentId","personaId","senderId"?,"mailboxId"?,"threadId"?}]
                                          senderId: write as that sender of the strategy (skipped with why when they
-                                         cannot carry the plan); each result names its senderId and mailbox;
+                                         cannot carry the plan); each result names its senderId, mailbox and
+                                         mailboxId; mailboxId: write from that mailbox (one the strategy's leads may
+                                         go on that sends to the lead, else skipped with why), so the rows of a dry
+                                         run given back with their mailboxId go where the dry run said;
                                          a contact with an imported email thread goes on that thread's mailbox (thread),
                                          or the result says why not (notOnThreadMailbox); threadId (a person): continue
                                          that imported thread from its mailbox, as bh history continue does, or skip with why;
                                          a contact written to here before and stopped is a restart (restartOf):
                                          its own earlier lead takes no second place under the caps, and its first
-                                         email goes before the mailbox's never-emailed leads
+                                         email goes with the mailbox's follow-ups, by due age
                                          a lead goes first to a sender with a mailbox for its mail provider,
                                          and on an aged domain (>=90d) for gateway and Microsoft leads when one sends;
                                          unserved counts leads no sender's mailboxes serve (put on any; with the
