@@ -1197,7 +1197,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'provider',
       'tenant-id',
     ],
-    'sending-seeds': [],
+    'sending-seeds': ['senders'],
     status: ['project'],
     'trust-trial': ['days', 'reason'],
   },

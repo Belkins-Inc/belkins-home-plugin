@@ -1598,10 +1598,14 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   warmup ladder-trial end [--reason <text>]
                                          ends the running trial: its gentle domains climb the usual ladder again
   warmup sending-seeds                   seed organisations of ours on Google whose domain also sends for
-                                         projects while every seed of theirs stays a seed (platform admin)
-  warmup sending-seeds enable <domain>   makes a seed organisation a sending one: its seeds are kept when its
+                                         projects while every seed of theirs stays a seed, each with its
+                                         mailboxes, egress and what it waits for (platform admin)
+  warmup sending-seeds enable <domain> [--senders 4]
+                                         makes a seed organisation a sending one: its seeds are kept when its
                                          domain sends, no mailbox on it writes to them, each answers at most 5
-                                         notes a day, and it leaves a running trust trial with its pair
+                                         notes a day, and it leaves a running trust trial with its pair; the
+                                         engine then has our sending account granted in it and makes a mailbox
+                                         on each of its oldest ready seeds (1 to 6), on one egress
   warmup sending-seeds disable <domain>  makes it a plain one again; refused while a mailbox of ours is on its
                                          domain
   warmup trust-trial                     trials of seeds that live like a company: first contacts in each side's
@@ -2853,6 +2857,7 @@ const FLAGS = {
   offset: { type: 'string' },
   until: { type: 'string' },
   sender: { type: 'string' },
+  senders: { type: 'string' },
   recipients: { type: 'string' },
   intake: { type: 'string' },
   into: { type: 'string' },
@@ -8251,7 +8256,9 @@ async function main(argv: string[]): Promise<void> {
               config,
               'POST',
               arg === 'enable' ? '/warmup/sending-seeds' : '/warmup/sending-seeds/disable',
-              { domain },
+              arg === 'enable' && o.senders !== undefined
+                ? { domain, senders: Number(o.senders) }
+                : { domain },
             ),
           )
         }
