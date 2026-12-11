@@ -267,7 +267,9 @@ first; 70% of one strategy's companies were disqualified afterwards.
    (`primary_domain`, `estimated_num_employees`, `industry`, `keywords`, `short_description`,
    `country`, `linkedin_url`). Never match a person with no domain: nobody looked at their company.
 6. **Judge each company on the match** (`bh companies judge` with the search as its source) before its
-   person stands. Work in pages: a page of companies screened, matched and judged before the next
+   person stands, and add every person you matched at a company that qualifies (`bh contacts
+   upsert`) in the same page, not at the end of the run: a person paid for and neither added nor
+   judged on is waste the engine counts (`matches_unused`, below). Work in pages: a page of companies screened, matched and judged before the next
    page is fetched. Read the share qualified on each page: under a third, the filters are finding the
    wrong companies — narrow them (a closer keyword tag or industry, the size band) before the next.
 7. Before a matched person stands, read their profile as LinkedIn shows it now and check employer,
@@ -285,6 +287,16 @@ The engine holds the recipe: a match by a search row's id is refused with `compa
 a person at a company the strategy's segments disqualified, and with `judge_first` for a person with
 no domain while 60% of the last 200 companies those segments judged (at least 100, within 7 days)
 were disqualified. `details.refused` lists the places refused; send the rest again.
+
+It also holds what comes after: every person a match pays for is used — added as a contact
+(archived with a note when they do not fit) or the company judged on their record — within 30
+minutes. When half or more of the project's latest 300 people paid for (last 24 hours) are neither,
+a match that would pay for new people is refused with `matches_unused` until they are; matching the
+ones already paid for again is free (the cache answers them), so add them from that. And a project
+enriches at most 500 companies a UTC day it has not decided on (no segment qualified them, no
+contact works there): past that, `enrich_undecided`. `bh brief` and `bh spend` show both per day
+(`apolloPaid`). On 2026-12-10, 33% of the 48,000 people matched were never used (82% in one
+project), and one project enriched 10,491 companies it never kept.
 
 Its traps:
 
@@ -321,7 +333,18 @@ Each organization carries what the company search rows do not: `short_descriptio
 `estimated_num_employees`, `retail_location_count`, `num_suborganizations`, `keywords`,
 `industry` and `ultimate_parent_organization`. That is what tells a multi-site company from a
 single-site one, and catches a sponsor's portfolio company by its parent, before the company is
-judged. For 1,000 domains it costs about $6.50.
+judged. For 1,000 domains it costs about $6.50; for the 23,500 rows of one company search, about
+$153 — what one segment spent on 2026-12-09, enriching every row before judging it, to keep a few
+hundred companies.
+
+**Enrich what is decided, judge the rest on its row.** Enrichment is for a company the project has
+decided on (qualified in a segment, or the employer of a contact) whose record a step needs (sizes
+for copy, a parent for a group's exclusion). A company still in doubt is screened on its search row
+and settled by matching one person with its domain (the match brings the same record, with a
+person; "Sourcing a firmographic segment" above). The engine pays for at most 500 undecided
+companies a project a UTC day (`409 enrich_undecided`, the places in `details.refused`; decided
+companies always go). Before a run over a source's companies, count the undecided ones: past a
+few hundred, the recipe above is the way, not enrichment.
 
 ## Company search — one credit a page
 

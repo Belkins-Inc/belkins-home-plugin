@@ -165,6 +165,11 @@ Rules that cut across providers:
   what you think before a single row is bought.
 - **Page small first.** Ask for 10–25 rows, read them, check they are the market you meant, then
   go wider.
+- **Buy only what you will use.** Every person a match pays for is added as a contact or their
+  company judged on the record, within 30 minutes; a company is enriched once it is decided on, not
+  to decide it. The engine refuses new people while half of the project's latest paid-for people are
+  neither (`matches_unused`) and enrichment of more than 500 undecided companies a day
+  (`enrich_undecided`); `bh brief` → `apolloPaid` shows what went unused yesterday and today.
 - **An address is a candidate until QuickEmailVerification calls it valid.** Apollo's `bulk_match` and
   BetterContact/FullEnrich give candidates; Generect's addresses and Apollo's search placeholders are
   ignored.

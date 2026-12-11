@@ -72,3 +72,11 @@ still judged; the client's list is not a verdict.
 A criterion that needs enrichment (a fact no source returns) costs money on every company found.
 Add one only where the segment is *defined* by it, and say in the recipe where the fact comes from:
 the company's own site first (cheap), a web search only where the site cannot answer.
+
+Put its price in the proposal: the companies the source returns times the enrichment's price
+(Apollo's company enrichment is a credit, $0.0065, a company: 23,500 rows of one company search
+are about $153). Where it is Apollo's record the criterion needs, the source's rows are judged on
+what they show and the rest settled by matching one person with the company's domain, never by
+enriching every row (providers/references/apollo.md, "Sourcing a firmographic segment"); the
+engine enriches at most 500 undecided companies a project a day (`enrich_undecided`). A Generect
+database source whose rows carry the industry and size needs no enrichment for those.

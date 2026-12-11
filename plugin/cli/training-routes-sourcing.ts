@@ -725,6 +725,8 @@ function spendAnswer(ctx: Ctx) {
       })),
       limitUsd: null,
     },
+    // The mock's sourcing pays Apollo for nobody it does not keep.
+    apolloPaid: [],
     balances: [],
   }
 }
