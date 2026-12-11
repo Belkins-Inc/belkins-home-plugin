@@ -1088,8 +1088,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          time and answered as one (colleagues compared within each 2,000 and
                                          with copy already written); a row may be a draft for a person the
                                          strategy has not enrolled: {"contactId","strategyId","position",
-                                         "subject","body","angle"}, read against the plan they would get
-  copy check --strategy <id> --contact <id> --position <n> [--subject <s>] [--body <t> | --body-file <path|->] [--angle <a>]
+                                         "subject","body","angle","plan"}, read against the plan named
+                                         (email_and_linkedin|email_only|linkedin_only), else the one the
+                                         strategy enrolled them on, else the one they would get
+  copy check --strategy <id> --contact <id> --position <n> [--plan <kind>] [--subject <s>] [--body <t> | --body-file <path|->] [--angle <a>]
                                          one such draft; with no body, the strategy's sample of that step
   copy clear <message-id> [<message-id> …]   take a written message's copy back out: it waits for copy again
                                          (needs_copy); not once sent; a person only
@@ -2571,14 +2573,17 @@ async function draftToCheck(
     body?: string
     'body-file'?: string
     angle?: string
+    plan?: string
   },
 ) {
   const position = Number(o.position)
+  if (o.plan !== undefined && !PLAN_KINDS.includes(o.plan))
+    throw new BhError(`--plan is ${PLAN_KINDS.join(', ')}`, { hint: '--plan email_only' }, 2)
   if (!o.strategy || !o.contact || !Number.isInteger(position) || position < 1)
     throw new BhError(
       'Which strategy, which contact, which step?',
       {
-        hint: 'bh copy check --strategy <id> --contact <id> --position <n> [--subject <s>] [--body <text> | --body-file <path|->] [--angle <a>]',
+        hint: 'bh copy check --strategy <id> --contact <id> --position <n> [--plan <kind>] [--subject <s>] [--body <text> | --body-file <path|->] [--angle <a>]',
       },
       2,
     )
@@ -2605,8 +2610,12 @@ async function draftToCheck(
     ...(subject !== undefined ? { subject } : {}),
     body,
     ...(o.angle ? { angle: o.angle } : {}),
+    ...(o.plan ? { plan: o.plan } : {}),
   }
 }
+
+/** A strategy's plan templates, by the leads each applies to. */
+const PLAN_KINDS = ['email_and_linkedin', 'email_only', 'linkedin_only']
 
 /**
  * `--estimate <n>` as the engine takes it: a whole number of companies, or null ("null", "none")
@@ -5871,7 +5880,7 @@ async function main(argv: string[]): Promise<void> {
         // (belkins-home-plugin#1163).
         const messages = o.file
           ? await readRows(o.file)
-          : o.strategy || o.contact || o.position
+          : o.strategy || o.contact || o.position || o.plan
             ? [await draftToCheck(config, o)]
             : await readRows(need(o.file))
         const answers = []

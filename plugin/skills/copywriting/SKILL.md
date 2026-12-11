@@ -68,7 +68,8 @@ wrote is refused with who wrote it and when: read theirs (`bh preview`), and rep
    the project. A draft for a candidate the strategy has not enrolled is checked without borrowing
    another lead's message: a row `{"contactId","strategyId","position","subject","body","angle"}`
    in the file, or `bh copy check --strategy <id> --contact <id> --position <n> --body-file <f>
-   --subject <s> --angle <a>` for one step. It is read against the plan that contact would get,
+   --subject <s> --angle <a>` for one step. It is read against the plan the strategy enrolled
+   that contact on, else the one they would get (`--plan email_only` or `"plan"` names another),
    with their own greeting, signal and colleagues.
 7. `bh copy write --file copy.json`, **at most 500 messages a call** (bh refuses a larger file
    before sending it; `bh copy check` takes any size, 2 000 at a time, and says when a file is over

@@ -285,6 +285,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'body-file',
       'contact',
       'file',
+      'plan',
       'position',
       'project',
       'strategy',
