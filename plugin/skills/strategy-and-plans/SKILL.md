@@ -301,7 +301,7 @@ real limits:
   `dailyLimit`, which an unwarmed mailbox is far below.
 - **The ladder** — a mailbox not yet `warmed` climbs for four weeks of sending days: three days of
   warm-up alone, then a trickle of 1–3 outreach emails a day to the end of its second week (about
-  20), then 3 a day rising by 2 every other day to 15, about 126 emails over those two weeks. It is
+  20), then 5 a day rising by one or two a day to 25, about 200 emails over those two weeks. It is
   warmed only when its domain's seed notes are in the inbox, so plan on a new mailbox carrying a
   test batch in its first two weeks and its full share from its fifth. Buy domains about four weeks before a client needs volume (`sending-domains`).
 - **Warming ahead, or for another platform** — a mailbox climbs whether or not anything is
@@ -309,8 +309,8 @@ real limits:
   strategy has sample emails (`bh copy sample`, `copywriting` skill). So prepare the strategy and its
   samples while the mailboxes warm, and launch when they are ready; when outreach will go out through
   another platform, keep the strategy a draft with samples and never launch it.
-- **A young domain** — under 60 days old, a mailbox sends at most 30 a day in all (22 outreach once
-  warmed) and the domain at most 40 outreach emails a day across all its mailboxes; a mailbox
+- **A young domain** — under 60 days old, a mailbox sends at most 40 a day in all (32 outreach once
+  warmed) and the domain at most 100 outreach emails a day across all its mailboxes; a mailbox
   marked warmed on a domain under 14 days old sends only a trickle, 1–3 a day. More volume early is more domains, not more mailboxes on one.
 - **The engine's protection** — when a domain's seed notes slip into spam, its ladder stops
   climbing; when they fall below half in the inbox at Google (60% at Microsoft), the engine holds the
@@ -369,12 +369,13 @@ real limits:
   does not change.
 
 Worked with the engine's defaults: 250 leads on a four-step email plan are 1,000 messages. Four fresh
-mailboxes on one new domain send about 80 in their first two weeks and about 500 in the two after; the domain's
-cap of 40 outreach a day then carries the other 420 in about eleven more sending days, so the last
-step goes out around week six or seven. The other way round: a goal needing 1,000 leads a month on four
+mailboxes on one new domain send about 80 in their first two weeks and about 800 in the two after; the domain's
+cap of 100 outreach a day then carries the other 120 in about two more sending days, so the last
+step goes out around week five. The other way round: a goal needing 1,000 leads a month on four
 steps is 4,000 messages in about 21 sending days. A warmed mailbox on an old domain gives about 670
-of them, a domain under 60 days old at most 840 however many mailboxes it has, so the month needs
-six warmed mailboxes on old domains or five young domains of two mailboxes each — and 67 LinkedIn
+of them, a domain under 60 days old at most 2,100 however many mailboxes it has (four warmed
+mailboxes reach its 100 a day), so the month needs six warmed mailboxes on old domains or two young
+domains of four mailboxes each — and 67 LinkedIn
 account days if every lead gets an invite.
 
 Record the arithmetic in a `decision` note with `--strategy`, and set `targetActive` from it.

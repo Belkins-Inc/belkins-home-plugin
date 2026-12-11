@@ -71,6 +71,9 @@ export function projectRow(state: State, p: Project) {
     meeting_recording: false,
     meeting_recording_set_by: null,
     meeting_recording_set_via: null,
+    meeting_reminders: true,
+    meeting_reminders_set_by: null,
+    meeting_reminders_set_via: null,
     meeting_text: null,
     meeting_text_set_by: null,
     meeting_text_set_via: null,
@@ -234,6 +237,8 @@ export function meetingRow(state: State, sc: Scenario, m: Meeting) {
     place: 'video',
     location: null,
     joinUrl: null,
+    // Every meeting of the mock is booked elsewhere: no copy of an invitation for the rep.
+    repInvite: null,
     link: null,
   }
 }
