@@ -146,7 +146,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          outside a session, --project or BH_PROJECT; either beats bh use.
                                          Subagents share their session's pick: once it picked two projects,
                                          every command must name its own (--project or BH_PROJECT). A slug as a
-                                         word (bh brief acme) is refused, never dropped for the pick
+                                         word (bh brief acme, bh project update acme) is refused, never
+                                         dropped for the pick
   whoami | health
   projects [--org <slug>] [--all] | project create <slug> --name <name> [--timezone <tz>] [--org <slug>] [--owner <user-id>]
        [--legal-name <n> --address … --city … --postal-code … --country … --first <n> --last <n>]
@@ -2228,6 +2229,17 @@ function takesOnly(o: Record<string, unknown>, command: string, flags: string[])
     )
 }
 
+/** The most words a command reads with this sub-command (ARGUMENTS, options.ts); null: any number. */
+function wordsRead(
+  counted: number | Record<string, number | null> | undefined,
+  sub: string | undefined,
+): number | null {
+  if (counted === undefined) return null
+  if (typeof counted === 'number') return counted
+  const key = sub ?? ''
+  return (Object.hasOwn(counted, key) ? counted[key] : counted['*']) ?? null
+}
+
 /** Words past those a command reads (ARGUMENTS, options.ts): refused, never dropped. */
 function strayWords(pos: readonly string[], most: number): BhError {
   const said = pos.slice(0, most).join(' ')
@@ -3116,8 +3128,10 @@ async function main(argv: string[]): Promise<void> {
   }
   // And only the words it reads: `bh brief amplify360` once ran the session's `bh use` pick, the
   // slug dropped, and an agent read another client's brief (#1153).
-  const most = cmd && !o.help ? ARGUMENTS[cmd] : undefined
-  if (most !== undefined && pos.length > most) throw strayWords(pos, most)
+  // Counted per sub-command: `bh project update acme --seed-hold off` set the pick's hold, the slug
+  // dropped, because `project mailbox-limit` reads every word (#1604).
+  const most = cmd && !o.help ? wordsRead(ARGUMENTS[cmd], sub) : null
+  if (most !== null && pos.length > most) throw strayWords(pos, most)
   // --api and --token go over BH_API, BH_TOKEN and the saved login, for every request this run makes.
   if (o.token === '-') o.token = await secret('-', 'Token: ')
   const current = currentProject(o.project, await loadSessionProject())
