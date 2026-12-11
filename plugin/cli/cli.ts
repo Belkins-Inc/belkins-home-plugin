@@ -906,6 +906,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          entry; another reason or note corrects it (updated: from, to)
                                          --reason: unsubscribed|complaint|bounced|competitor|existing_customer|client_request|registry|crm|other
                                          (say more in --note)
+  dnc sources [list] | dnc sources add <project> [--note <t>] | dnc sources remove <project>
+                                         other projects' do-not-contact lists this project honours (another
+                                         organisation's too: a client's rule that a competitor's exclusions are
+                                         off-limits): every entry there, today's and later ones, blocks here as
+                                         its own does, but is listed and changed only there; add and remove are
+                                         the platform admin's; add stops this project's people the list now covers
   dnc import <file.csv|-> [--reason <r>] [--note <t>] [--every-project]
                                          a column email, domain, phone and/or linkedin, or value (kind from "@", a
                                          linkedin.com/in/ URL, digits, or a kind column); first_name, last_name and
@@ -5643,6 +5649,26 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       if (sub === 'remove') return out(await call(config, 'DELETE', `/dnc/${seg(arg)}`))
+      if (sub === 'sources') {
+        if (!arg || arg === 'list')
+          return out(await call(config, 'GET', `/projects/${p()}/dnc/sources`))
+        const source = pos[3]
+        if (!source)
+          throw new BhError(
+            'Whose list?',
+            { hint: `bh dnc sources ${arg} <project slug> --project <this project>` },
+            2,
+          )
+        if (arg === 'add')
+          return out(
+            await call(config, 'POST', `/projects/${p()}/dnc/sources`, {
+              source,
+              ...(o.note ? { note: o.note } : {}),
+            }),
+          )
+        if (arg === 'remove')
+          return out(await call(config, 'DELETE', `/projects/${p()}/dnc/sources/${seg(source)}`))
+      }
       if (sub === 'import') {
         const rows = (await readDncCsv(need(arg ?? o.file))).map((r) => ({
           kind: r.kind,
