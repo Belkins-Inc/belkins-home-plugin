@@ -896,7 +896,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   dnc [list] [--q <text>] [--kind email|domain|phone|linkedin|person] [--reason <r>]
                                          the project's entries and the every-project ones, newest first: id, kind,
                                          value, reason, note, who added it; --q matches the value or the note
-  dnc add --kind email|domain|phone|linkedin|person --value <v> --reason <r> [--note <t>] [--company <name>] [--every-project] | dnc remove <id>
+  dnc add --kind email|domain|phone|linkedin|person --value <v> --reason <r> [--note <t>] [--company <name>] [--every-project] | dnc remove <id> [--reason <why>]
                                          --company (a domain entry): the company it stands for, as the client named it;
                                          the entry then also blocks the project's company of that name at any other
                                          domain (constructor.io, Constructor: Constructor at constructor.com too);
@@ -909,7 +909,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          Samuel or Samantha; Samantha: Sam, never Samuel). A value already there keeps its
                                          entry; another reason or note corrects it (updated: from, to)
                                          --reason: unsubscribed|complaint|bounced|competitor|existing_customer|client_request|registry|crm|other
-                                         (say more in --note)
+                                         (say more in --note); dnc remove --reason: why it is lifted, kept on its
+                                         dnc.removed event with who took it off (bh sql on dnc: removed_by, removed_via)
   dnc sources [list] | dnc sources add <project> [--note <t>] | dnc sources remove <project>
                                          other projects' do-not-contact lists this project honours (another
                                          organisation's too: a client's rule that a competitor's exclusions are
@@ -5713,7 +5714,15 @@ async function main(argv: string[]): Promise<void> {
             ...(o['every-project'] ? { everyProject: true } : {}),
           }),
         )
-      if (sub === 'remove') return out(await call(config, 'DELETE', `/dnc/${seg(arg)}`))
+      if (sub === 'remove')
+        return out(
+          await call(
+            config,
+            'DELETE',
+            `/dnc/${seg(arg)}`,
+            o.reason ? { why: o.reason } : undefined,
+          ),
+        )
       if (sub === 'sources') {
         if (!arg || arg === 'list')
           return out(await call(config, 'GET', `/projects/${p()}/dnc/sources`))

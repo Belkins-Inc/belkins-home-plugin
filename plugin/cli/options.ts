@@ -341,7 +341,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     check: ['file', 'project'],
     import: ['every-project', 'file', 'note', 'project', 'reason'],
     list: ['kind', 'project', 'q', 'reason'],
-    remove: ['project'],
+    remove: ['project', 'reason'],
     sources: ['note', 'project'],
   },
   domain: {
