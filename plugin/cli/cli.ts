@@ -171,9 +171,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   project archive [<slug>] [--undo]     off every list: its agent off, its open tasks cancelled; refused while a
                                          strategy is live; --undo makes it active again (its owner or an org admin)
   project mailbox-limit <n>|off <slug> [<slug> …] [--guards on|off] [--reason <text>]   every mailbox made for
-                                         each project sends up to <n> a day (1–2000, above the platform's 60):
+                                         each project sends up to <n> a day (1–2000, above the platform's 100):
                                          each is set to it now, a new one starts at it, none may be set above it;
-                                         off: back to the platform's 60, those above it brought down, guards on.
+                                         off: back to the platform's 100, those above it brought down, guards on.
                                          --guards off: a young domain no longer caps them (40 a mailbox, 100 a
                                          domain) and seed notes in spam no longer hold their outreach; the
                                          domains may burn. Shared agency mailboxes are left alone; the warm-up
