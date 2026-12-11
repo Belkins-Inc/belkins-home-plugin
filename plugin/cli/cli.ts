@@ -1776,6 +1776,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
        [--ramp yes|no]                   yes: invitations climb again from 5 a day, starting now
        [--withdraw-after <1-30|off>]     withdraw its invitations still unaccepted after that many days where their
                                          step sets none (off by default; never one sent by hand; a person only)
+  linkedin update <id> --sender <id>    (a person) moves a project's account attached to the wrong sender to another
+                                         of the project's, while no lead, chat or strategy is on it yet
   linkedin settle-archived <id> [--dry-run]   (a person) the live leads of an account archived for good: one that
                                          sent nothing on LinkedIn goes on with another active account of its
                                          sender, the others' unsent LinkedIn steps are skipped so they complete after
@@ -8993,7 +8995,29 @@ async function main(argv: string[]): Promise<void> {
           2,
         )
       }
-      if (sub === 'update')
+      if (sub === 'update') {
+        if (o.sender) {
+          // A move to another sender of the project goes alone: it is refused once leads are on it.
+          if (
+            Object.keys(limits).length ||
+            o.status ||
+            o.reason ||
+            o.ramp ||
+            o['delay-min'] ||
+            o['delay-max'] ||
+            o['withdraw-after'] !== undefined
+          )
+            throw new BhError(
+              '--sender goes alone',
+              { hint: 'bh linkedin update <id> --sender <id>, then the other changes' },
+              2,
+            )
+          return out(
+            await call(config, 'PUT', `/linkedin-accounts/${seg(arg)}/sender`, {
+              senderId: o.sender,
+            }),
+          )
+        }
         return out(
           await call(config, 'PATCH', `/linkedin-accounts/${seg(arg)}`, {
             ...limits,
@@ -9010,6 +9034,7 @@ async function main(argv: string[]): Promise<void> {
               : {}),
           }),
         )
+      }
       if (sub === 'settle-archived') {
         if (!arg) throw new BhError('Which LinkedIn account?', { hint: 'bh linkedin' }, 2)
         return out(
