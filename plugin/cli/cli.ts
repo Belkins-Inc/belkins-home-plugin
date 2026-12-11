@@ -2078,11 +2078,16 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          project owner's
   user disable <id> | user enable <id>   refuse or restore every session and token they hold
   slack                                  the workspaces the bot is in (ours is home), each project's channel,
-                                         and what is reaching nobody
-  slack connect [--project <slug>]       the install URL to open in a browser; with a project, Slack's
-                                         own screen picks the workspace (a client's own too: its admin
-                                         approves the app there) and the channel its nudges go to, and
-                                         joins the app to it (a private channel included)
+                                         what is reaching nobody, and the projects whose leads' replies
+                                         reach no channel (withoutChannel)
+  slack connect [--project <slug> [--team <workspace>]]   the install URL to open in a browser; with a
+                                         project, Slack's own screen picks the channel its nudges go to
+                                         and joins the app to it (a private channel included). The page
+                                         opens on the workspace named in "workspace": the one --team names
+                                         (a connected one's name, or any by team id T…, a client's own
+                                         too: its admin approves the app there), else the project's,
+                                         its organisation's, yours; null when none is known, and the
+                                         page's title then says which workspace Slack chose
   slack channel <#channel|id|none> [--team <workspace>]   the project's fallback for people without Slack
                                          linked, in its workspace (or the one named); "none" leaves it quiet
   slack channel <#channel|id|none> --client [--team <workspace>]   the channel the project's client
@@ -9146,12 +9151,26 @@ async function main(argv: string[]): Promise<void> {
       break
     }
     case 'slack':
-      if (sub === 'connect')
+      if (sub === 'connect') {
+        if (o.team && !current)
+          throw new BhError(
+            'Which project?',
+            {
+              hint: "--team picks the workspace of a project's page: bh slack connect --project <slug> --team <workspace>",
+            },
+            2,
+          )
         return out(
           current
-            ? await call(config, 'POST', `/projects/${p()}/slack/connect`, {})
+            ? await call(
+                config,
+                'POST',
+                `/projects/${p()}/slack/connect`,
+                o.team ? { team: o.team } : {},
+              )
             : await call(config, 'POST', '/slack/connect', {}),
         )
+      }
       if (sub === 'client-channel' && arg === 'create')
         return out(
           await call(config, 'POST', `/projects/${p()}/slack/client-channel/create`, {

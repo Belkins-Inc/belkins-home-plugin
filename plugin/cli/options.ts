@@ -1002,7 +1002,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     '*': ['client'],
     channel: ['project', 'team'],
     'client-channel': ['invite', 'name', 'project'],
-    connect: ['project'],
+    connect: ['project', 'team'],
     disconnect: ['team'],
     post: ['blocks-file', 'body', 'body-file', 'mention', 'project', 'team', 'thread', 'to'],
   },
