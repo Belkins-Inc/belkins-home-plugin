@@ -67,7 +67,10 @@ day: a lead who wants to talk waits for the next pass, not for the morning.
      answer"): answer the lead's last reply (`messageId`) as for a `reply`.
    - `client` — the client answered a question (`question`, `answer`) the thread waited for.
      Write it in: revise the waiting draft (`draftId`), or draft the follow-up when the holding
-     answer went already.
+     answer went already. Read `bh thread <threadId>` first: a message we sent after the answer
+     settles the item by itself, but one sent before it (someone knew the answer) does not; when
+     the lead already has the answer, do not repeat it — `bh question written <questionId>
+     --thread <threadId>` takes the thread off the list.
    - `chase` — a positive or question reply (`interested`, `meeting`, `question`) we answered once
      at least two working days ago, with no answer back and no booked meeting yet. Read the whole
      `bh thread <threadId>`, `bh brief` and `rule` notes first. When a follow-up fits, draft one

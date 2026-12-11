@@ -378,7 +378,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     seeds: ['project'],
   },
   enroll: {
-    '*': ['allow-namesakes', 'allow-written-before', 'dry-run', 'file', 'project'],
+    '*': ['allow-namesakes', 'allow-replied', 'allow-written-before', 'dry-run', 'file', 'project'],
   },
   esp: {
     '*': ['project'],
@@ -871,6 +871,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     asked: ['project'],
     drop: ['project'],
     link: ['project', 'thread'],
+    written: ['project', 'thread'],
   },
   questions: {
     '*': ['project', 'status'],
@@ -1555,6 +1556,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     asked: 3,
     drop: 3,
     link: 3,
+    written: 3,
   },
   questions: 1,
   reengage: 2,

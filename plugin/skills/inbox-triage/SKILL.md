@@ -79,7 +79,9 @@ there are many:
    the draft's `--note` instead: "2 colleagues still running, 1 in Cc (step 1 due Tue)".
 2. **Decide the class** against references/classes.md. Resolve dates against the reply's day in the
    lead's time zone: `--follow-up` for `not_now` (the first day of a named month or quarter, the next
-   occurrence), `--return` for `out_of_office` (the first day back).
+   occurrence), `--return` for `out_of_office` (the first day back). An `interested`, `meeting` or
+   `question` lead who went quiet may get a `--follow-up` day too: on it the owner gets a task to
+   follow up. Any other class refuses `--follow-up`.
 3. **Triage**:
    - confirm: `bh triage <id> --class <same class> --note "<one line>"` — keeps the engine's
      follow-up date and does not pause an away lead again; add `--follow-up` / `--return` only to

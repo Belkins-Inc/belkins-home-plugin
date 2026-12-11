@@ -812,6 +812,7 @@ function answersWaiting(ctx: Ctx) {
           classification: m.classification,
           ask: null,
           askedBy: null,
+          questionId: null,
           question: null,
           answer: null,
           strategyId: null,

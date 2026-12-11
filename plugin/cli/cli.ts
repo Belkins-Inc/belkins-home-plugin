@@ -723,6 +723,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          in that thread is the answer, and the lead's thread waits in bh answers
   question asked <id> | question answer <id> (--body <answer, verbatim> | --body-file <path|->) | question drop <id>
   question link <id> --thread <thread-id>   another lead's thread waits for this question too (not a second one)
+  question written <id> --thread <thread-id>   the answer already reached that lead in a message we sent before
+                                         the question was answered: the thread leaves bh answers (one sent after
+                                         the answer settles it by itself)
   hypothesis list [--status open|proposed|testing|confirmed|rejected|parked|all]   open: proposed and testing
   hypothesis add --claim <t> [--evidence <why> | --evidence-file <path|->] [--segment <id>] [--persona <id>] [--strategy <id>]
        [--metric <what is measured>] [--threshold <what confirms it>] [--status proposed|parked]
@@ -1039,7 +1042,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          taken off — what the engine does every 15 minutes; --dry-run counts and
                                          names them, writing nothing, and with --body '{"object",…}' tries a field
                                          before it is set
-  enroll <strategy-id> --file <json|jsonl|-> [--dry-run] [--allow-namesakes] [--allow-written-before]    [{"contactId","segmentId","personaId","senderId"?,"mailboxId"?,"threadId"?}]
+  enroll <strategy-id> --file <json|jsonl|-> [--dry-run] [--allow-namesakes] [--allow-written-before] [--allow-replied]    [{"contactId","segmentId","personaId","senderId"?,"mailboxId"?,"threadId"?}]
                                          senderId: write as that sender of the strategy (skipped with why when they
                                          cannot carry the plan); each result names its senderId, mailbox and
                                          mailboxId; mailboxId: write from that mailbox (one the strategy's leads may
@@ -1060,7 +1063,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the company is live (likely one person: bh contacts merge; --allow-namesakes
                                          if they are two people); a contact who answered on another platform or was
                                          written to there in the last 90 days (bh history; --allow-written-before when
-                                         this lead continues that conversation, then bh history continue)
+                                         this lead continues that conversation, then bh history continue); a contact
+                                         who replied in the project before, here or there, on any channel, but for a
+                                         bounce, an auto-reply or an away note ("replied before (thread <id>, <class>,
+                                         <date>)"; --allow-replied, a person, to write to them again on purpose; a
+                                         "not now" follows with bh reengage)
                                          youngDomain counts gateway leads placed on a domain under 90 days old;
                                          linkedinPaused counts leads on a paused LinkedIn account (their
                                          LinkedIn steps wait until it resumes; emails go meanwhile);
@@ -1888,8 +1895,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   proxy check|retire|unretire <id>
   inbox                                  replies waiting for triage, with the engine's classification
   answers [--all]                        what waits for your own Claude to write, across your projects: your leads'
-                                         replies with no answer, answers and rewrites you asked for, drafts a client's
-                                         answer reached, follow-up copy (--all: every project you see)
+                                         replies with no answer, answers and rewrites you asked for, threads a client's
+                                         answer reached that nothing we sent since carries (bh question written when an
+                                         earlier message did), follow-up copy (--all: every project you see)
   inbox test-send --from <our address> --to <our address> [--subject <t>] [--body <t>] [--reply]
                                          a test of the round trip: sends through the provider; the
                                          answer reaches the inbox only through the reader. --reply answers
@@ -1929,6 +1937,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   triage <message-id> [--class <c>] [--note <t>] [--follow-up <yyyy-mm-dd>] [--return <yyyy-mm-dd>] [--keep]
   triage undo <message-id>              take it back: an unsubscribe within 60 s, or back into the queue
                                          confirm or change what a reply means; no --class marks it handled;
+                                         --follow-up goes with not_now, interested, meeting or question (refused
+                                         for any other class): on that day its owner gets a task to follow up;
                                          --keep leaves it in To review for a person (a project rule) and no
                                          server run is given it again
   reply draft <thread-id> --body <text> | --body-file <path> [--note <for the approver>] [--send-at <iso>]
@@ -2972,6 +2982,7 @@ const FLAGS = {
   'max-live-per-company': { type: 'string' },
   'allow-namesakes': { type: 'boolean' },
   'allow-written-before': { type: 'boolean' },
+  'allow-replied': { type: 'boolean' },
   stop: { type: 'string' },
   class: { type: 'string' },
   keep: { type: 'boolean' },
@@ -4140,6 +4151,12 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'link')
         return out(
           await call(config, 'POST', `/questions/${seg(arg)}/threads`, {
+            threadId: need(o.thread),
+          }),
+        )
+      if (sub === 'written')
+        return out(
+          await call(config, 'POST', `/questions/${seg(arg)}/written`, {
             threadId: need(o.thread),
           }),
         )
@@ -5777,6 +5794,7 @@ async function main(argv: string[]): Promise<void> {
           dryRun: Boolean(o['dry-run']),
           ...(o['allow-namesakes'] ? { allowNamesakes: true } : {}),
           ...(o['allow-written-before'] ? { allowWrittenBefore: true } : {}),
+          ...(o['allow-replied'] ? { allowReplied: true } : {}),
         }),
       )
     case 'stand':
