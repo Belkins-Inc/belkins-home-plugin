@@ -892,7 +892,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   dnc [list] [--q <text>] [--kind email|domain|phone|linkedin|person] [--reason <r>]
                                          the project's entries and the every-project ones, newest first: id, kind,
                                          value, reason, note, who added it; --q matches the value or the note
-  dnc add --kind email|domain|phone|linkedin|person --value <v> --reason <r> [--note <t>] [--every-project] | dnc remove <id>
+  dnc add --kind email|domain|phone|linkedin|person --value <v> --reason <r> [--note <t>] [--company <name>] [--every-project] | dnc remove <id>
+                                         --company (a domain entry): the company it stands for, as the client named it;
+                                         the entry then also blocks the project's company of that name at any other
+                                         domain (constructor.io, Constructor: Constructor at constructor.com too);
                                          --every-project blocks it for every project of every organisation (the
                                          platform admin's alone); linkedin: a profile URL (kept as its key: the /in/
                                          name), for someone reached there alone; person: "First Last @ <domain or
@@ -906,7 +909,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   dnc import <file.csv|-> [--reason <r>] [--note <t>] [--every-project]
                                          a column email, domain, phone and/or linkedin, or value (kind from "@", a
                                          linkedin.com/in/ URL, digits, or a kind column); first_name, last_name and
-                                         company (or company_domain) columns add a person entry too; reason and note
+                                         company (or company_domain) columns add a person entry too; a company
+                                         column names a domain row's company (as dnc add --company); reason and note
                                          columns win over the flags (a reason as for dnc add); no header: one value a line.
                                          answers {added, already, refused, invalid}; a refused row exits 1
   dnc check <address|domain|number|profile URL|"First Last @ company">… | dnc check --file <csv>
@@ -5634,6 +5638,7 @@ async function main(argv: string[]): Promise<void> {
             value: o.value,
             reason: o.reason,
             ...(o.note ? { note: o.note } : {}),
+            ...(o.company ? { company: o.company } : {}),
             ...(o['every-project'] ? { everyProject: true } : {}),
           }),
         )
@@ -5644,6 +5649,7 @@ async function main(argv: string[]): Promise<void> {
           value: r.value,
           reason: r.reason ?? o.reason,
           ...(r.note || o.note ? { note: r.note ?? o.note } : {}),
+          ...(r.company ? { company: r.company } : {}),
           ...(o['every-project'] ? { everyProject: true } : {}),
         }))
         if (rows.some((r) => !r.reason))

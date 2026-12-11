@@ -39,6 +39,8 @@ export type DncRow = {
   value: string
   reason?: string
   note?: string
+  /** A domain row's company, from a company column (#1565). */
+  company?: string
 }
 
 const HEADERS = ['email', 'domain', 'phone', 'linkedin', 'value', 'kind', 'reason', 'note']
@@ -130,7 +132,14 @@ export async function readDncCsv(path: string): Promise<DncRow[]> {
     }
     const out: DncRow[] = []
     if (cell(email)) out.push({ kind: 'email', value: cell(email), ...extra })
-    if (cell(domain)) out.push({ kind: 'domain', value: cell(domain), ...extra })
+    // The company a domain row stands for: the entry blocks it under another domain too (#1565).
+    if (cell(domain))
+      out.push({
+        kind: 'domain',
+        value: cell(domain),
+        ...extra,
+        ...(cell(company) ? { company: cell(company) } : {}),
+      })
     if (cell(phone)) out.push({ kind: 'phone', value: cell(phone), ...extra })
     if (cell(linkedin)) out.push({ kind: 'linkedin', value: cell(linkedin), ...extra })
     // The person by name at their company, whatever address they turn up with (#1094).

@@ -336,7 +336,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   dnc: {
     '': ['kind', 'project', 'q', 'reason'],
     '*': [],
-    add: ['every-project', 'kind', 'note', 'project', 'reason', 'value'],
+    add: ['company', 'every-project', 'kind', 'note', 'project', 'reason', 'value'],
     check: ['file', 'project'],
     import: ['every-project', 'file', 'note', 'project', 'reason'],
     list: ['kind', 'project', 'q', 'reason'],
