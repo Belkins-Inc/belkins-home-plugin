@@ -174,7 +174,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          each project sends up to <n> a day (1–2000, above the platform's 60):
                                          each is set to it now, a new one starts at it, none may be set above it;
                                          off: back to the platform's 60, those above it brought down, guards on.
-                                         --guards off: a young domain no longer caps them (30 a mailbox, 40 a
+                                         --guards off: a young domain no longer caps them (40 a mailbox, 100 a
                                          domain) and seed notes in spam no longer hold their outreach; the
                                          domains may burn. Shared agency mailboxes are left alone; the warm-up
                                          ladder still paces a mailbox not yet warmed (an admin or owner of the
@@ -1308,7 +1308,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   mailboxes                              each mailbox, with its ladder day, today's outreach and warm-up as the engine
                                          sends them (outreachBudget, warmupBudget: count capacity from these, not
                                          dailyLimit), domainAgeDays as the young domain's caps read it (from the
-                                         registry's first registration; under 60: 30 a mailbox, 40 outreach a domain),
+                                         registry's first registration; under 60: 40 a mailbox, 100 outreach a domain),
                                          intakeLeft (emails new leads may still commit it to today: at 0 its new leads
                                          wait on mailbox_room), placement, the receiving sides its outreach
                                          is held on (outreachHeldSides: google, microsoft) since outreachHeldAt and why,
