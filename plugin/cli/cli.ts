@@ -333,6 +333,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   dialer route <workspace-id> <queue-id> [none]   the calls dialed from a queue of a workspace linked to another
                                          project are the project's (--project): kept here, their people matched
                                          among its contacts; none takes the route away (platform admin)
+  dialer link new --project <p>          a dialer workspace of the project's own, made now with its queue, as a new
+                                         project gets one by itself: for one unlinked with link none; an answer, not a
+                                         second one, when it has one (its organisation's admin)
   dialer link <workspace-id> [--queue <queue-id>] [--take] | dialer link none   link the project to a dialer workspace: its new
                                          call lists go there and are attached to the queue, its own one made there
                                          when --queue is left out; --take claims one another app's externalRef holds
@@ -4459,7 +4462,14 @@ async function main(argv: string[]): Promise<void> {
       }
       if (sub === 'link') {
         if (!arg)
-          throw new BhError('Which workspace?', { hint: 'bh dialer workspaces <dialer-org-id>' }, 2)
+          throw new BhError(
+            'Which workspace?',
+            {
+              hint: 'bh dialer link new --project <p> (its own), or bh dialer workspaces <dialer-org-id>',
+            },
+            2,
+          )
+        if (arg === 'new') return out(await call(config, 'POST', `/projects/${p()}/dialer`))
         return out(
           await call(
             config,
