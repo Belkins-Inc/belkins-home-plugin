@@ -283,6 +283,13 @@ quarantine` (or `reject`) once it sends only through our mailboxes — for examp
   sends from it). Domains renew by themselves otherwise — a lapsed domain can be registered by
   anyone, who then receives the replies our leads send to it, so releasing is always a person's
   explicit decision, never inferred from disuse.
+- Registrant: every domain is bought in the agency's name. A client that will take its domains over
+  may ask to be the registrant first: `bh domain registrant <name>` shows it, and the project's
+  owner or an admin sets the client's person with `bh domain registrant <name> --file <json>`
+  (`--dry-run` first; the phone as `+1.6102601567`, the details as the client gave them in writing).
+  The registrar emails that person a notice to confirm: tell the client to expect it. WHOIS privacy
+  stays on, so public RDAP keeps showing the privacy service; only a person in our Porkbun account
+  switches it off.
 
 The agency's own domains, for senders who write for many clients, have the same commands under
 `bh agency` (`agency quote`, `agency approve`, `agency order`, `agency orders`, `agency retry`),

@@ -1424,6 +1424,13 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the cause is fixed; nothing is bought again (a person only)
   domain redirect <name> <url>|none      where its website goes: a 301 from the apex and every subdomain to the
                                          client's own site, or none (a person only)
+  domain registrant <name>              who it is registered to at the registrar, and whether WHOIS privacy
+                                         hides that from public RDAP (privacy is switched only in Porkbun's console)
+  domain registrant <name> --file <json> [--dry-run]   make someone else its registrant, e.g. the client's
+                                         own person before a transfer: {"firstName","lastName","organization",
+                                         "address1","address2","city","state","postalCode","country":"US",
+                                         "phone":"+1.6102601567","email"}; the registrar emails them a notice
+                                         to confirm (the project's owner or an admin, a person only)
   domain reclaim <name> [--record <TXT value>]   a bought domain another Google account holds: without
                                          --record, Google's domain-in-use form with it and your email filled in
                                          (opened at a terminal; you pass its CAPTCHA); with the TXT record the
@@ -7424,6 +7431,23 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'PUT', `/domains/${await domainId(arg)}/redirect`, {
             url: url === 'none' ? null : url,
+          }),
+        )
+      }
+      if (sub === 'registrant') {
+        const id = await domainId(arg)
+        if (!o.file) return out(await call(config, 'GET', `/domains/${seg(id)}/registrant`))
+        const contact = await readInput(o.file)
+        if (!contact || typeof contact !== 'object' || Array.isArray(contact))
+          throw new BhError(
+            'The registrant is one JSON object',
+            { hint: `bh domain registrant ${arg} shows the fields it takes` },
+            2,
+          )
+        return out(
+          await call(config, 'PUT', `/domains/${seg(id)}/registrant`, {
+            ...contact,
+            dryRun: Boolean(o['dry-run']),
           }),
         )
       }
