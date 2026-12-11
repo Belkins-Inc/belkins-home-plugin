@@ -31,7 +31,7 @@ years. It goes from lookalikes that 301-redirect to the client's site:
   `.top`, `.online` …): filters already distrust them.
 - How many: at most 5 mailboxes go on one domain (the engine refuses a sixth), and each mailbox
   sends `dailyLimit` a day (40 by default; no outreach in its first three days, then 1 to 3 a day to the end of its second week, then climbing, and a domain
-  under 60 days old sends at most 100 outreach a day across its mailboxes — the `strategy-and-plans`
+  under 60 days old sends at most 40 outreach a day across its mailboxes — the `strategy-and-plans`
   skill does the arithmetic). Buy about four weeks before the volume is needed. Fewer mailboxes per domain over more domains keeps one domain's reputation from
   carrying everyone's.
 - A domain that resembles a client's brand needs the client's permission, which the contract

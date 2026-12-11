@@ -616,7 +616,6 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     ],
     recording: ['project'],
     reinvite: ['project'],
-    reminders: ['project'],
     retry: ['project'],
     text: ['file', 'project', 'text'],
     transcript: ['project'],

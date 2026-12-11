@@ -174,7 +174,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          each project sends up to <n> a day (1–2000, above the platform's 60):
                                          each is set to it now, a new one starts at it, none may be set above it;
                                          off: back to the platform's 60, those above it brought down, guards on.
-                                         --guards off: a young domain no longer caps them (40 a mailbox, 100 a
+                                         --guards off: a young domain no longer caps them (30 a mailbox, 40 a
                                          domain) and seed notes in spam no longer hold their outreach; the
                                          domains may burn. Shared agency mailboxes are left alone; the warm-up
                                          ladder still paces a mailbox not yet warmed (an admin or owner of the
@@ -1275,9 +1275,6 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   meeting recording [on|off]             whether our host bot joins and records the project's meetings through the
                                          organizer, for those booked from now on (a person only; on is refused
                                          while the host bot is off)
-  meeting reminders [on|off]             whether the engine reminds the project's leads of their meetings a day and
-                                         an hour before (on by default); off for a project whose people write every
-                                         message themselves, its unsent reminders dropped (a person only)
   meeting transcript <id>                what a meeting through the organizer left: who came and how long, the
                                          host bot's comings and goings, the transcript, Meet's Docs
   meeting text [--text <t> | --file <path>]   the project's own text on its meetings' invitations, in place of
@@ -1311,7 +1308,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   mailboxes                              each mailbox, with its ladder day, today's outreach and warm-up as the engine
                                          sends them (outreachBudget, warmupBudget: count capacity from these, not
                                          dailyLimit), domainAgeDays as the young domain's caps read it (from the
-                                         registry's first registration; under 60: 40 a mailbox, 100 outreach a domain),
+                                         registry's first registration; under 60: 30 a mailbox, 40 outreach a domain),
                                          intakeLeft (emails new leads may still commit it to today: at 0 its new leads
                                          wait on mailbox_room), placement, the receiving sides its outreach
                                          is held on (outreachHeldSides: google, microsoft) since outreachHeldAt and why,
@@ -7273,17 +7270,6 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'PUT', `/projects/${p()}/meeting-recording`, {
             recording: arg === 'on',
-          }),
-        )
-      }
-      if (sub === 'reminders') {
-        if (arg === undefined)
-          return out(await call(config, 'GET', `/projects/${p()}/meeting-reminders`))
-        if (arg !== 'on' && arg !== 'off')
-          throw new BhError('On or off?', { hint: 'bh meeting reminders off' }, 2)
-        return out(
-          await call(config, 'PUT', `/projects/${p()}/meeting-reminders`, {
-            reminders: arg === 'on',
           }),
         )
       }
