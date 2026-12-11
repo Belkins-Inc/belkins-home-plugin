@@ -1711,11 +1711,15 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          short of room, its seeds, and the seeds it ordered this month (an admin)
   placement grow <environment> --max-seeds <n> | --off   let the engine grow an environment to n seeds, buying a
                                          seat each in its seed tenant; --off stops it (an admin)
-  placement test <our address> [--per-environment <n>]   notes from that mailbox to n seeds in each environment
-                                         (default 1; Defender and Proofpoint from a Google mailbox only),
+  placement test <our address> [--per-environment <n>] [--env google,m365,m365_defender,m365_proofpoint]
+                                         notes from that mailbox to n seeds in each environment, or in those
+                                         named (default 1; Defender and Proofpoint from a Google mailbox only),
                                          queued and sent at the mailbox's own pace; they count toward its
                                          daily limit; once a week a mailbox, whoever asks, and 40 notes a
                                          week for a project's mailboxes together
+  placement cancel <test-id> [--env <environments>]   a person's test's notes not sent yet, cancelled
+                                         (those in the environments named); a test that sent none does not
+                                         count toward the week, nor do its notes toward the 40
   placement show <test-id>               a test's notes: verdict, folders, filter scores
   placement look <seed address> --message-id <id>   where one message sits in a seed, e.g. a step sent
                                          there with bh copy test: verdict, folders, filter scores
@@ -8023,7 +8027,19 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'POST', '/placement/tests', {
             mailbox: arg,
             ...(o['per-environment'] ? { perEnvironment: Number(o['per-environment']) } : {}),
+            ...(o.env ? { environments: list(o.env) } : {}),
           }),
+        )
+      }
+      if (sub === 'cancel') {
+        if (!arg) throw new BhError('Which test?', { hint: 'bh placement test prints its id' }, 2)
+        return out(
+          await call(
+            config,
+            'POST',
+            `/placement/tests/${seg(arg)}/cancel`,
+            o.env ? { environments: list(o.env) } : {},
+          ),
         )
       }
       if (sub === 'show') {

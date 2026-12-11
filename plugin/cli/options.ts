@@ -758,6 +758,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   placement: {
     '': ['days'],
     '*': [],
+    cancel: ['env', 'project'],
     code: ['confidence', 'evidence', 'meaning'],
     codes: ['code', 'days', 'env', 'moved', 'source'],
     digests: ['all', 'days'],
@@ -770,7 +771,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     seeds: [],
     show: ['project'],
     status: ['days'],
-    test: ['per-environment'],
+    test: ['env', 'per-environment'],
   },
   plan: {
     '*': [],
@@ -1504,6 +1505,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
   },
   placement: {
     '*': 2,
+    cancel: 3,
     code: 4,
     codes: 3,
     digests: 3,

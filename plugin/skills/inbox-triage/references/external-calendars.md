@@ -65,6 +65,14 @@ or the reschedule / cancel link of the booking), usually by a person. Then, and 
 `bh meeting cancel <id> [--reason <t>]` (the lead hears it from the page, not from us).
 `bh meeting retry` does not apply: nothing of ours holds the event.
 
+Home cannot see such a booking either: a decline, a move or a cancellation made there never
+reaches it. The day before, the person who recorded the meeting gets a task, "Check that … meetings
+booked outside Home are still on": look at each on the page's calendar (the invitation, its guests
+and their answers), move or cancel the ones that changed, then close the task. Where the invitation
+went out from one of our mailboxes' own calendar, or a mailbox of ours is a guest of it, tie it:
+`bh meeting update <id> --invite <the invitation's UID>`. Home then follows its answers, moves and
+cancellation, and the meeting leaves the task.
+
 ## The server agent
 
 A server run writes no answer and has no browser: a reply that needs times or a booking is answered
