@@ -1262,9 +1262,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          to a draft to revise
   meeting record --thread <id> | --contact <id> --at <iso> --calendar <external id> | --through <where>
                  [--minutes <n>] [--sender <id>] [--notes <t>] [--pending] [--booked-at <iso>]
-                 [--channel email|linkedin|call]
+                 [--channel email|linkedin|call] [--join-url <url>]
                                          a meeting booked outside Home (an external calendar, the client's own
-                                         link): counted, written to no calendar; the sender defaults to the
+                                         link): counted, written to no calendar; --join-url: the call's link the
+                                         page's confirmation gives; the sender defaults to the
                                          calendar's, then the thread's (a person only); --pending: agreed, but the
                                          client counts it only once the prospect confirms it; --booked-at: when it
                                          was booked there, if before now (the client's figures count a meeting in
@@ -7288,6 +7289,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.pending ? { pending: true } : {}),
             ...(o['booked-at'] ? { bookedAt: o['booked-at'] } : {}),
             ...(o.channel ? { channel: o.channel } : {}),
+            ...(o['join-url'] ? { joinUrl: o['join-url'] } : {}),
             at: o.at,
           }),
         )

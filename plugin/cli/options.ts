@@ -608,6 +608,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'calendar',
       'channel',
       'contact',
+      'join-url',
       'minutes',
       'notes',
       'pending',
