@@ -62,6 +62,7 @@ export function projectRow(state: State, p: Project) {
     created_via: 'api',
     daily_domain_cap: 3,
     dialer_off: false,
+    dialer_organization_id: null,
     dialer_queue_id: null,
     dialer_workspace_id: null,
     egress_id: null,
