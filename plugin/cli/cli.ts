@@ -1251,6 +1251,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   meetings [--upcoming]                  each with its joinUrl and leadTimezone (null when nobody knows the lead's zone)
   meeting book --calendar <id> --at <iso> --thread <id> [--contact <id>] | --contact <id> [--lead-timezone <iana>]
                [--place video|in_person [--location <address>]]   (the calendar's place unless said)
+               [--guest <contact id|address>]… [--description <t>]
                                          asks the calendar again, then writes the event with the guest invited;
                                          --thread alone: the guest is whoever wrote the thread's last reply (the lead,
                                          or a colleague at their company, made a contact); --thread with --contact:
@@ -1259,7 +1260,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          confirmation is what the lead is told, in the language of the call it was
                                          booked from, their threads, or what the project writes to their company or
                                          country: it goes after a minute, and bh reply unapprove <id> takes it back
-                                         to a draft to revise
+                                         to a draft to revise; --guest: someone else from the prospect's side
+                                         invited too (a contact of the project, or an address made one, referred by
+                                         the lead), each named once, all invited or nothing booked; --description:
+                                         the invitation's text for this meeting, in place of bh meeting text; the
+                                         same person's meeting booked on a call (by the dialer, on no calendar yet) is
+                                         taken over, not counted twice (one already on a calendar of ours is refused)
   meeting record --thread <id> | --contact <id> --at <iso> --calendar <external id> | --through <where>
                  [--minutes <n>] [--sender <id>] [--notes <t>] [--pending] [--booked-at <iso>]
                  [--channel email|linkedin|call] [--join-url <url>]
@@ -1284,8 +1290,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   meeting retry <id>                     write the event again after a calendar error (found, not doubled)
   meeting place <id> video|in_person [--location <address>]   where a meeting to come is held; one
                                          through the organizer gets its invitation again (a person only)
-  meeting reinvite <id>                  send the invitation again, the time unchanged, as things are now: the
-                                         calendar's owner and salesperson, the project's recording (a person only)
+  meeting reinvite <id> [--guest <contact id|address>]… | [--no-guests] [--description <t>]
+                                         send the invitation again, the time unchanged, as things are now: the
+                                         calendar's owner and salesperson, the project's recording (a person only);
+                                         --guest: the prospect's other people it invites from now on, in place of
+                                         those it had (--no-guests: none); --description: its own text ("" the
+                                         project's again)
   meeting recording [on|off]             whether our host bot joins and records the project's meetings through the
                                          organizer, for those booked from now on (a person only; on is refused
                                          while the host bot is off)
@@ -2969,6 +2979,9 @@ const FLAGS = {
   bcc: { type: 'string' },
   attach: { type: 'string', multiple: true },
   'no-attach': { type: 'boolean' },
+  guest: { type: 'string', multiple: true },
+  'no-guests': { type: 'boolean' },
+  description: { type: 'string' },
   'follow-up': { type: 'string' },
   return: { type: 'string' },
   'body-file': { type: 'string' },
@@ -7265,6 +7278,8 @@ async function main(argv: string[]): Promise<void> {
             ...(o['lead-timezone'] ? { leadTimezone: o['lead-timezone'] } : {}),
             ...(o.place ? { place: o.place } : {}),
             ...(o.location ? { location: o.location } : {}),
+            ...(o.guest?.length ? { guests: o.guest } : {}),
+            ...(o.description ? { description: o.description } : {}),
           }),
         )
       if (sub === 'record') {
@@ -7310,8 +7325,20 @@ async function main(argv: string[]): Promise<void> {
           ),
         )
       if (sub === 'retry') return out(await call(config, 'POST', `/meetings/${seg(arg)}/retry`, {}))
-      if (sub === 'reinvite')
-        return out(await call(config, 'POST', `/meetings/${seg(arg)}/reinvite`, {}))
+      if (sub === 'reinvite') {
+        if (o.guest?.length && o['no-guests'])
+          throw new BhError(
+            'Guests or none, not both',
+            { hint: '--guest <id|address>… | --no-guests' },
+            2,
+          )
+        return out(
+          await call(config, 'POST', `/meetings/${seg(arg)}/reinvite`, {
+            ...(o.guest?.length ? { guests: o.guest } : o['no-guests'] ? { guests: [] } : {}),
+            ...(o.description !== undefined ? { description: o.description } : {}),
+          }),
+        )
+      }
       if (sub === 'place') {
         const place = pos[3]
         if (place !== 'video' && place !== 'in_person')
