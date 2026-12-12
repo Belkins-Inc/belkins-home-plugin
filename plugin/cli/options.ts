@@ -620,7 +620,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'thread',
     ],
     cancel: ['project', 'reason'],
-    move: ['at', 'project'],
+    move: ['at', 'join-url', 'project'],
     place: ['location', 'project'],
     record: [
       'at',

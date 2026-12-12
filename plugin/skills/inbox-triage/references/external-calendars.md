@@ -61,8 +61,12 @@ recorded the same way, step 5.
 
 Home cannot change the booking: it is moved or cancelled on the page (the salesperson's own account,
 or the reschedule / cancel link of the booking), usually by a person. Then, and only then, in Home:
-`bh meeting move <id> --at <iso>` (a person; Home tells the lead nothing) or
-`bh meeting cancel <id> [--reason <t>]` (the lead hears it from the page, not from us).
+`bh meeting move <id> --at <iso> [--join-url <the new time's link>]` (a person; Home tells the lead
+nothing) or `bh meeting cancel <id> [--reason <t>]` (the lead hears it from the page, not from us).
+A move leaves the old link behind: give the new one with `--join-url`, or later with
+`bh meeting update <id> --join-url <url>` once the new invitation or confirmation has it; until
+then the reminders say the time alone. The same goes for a meeting the lead invited us to and then
+moved.
 `bh meeting retry` does not apply: nothing of ours holds the event.
 
 Home cannot see such a booking either: a decline, a move or a cancellation made there never

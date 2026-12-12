@@ -1287,8 +1287,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          thread it lands on does not say (a call, a conversation not in Home): the
                                          client's Outreach and Results count it there; a time
                                          passed is recorded too, then marked: bh meeting update <id> --status held
-  meeting move <id> --at <iso>           on the calendar too (an agent: only to an offered slot); one booked
-                                         outside Home moves in our books only, after it was moved there; a pending
+  meeting move <id> --at <iso> [--join-url <url>]   on the calendar too (an agent: only to an offered slot);
+                                         one booked outside Home moves in our books only, after it was moved there,
+                                         and leaves its old link behind: --join-url gives the new time's (or later
+                                         bh meeting update <id> --join-url, or the lead's new invitation); a pending
                                          one stays pending; a no_show that was in truth moved is corrected (a person)
   meeting cancel <id> [--reason <t>]     after 60 s, on the calendar too; the lead is told (a person only)
   meeting uncancel <id>                  keep it: within the 60 s after cancel
@@ -1318,14 +1320,16 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          and recording line follows it; --text "" takes it off (a person only)
   meeting update <id> [--status held|no_show|pending|scheduled] [--outcome qualified|not_qualified|opportunity|won|lost]
                   [--feedback <client's words>] [--notes <t>] [--thread <id>] [--lead-timezone <iana>]
-                  [--invite <uid> [--join-url <url>]] [--invite-sent [--at <iso>]] [--booked-at <iso>]
+                  [--invite <uid>] [--join-url <url>] [--invite-sent [--at <iso>]] [--booked-at <iso>]
                   [--at <iso>] [--channel email|linkedin|call|none] [--minutes <n>] [--sender <id>]
                                          (a person only)
                                          --thread ties it to the thread it came from: it counts for that thread's
                                          plan, and takes its sender when it has none; --invite ties it to a calendar
                                          invitation's UID, so the invitation's moves and cancellation follow it (one
                                          recorded by hand for an invitation the engine could not place, with the link
-                                         to join that invitation carries); --status pending: not counted
+                                         to join that invitation carries); --join-url alone: the call's link of one
+                                         booked outside Home (its reminders not sent yet say it, as they say a
+                                         --lead-timezone set); --status pending: not counted
                                          until the prospect confirms it (one no calendar event of ours holds; the lead
                                          is told nothing), --status scheduled confirms a pending one;
                                          --invite-sent: its invitation went outside Home (the client's calendar,
@@ -7346,6 +7350,7 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'POST', `/meetings/${seg(arg)}/move`, {
             at: o.at,
+            ...(o['join-url'] ? { joinUrl: o['join-url'] } : {}),
           }),
         )
       if (sub === 'cancel')
