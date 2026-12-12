@@ -10,6 +10,7 @@ import { copyCheckParts, merge, refusedIn, sendRows, warnedIn } from './batch.ts
 import { consoleLogin, meetbotLogin } from './console-login.ts'
 import { linkedinOpen } from './linkedin-chrome.ts'
 import { BhError, call, callFile, callText } from './client.ts'
+import { conversions } from './conversions.ts'
 import { readDncCsv } from './csv.ts'
 import { checkFreshness } from './freshness.ts'
 import {
@@ -1259,6 +1260,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   slots link <thread-id> [--calendar <id>]   a page for the lead to book a time themselves (a week, one
                                          meeting; calendars of our own): its link and the soonest three
                                          times as links that open it with that time chosen
+  conversions [--days <1-365>] [--file <json|jsonl|->]   first positive per contact in the last days (30), owner,
+                                         answer, next reply, booking, attendance and qualification. Optional external
+                                         receipts matched locally: projectId, contactId, receiptId, status paid, paidAt (UTC Z).
+                                         No file: paid is unknown. A missing receipt proves nothing. No writes.
   meetings [--upcoming]                  each with its joinUrl and leadTimezone (null when nobody knows the lead's zone)
   meeting book --calendar <id> --at <iso> --thread <id> [--contact <id>] | --contact <id> [--lead-timezone <iana>]
                [--place video|in_person [--location <address>]]   (the calendar's place unless said)
@@ -7308,6 +7313,8 @@ async function main(argv: string[]): Promise<void> {
       }
       break
     }
+    case 'conversions':
+      return out(await conversions(config, p(), o.days, o.file))
     case 'meetings':
       return out(
         await call(config, 'GET', `/projects/${p()}/meetings${o.upcoming ? '?upcoming=true' : ''}`),

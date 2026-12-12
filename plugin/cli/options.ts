@@ -279,6 +279,9 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     rename: ['first-name', 'last-name', 'note', 'project'],
     upsert: ['file', 'project'],
   },
+  conversions: {
+    '*': ['days', 'file', 'project'],
+  },
   copy: {
     '*': [],
     check: [
@@ -1315,6 +1318,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     verdicts: 3,
   },
   'company-details': 2,
+  conversions: 1,
   copy: {
     '*': 2,
     clear: null,

@@ -51,6 +51,30 @@ what worked and why, what changes next, what we need from them.
    (an outcome mapped from the client's words, a class you re-read) and every question in
    "What we need from you". Sending is theirs.
 
+### From a positive reply to a paid customer
+
+For the team's follow-up list, use `bh conversions --project <slug> --days 30`. It counts a
+contact once, when their first interested, meeting, referral or question reply or positive call
+fell within the rolling window. The answer and further reply follow that first written thread.
+A call has no first written thread. The latest inbound thread, its pending reply and the earliest
+open task on the thread or its meetings give the current handoff. The owner is the task assignee,
+then the reviewer, then the project's usual answer owner. Check the full thread, related contacts,
+meetings, opt-outs and existing owner before acting. These rows never authorize an answer.
+
+Bookings follow the contact in this project from the first positive, keeping the original date
+on a move. Pending and cancelled meetings are out. Held and qualified dates use the slot, with
+qualified including opportunity and won. Check attendance after a scheduled meeting ends and
+ask for a verdict when held without an outcome. A later outcome can change an earlier cohort.
+Use the same follow-up time when comparing cohorts. Use the period queries above for events in
+a calendar month, which can come from earlier contacts.
+
+For actual collections, match verified settlement records from the client's ledger using
+`--file <json|jsonl|->`. Supply one row per settled receipt with `projectId`, `contactId`,
+`receiptId`, `status` set to `paid`, and `paidAt` in UTC ending in Z. Use only receipts still
+settled, from this cohort and after its first positive. Matching stays on this machine. The count
+is contacts with evidence supplied. A missing match stays unknown. A deal marked won or an
+invoice sent does not establish a payment. Keep the internal list and receipts out of client copy.
+
 ### Sending it by email from the engine
 
 When the person wants the report emailed from the agency rather than from their own inbox, and
