@@ -933,6 +933,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'note',
       'project',
       'reason',
+      'replace',
       'reviewer',
       'send-at',
       'sender',

@@ -1957,7 +1957,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
        [--reviewer <email>]              who approves it; its Slack notice goes to them (left out: you, when you
                                          draft in your own session; else whoever launched the lead's strategy)
                                          --subject sends it under that subject, exactly as written (left out:
-                                         "Re: " and the subject of the lead's last message; "" for that)
+                                         "Re: " and the subject of the lead's last message, never an auto-reply's,
+                                         else of our last one; "" for that)
                                          --cc copies people in the open (left out: whom the lead's message
                                          copied, bh thread's replyCc, and the project's --reply-cc; "" for none),
                                          --bcc without the lead seeing them
@@ -1977,8 +1978,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          was written to or copied, such as a colleague the lead introduced in an
                                          email of its own. --to alone: under the newest message naming them;
                                          --in-reply-to alone: to whoever wrote it. Copies default to the rest of
-                                         that message (the lead who introduced them). The thread's lead may
-                                         always be named, even where only our outreach went
+                                         that message (the lead who introduced them). The thread's lead, and
+                                         anyone our own messages there were written to or copied, may be named
+                                         too: under our last message, copying nobody
+       [--replace]                        a draft another person wrote waits in the thread: yours replaces it all
+                                         the same, with its reviewer and held times (left out: refused, saying
+                                         who drafted it and when). A new version of your own needs none
        [--mailbox <address> | --sender <id>] [--reason <why>]   from another of the project's mailboxes than
                                          the thread's (its sender is off the project, its mailbox should not
                                          write): a thread there carries on this one, answering the lead's message
@@ -1998,7 +2003,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
        [--allow-dnc --reason <why>]       it goes even to an address on do-not-contact: a compliance answer (a data-
                                          subject request, an erasure confirmed) to whoever wrote last in their own
                                          thread, copying nobody, no times; one per message of theirs; recorded, the
-                                         entry stays. Without it an answer to someone on do-not-contact is refused
+                                         entry stays. Without it an answer to someone on do-not-contact is refused:
+                                         whom it goes to and everyone it copies, the thread's lead only when it
+                                         goes to them
   reply discard <id>                     withdraws a draft, an approved reply not gone yet, or a failed one
   reply retry <id> [--allow-dnc --reason <why>]   sends a failed reply again as it was, after the undo minute (a
                                          person only); --allow-dnc as for approve; a LinkedIn answer that may have
@@ -6797,6 +6804,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.reviewer ? { reviewer: o.reviewer } : {}),
             ...(o.to ? { to: o.to } : {}),
             ...(o['in-reply-to'] ? { inReplyTo: o['in-reply-to'] } : {}),
+            ...(o.replace ? { replace: true } : {}),
             ...copies(o),
             ...(o.subject !== undefined ? { subject: o.subject } : {}),
             ...(await attached(o)),
