@@ -1237,6 +1237,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          (one of our own's rules)
                   [--shared <calendar id,…>|none]   (a signed-in Outlook calendar: the calendars shared
                                          into the account that count too; it is busy when any of them is)
+                  [--blackout <YYYY-MM-DD,…>] [--clear-blackout <YYYY-MM-DD,…>|all]   days it takes no
+                                         meeting on, in its own zone (a client's holidays; not an external
+                                         calendar): bh slots, offers, links and bookings leave them out
   calendar shared <id>                   a signed-in Outlook calendar's calendars shared into the account
                                          (their ids, names, owners) and which of them count
                   [--sales-email <address>|none]   the client's salesperson invited to every meeting on it
@@ -3137,6 +3140,8 @@ const FLAGS = {
   'per-person': { type: 'boolean' },
   people: { type: 'string' },
   shared: { type: 'string' },
+  blackout: { type: 'string' },
+  'clear-blackout': { type: 'string' },
   auto: { type: 'string' },
   mine: { type: 'boolean' },
   'fixed-in': { type: 'string' },
@@ -7220,6 +7225,13 @@ async function main(argv: string[]): Promise<void> {
               : {}),
             ...(o.place ? { meetingPlace: o.place } : {}),
             ...(o.location ? { meetingLocation: o.location === 'none' ? null : o.location } : {}),
+            ...(o.blackout ? { addBlackoutDates: list(o.blackout) } : {}),
+            ...(o['clear-blackout']
+              ? {
+                  removeBlackoutDates:
+                    o['clear-blackout'] === 'all' ? 'all' : list(o['clear-blackout']),
+                }
+              : {}),
             ...(o.shared
               ? {
                   shared:

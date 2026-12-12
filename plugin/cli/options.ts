@@ -125,6 +125,8 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     invite: ['organize', 'project', 'sender'],
     shared: ['project'],
     update: [
+      'blackout',
+      'clear-blackout',
       'event-type',
       'location',
       'name',
