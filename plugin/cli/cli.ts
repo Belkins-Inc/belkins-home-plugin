@@ -65,6 +65,15 @@ const COPY_CHECK_BYTES = 6 * 1024 * 1024
 /** The most messages one copy write takes: all of them or none, so bh does not split it. */
 const COPY_WRITE_MAX = 500
 
+/** `bh linkedin fill --form`: the form's name on the command line, and the engine's. */
+const FILL_FORMS = new Map([
+  ['sign-up', 'signUp'],
+  ['sign-in', 'signIn'],
+  ['add-email', 'addEmail'],
+  ['password', 'password'],
+  ['welcome', 'welcome'],
+])
+
 type LabelAnswer = {
   label: { id: string; name: string }
   companies: number
@@ -172,6 +181,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          and answers the checklist (also: bh setup skip <step>; a person only)
   project archive [<slug>] [--undo]     off every list: its agent off, its open tasks cancelled; refused while a
                                          strategy is live; --undo makes it active again (its owner or an org admin)
+  project preview [<slug>]               a link that opens the client portal as the project's client sees it,
+                                         nothing on it changing anything: once, within five minutes, for an hour
+                                         (the web app's Open as client; its team, an owner of the organisation)
   project mailbox-limit <n>|off <slug> [<slug> …] [--guards on|off] [--reason <text>]   every mailbox made for
                                          each project sends up to <n> a day (1–2000, above the platform's 100):
                                          each is set to it now, a new one starts at it, none may be set above it;
@@ -883,6 +895,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          put it on (made if the project has none of that name, in any case);
                                          --file: [{"company":"acme.com"},{"contact":"ann@acme.com"},…]; answers
                                          how many it went on and what the project does not have ("unknown")
+  label create <name>                    a label of the project's own, on nothing yet (refused when one has that name)
   label remove <name> [--company …] [--contact …] [--file …]   take it off; the label stays
   label rename <name> --name <new> | label delete <name>        delete takes it off everything that carries it
   phones <contact-id>                    a contact's numbers in dial order: kind, source, confidence, state, on do-not-call
@@ -1886,6 +1899,21 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   linkedin open <id> [--chrome <path>]   its browser on this computer: your own Google Chrome through its IP, with
                                          its cookies (an organisation admin); close the window when done and the
                                          cookies go back. For what the remote browser cannot pass (sign-up's captcha)
+  linkedin browser <id> [--close]        opens its remote browser on the server (or answers the one open): the open
+                                         browser the steps below work in, the one the web app shows; --close closes
+                                         it, its cookies kept (bh linkedin open is refused while it is open)
+  linkedin fill <id> --form sign-up|sign-in|add-email|password|welcome
+                                         (an organisation admin) the engine fills a form in its open browser with what
+                                         it keeps: sign-up and sign-in from its login (and its name), add-email its
+                                         mailbox on LinkedIn's Email addresses, password where LinkedIn asks for it
+                                         again (pressing nothing), welcome the steps after the sign-up (location, job);
+                                         a field LinkedIn has moved is left for a person
+  linkedin email-code <id>               (an organisation admin) types LinkedIn's latest emailed code (last 10 minutes,
+                                         from its mailbox) into its open browser; looks while it arrives, the answer
+                                         does not wait
+  linkedin id-check <id>                 (an organisation admin) opens LinkedIn's verification page in its open browser,
+                                         signed in, and presses Verify your identity (the web app's Start ID check);
+                                         answers whether it pressed
   linkedin email-link <id>               opens LinkedIn's latest link to confirm an added address (last 30 minutes,
                                          from its mailbox) in its open browser, on its own IP
   linkedin phone <id> --rent             (an organisation admin) rents it a US mobile number of its own at TextVerified,
@@ -1951,6 +1979,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          writes again; the note says why, for whoever reads the
                                          thread later (again on a closed thread: replaces the note)
   thread reopen <id>                     takes "no answer needed" back
+  thread review <id> [--class <c>] [--note <t>] [--follow-up <yyyy-mm-dd>] [--return <yyyy-mm-dd>]
+                                         every reply in it nobody reviewed yet is, as triage does one; --class goes
+                                         on the newest (Home's settle a conversation without answering it); answers
+                                         the ids reviewed, each taken back with triage undo
   thread attachments <message-id>        the files a message carried, read from its mailbox, then the pictures it
                                          shows in place (inline: true; a signature's logo, or a pasted photo that is
                                          the whole reply)
@@ -2110,6 +2142,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          a person (never an agent) confirms an address nothing else does (a catch-all
                                          one two providers found, spelled on a call); it stands as catch-all: a
                                          one-off email goes to it, the strategy's catch-all policy decides its steps
+  address replace <contact-id> --undo    takes the replacement back within its minute (undoUntil): the old address
+                                         returns, the step sent again is dropped (a person only)
   reengage <message-id> [--on <yyyy-mm-dd>]           write again from that day; the id is the reply's, from bh inbox (a person only)
   refer <message-id> --email <e> [--first-name <n>] [--last-name <n>] [--title <t>] [--linkedin <url>]   the colleague they named (a person; the server agent only from a lead's referral, to a checked valid address);
                                          names given set theirs on a contact already held; the lead's whole plan is
@@ -2157,6 +2191,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          only, and the summary after a meeting goes to the team
                                          channel instead of under the brief
   slack disconnect [--team <workspace>]  takes the bot out of one workspace (an admin only)
+  slack link                             a URL to open in a browser (10 minutes): Sign in with Slack says which
+                                         Slack account is yours, so your tasks reach its direct messages even
+                                         when its address is not the one you sign in here with
+  slack unlink                           forgets your Slack account: your work goes to your projects' channels
   slack post (--body <text> | --body-file <path|->) [--blocks-file <path|->] [--to <#channel|email>]
              [--thread <link|ts>] [--mention <email|name|member id, ...>] [--team <workspace>]
                                          the bot says it, in Markdown: to a channel, to a person by
@@ -2830,6 +2868,9 @@ const FLAGS = {
   'pax8-subscription': { type: 'string' },
   remove: { type: 'boolean' },
   clear: { type: 'boolean' },
+  // bh linkedin fill's form, and bh linkedin browser --close.
+  form: { type: 'string' },
+  close: { type: 'boolean' },
   project: { type: 'string' },
   name: { type: 'string' },
   slug: { type: 'string' },
@@ -3489,6 +3530,15 @@ async function main(argv: string[]): Promise<void> {
             'POST',
             `/projects/${arg ? encodeURIComponent(arg) : p()}/archive`,
             o.undo ? { undo: true } : {},
+          ),
+        )
+      if (sub === 'preview')
+        return out(
+          await call(
+            config,
+            'POST',
+            `/projects/${arg ? encodeURIComponent(arg) : p()}/client-preview`,
+            {},
           ),
         )
       if (sub === 'members') return out(await call(config, 'GET', `/projects/${p()}/members`))
@@ -5700,6 +5750,8 @@ async function main(argv: string[]): Promise<void> {
           )
         return out(mergeLabelAnswers(answers))
       }
+      if (sub === 'create')
+        return out(await call(config, 'POST', `/projects/${p()}/labels`, { name: arg }))
       if (sub === 'rename' || sub === 'delete') {
         const labels = (await call(config, 'GET', `/projects/${p()}/labels`)) as {
           id: string
@@ -6504,7 +6556,9 @@ async function main(argv: string[]): Promise<void> {
         return out(await call(config, 'GET', `/contacts/${seg(arg)}/address-checks`))
       if (sub === 'collect')
         return out(await call(config, 'POST', `/projects/${p()}/address-checks/collect`, {}))
-      if (sub === 'replace')
+      if (sub === 'replace') {
+        if (o.undo)
+          return out(await call(config, 'POST', `/contacts/${seg(arg)}/unreplace-address`, {}))
         return out(
           await call(config, 'POST', `/contacts/${seg(arg)}/replace-address`, {
             address: o.address,
@@ -6513,6 +6567,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o['confirmed-by-person'] && o.note ? { note: o.note } : {}),
           }),
         )
+      }
       break
     case 'reengage':
       return out(
@@ -6650,6 +6705,17 @@ async function main(argv: string[]): Promise<void> {
       }
       if (sub === 'reopen')
         return out(await call(config, 'POST', `/threads/${seg(arg)}/reopen`, {}))
+      if (sub === 'review') {
+        if (!arg) throw new BhError('Which thread?', { hint: 'bh thread review <thread-id>' }, 2)
+        return out(
+          await call(config, 'POST', `/threads/${seg(arg)}/review`, {
+            ...(o.class ? { classification: o.class } : {}),
+            ...(o.note ? { note: o.note } : {}),
+            ...(o['follow-up'] ? { followUpOn: o['follow-up'] } : {}),
+            ...(o.return ? { returnDate: o.return } : {}),
+          }),
+        )
+      }
       if (sub === 'pause-colleagues') {
         if (!arg)
           throw new BhError(
@@ -8934,6 +9000,28 @@ async function main(argv: string[]): Promise<void> {
         account()
         return out(await linkedinOpen(config, arg!, o.chrome ? String(o.chrome) : undefined))
       }
+      if (sub === 'browser')
+        return out(
+          o.close
+            ? await call(config, 'DELETE', `${account()}/browser`)
+            : await call(config, 'POST', `${account()}/browser`, {}),
+        )
+      if (sub === 'fill') {
+        const form = FILL_FORMS.get(String(o.form))
+        if (!form)
+          throw new BhError(
+            'Which form?',
+            {
+              hint: `bh linkedin fill ${arg ?? '<id>'} --form ${[...FILL_FORMS.keys()].join('|')}`,
+            },
+            2,
+          )
+        return out(await call(config, 'POST', `${account()}/browser/fill`, { form }))
+      }
+      if (sub === 'email-code')
+        return out(await call(config, 'POST', `${account()}/browser/email-code`, {}))
+      if (sub === 'id-check')
+        return out(await call(config, 'POST', `${account()}/browser/verify`, {}))
       if (sub === 'email-link')
         return out(await call(config, 'POST', `${account()}/browser/email-link`, {}))
       if (sub === 'password-change')
@@ -9355,6 +9443,9 @@ async function main(argv: string[]): Promise<void> {
         )
       if (sub === 'disconnect')
         return out(await call(config, 'POST', '/slack/disconnect', o.team ? { team: o.team } : {}))
+      // The caller's own Slack account, which their tasks and nudges reach (the web app's Me page).
+      if (sub === 'link') return out(await call(config, 'POST', '/me/slack/connect', {}))
+      if (sub === 'unlink') return out(await call(config, 'DELETE', '/me/slack'))
       // The post named: refused when left out, as any missing id is.
       const pointed = (value: string | undefined) => {
         if (!value?.trim()) throw new MissingArgument()
