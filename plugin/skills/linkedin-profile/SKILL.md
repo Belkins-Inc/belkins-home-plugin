@@ -1,0 +1,51 @@
+---
+name: linkedin-profile
+description: Write the headline, About and skills of a managed LinkedIn account BH made, before its ID check — you write them yourself in the account's person's own voice (references/writing.md), show them to the person you work with and keep them only on their yes (`bh linkedin profile`). Use when someone asks to write, fill, fix or check a managed account's LinkedIn profile, or when an account's next step is "Fill the profile".
+---
+
+# LinkedIn profile
+
+A LinkedIn account BH makes for a person in the sending network gets its profile before LinkedIn's
+ID check: after the check that person is locked out of BH, so the words go in first. BH can suggest
+them itself (the account's page, `bh linkedin profile <id> suggest`), but when you are asked, **you
+write them yourself** and the person you work with decides. Nothing is kept, and nothing reaches
+LinkedIn, before they say yes.
+
+## The steps
+
+1. **Read what BH knows**: `bh linkedin profile <id>`. It gives the person's name, job title,
+   company, its site and city (`from`), the `facts` an admin wrote about them, the words it has now
+   (`headline`, `about`, `skills`), any words in them that read as AI (`stiff`), and whether the
+   step is `done`. The account's id comes from `bh linkedin accounts <org>`.
+2. **Get the facts right.** A true profile needs a few true things about the person: how long they
+   have done this work, where they live, something they like. If `facts` is empty or thin, ask the
+   person you work with for two or three. Never make a fact up: a shorter profile is better than an
+   invented one. LinkedIn bans invented identities, and a profile that does not match its person is
+   a risk to the account.
+3. **Write all three yourself**, by [references/writing.md](references/writing.md): the headline,
+   the About and five skills, in the account's person's own voice. Read the About back as if you
+   were the person saying it out loud to a new colleague: any sentence that sounds like a brochure,
+   a cover letter or a model gets said more simply. Check none of the words that guide lists is in
+   it.
+4. **Show them and ask.** Put the three in your message exactly as LinkedIn will show them, and ask
+   one question: keep these for the account? Change what the person asks, then show the whole
+   thing again and ask again. Their yes is for these exact words; any change needs a new yes.
+5. **Keep them, only after the yes**, in one call (the About keeps its paragraphs in the JSON):
+
+   ```sh
+   bh linkedin profile <id> --file - <<'EOF'
+   {"headline": "…", "about": "…\n\n…", "skills": ["…", "…"], "facts": "…"}
+   EOF
+   ```
+
+   Then tell them the words wait on the account's page, where BH types them into LinkedIn in the
+   account's own browser.
+6. **When the person wrote the profile themself** in BH's browser and says so:
+   `bh linkedin profile <id> done` (with their yes). `done --undo` opens the step again.
+
+## Never
+
+- Never keep, suggest over, or mark done a profile without the yes of the person you work with.
+- Never change the name: the ID check compares it with the ID, and it was set at sign-up.
+- Never use Unipile, or any way but BH's own browser, to change a profile: Unipile's writes on young
+  accounts lined up with their blocks.

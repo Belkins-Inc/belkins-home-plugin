@@ -1884,6 +1884,18 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   linkedin answer <id> --chat <chat-id> --text <t>
                                          answers in a chat bh linkedin chats showed: in its working hours, within its
                                          answers a day, 2-500 characters, no link, hashtag or mention
+  linkedin profile <id>                  (an organisation admin) a managed account's profile before LinkedIn's ID check:
+                                         what BH knows of its person (name, job title, company, city), the facts an
+                                         admin gave, the headline, About and skills, the words in them that read as
+                                         AI, and whether the step is done. Write them by the linkedin-profile skill
+                                         and show them to your person before you keep them
+  linkedin profile <id> [--headline <t>] [--about <t>] [--skills "<a, b>"] [--facts <t>] [--file <json|->]
+                                         keeps the words; --file holds {"headline","about","skills","facts"}, a field
+                                         left out stays (220 characters, 2,600 for the About, 10 skills)
+  linkedin profile <id> suggest [--facts <t>]   BH suggests the headline, About and skills in one model call
+                                         from the job title, company, city and facts; it replaces the words it has
+  linkedin profile <id> done [--undo]    the profile step done by your word (the person wrote it in the browser),
+                                         or open again; it comes before the ID check on the account's page
   linkedin profile-posts <id> on|off     (a person) posts on its owner's own profile allowed, or not: off, it posts
                                          only as the pages they manage
   linkedin warmup <id> [--likes-a-day <0-10|default>] [--comments-a-day <0-3>] [--topics "<a, b>"]
@@ -3048,6 +3060,10 @@ const FLAGS = {
   'likes-a-day': { type: 'string' },
   'comments-a-day': { type: 'string' },
   topics: { type: 'string' },
+  headline: { type: 'string' },
+  about: { type: 'string' },
+  skills: { type: 'string' },
+  facts: { type: 'string' },
   post: { type: 'string' },
   chat: { type: 'string' },
   text: { type: 'string' },
@@ -8986,6 +9002,52 @@ async function main(argv: string[]): Promise<void> {
             text: String(o.text),
           }),
         )
+      }
+      if (sub === 'profile') {
+        const path = `${account()}/profile`
+        const act = pos[3]
+        if (act === 'done')
+          return out(
+            await call(config, o.undo ? 'DELETE' : 'PUT', `${path}/done`, o.undo ? undefined : {}),
+          )
+        if (act === 'suggest')
+          return out(
+            await call(
+              config,
+              'POST',
+              `${path}/suggest`,
+              o.facts !== undefined ? { facts: String(o.facts) } : {},
+            ),
+          )
+        if (act !== undefined)
+          throw new BhError(
+            `bh linkedin profile has no ${act}`,
+            { hint: `bh linkedin profile ${arg} [suggest|done]` },
+            2,
+          )
+        const file = typeof o.file === 'string' ? await readInput(o.file) : {}
+        if (Array.isArray(file) || typeof file !== 'object' || file === null)
+          throw new BhError(
+            '--file holds one object',
+            { hint: '{"headline","about","skills","facts"}' },
+            2,
+          )
+        const words: Record<string, unknown> = {
+          ...file,
+          ...(o.headline !== undefined ? { headline: String(o.headline) } : {}),
+          ...(o.about !== undefined ? { about: String(o.about) } : {}),
+          ...(o.facts !== undefined ? { facts: String(o.facts) } : {}),
+          ...(o.skills !== undefined
+            ? {
+                skills: String(o.skills)
+                  .split(',')
+                  .map((t) => t.trim())
+                  .filter(Boolean),
+              }
+            : {}),
+        }
+        if (Object.keys(words).length === 0) return out(await call(config, 'GET', path))
+        return out(await call(config, 'PUT', path, words))
       }
       if (sub === 'profile-posts') {
         const path = `${account()}/profile-posts`
