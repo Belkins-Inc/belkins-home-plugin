@@ -1043,11 +1043,6 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          activity, each field's property (null: none; onOff: its default or null;
                                          one of the client's own as ownField says), since, owner (not where
                                          assigns is false: Attio), createProperties (makes: what it makes),
-                                         propertyGroup (HubSpot: the group they are made in and moved to,
-                                         by its label, {"propertyGroup":"Belkins"}), the UTM fields (HubSpot:
-                                         utmSource, utmMedium, utmCampaign, utmContent, utmTerm, each onto the
-                                         client's own property, written on contacts we added, where blank) and
-                                         utmCampaigns ({"<strategy name>":"configurator-outbound"}),
                                          addAs ("lead" or "contact": what a person added is; Salesforce, lead
                                          unless set), createAccounts (Salesforce, for contacts; on unless
                                          false), dnc read
