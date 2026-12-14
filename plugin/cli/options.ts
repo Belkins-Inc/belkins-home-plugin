@@ -1005,8 +1005,8 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   segment: {
     '*': [],
-    create: ['body', 'criteria', 'estimate', 'name', 'project'],
-    update: ['body', 'criteria', 'estimate', 'name', 'project', 'status'],
+    create: ['body', 'body-file', 'criteria', 'estimate', 'name', 'project'],
+    update: ['body', 'body-file', 'criteria', 'estimate', 'name', 'project', 'status'],
   },
   segments: {
     '*': ['project'],
@@ -1126,10 +1126,20 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     assign: ['assignee', 'note', 'project'],
     close: ['note', 'project', 'status'],
     list: ['project', 'status'],
-    open: ['assignee', 'body', 'body-file', 'done-when', 'due', 'priority', 'project', 'title'],
+    open: [
+      'assignee',
+      'body',
+      'body-file',
+      'done-when',
+      'due',
+      'priority',
+      'project',
+      'thread',
+      'title',
+    ],
     reopen: ['project'],
     show: ['project'],
-    update: ['body', 'body-file', 'done-when', 'note', 'project', 'title'],
+    update: ['body', 'body-file', 'done-when', 'due', 'note', 'project', 'title'],
   },
   telegram: {
     '': ['project'],

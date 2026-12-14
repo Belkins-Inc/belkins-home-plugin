@@ -46,12 +46,17 @@ below). Paid enrichment stays a person's.
    (step 4), not per-segment text.
 
    ```
-   bh segment create --name "E-commerce with poor support reviews" --body "<definition>" \
+   bh segment create --name "E-commerce with poor support reviews" --body-file definition.md \
      --criteria '{"employees":{"from":50,"to":1000},"countries":["US","GB"]}' --estimate <n>
    ```
 
+   Write the definition to a file and pass `--body-file` (`-` reads stdin): a definition of several
+   lines given as `--body` can end the command at its first line break in some shells, and the
+   flags after it (`--criteria`, `--estimate`) are then never sent. Read the answer back: it shows
+   `estimatedCompanies`, and `qualifiedThatBreakThem` whenever criteria were taken.
+
    `segment create` upserts by name; re-running it keeps the fields left out. Later changes:
-   `bh segment update <id> [--name] [--body] [--criteria <json>] [--estimate <n>] [--status
+   `bh segment update <id> [--name] [--body | --body-file] [--criteria <json>] [--estimate <n>] [--status
    active|paused|exhausted|archived]` — pause or archive a segment you stop working. New criteria
    answer `qualifiedThatBreakThem`: qualified companies that break them now, with why and their live
    leads. Nothing is taken out; they go in the project's one "criteria breaks" task, and a person

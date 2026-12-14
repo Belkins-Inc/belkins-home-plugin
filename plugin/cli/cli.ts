@@ -481,16 +481,19 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          platform and a person of the platform team, who hears of it in Slack
                                          (platform admin)
   task open --title <t> --assignee <email> [--priority urgent] [--due <iso>] [--done-when <text>] [--body <b> | --body-file <path|->]
+            [--thread <thread-id>]      --thread: the conversation it is about (bh thread <id> shows it)
   task list [--status open|done|cancelled]
   task show <id>                        one task whole: every item a task the engine keeps per project lists
-  task update <id> [--title <t>] [--body <b> | --body-file <path|->] [--done-when <text>] [--note <text>]
-                                        change an open task's words; --note adds a line below its body; Slack
-                                        is not told again
+  task update <id> [--title <t>] [--body <b> | --body-file <path|->] [--done-when <text>] [--note <text>] [--due <iso|none>]
+                                        change an open task's words or its due date (--due none takes it off);
+                                        --note adds a line below its body; Slack is not told again
   task close <id> [--status done|cancelled] [--note <text>] | task reopen <id>
   task assign <id> --assignee <email> [--note <text>]   hand an open task to someone else; Slack tells them afresh
   session end --summary <text>           the hand-over: done, left, to watch
-  segments | segment create --name <n> [--body <definition>] [--criteria <json>] [--estimate <n>]
-  segment update <id> [--name <n>] [--body <definition>] [--criteria <json>] [--estimate <n|null>] [--status active|paused|exhausted|archived]
+  segments | segment create --name <n> [--body <definition> | --body-file <path|->] [--criteria <json>] [--estimate <n>]
+  segment update <id> [--name <n>] [--body <definition> | --body-file <path|->] [--criteria <json>] [--estimate <n|null>] [--status active|paused|exhausted|archived]
+                                         a definition of several lines goes by --body-file: some shells end the
+                                         command at the first line break of --body and drop the flags after it
                                          --estimate null clears an estimate set by mistake
   personas [--all] | persona upsert --name <n> [--titles "a|b"] [--excluded-titles "a|b"] [--seniorities "a|b"]
        [--departments "a|b"] [--hints <search hints>] [--body <description>]   a field left out keeps its value
@@ -3882,6 +3885,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.due ? { dueAt: o.due } : {}),
             ...(o['done-when'] ? { doneWhen: o['done-when'] } : {}),
             ...withText('body', await textOf('body', o.body, o['body-file'])),
+            ...(o.thread ? { threadId: o.thread } : {}),
           }),
         )
       }
@@ -3893,6 +3897,7 @@ async function main(argv: string[]): Promise<void> {
             ...(body !== undefined ? { body } : {}),
             ...(o['done-when'] !== undefined ? { doneWhen: o['done-when'] } : {}),
             ...(o.note ? { note: o.note } : {}),
+            ...(o.due !== undefined ? { dueAt: orNone(o.due) } : {}),
           }),
         )
       }
@@ -3927,7 +3932,9 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'POST', `/projects/${p()}/segments`, {
             name: o.name,
-            ...(o.body ? { definition: o.body } : {}),
+            // A definition of several lines goes by --body-file: a shell that ends the command at
+            // its first line break drops the flags after it (#1698).
+            ...withText('definition', await textOf('body', o.body, o['body-file'])),
             ...(o.criteria ? { criteria: JSON.parse(o.criteria) } : {}),
             ...estimateOf(o.estimate),
           }),
@@ -3936,7 +3943,7 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'PATCH', `/segments/${seg(arg)}`, {
             ...(o.name ? { name: o.name } : {}),
-            ...(o.body ? { definition: o.body } : {}),
+            ...withText('definition', await textOf('body', o.body, o['body-file'])),
             ...(o.criteria ? { criteria: JSON.parse(o.criteria) } : {}),
             ...estimateOf(o.estimate),
             ...(o.status ? { status: o.status } : {}),
