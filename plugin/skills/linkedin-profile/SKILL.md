@@ -38,14 +38,20 @@ LinkedIn, before they say yes.
    EOF
    ```
 
-   Then tell them the words wait on the account's page, where BH types them into LinkedIn in the
-   account's own browser.
-6. **When the person wrote the profile themself** in BH's browser and says so:
+6. **Type them into LinkedIn, on a second yes.** BH types them in the account's own remote
+   browser, as a person types, each part on its own form, and marks the step done once all went in.
+   It needs that browser open and signed in to LinkedIn, past LinkedIn's welcome steps: the person
+   opens it on the account's page (Fill profile in browser). Ask whether BH should type them now;
+   on their yes, `bh linkedin profile <id> fill`. It answers as the typing starts; an About takes a
+   few minutes. Read how it went in `bh linkedin history <id>` ("Profile headline typed and saved",
+   or where LinkedIn's form was not found), and say it in a line. A part it could not type is the
+   person's to type in the browser, then step 7.
+7. **When the person wrote the profile themself** in BH's browser and says so:
    `bh linkedin profile <id> done` (with their yes). `done --undo` opens the step again.
 
 ## Never
 
-- Never keep, suggest over, or mark done a profile without the yes of the person you work with.
+- Never keep, suggest over, type, or mark done a profile without the yes of the person you work with.
 - Never change the name: the ID check compares it with the ID, and it was set at sign-up.
 - Never use Unipile, or any way but BH's own browser, to change a profile: Unipile's writes on young
   accounts lined up with their blocks.

@@ -1894,6 +1894,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          left out stays (220 characters, 2,600 for the About, 10 skills)
   linkedin profile <id> suggest [--facts <t>]   BH suggests the headline, About and skills in one model call
                                          from the job title, company, city and facts; it replaces the words it has
+  linkedin profile <id> fill             BH types the headline, About and skills it keeps into LinkedIn in the
+                                         account's open browser, signed in, after LinkedIn's welcome steps: as a
+                                         person types, each part on its own form, saved; the step is done once all
+                                         went in. It answers as the typing starts (an About takes minutes); its
+                                         history (bh linkedin history <id>) says each part as it goes
   linkedin profile <id> done [--undo]    the profile step done by your word (the person wrote it in the browser),
                                          or open again; it comes before the ID check on the account's page
   linkedin profile-posts <id> on|off     (a person) posts on its owner's own profile allowed, or not: off, it posts
@@ -9010,6 +9015,8 @@ async function main(argv: string[]): Promise<void> {
           return out(
             await call(config, o.undo ? 'DELETE' : 'PUT', `${path}/done`, o.undo ? undefined : {}),
           )
+        if (act === 'fill')
+          return out(await call(config, 'POST', `${account()}/browser/fill`, { form: 'profile' }))
         if (act === 'suggest')
           return out(
             await call(
@@ -9022,7 +9029,7 @@ async function main(argv: string[]): Promise<void> {
         if (act !== undefined)
           throw new BhError(
             `bh linkedin profile has no ${act}`,
-            { hint: `bh linkedin profile ${arg} [suggest|done]` },
+            { hint: `bh linkedin profile ${arg} [suggest|fill|done]` },
             2,
           )
         const file = typeof o.file === 'string' ? await readInput(o.file) : {}
