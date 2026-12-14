@@ -2021,6 +2021,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          writes again; the note says why, for whoever reads the
                                          thread later (again on a closed thread: replaces the note)
   thread reopen <id>                     takes "no answer needed" back
+  thread exclude <id> --note <why>       no part of the outreach (the account owner's own LinkedIn chat a move
+                                         brought in, a note between colleagues): the team's inbox keeps it, the
+                                         client's Inbox does not list it and no figure counts its replies or
+                                         its imported messages; again on one left out: replaces the note
+  threads exclude --note <why> (--ids <id,…> | --file <ids.txt>)   the same for several at once
+  thread include <id>                    takes that back: the client sees it and the figures count it
   thread review <id> [--class <c>] [--note <t>] [--follow-up <yyyy-mm-dd>] [--return <yyyy-mm-dd>]
                                          every reply in it nobody reviewed yet is, as triage does one; --class goes
                                          on the newest (Home's settle a conversation without answering it); answers
@@ -6717,6 +6723,22 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       }
+      if (sub === 'exclude') {
+        const ids = o.ids
+          ? o.ids.split(',').map((s) => s.trim())
+          : o.file
+            ? (await readText(o.file)).split(/\s+/).filter(Boolean)
+            : null
+        if (!ids?.length || !o.note)
+          throw new BhError(
+            'Which conversations, and why are they no part of the outreach?',
+            { hint: 'bh threads exclude --ids <id,…> (or --file <ids.txt>) --note "<why>"' },
+            2,
+          )
+        return out(
+          await call(config, 'POST', `/projects/${p()}/threads/exclude`, { ids, note: o.note }),
+        )
+      }
       return out(await call(config, 'GET', `/projects/${p()}/threads?${filters.toString()}`))
     }
     case 'thread':
@@ -6756,6 +6778,24 @@ async function main(argv: string[]): Promise<void> {
       }
       if (sub === 'reopen')
         return out(await call(config, 'POST', `/threads/${seg(arg)}/reopen`, {}))
+      if (sub === 'exclude') {
+        if (!arg || !o.note)
+          throw new BhError(
+            'Which thread, and why is it no part of the outreach?',
+            { hint: 'bh thread exclude <thread-id> --note "<whose chat it is, or what it was>"' },
+            2,
+          )
+        return out(
+          await call(config, 'POST', `/projects/${p()}/threads/exclude`, {
+            ids: [arg],
+            note: o.note,
+          }),
+        )
+      }
+      if (sub === 'include') {
+        if (!arg) throw new BhError('Which thread?', { hint: 'bh thread include <thread-id>' }, 2)
+        return out(await call(config, 'POST', `/threads/${seg(arg)}/include`, {}))
+      }
       if (sub === 'review') {
         if (!arg) throw new BhError('Which thread?', { hint: 'bh thread review <thread-id>' }, 2)
         return out(

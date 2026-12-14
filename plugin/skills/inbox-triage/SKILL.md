@@ -121,6 +121,12 @@ there are many:
    say what happened instead of an answer — "pointed us to the fleet team; referred their VP
    of Operations and Fleet Director, both enrolled", "mailbox moved, forwards to the new address". Closing it
    again replaces the note.
+   A conversation that is no part of the outreach at all — the account owner's own LinkedIn chat
+   that came with a moved project's history, a note between colleagues — is left out of the
+   client's Inbox and of every figure with `bh thread exclude <threadId> --note "<whose chat it
+   is>"` (`bh threads exclude --ids <id,…> --note …` for several; `bh thread include` takes it
+   back). Closing or classifying it `other` does not hide it from the client. Never leave out a
+   prospect someone wrote to by hand: their answer is the project's result.
    Many at once: `bh threads` lists the project's conversations, lead-less test mail too, by
    `--status`, `--from <address|domain>`, `--lead none`, `--since`; `bh threads close --note "<why>"`
    closes those given by `--ids`, `--file` or the same filters. `bh thread forward <threadId> --to

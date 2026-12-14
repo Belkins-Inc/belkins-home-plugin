@@ -1173,7 +1173,9 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     attachment: ['out', 'project'],
     attachments: ['project'],
     close: ['note', 'project'],
+    exclude: ['note', 'project'],
     forward: ['meeting', 'messages', 'project', 'subject', 'to', 'whole'],
+    include: ['project'],
     'pause-colleagues': ['only', 'project'],
     refetch: ['project'],
     reopen: ['project'],
@@ -1183,6 +1185,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   threads: {
     '*': ['from', 'lead', 'limit', 'project', 'since', 'stage', 'status'],
     close: ['file', 'ids', 'note', 'project'],
+    exclude: ['file', 'ids', 'note', 'project'],
   },
   token: {
     '*': [],
@@ -1712,7 +1715,9 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     attachment: 4,
     attachments: 3,
     close: 3,
+    exclude: 3,
     forward: 3,
+    include: 3,
     'pause-colleagues': 3,
     refetch: 3,
     reopen: 3,
