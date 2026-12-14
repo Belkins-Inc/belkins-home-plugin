@@ -1032,7 +1032,9 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     channel: ['project', 'team'],
     'client-channel': ['invite', 'name', 'project'],
     connect: ['project', 'team'],
+    delete: [],
     disconnect: ['team'],
+    edit: ['blocks-file', 'body', 'body-file', 'mention'],
     post: ['blocks-file', 'body', 'body-file', 'mention', 'project', 'team', 'thread', 'to'],
   },
   slots: {
@@ -1637,6 +1639,8 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     '*': 2,
     channel: 3,
     'client-channel': 4,
+    delete: 3,
+    edit: 3,
   },
   slots: {
     '*': 2,

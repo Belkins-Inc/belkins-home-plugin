@@ -67,6 +67,7 @@ function me(ctx: Ctx) {
     tokenKind: 'person',
     organisationId: ctx.state.orgId,
     slackUserId: null,
+    slackAccounts: [],
     meteredOnly: false,
     accountUrl: null,
     opsUrl: null,

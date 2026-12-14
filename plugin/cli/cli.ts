@@ -2168,6 +2168,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          --blocks-file posts a designed card instead (Block Kit JSON:
                                          a list of blocks, or {"blocks": [...]}), the body its
                                          notification text; only one of the two files may be -
+  slack edit <link|ts> (--body <text> | --body-file <path|->) [--blocks-file <path|->] [--mention <...>]
+                                         rewrites a post you made with bh slack post (the link is
+                                         Slack's "Copy link", the ts what the post answered); what
+                                         it first said and who changed it are kept
+  slack delete <link|ts>                 takes a post you made with bh slack post out of Slack
 `
 
 /**
@@ -9350,6 +9355,30 @@ async function main(argv: string[]): Promise<void> {
         )
       if (sub === 'disconnect')
         return out(await call(config, 'POST', '/slack/disconnect', o.team ? { team: o.team } : {}))
+      // The post named: refused when left out, as any missing id is.
+      const pointed = (value: string | undefined) => {
+        if (!value?.trim()) throw new MissingArgument()
+        return value
+      }
+      if (sub === 'delete')
+        return out(await call(config, 'POST', '/slack/post/delete', { message: pointed(arg) }))
+      if (sub === 'edit') {
+        if (o['body-file'] === '-' && o['blocks-file'] === '-')
+          throw new BhError(
+            'Only one of --body-file and --blocks-file can read stdin',
+            { hint: 'Write one of them to a file and pass its path' },
+            2,
+          )
+        const blocks = o['blocks-file'] ? await readBlocks(o['blocks-file']) : undefined
+        return out(
+          await call(config, 'POST', '/slack/post/edit', {
+            message: pointed(arg),
+            text: o['body-file'] ? await readText(o['body-file']) : need(o.body),
+            ...(blocks ? { blocks } : {}),
+            ...(o.mention ? { mention: list(o.mention) } : {}),
+          }),
+        )
+      }
       if (sub === 'post') {
         if (o['body-file'] === '-' && o['blocks-file'] === '-')
           throw new BhError(
