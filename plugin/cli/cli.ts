@@ -1952,14 +1952,16 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   linkedin calls <id> --page <page>      (an organisation admin) opens a LinkedIn page (/messaging/) in its remote
                                          browser, waits a few seconds, and lists the requests of LinkedIn's API the
                                          page made: which endpoints and queryIds LinkedIn's own page uses now
-  linkedin look <id> [--page <page>] [--press <selector>]... [--out <dir>]
+  linkedin look <id> [--page <page>] [--press <selector>]... [--type-into <selector> --type <words>] [--out <dir>]
                                          (an organisation admin) reads what a LinkedIn page is made of in its remote
-                                         browser, typing nothing: goes to --page (its own profile and its edit pages
+                                         browser, saving nothing: goes to --page (its own profile and its edit pages
                                          too), presses up to three buttons that open a dialog (a Playwright
                                          selector each, such as 'role=button[name=/Edit about/i]'; never one that
-                                         saves, sends or deletes), and answers the dialog on top, else the page's
-                                         main part, as its accessibility tree and its HTML; --out writes them to
-                                         <dir>/look.aria.yaml and <dir>/look.html
+                                         saves, sends or deletes), types --type (one line, 40 characters at most)
+                                         into the field --type-into names, to see what LinkedIn suggests for it,
+                                         and answers the dialog on top, else the page's main part, as its
+                                         accessibility tree and its HTML; the field is emptied again after; --out
+                                         writes them to <dir>/look.aria.yaml and <dir>/look.html
   linkedin fill <id> --form sign-up|sign-in|add-email|password|welcome
                                          (an organisation admin) the engine fills a form in its open browser with what
                                          it keeps: sign-up and sign-in from its login (and its name), add-email its
@@ -2911,6 +2913,7 @@ const FLAGS = {
   goto: { type: 'string' },
   page: { type: 'string' },
   press: { type: 'string', multiple: true },
+  'type-into': { type: 'string' },
   first: { type: 'string' },
   last: { type: 'string' },
   'customer-id': { type: 'string' },
@@ -9225,6 +9228,14 @@ async function main(argv: string[]): Promise<void> {
         const looked = (await call(config, 'POST', `${account()}/browser/look`, {
           ...(o.page ? { page: String(o.page) } : {}),
           ...(o.press?.length ? { press: o.press.map(String) } : {}),
+          ...(o['type-into'] || o.type
+            ? {
+                type: {
+                  into: String(o['type-into'] ?? ''),
+                  text: String(o.type ?? ''),
+                },
+              }
+            : {}),
         })) as { aria: string; html: string } & Record<string, unknown>
         if (!o.out) return out(looked)
         await mkdir(o.out, { recursive: true })
