@@ -1424,6 +1424,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          nobody, --status paused)
                  [--intake on|off]          off: it takes no new lead (enroll, repick, a referral, the engine's own
                                          move) while its started leads finish and its warm-up goes on
+                 [--sending-days <n> --reason <t>]   put a mailbox on the ladder at day n (not a warmed one: with
+                                         --not-warmed); the reason is kept on the change's event
                  --not-warmed on a warmed one: the ladder again from its first day; --warmed needs a
                  domain registered 30 days ago or more
                                          (bh esp names them); a lead no mailbox of its sender serves may use any.
@@ -3068,6 +3070,7 @@ const FLAGS = {
   out: { type: 'string' },
   'daily-share': { type: 'string' },
   'daily-limit': { type: 'string' },
+  'sending-days': { type: 'string' },
   'invite-limit': { type: 'string' },
   'message-limit': { type: 'string' },
   workspace: { type: 'string' },
@@ -8051,6 +8054,8 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'PATCH', `/mailboxes/${seg(arg)}`, {
             ...limits,
+            ...(o['sending-days'] === undefined ? {} : { sendingDays: Number(o['sending-days']) }),
+            ...(o.reason ? { reason: o.reason } : {}),
             ...(o.status ? { status: o.status } : {}),
             ...(o.sender ? { senderId: o.sender } : {}),
             ...(o.recipients

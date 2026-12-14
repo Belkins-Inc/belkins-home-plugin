@@ -603,7 +603,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     retry: ['project'],
     smtp: ['file', 'project'],
     test: ['body', 'project', 'subject', 'to'],
-    update: ['intake', 'project', 'recipients', 'sender', 'status'],
+    update: ['intake', 'project', 'reason', 'recipients', 'sender', 'sending-days', 'status'],
   },
   mailboxes: {
     '*': ['project'],
