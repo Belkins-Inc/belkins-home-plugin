@@ -52,6 +52,14 @@ what they do or for whom.
 - Good: `Account Executive at Stonebray | Freight for mid-size shippers`
 - Bad: `Results-driven sales leader | Passionate about logistics | Helping companies grow`
 
+## Industry
+
+One of LinkedIn's industries, exactly as LinkedIn names it, since BH picks it from LinkedIn's own
+list (LinkedIn's Edit intro will not save without one): the company's industry, not the person's
+job. A marketing agency is `Marketing Services`, a freight broker `Freight and Package
+Transportation`, a software company `Software Development`, a recruiting firm `Staffing and
+Recruiting`. bh refuses a name that is not LinkedIn's and names the closest ones.
+
 ## About
 
 Up to 2,600 characters; aim for 500 to 900, in two or three short paragraphs, even when the facts

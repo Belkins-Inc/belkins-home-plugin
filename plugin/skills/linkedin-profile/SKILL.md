@@ -1,6 +1,6 @@
 ---
 name: linkedin-profile
-description: Write the headline, About and skills of a managed LinkedIn account BH made, before its ID check — you write them yourself in the account's person's own voice (references/writing.md), show them to the person you work with and keep them only on their yes (`bh linkedin profile`). Use when someone asks to write, fill, fix or check a managed account's LinkedIn profile, or when an account's next step is "Fill the profile".
+description: Write the headline, industry, About and skills of a managed LinkedIn account BH made, before its ID check — you write them yourself in the account's person's own voice (references/writing.md), show them to the person you work with and keep them only on their yes (`bh linkedin profile`). Use when someone asks to write, fill, fix or check a managed account's LinkedIn profile, or when an account's next step is "Fill the profile".
 ---
 
 # LinkedIn profile
@@ -15,26 +15,26 @@ LinkedIn, before they say yes.
 
 1. **Read what BH knows**: `bh linkedin profile <id>`. It gives the person's name, job title,
    company, its site and city (`from`), the `facts` an admin wrote about them, the words it has now
-   (`headline`, `about`, `skills`), any words in them that read as AI (`stiff`), and whether the
-   step is `done`. The account's id comes from `bh linkedin accounts <org>`.
+   (`headline`, `industry`, `about`, `skills`), any words in them that read as AI (`stiff`), and
+   whether the step is `done`. The account's id comes from `bh linkedin accounts <org>`.
 2. **Get the facts right.** A true profile needs a few true things about the person: how long they
    have done this work, where they live, something they like. If `facts` is empty or thin, ask the
    person you work with for two or three. Never make a fact up: a shorter profile is better than an
    invented one. LinkedIn bans invented identities, and a profile that does not match its person is
    a risk to the account.
-3. **Write all three yourself**, by [references/writing.md](references/writing.md): the headline,
-   the About and five skills, in the account's person's own voice. Read the About back as if you
-   were the person saying it out loud to a new colleague: any sentence that sounds like a brochure,
-   a cover letter or a model gets said more simply. Check none of the words that guide lists is in
-   it.
-4. **Show them and ask.** Put the three in your message exactly as LinkedIn will show them, and ask
+3. **Write them all yourself**, by [references/writing.md](references/writing.md): the headline,
+   the industry (one of LinkedIn's, the company's), the About and five skills, in the account's
+   person's own voice. Read the About back as if you were the person saying it out loud to a new
+   colleague: any sentence that sounds like a brochure, a cover letter or a model gets said more
+   simply. Check none of the words that guide lists is in it.
+4. **Show them and ask.** Put the four in your message exactly as LinkedIn will show them, and ask
    one question: keep these for the account? Change what the person asks, then show the whole
    thing again and ask again. Their yes is for these exact words; any change needs a new yes.
 5. **Keep them, only after the yes**, in one call (the About keeps its paragraphs in the JSON):
 
    ```sh
    bh linkedin profile <id> --file - <<'EOF'
-   {"headline": "…", "about": "…\n\n…", "skills": ["…", "…"], "facts": "…"}
+   {"headline": "…", "industry": "…", "about": "…\n\n…", "skills": ["…", "…"], "facts": "…"}
    EOF
    ```
 
@@ -43,9 +43,10 @@ LinkedIn, before they say yes.
    It needs that browser open and signed in to LinkedIn, past LinkedIn's welcome steps: the person
    opens it on the account's page (Fill profile in browser). Ask whether BH should type them now;
    on their yes, `bh linkedin profile <id> fill`. It answers as the typing starts; an About takes a
-   few minutes. Read how it went in `bh linkedin history <id>` ("Profile headline typed and saved",
-   or where LinkedIn's form was not found), and say it in a line. A part it could not type is the
-   person's to type in the browser, then step 7.
+   few minutes. The industry is picked on LinkedIn's Edit intro only where it has none yet. Read how
+   it went in `bh linkedin history <id>` ("Profile headline typed and saved", or where LinkedIn's
+   form was not found), and say it in a line. A part it could not type is the person's to type in
+   the browser, then step 7.
 7. **When the person wrote the profile themself** in BH's browser and says so:
    `bh linkedin profile <id> done` (with their yes). `done --undo` opens the step again.
 

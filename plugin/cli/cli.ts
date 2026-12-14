@@ -1900,16 +1900,18 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          admin gave, the headline, About and skills, the words in them that read as
                                          AI, and whether the step is done. Write them by the linkedin-profile skill
                                          and show them to your person before you keep them
-  linkedin profile <id> [--headline <t>] [--about <t>] [--skills "<a, b>"] [--facts <t>] [--file <json|->]
-                                         keeps the words; --file holds {"headline","about","skills","facts"}, a field
-                                         left out stays (220 characters, 2,600 for the About, 10 skills)
-  linkedin profile <id> suggest [--facts <t>]   BH suggests the headline, About and skills in one model call
+  linkedin profile <id> [--headline <t>] [--industry <t>] [--about <t>] [--skills "<a, b>"] [--facts <t>]
+                     [--file <json|->]   keeps the words; --file holds {"headline","industry","about","skills","facts"},
+                                         a field left out stays (220 characters, 2,600 for the About, 10 skills; the
+                                         industry one of LinkedIn's, its closest named when it is not)
+  linkedin profile <id> suggest [--facts <t>]   BH suggests the headline, industry, About and skills in one model call
                                          from the job title, company, city and facts; it replaces the words it has
   linkedin profile <id> fill             BH types the headline, About and skills it keeps into LinkedIn in the
                                          account's open browser, signed in, after LinkedIn's welcome steps: as a
-                                         person types, each part on its own form, saved; the step is done once all
-                                         went in. It answers as the typing starts (an About takes minutes); its
-                                         history (bh linkedin history <id>) says each part as it goes
+                                         person types, each part on its own form, saved, the industry picked where
+                                         LinkedIn's Edit intro has none; the step is done once all went in. It
+                                         answers as the typing starts (an About takes minutes); its history
+                                         (bh linkedin history <id>) says each part as it goes
   linkedin profile <id> done [--undo]    the profile step done by your word (the person wrote it in the browser),
                                          or open again; it comes before the ID check on the account's page
   linkedin profile-posts <id> on|off     (a person) posts on its owner's own profile allowed, or not: off, it posts
@@ -3102,6 +3104,7 @@ const FLAGS = {
   'comments-a-day': { type: 'string' },
   topics: { type: 'string' },
   headline: { type: 'string' },
+  industry: { type: 'string' },
   about: { type: 'string' },
   skills: { type: 'string' },
   facts: { type: 'string' },
@@ -9146,12 +9149,13 @@ async function main(argv: string[]): Promise<void> {
         if (Array.isArray(file) || typeof file !== 'object' || file === null)
           throw new BhError(
             '--file holds one object',
-            { hint: '{"headline","about","skills","facts"}' },
+            { hint: '{"headline","industry","about","skills","facts"}' },
             2,
           )
         const words: Record<string, unknown> = {
           ...file,
           ...(o.headline !== undefined ? { headline: String(o.headline) } : {}),
+          ...(o.industry !== undefined ? { industry: String(o.industry) } : {}),
           ...(o.about !== undefined ? { about: String(o.about) } : {}),
           ...(o.facts !== undefined ? { facts: String(o.facts) } : {}),
           ...(o.skills !== undefined

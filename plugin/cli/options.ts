@@ -560,7 +560,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     'phone-signed-out': [],
     post: ['dry-run', 'file', 'project'],
     posts: ['project', 'status'],
-    profile: ['about', 'facts', 'file', 'headline', 'skills', 'undo'],
+    profile: ['about', 'facts', 'file', 'headline', 'industry', 'skills', 'undo'],
     'profile-posts': [],
     requests: ['day'],
     'settle-archived': ['dry-run', 'project'],
