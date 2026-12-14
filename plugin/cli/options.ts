@@ -383,7 +383,15 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     seeds: ['project'],
   },
   enroll: {
-    '*': ['allow-namesakes', 'allow-replied', 'allow-written-before', 'dry-run', 'file', 'project'],
+    '*': [
+      'allow-completed',
+      'allow-namesakes',
+      'allow-replied',
+      'allow-written-before',
+      'dry-run',
+      'file',
+      'project',
+    ],
   },
   esp: {
     '*': ['project'],

@@ -1071,7 +1071,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          taken off — what the engine does every 15 minutes; --dry-run counts and
                                          names them, writing nothing, and with --body '{"object",…}' tries a field
                                          before it is set
-  enroll <strategy-id> --file <json|jsonl|-> [--dry-run] [--allow-namesakes] [--allow-written-before] [--allow-replied]    [{"contactId","segmentId","personaId","senderId"?,"mailboxId"?,"threadId"?}]
+  enroll <strategy-id> --file <json|jsonl|-> [--dry-run] [--allow-namesakes] [--allow-written-before] [--allow-replied] [--allow-completed]    [{"contactId","segmentId","personaId","senderId"?,"mailboxId"?,"threadId"?}]
                                          senderId: write as that sender of the strategy (skipped with why when they
                                          cannot carry the plan); each result names its senderId, mailbox and
                                          mailboxId; mailboxId: write from that mailbox (one the strategy's leads may
@@ -1096,7 +1096,14 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          who replied in the project before, here or there, on any channel, but for a
                                          bounce, an auto-reply or an away note ("replied before (thread <id>, <class>,
                                          <date>)"; --allow-replied, a person, to write to them again on purpose; a
-                                         "not now" follows with bh reengage)
+                                         "not now" follows with bh reengage); a contact who was written a whole
+                                         sequence in the project in the last 90 days, in any strategy, and did
+                                         not answer ("completed a sequence here on <date> with no reply
+                                         (enrollment <id>, …); free from <date>"; --allow-completed to write to
+                                         them again on purpose; completedBefore names that lead once enrolled)
+                                         a sender or mailbox named that has no LinkedIn account takes the plan with
+                                         its LinkedIn steps skipped (linkedinSkipped) when its emails do not wait on
+                                         them, else the lead is skipped with why
                                          youngDomain counts gateway leads placed on a domain under 90 days old;
                                          linkedinPaused counts leads on a paused LinkedIn account (their
                                          LinkedIn steps wait until it resumes; emails go meanwhile);
@@ -3153,6 +3160,7 @@ const FLAGS = {
   'allow-namesakes': { type: 'boolean' },
   'allow-written-before': { type: 'boolean' },
   'allow-replied': { type: 'boolean' },
+  'allow-completed': { type: 'boolean' },
   stop: { type: 'string' },
   class: { type: 'string' },
   keep: { type: 'boolean' },
@@ -5991,6 +5999,7 @@ async function main(argv: string[]): Promise<void> {
           ...(o['allow-namesakes'] ? { allowNamesakes: true } : {}),
           ...(o['allow-written-before'] ? { allowWrittenBefore: true } : {}),
           ...(o['allow-replied'] ? { allowReplied: true } : {}),
+          ...(o['allow-completed'] ? { allowCompleted: true } : {}),
         }),
       )
     case 'stand':

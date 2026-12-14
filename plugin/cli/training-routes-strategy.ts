@@ -659,10 +659,12 @@ function enroll(ctx: Ctx) {
     unserved: 0,
     youngDomain: 0,
     linkedinPaused: 0,
+    linkedinSkipped: 0,
     channelPending: 0,
     zoneWarnings: results.filter((r) => r.zoneWarning).length,
     namesakes: 0,
     restarts: 0,
+    completedBefore: 0,
     results,
   }
 }
