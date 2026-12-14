@@ -344,7 +344,9 @@ real limits:
 - **Start dates after a calendar change** — a `sendDays` or `companyStaggerDays` update on a
   launched strategy counts again the start dates of leads that have sent nothing (earlier as well
   as later; colleagues held apart by the old stagger move up behind each other). `bh strategy
-  respread <id> [--dry-run]` does it again by hand (a person only).
+  respread <id> [--dry-run]` does it again by hand (a person only). A `startSpreadDays` update
+  spreads those leads again as one batch from today over that many send days (1: all start today);
+  `bh strategy respread <id> --spread` does the same on the spread as it stands.
 - **Holidays** — the engine skips the public holidays of each lead's country by itself
   (`skipHolidays`, on by default; `{"skipHolidays": false}` in `bh strategy update` sends on them,
   a person only once launched). For a client's own days off, or a regional holiday the calendar

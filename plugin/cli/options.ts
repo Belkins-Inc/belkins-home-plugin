@@ -1094,7 +1094,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'to-provider',
       'to-sender',
     ],
-    respread: ['dry-run', 'project'],
+    respread: ['dry-run', 'project', 'spread'],
     show: ['project'],
     titles: ['file', 'project', 'title'],
     unlaunch: ['project'],

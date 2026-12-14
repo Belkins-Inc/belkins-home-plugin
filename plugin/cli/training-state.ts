@@ -78,7 +78,7 @@ export type Task = Row & {
   by: string
 }
 
-export type Goal = Row & { month: string; target: number; counts: 'held' | 'qualified' }
+export type Goal = Row & { month: string; target: number; counts: 'held' | 'qualified' | 'booked' }
 
 export type Exclusion = Row & { kind: string; value: string; note: string | null }
 

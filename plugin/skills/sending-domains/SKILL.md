@@ -44,7 +44,9 @@ years. It goes from lookalikes that 301-redirect to the client's site:
   from Google first, so Microsoft mailboxes are worth buying only in proportion to the project's
   Gmail leads; gateway leads never go to Microsoft, and want Google on domains of 90 days or more
   (`agedGoogle`). Mailboxes the plan shows `beyondNeed` are a reason not to buy more of that host;
-  `beyondNeedMailboxes` names them, the ones to let go first. `bh domain quote` answers the same
+  `beyondNeedMailboxes` names them, the ones to let go first. The plan counts a domain under 60
+  days old at what it may send (100 outreach a day across its mailboxes), and `youngDomains.grows`
+  gives the dates that room comes back: a shortfall that closes within days is not one to buy for. `bh domain quote` answers the same
   plan (`mailboxPlan`) beside the prices. Once new mailboxes send, the engine moves waiting leads
   onto them by the table each morning by itself; `bh strategy repick-mailboxes` does it at once.
   To anyone but an admin it shows each client tenant's room: `domains` against `maxDomains`, and for

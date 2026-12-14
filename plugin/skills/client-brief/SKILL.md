@@ -128,9 +128,9 @@ by a task once a Microsoft tenant is ordered.
    - Choices made with the client or the team (markets in or out, priorities, offer) →
      `bh note add --kind decision`.
    - What the client said about our work → `bh note add --kind client_feedback`, verbatim, with date.
-11. **Goal.** The monthly meeting target and what counts (qualified or held) comes from the agreement
+11. **Goal.** The monthly meeting target and what counts (qualified, held or booked) comes from the agreement
    or the client. Setting it is a person's action (`bh goal set <YYYY-MM> --target <n> [--counts
-   qualified|held]`); if you are not a person or it is not agreed, open a task or a question. A
+   qualified|held|booked]`); if you are not a person or it is not agreed, open a task or a question. A
    month that should have no goal (past the contract's end, say) is `bh goal remove <YYYY-MM>`.
 12. **Questions.** Every gap and conflict: `bh question add --body "<one question the client can
    answer>" --note "<what depends on it>"`. One question per row; group them in the task that asks

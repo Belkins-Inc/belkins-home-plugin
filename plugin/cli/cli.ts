@@ -561,9 +561,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          leads held for their employer works who has no LinkedIn profile to check
                                          (moved from legacy BH, say); those with a profile stay with the check;
                                          --dry-run counts them and names a few (a person only)
-  strategy respread <id> [--dry-run]     count again the start dates of a launched strategy's leads that sent nothing,
-                                         on its send days, colleagues companyStaggerDays apart: earlier as well as
-                                         later; a sendDays or companyStaggerDays update does it by itself (a person only)
+  strategy respread <id> [--dry-run] [--spread]   count again the start dates of a launched strategy's leads that sent
+                                         nothing, on its send days, colleagues companyStaggerDays apart: earlier as
+                                         well as later; a sendDays or companyStaggerDays update does it by itself.
+                                         --spread spreads them again as one batch from today over startSpreadDays
+                                         send days (1: all start today), as a startSpreadDays update does by itself
+                                         (a person only)
   strategy repick-mailboxes <id> [--dry-run]   give each lead that has sent nothing yet a mailbox of its sender
                                          that serves its provider (mailbox update --recipients), sends outreach
                                          on its first day, sits on an aged domain (>=90d) for gateway and
@@ -822,7 +825,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          latest call of the list in the dialer, which rings them then; their plans wait a
                                          day past it; wrong_number marks dead the number their latest call from the list
                                          rang (wrongNumber says which), the list's own when none was
-  goals | goal set <YYYY-MM> --target <meetings> [--counts qualified|held] | goal done <YYYY-MM> --done <n>   (a person only)
+  goals | goal set <YYYY-MM> --target <meetings> [--counts qualified|held|booked] | goal done <YYYY-MM> --done <n>   (a person only)
   goal remove <YYYY-MM>                  the month has no goal, as though none were set (a person only)
   commitment                             the project's commitment: meetings sold, months, from when, and how much
                                          is delivered against the plan its goals make
@@ -2855,6 +2858,7 @@ const FLAGS = {
   'to-sender': { type: 'string' },
   enrollment: { type: 'string' },
   stuck: { type: 'boolean' },
+  spread: { type: 'boolean' },
   summary: { type: 'string' },
   for: { type: 'string' },
   email: { type: 'string' },
@@ -3899,6 +3903,7 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'POST', `/strategies/${seg(arg)}/respread`, {
             dryRun: Boolean(o['dry-run']),
+            ...(o.spread ? { spread: true } : {}),
           }),
         )
       if (sub === 'repick-mailboxes')

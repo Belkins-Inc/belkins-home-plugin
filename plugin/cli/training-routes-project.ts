@@ -249,7 +249,7 @@ function setGoal(ctx: Ctx) {
     throw invalid(
       `meetingsTarget: Invalid input: expected number, received ${target === null ? 'null' : typeof target}`,
     )
-  const counts = (str(ctx.body, 'counts') ?? 'qualified') as 'held' | 'qualified'
+  const counts = (str(ctx.body, 'counts') ?? 'qualified') as 'held' | 'qualified' | 'booked'
   const existing = ctx.state.goals.find((g) => g.projectId === p.id && g.month === month)
   if (existing) Object.assign(existing, { target, counts })
   else
