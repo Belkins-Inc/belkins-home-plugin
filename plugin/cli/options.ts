@@ -530,6 +530,8 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     archive: ['undo'],
     available: ['workspace'],
     browser: ['close'],
+    call: ['goto'],
+    calls: ['page'],
     chats: [],
     checkpoint: ['code'],
     code: [],
@@ -1446,6 +1448,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
   },
   linkedin: {
     '*': 3,
+    call: 4,
     owner: 4,
     post: 4,
     profile: 4,

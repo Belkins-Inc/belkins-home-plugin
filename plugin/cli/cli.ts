@@ -1936,6 +1936,14 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   linkedin browser <id> [--close]        opens its remote browser on the server (or answers the one open): the open
                                          browser the steps below work in, the one the web app shows; --close closes
                                          it, its cookies kept (bh linkedin open is refused while it is open)
+  linkedin call <id> <path> [--goto <page>]   (an organisation admin) one read of LinkedIn's own API (/voyager/api/…)
+                                         made from inside its LinkedIn page in the remote browser (opened, signed in,
+                                         first): the page's cookies and headers, no imitation; --goto opens a LinkedIn
+                                         page first (not another person's profile). Answers LinkedIn's status and
+                                         body; logged in bh linkedin requests as CALL
+  linkedin calls <id> --page <page>      (an organisation admin) opens a LinkedIn page (/messaging/) in its remote
+                                         browser, waits a few seconds, and lists the requests of LinkedIn's API the
+                                         page made: which endpoints and queryIds LinkedIn's own page uses now
   linkedin fill <id> --form sign-up|sign-in|add-email|password|welcome
                                          (an organisation admin) the engine fills a form in its open browser with what
                                          it keeps: sign-up and sign-in from its login (and its name), add-email its
@@ -2878,6 +2886,8 @@ const FLAGS = {
   'sign-up': { type: 'boolean' },
   browser: { type: 'boolean' },
   chrome: { type: 'string' },
+  goto: { type: 'string' },
+  page: { type: 'string' },
   first: { type: 'string' },
   last: { type: 'string' },
   'customer-id': { type: 'string' },
@@ -9135,6 +9145,34 @@ async function main(argv: string[]): Promise<void> {
             ? await call(config, 'DELETE', `${account()}/browser`)
             : await call(config, 'POST', `${account()}/browser`, {}),
         )
+      // Calls from inside the page (docs/decisions/linkedin-hub.md): LinkedIn's own API, called from
+      // the account's LinkedIn page in its remote browser; reads only, an organisation admin's.
+      if (sub === 'call') {
+        const path = pos[3]
+        if (!path)
+          throw new BhError(
+            'Which path of LinkedIn’s API?',
+            { hint: `bh linkedin call ${arg ?? '<id>'} /voyager/api/me [--goto /feed/]` },
+            2,
+          )
+        return out(
+          await call(config, 'POST', `${account()}/browser/call`, {
+            path,
+            ...(o.goto ? { goto: String(o.goto) } : {}),
+          }),
+        )
+      }
+      if (sub === 'calls') {
+        if (!o.page)
+          throw new BhError(
+            'Which LinkedIn page?',
+            { hint: `bh linkedin calls ${arg ?? '<id>'} --page /messaging/` },
+            2,
+          )
+        return out(
+          await call(config, 'POST', `${account()}/browser/heard`, { page: String(o.page) }),
+        )
+      }
       if (sub === 'fill') {
         const form = FILL_FORMS.get(String(o.form))
         if (!form)
