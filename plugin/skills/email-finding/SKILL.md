@@ -169,6 +169,12 @@ or another employer's domain passes a check of the company's own domain.
 
    `source` is where the address came from (`apollo`, `bettercontact`, `fullenrich`, `pattern`
    for a guess the engine checked, `legacy_bh`).
+   **`emailStatus` `valid` or `catch_all` is kept only for an address with a check on record**
+   (step 5's QEV call, `bh address check`, in any project of the organisation). Without one the
+   engine saves the address unchecked and the row's answer warns: a provider's "verified" or a
+   list's own status column is no check (a quarter of such addresses were catch-all, and they
+   bounced). Check it — `bh address check <contact-id> --address <a> --reason new_contact` — and
+   the verdict becomes its status; nothing needs saving again.
    Store `invalid` addresses too (with `emailStatus: "invalid"`) so nobody buys them again.
    The engine matches the URL by the profile it names (http or https, `www.`, a trailing slash or a
    query do not make another contact). A row whose address belongs to nobody but whose profile
