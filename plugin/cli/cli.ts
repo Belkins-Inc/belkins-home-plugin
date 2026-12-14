@@ -1411,7 +1411,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          sending and warming nothing until made active
   mailbox reconnect <id>                 a disconnected mailbox connected again: one a person signs in to prints the URL
                                          to open; a seat in one of our Google tenants is tried at once and made
-                                         active when Google gives its token (a person only)
+                                         active when Google gives its token; one of an agency's own Workspace is
+                                         connected at once when its user is in a unit named Sales Outreach, else
+                                         refused with what a Workspace admin has to change (a person only)
   mailbox test <id> --to <email> [--subject <s>] [--body <b>]   one plain email from the mailbox, as its sender, to
                                          your own address, for no lead: a mailbox just connected checked before any
                                          strategy exists; it shares copy test's 10 a mailbox a day and counts toward
@@ -1434,6 +1436,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          a mailbox on a JMAP host (Stalwart), signed in with its password; the login
                                          and the right to send as the address are tried first. [{"address","password",
                                          "host":"belkins" | "url":"https://…", "user" (else the address), "sender":"<name>"|"senderId"}]
+                                         host belkins is legacy BH's Stalwart servers, mail.belkins.co and
+                                         email.belkins.co: the login is tried on each, and the one that takes it is kept
                                          — adding it again reconnects it, also one added with mailbox smtp
   mailbox update <id> [--daily-limit <n>] [--delay-min <s>] [--delay-max <s>] [--warmed|--not-warmed] [--status active|paused|archived]
                  [--sender <id>]            another sender of the project writes from it
@@ -1794,7 +1798,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the notes behind it: kind, seed, subject, body, verdict, scores; its
                                          warm-up notes to our warm-up seeds and where they landed; its hold
   placement domain <domain> [--days <n>] [--limit <n>]   the same for every mailbox on a domain, and hold:
-                                         each side's seeds as the seed hold reads them (5 days, Google first notes)
+                                         each side's seeds as the seed hold reads them (5 days, Google first notes).
+                                         state hold is not "outreach held": between holdsBelow and climbsFrom only the
+                                         warm-up ladder stands; bad (below holdsBelow) holds outreach; means says which
   placement codes [--days <n>] [--env m365|m365_defender|m365_proofpoint] [--source sfs|eng|atp|field|detection]
                   [--code <code>] [--moved]   Microsoft's codes on the notes of the last days (30): Junk with and
                                          without each, where seen, its meaning, new or moved on the last day (an admin)
