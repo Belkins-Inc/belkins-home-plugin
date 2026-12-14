@@ -1682,6 +1682,15 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          six weeks after the last domain drawn
   warmup ladder-trial end [--reason <text>]
                                          ends the running trial: its gentle domains climb the usual ladder again
+  warmup gateway-trial                   trials of a mailbox's day for leads behind Proofpoint and Mimecast: each
+                                         arm's mailboxes and outreach a mailbox a day, and by provider the emails
+                                         sent, refused as blocked, and the threads answered by hand and by rule
+                                         (platform admin)
+  warmup gateway-trial start             draws every mailbox that wrote to such leads over the last fortnight to
+                                         two arms, kept even within each project; for four weeks one writes them
+                                         only among its first twenty outreach emails of the day
+  warmup gateway-trial end [--reason <text>]
+                                         ends the running trial: its capped mailboxes write to them as ever
   warmup sending-seeds                   seed organisations of ours on Google whose domain also sends for
                                          projects while every seed of theirs stays a seed, each with its
                                          mailboxes, what it waits for, the project it is on and where its
@@ -8742,6 +8751,25 @@ async function main(argv: string[]): Promise<void> {
         throw new BhError(
           `bh warmup ladder-trial ${arg} is not a command`,
           { hint: 'bh warmup ladder-trial [start|end]' },
+          2,
+        )
+      }
+      // A mailbox's day for leads behind Proofpoint and Mimecast, tried on half the mailboxes.
+      if (sub === 'gateway-trial') {
+        if (!arg) return out(await call(config, 'GET', '/sending/gateway-trials'))
+        if (arg === 'start') return out(await call(config, 'POST', '/sending/gateway-trials', {}))
+        if (arg === 'end')
+          return out(
+            await call(
+              config,
+              'POST',
+              '/sending/gateway-trials/end',
+              o.reason ? { reason: o.reason } : {},
+            ),
+          )
+        throw new BhError(
+          `bh warmup gateway-trial ${arg} is not a command`,
+          { hint: 'bh warmup gateway-trial [start|end]' },
           2,
         )
       }
