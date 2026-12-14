@@ -107,7 +107,14 @@ Decide before spending, and write the reason in one sentence (a note or the sess
    `hq_country_code` (ISO-2), `employeeCount` from `headcount_exact`, `industry`, `linkedinUrl`
    (`https://www.linkedin.com/company/<linkedin_urn>` — the lead search needs it), `timezone` when
    the HQ city makes it plain, `source: "generect"`, and `facts` as `{key: {value, source, note}}`
-   (description, tagline, specialities, founded year, company type).
+   (description, tagline, specialities, founded year, company type). A company the project already
+   has keeps the employee count its first source gave: another source's is kept beside it in the
+   `employee_counts` fact, and the answer's row says `employeeCountKept` (`uncertain` when the two
+   are more than ten times apart: check the headcount and judge with `signal.headcount`). A row
+   that differs from the company in two of LinkedIn page, country and a tenfold headcount is
+   another entity on the same domain (a subsidiary, a namesake): the answer says `otherEntity` and
+   nothing of it is written. Only when the row is the company itself and the stored record is the
+   wrong one, send it again with `"overwrite": true`.
 6. **Judge** (`bh companies judge <segment-id> --file verdicts.jsonl`), every row with `sourceId`
    and `searchId`:
    - `qualified` — passes every criterion you can check; a `reason` says why in a sentence ("DTC

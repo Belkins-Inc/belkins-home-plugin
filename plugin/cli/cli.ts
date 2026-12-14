@@ -684,6 +684,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   companies upsert --file <json|jsonl|->               [{"domain","name","linkedinUrl","employeeCount","country","facts"}]
                                          a company with no site of its own (or only a bit.ly, a social page):
                                          its "linkedinUrl" company page, no "domain"; kept by that page
+                                         a company already there keeps its employee count from the first source
+                                         (another's goes to its employee_counts fact) and takes nothing from a
+                                         record of another entity on its domain; "overwrite": true replaces both
                                          every --file of rows: a JSON array, or JSONL (a .jsonl file always is);
                                          sent 500 rows or 512 KB at a time, answered as one; a refused row exits 1
   companies judge <segment-id> --file <json|jsonl|->   [{"domain","status":"new|qualified|disqualified","reason","questionId","signal":{…},"sourceId","searchId",
