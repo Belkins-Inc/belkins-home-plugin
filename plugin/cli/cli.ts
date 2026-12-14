@@ -2002,7 +2002,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          a first email to a lead we have no email thread with (met on a call,
                                          sequence not started): opens a thread on the mailbox their plan writes
                                          from (--mailbox: another of the project's), approved and sent as an
-                                         answer; refused when a thread exists (write in it); no times. --attach
+                                         answer; refused when a thread exists (write in it); one whose first
+                                         email never went (discarded, failed) is taken up, moved to --mailbox
+                                         when it names another (refused while a draft waits there); no times. --attach
                                          (a person only) only to a lead who knows us: a meeting, a call with a
                                          conversation, or a reply of theirs in any thread; else send a link
   replies [--status draft|approved|sent|failed|discarded]
