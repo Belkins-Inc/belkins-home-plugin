@@ -565,6 +565,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     show: [],
     'sign-in': ['browser'],
     'texted-code': [],
+    through: ['outreach', 'warmup'],
     'two-step': [],
     update: [
       'delay-max',

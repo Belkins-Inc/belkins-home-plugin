@@ -1914,6 +1914,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          or open again; it comes before the ID check on the account's page
   linkedin profile-posts <id> on|off     (a person) posts on its owner's own profile allowed, or not: off, it posts
                                          only as the pages they manage
+  linkedin through <id> [--outreach unipile|browser] [--warmup unipile|browser]
+                                         (an organisation admin) what does its outreach (profile views, invitations and
+                                         their withdrawal, messages, reading replies and accepted invitations) and its
+                                         warm-up (feed, likes, comments, accepting invitations): Unipile, while it is in
+                                         Unipile, or BH's browser, refused until BH's browser does that work; each
+                                         change is kept in its history; no flag: as it is set
   linkedin warmup <id> [--likes-a-day <0-10|default>] [--comments-a-day <0-3>] [--topics "<a, b>"]
                                          (an organisation admin) what a managed account does by itself each day: likes
                                          (connections' posts first, else its feed; default: 2 or 3), comments your own
@@ -3074,6 +3080,8 @@ const FLAGS = {
   'invite-limit': { type: 'string' },
   'message-limit': { type: 'string' },
   workspace: { type: 'string' },
+  outreach: { type: 'string' },
+  warmup: { type: 'string' },
   'likes-a-day': { type: 'string' },
   'comments-a-day': { type: 'string' },
   topics: { type: 'string' },
@@ -9013,6 +9021,25 @@ async function main(argv: string[]): Promise<void> {
                 }
               : {}),
           }),
+        )
+      }
+      if (sub === 'through') {
+        const to = (work: 'outreach' | 'warmup', value: unknown) => {
+          if (value === undefined) return {}
+          if (value !== 'unipile' && value !== 'browser')
+            throw new BhError(
+              `--${work} is unipile or browser`,
+              { hint: `bh linkedin through ${arg ?? '<id>'} --${work} unipile|browser` },
+              2,
+            )
+          return { [work]: value }
+        }
+        const set = { ...to('outreach', o.outreach), ...to('warmup', o.warmup) }
+        if (Object.keys(set).length === 0)
+          return out(((await call(config, 'GET', account())) as { through: unknown }).through)
+        return out(
+          ((await call(config, 'PUT', `${account()}/through`, set)) as { through: unknown })
+            .through,
         )
       }
       if (sub === 'feed') return out(await call(config, 'GET', `${account()}/feed`))
