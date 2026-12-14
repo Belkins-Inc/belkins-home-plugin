@@ -1,12 +1,14 @@
 ---
 name: linkedin-profile
-description: Write the headline, industry, About and skills of a managed LinkedIn account BH made, before its ID check — you write them yourself in the account's person's own voice (references/writing.md), show them to the person you work with and keep them only on their yes (`bh linkedin profile`). Use when someone asks to write, fill, fix or check a managed account's LinkedIn profile, or when an account's next step is "Fill the profile".
+description: Write the headline, industry, About and skills of a managed LinkedIn account BH made, best before its ID check — you write them yourself in the account's person's own voice (references/writing.md), show them to the person you work with and keep them only on their yes (`bh linkedin profile`). Use when someone asks to write, fill, fix or check a managed account's LinkedIn profile, or when an account's next step is "Fill the profile".
 ---
 
 # LinkedIn profile
 
-A LinkedIn account BH makes for a person in the sending network gets its profile before LinkedIn's
-ID check: after the check that person is locked out of BH, so the words go in first. BH can suggest
+A LinkedIn account BH makes for a person in the sending network gets its profile best before
+LinkedIn's ID check: after the check that person is locked out of BH, so the words go in first. The
+step is optional, though, and never holds the ID check back: an account verified without it goes on
+to its next steps, and its profile can still be written and typed at any time after. BH can suggest
 them itself (the account's page, `bh linkedin profile <id> suggest`), but when you are asked, **you
 write them yourself** and the person you work with decides. Nothing is kept, and nothing reaches
 LinkedIn, before they say yes.
