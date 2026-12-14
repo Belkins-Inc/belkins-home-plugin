@@ -42,9 +42,7 @@ select month, meetings_target, counts, achieved, scheduled
 from goal_progress where project_id = @project order by month desc limit 3
 ```
 
-`counts = 'qualified'` counts only held meetings with outcome qualified / opportunity / won;
-`counts = 'held'` every held one; `counts = 'booked'` every meeting scheduled in the month that is
-to come, held or missed (`scheduled`, `held`, `no_show`), so its `scheduled` are already in `achieved`.
+`counts = 'qualified'` counts only held meetings with outcome qualified / opportunity / won.
 
 ## Strategies × segments — `strategy_segment_usage`
 

@@ -105,7 +105,7 @@ below). Paid enrichment stays a person's.
    required output, per hypothesis:
 
    ```
-   Goal: <n> meetings (<qualified|held|booked>) in <YYYY-MM>
+   Goal: <n> meetings (<qualified|held>) in <YYYY-MM>
    Leads needed per month: <n>        (goal ÷ <meetings per lead> [<source>])
    People needed: <n>                 (÷ <share with a usable address or LinkedIn> [<source>])
    Qualified companies needed: <n>    (÷ <people per company>)

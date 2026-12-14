@@ -9,7 +9,7 @@ person reads.
 
 | Step | Divide by | Where the rate comes from |
 | --- | --- | --- |
-| Meetings a month | — | `bh brief` → `goal.target`, and whether it `counts` qualified, held or booked meetings |
+| Meetings a month | — | `bh brief` → `goal.target`, and whether it `counts` qualified or held meetings |
 | → leads needed | meetings per lead contacted | this project's history; else the client's previous outreach; else an assumption |
 | → people needed | share of people found with a usable address or LinkedIn | this project's email finding; else the provider's usual find rate, said to be one |
 | → qualified companies needed | people per company | the free people count ÷ the company count, capped by `maxPerCompany` and the persona caps |

@@ -91,10 +91,8 @@ select to_char(g.month, 'YYYY-MM') as month, g.meetings_target, g.counts, g.achi
  order by g.month
 ```
 
-`achieved` counts held meetings (`counts = 'held'`), held ones rated qualified / opportunity / won
-(`counts = 'qualified'`), or every meeting booked for the month that is to come, held or missed
-(`counts = 'booked'`); `scheduled` are still ahead, and for a goal counting booked meetings they are
-already in `achieved`: never add the two. No row means nobody set a goal — a person
+`achieved` counts held meetings (`counts = 'held'`) or held ones rated qualified / opportunity / won
+(`counts = 'qualified'`); `scheduled` are still ahead. No row means nobody set a goal — a person
 does, with `bh goal set`; do not invent one from notes.
 
 ```sql

@@ -174,11 +174,10 @@ export function goalProgress(state: State, sc: Scenario, projectId: string, mont
   const inMonth = state.meetings.filter(
     (m) => m.projectId === projectId && m.at.slice(0, 7) === month,
   )
-  const achieved = inMonth.filter((m) =>
-    goal.counts === 'booked'
-      ? ['scheduled', 'held', 'no_show'].includes(m.status)
-      : m.status === 'held' &&
-        (goal.counts === 'held' || ['qualified', 'opportunity', 'won'].includes(m.outcome ?? '')),
+  const achieved = inMonth.filter(
+    (m) =>
+      m.status === 'held' &&
+      (goal.counts === 'held' || ['qualified', 'opportunity', 'won'].includes(m.outcome ?? '')),
   ).length
   return {
     month: `${month}-01T00:00:00.000Z`,
