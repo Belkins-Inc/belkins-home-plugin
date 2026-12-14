@@ -54,7 +54,9 @@ bh call bettercontact POST / --strategy <strategy-id> --body-file /tmp/bc/batch1
   of the people in a batch Apollo was never asked about, the engine refuses the batch with
   `409 apollo_out` (naming the rows) — with or without a profile, addresses or phones. The engine
   asks Apollo for its balance first, so a top-up lets Apollo go first again at once. Wait for it;
-  send here meanwhile only people Apollo was already asked about.
+  send here meanwhile only people Apollo was already asked about. The same `409 apollo_out`, saying
+  so, while Apollo has paused the account over a payment (`bh providers` shows `paused` on Apollo):
+  it lasts until Apollo answers a paid request again.
 - **One account, every project.** A batch the balance cannot cover is accepted by BetterContact and
   held (`on hold`) until a top-up, and every project's lookups wait behind it. So the engine refuses
   a batch that could take more credits than the account has left — one per row for addresses, ten

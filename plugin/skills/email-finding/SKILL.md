@@ -141,7 +141,12 @@ or another employer's domain passes a check of the company's own domain.
    `creditsLeft` near 0, a bulk_match refused `credits_short`) the engine refuses every row Apollo
    was never asked about, with or without a profile, address or phone (`409 apollo_out`). Wait for
    the top-up and tell a platform admin; meanwhile send here only people Apollo was already asked
-   about
+   about. **Apollo pausing the account is the same wait**: a `422`
+   `PROSPECTING_PAUSED_FOR_PAYMENT` from Apollo (a payment failed; nothing charged, no search
+   recorded) shows as `paused` on Apollo in `bh providers`, the alerts channel is told, and
+   BetterContact and FullEnrich answer `409 apollo_out` for everyone Apollo was never asked about
+   until Apollo answers again. Ask Apollo again later (a match refused this way is free, and its
+   first answer ends the pause); do not loop on it
    (≤ 100 per batch; `custom_fields.contact` = the contact id;
    LinkedIn URL, name, domain, company name — the engine stamps each row's contact by its
    `linkedin_url`, so send it whenever the contact has one). One account serves every project: the engine refuses a
@@ -335,7 +340,9 @@ third time.
    gave it.
 4. **Replace**: `bh address replace <contact-id> --address <confirmed>`. It refuses an address with no
    `valid` check, unless a word that is no guess gives it as this contact's — their own note giving
-   it as their new address, their own call (the transcript or the caller's note, spelled aloud
+   it as their new address (a reply from the address they have that says it changed and writes the
+   new one under their name; at Gmail or another free mail service too, where the engine holds no
+   lead by itself and the move is yours to make), their own call (the transcript or the caller's note, spelled aloud
    too), or their company's own message writing it from the domain it is at (a colleague's
    auto-reply "please contact Jane Roe jane.roe@acme.com"), with the contact's name before the @:
    that confirms it with no check, at a catch-all domain too, and the answer needs nothing paid. The engine then updates the contact, re-sends the bounced step to the new address,
@@ -386,7 +393,8 @@ and not "in case": a number bought for a list that is never made is paid for not
    `enrich_fields: ["contact.phones"]` (ten credits, about $0.55, a number found) while its credits
    last — the engine refuses BetterContact's phone search for a contact FullEnrich was not asked for
    a phone (`409 fullenrich_first`) — then BetterContact (`enrich_phone_number: true`, about $0.50 a
-   number) for whom FullEnrich found none. While Apollo's lead credits are out, the engine refuses
+   number) for whom FullEnrich found none. While Apollo's lead credits are out, or Apollo has paused
+   the account, the engine refuses
    a phone search for anyone Apollo was never asked for a phone (`409 apollo_out`): wait for the
    top-up.
 3. **Write** a number that did not come from Apollo with `bh phones add` (`contactId`, `number` with

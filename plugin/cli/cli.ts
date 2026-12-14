@@ -2054,7 +2054,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          ({referrer_name}: the full name, "Gabriel Kesseler said to reach out")
                                          slots {first_name} {company}; --cc copies people in the open; replaces that kind's answer (a person only)
   reply-template archive <id>            take an automatic answer out of use (a person only)
-  providers                              what bh call reaches, whether it is configured, prices, credits left
+  providers                              what bh call reaches, whether it is configured, prices, credits left,
+                                         and "paused" on one that paused our account (Apollo over a payment)
   providers price <provider> --usd <n>   the dollar price of one credit (an admin); books earlier calls at it
   providers caps                         each paid provider's daily cap on the project and its organisation's,
                                          and what today (UTC) used of them; past one a call is refused, unpaid
@@ -2097,7 +2098,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   address replace <contact-id> --address <a> [--reason <why>]   a confirmed address: the bounced step goes again to it;
                                          without a bounce (a lead who named another address), the plan and the
                                          answers in their thread go to it from now on; --reason is kept with the change;
-                                         the new address the contact's own note gave needs no check, and a lead held
+                                         the new address the contact's own note gave (free mail too) needs no check, and a lead held
                                          for it goes on
   address replace <contact-id> --address <a> --confirmed-by-person --note <how you know it>
                                          a person (never an agent) confirms an address nothing else does (a catch-all

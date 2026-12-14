@@ -395,5 +395,12 @@ posts (`organization_job_postings[]`: `title`, `url`, `city`, `state`, `country`
   tell a platform admin, and source meanwhile from what does not spend lead credits (finding
   companies and people). Not BetterContact: while the pool is out it refuses everyone Apollo was
   never asked about (`409 apollo_out`); their addresses and phones wait for the top-up.
+- **A paused account.** A `422` whose `error_details.code` is
+  `BILLING.AUTHORIZATION.PROSPECTING_PAUSED_FOR_PAYMENT` means a payment failed and Apollo answers
+  nobody: nothing is charged and no search is recorded. The call's notice says so, `bh providers`
+  shows `paused` on Apollo (since when, and why), and the alerts channel is told once. BetterContact
+  and FullEnrich wait as they do while the credits are out (`409 apollo_out`). Do not retry in a
+  loop; ask again later: a request refused this way is free, and the first one Apollo answers ends
+  the pause.
 - Apollo's matching behaviour can change without notice — if a match suddenly answers nothing for
   obvious people, note it (`bh note add --kind insight`) and tell a person.
