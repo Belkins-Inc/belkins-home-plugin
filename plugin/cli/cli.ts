@@ -1932,6 +1932,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          (an organisation admin) what a managed account does by itself each day: likes
                                          (connections' posts first, else its feed; default: 2 or 3), comments your own
                                          Claude writes, the topics its feed is searched for; no flag: as it is set
+  linkedin warmup <id> --start now|default
+                                         (an organisation admin) a profile BH made keeps its warm-up quiet in its first
+                                         14 days (warmup.quietUntil); now: its likes, comments and answers start now,
+                                         default: back to its 14th day. Its invitations wait for the 14 days and
+                                         their ramp either way, and its likes come from its feed to day 30; kept in
+                                         its history
   linkedin feed <id>                     the posts a comment may go under now, with their text, and the comments left
                                          today (two LinkedIn requests)
   linkedin comment <id> --post <post-id> --text <t> [--url <post url>] [--author <name>]
@@ -3119,6 +3125,7 @@ const FLAGS = {
   outreach: { type: 'string' },
   warmup: { type: 'string' },
   'likes-a-day': { type: 'string' },
+  start: { type: 'string' },
   'comments-a-day': { type: 'string' },
   topics: { type: 'string' },
   headline: { type: 'string' },
@@ -9073,8 +9080,28 @@ async function main(argv: string[]): Promise<void> {
         const likes = o['likes-a-day']
         const comments = o['comments-a-day']
         const topics = o.topics
-        if (likes === undefined && comments === undefined && topics === undefined)
-          return out(((await call(config, 'GET', account())) as { warmup: unknown }).warmup)
+        const start = o.start
+        if (start !== undefined && start !== 'now' && start !== 'default')
+          throw new BhError(
+            '--start is now or default',
+            { hint: `bh linkedin warmup ${arg ?? '<id>'} --start now|default` },
+            2,
+          )
+        if (likes === undefined && comments === undefined && topics === undefined) {
+          if (start === undefined)
+            return out(((await call(config, 'GET', account())) as { warmup: unknown }).warmup)
+          return out(
+            (
+              (await call(
+                config,
+                start === 'now' ? 'PUT' : 'DELETE',
+                `${account()}/warmup-start`,
+              )) as { warmup: unknown }
+            ).warmup,
+          )
+        }
+        if (start !== undefined)
+          await call(config, start === 'now' ? 'PUT' : 'DELETE', `${account()}/warmup-start`)
         return out(
           await call(config, 'PUT', `${account()}/warmup`, {
             ...(likes !== undefined

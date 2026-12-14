@@ -582,7 +582,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     ],
     verified: ['owner', 'undo'],
     verifier: ['email', 'name', 'project', 'verifier'],
-    warmup: ['comments-a-day', 'likes-a-day', 'topics'],
+    warmup: ['comments-a-day', 'likes-a-day', 'start', 'topics'],
     withdrawals: ['days', 'project'],
   },
   login: {
