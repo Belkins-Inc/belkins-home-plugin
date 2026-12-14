@@ -252,7 +252,11 @@ LinkedIn profile needs one (given one, it is checked again at the engine's next 
 with `bh contacts employer <id>`), or a person's `bh contacts employer <id> --confirm --note <how>`. The
 company's `related_domains` count there too: a parent group's or a new name's site recorded on the
 company reads a profile at it as current, and a check that reads a departed contact as current
-takes back the departure an earlier check set. A profile that turns out to be a namesake's comes
+takes back the departure an earlier check set. The check's note ends with what it read: Generect's
+copy of the profile (up to two weeks old, so someone who left last week can still read as current)
+or LinkedIn itself, and the day. When it must be today's page (a refill of people who change jobs
+at the year's end, a reply that hints they moved), `bh contacts employer <id> --live` reads
+LinkedIn itself. A profile that turns out to be a namesake's comes
 off with a person's `bh contacts employer <id> --unconfirm --clear-linkedin --note <why>`.
 
 Why Apollo goes first and a verifier decides (measured 2026-10-07, with Bouncer, against what our

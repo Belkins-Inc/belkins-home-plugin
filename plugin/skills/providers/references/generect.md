@@ -363,7 +363,12 @@ bh call generect POST /leads/by_link/ --contact <id> --body '{"url":"https://www
 
 The one way to read a person by URL. Generect answers from its own copy when that is at most two
 weeks old and reads LinkedIn live otherwise (a few seconds more), $0.0045 either way — fresh enough
-to check a current title. It lives on Generect's older API (`/api/linkedin`, the engine knows), so
+to check a current title, but a copy misses whoever left in its two weeks (BH issue 1657: five CIOs
+gone in November and December read as current). `"up_to_the_second_fresh": true` in the body makes
+it read LinkedIn now, whatever copy it holds (about five seconds, `amount: -1` as any other; it is
+never answered from the cache). To check where a contact works, `bh contacts employer <id> --live`
+does that and judges the answer. A live answer is tagged `"source": "lead_by_link"` and carries no
+`company_location_country`; a copy carries it. It lives on Generect's older API (`/api/linkedin`, the engine knows), so
 the body is `url`, not `linkedin_url`, and the answer is `{ "amount": -1, "lead": { … } }` with no
 dollar figure (`amount` counts credits). The lead carries `full_name`, `job_title`, `company_name`,
 `company_website`, `linkedin_url`, `sales_id`, `headline`, `location` and `jobs`; a copy and a live
@@ -389,7 +394,8 @@ by link of that person was bought in the last 30 days. A row a database search b
 answer, however recent its `updated_at`: the index row is what the search sold, and a lead by link
 is bought to learn where the person works now (#1139). `meta.cached.source` says which endpoint
 bought it. Up to 30 days is older than Generect's own two weeks: when the
-title must be today's (a reply says they moved), `--again`. A company enrichment whose body is only `linkedin_url`
+title must be today's (a reply says they moved), `--again` with `"up_to_the_second_fresh": true`
+in the body (the engine's own employer check takes a kept read for three days only). A company enrichment whose body is only `linkedin_url`
 when the company was kept in the last 365 days (a `realtime` one only from a live row of the last
 30). The answer carries `meta.cached` (`fetched_at`, `source`, `call_id`) and nothing is charged. Look first
 with `bh cache person <url>` / `bh cache company <url>`; `--again` buys anew.

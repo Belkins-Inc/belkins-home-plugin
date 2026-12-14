@@ -884,9 +884,13 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   contacts rename <id> [--first-name <n>] [--last-name <n>] [--note <t>]   correct a contact's name (a title
                                          saved as the first name, a name split wrong); a live lead is named: copy written before
                                          greets them by the old name
-  contacts employer <id> [--confirm --note <how you know>]   whether they work at their company, read now
-                                         from their LinkedIn profile ($0.0045, free when read lately), as the
-                                         engine does before a first step; --confirm records that you know they
+  contacts employer <id> [--live] [--confirm --note <how you know>]   whether they work at their company, read
+                                         now from their LinkedIn profile ($0.0045, free when read in the last
+                                         three days), as the engine does before a first step; the note says
+                                         what was read and when: Generect's copy, up to two weeks old, or
+                                         LinkedIn itself. --live reads LinkedIn itself, now (about five
+                                         seconds; when the answer must be today's: a first step to someone who
+                                         may have just left); --confirm records that you know they
                                          do, which lets their held leads go for 90 days (a person only); a read
                                          or --confirm that finds them there takes back a departure a check set
   contacts employer <id> --unconfirm [--clear-linkedin] --note <why>   take back a confirmation or a check
@@ -2942,6 +2946,7 @@ const FLAGS = {
   country: { type: 'string' },
   confirm: { type: 'boolean' },
   unconfirm: { type: 'boolean' },
+  live: { type: 'boolean' },
   'clear-linkedin': { type: 'boolean' },
   undo: { type: 'boolean' },
   refresh: { type: 'boolean' },
@@ -5706,7 +5711,7 @@ async function main(argv: string[]): Promise<void> {
           throw new BhError(
             'Which contact?',
             {
-              hint: 'bh contacts employer <id> [--confirm --note <how you know>]',
+              hint: 'bh contacts employer <id> [--live] [--confirm --note <how you know>]',
             },
             2,
           )
@@ -5715,6 +5720,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.confirm ? { confirm: true } : {}),
             ...(o.unconfirm ? { unconfirm: true } : {}),
             ...(o['clear-linkedin'] ? { clearLinkedin: true } : {}),
+            ...(o.live ? { live: true } : {}),
             ...(o.note ? { note: o.note } : {}),
           }),
         )
