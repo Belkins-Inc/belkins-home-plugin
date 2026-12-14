@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // bh — the team's CLI for the engine's API (docs/decisions/tools.md). JSON out; errors verbatim.
 
-import { readFile, writeFile } from 'node:fs/promises'
-import { basename } from 'node:path'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { basename, join } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { attachmentPath, saveNew } from './attachment.ts'
@@ -1952,6 +1952,14 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   linkedin calls <id> --page <page>      (an organisation admin) opens a LinkedIn page (/messaging/) in its remote
                                          browser, waits a few seconds, and lists the requests of LinkedIn's API the
                                          page made: which endpoints and queryIds LinkedIn's own page uses now
+  linkedin look <id> [--page <page>] [--press <selector>]... [--out <dir>]
+                                         (an organisation admin) reads what a LinkedIn page is made of in its remote
+                                         browser, typing nothing: goes to --page (its own profile and its edit pages
+                                         too), presses up to three buttons that open a dialog (a Playwright
+                                         selector each, such as 'role=button[name=/Edit about/i]'; never one that
+                                         saves, sends or deletes), and answers the dialog on top, else the page's
+                                         main part, as its accessibility tree and its HTML; --out writes them to
+                                         <dir>/look.aria.yaml and <dir>/look.html
   linkedin fill <id> --form sign-up|sign-in|add-email|password|welcome
                                          (an organisation admin) the engine fills a form in its open browser with what
                                          it keeps: sign-up and sign-in from its login (and its name), add-email its
@@ -2902,6 +2910,7 @@ const FLAGS = {
   chrome: { type: 'string' },
   goto: { type: 'string' },
   page: { type: 'string' },
+  press: { type: 'string', multiple: true },
   first: { type: 'string' },
   last: { type: 'string' },
   'customer-id': { type: 'string' },
@@ -9211,6 +9220,22 @@ async function main(argv: string[]): Promise<void> {
             ...(o.goto ? { goto: String(o.goto) } : {}),
           }),
         )
+      }
+      if (sub === 'look') {
+        const looked = (await call(config, 'POST', `${account()}/browser/look`, {
+          ...(o.page ? { page: String(o.page) } : {}),
+          ...(o.press?.length ? { press: o.press.map(String) } : {}),
+        })) as { aria: string; html: string } & Record<string, unknown>
+        if (!o.out) return out(looked)
+        await mkdir(o.out, { recursive: true })
+        await writeFile(join(o.out, 'look.aria.yaml'), looked.aria)
+        await writeFile(join(o.out, 'look.html'), looked.html)
+        const { aria, html, ...rest } = looked
+        return out({
+          ...rest,
+          aria: `${aria.length} characters`,
+          html: `${html.length} characters`,
+        })
       }
       if (sub === 'calls') {
         if (!o.page)

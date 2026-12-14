@@ -548,6 +548,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     'id-check': [],
     invite: ['project', 'sender'],
     login: ['totp', 'username'],
+    look: ['out', 'page', 'press'],
     mailbox: ['workplace'],
     open: ['chrome'],
     owner: [],
