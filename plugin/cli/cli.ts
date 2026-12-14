@@ -825,7 +825,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          latest call of the list in the dialer, which rings them then; their plans wait a
                                          day past it; wrong_number marks dead the number their latest call from the list
                                          rang (wrongNumber says which), the list's own when none was
-  goals | goal set <YYYY-MM> --target <meetings> [--counts qualified|held] | goal done <YYYY-MM> --done <n>   (a person only)
+  goals | goal set <YYYY-MM> --target <meetings> [--counts qualified|held|booked] | goal done <YYYY-MM> --done <n>   (a person only)
   goal remove <YYYY-MM>                  the month has no goal, as though none were set (a person only)
   commitment                             the project's commitment: meetings sold, months, from when, and how much
                                          is delivered against the plan its goals make
