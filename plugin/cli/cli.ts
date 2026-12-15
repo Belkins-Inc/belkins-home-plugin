@@ -358,6 +358,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          client app (an organisation billed outside the platform; a person only);
                                          clientApp.url is where the client signs in with a code mailed to them, and
                                          clientApp.signInMail says when that code would not be sent
+  client-access link <user-id|email>    a one-time sign-in link for that client, working for a day, for you to
+                                         send them yourself when the code mail does not reach them (a person only)
   org members <org> | org add <org> --email <e> [--name <n>] [--role owner|admin|member] [--no-invite] | org role <org> <user-id> --role owner|admin|member | org remove <org> <user-id>
                                          someone new to it is mailed where and how to sign in (invited.sent; reason
                                          when it could not go: tell them by hand); --no-invite mails nothing
@@ -4863,6 +4865,20 @@ async function main(argv: string[]): Promise<void> {
         )
       if (sub === 'remove')
         return out(await call(config, 'DELETE', `/projects/${p()}/client-access/${seg(arg)}`))
+      if (sub === 'link') {
+        let userId = arg
+        if (arg?.includes('@')) {
+          const access = (await call(config, 'GET', `/projects/${p()}/client-access`)) as {
+            grants: { userId: string; email: string }[]
+          }
+          userId = access.grants.find((g) => g.email === arg.toLowerCase())?.userId
+          if (!userId)
+            throw new BhError(`${arg} has no access to this project`, {
+              hint: 'bh client-access lists who does',
+            })
+        }
+        return out(await call(config, 'POST', `/projects/${p()}/client-access/${seg(userId)}/link`))
+      }
       return out(await call(config, 'GET', `/projects/${p()}/client-access`))
     case 'google-orgs': {
       if (!sub) return out(await call(config, 'GET', '/google-orgs'))

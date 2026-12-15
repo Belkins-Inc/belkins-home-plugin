@@ -197,6 +197,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   'client-access': {
     '*': ['project'],
     add: ['project'],
+    link: ['project'],
     remove: ['project'],
   },
   commitment: {
@@ -1373,6 +1374,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
   'client-access': {
     '*': 2,
     add: 3,
+    link: 3,
     remove: 3,
   },
   commitment: 2,
