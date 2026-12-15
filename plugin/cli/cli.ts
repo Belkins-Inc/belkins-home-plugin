@@ -1100,11 +1100,13 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          who replied in the project before, here or there, on any channel, but for a
                                          bounce, an auto-reply or an away note ("replied before (thread <id>, <class>,
                                          <date>)"; --allow-replied, a person, to write to them again on purpose; a
-                                         "not now" follows with bh reengage); a contact who was written a whole
-                                         sequence in the project in the last 90 days, in any strategy, and did
-                                         not answer ("completed a sequence here on <date> with no reply
-                                         (enrollment <id>, …); free from <date>"; --allow-completed to write to
-                                         them again on purpose; completedBefore names that lead once enrolled)
+                                         "not now" follows with bh reengage)
+                                         a contact who was written a whole sequence in the project before, in any
+                                         strategy, and did not answer is enrolled, and named: completedBefore is
+                                         that lead, and completedLately says when it ended if that was in the last
+                                         90 days ("completed a sequence here on <date> with no reply (enrollment
+                                         <id>, …)"); the answer counts both, so read the dry run before writing to
+                                         the same people twice (--allow-completed is taken and changes nothing)
                                          a sender or mailbox named that has no LinkedIn account takes the plan with
                                          its LinkedIn steps skipped (linkedinSkipped) when its emails do not wait on
                                          them, else the lead is skipped with why

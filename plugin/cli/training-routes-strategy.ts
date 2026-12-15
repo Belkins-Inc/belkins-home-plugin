@@ -665,6 +665,7 @@ function enroll(ctx: Ctx) {
     namesakes: 0,
     restarts: 0,
     completedBefore: 0,
+    completedLately: 0,
     results,
   }
 }
