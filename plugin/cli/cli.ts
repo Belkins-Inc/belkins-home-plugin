@@ -1932,11 +1932,16 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          industry one of LinkedIn's, its closest named when it is not)
   linkedin profile <id> suggest [--facts <t>]   BH suggests the headline, industry, About and skills in one model call
                                          from the job title, company, city and facts; it replaces the words it has
-  linkedin profile <id> fill             BH types the headline, About and skills it keeps into LinkedIn in the
-                                         account's open browser, signed in, after LinkedIn's welcome steps: as a
-                                         person types, each part on its own form, saved, the industry picked where
-                                         LinkedIn's Edit intro has none; the step is done once all went in. It
-                                         answers as the typing starts (an About takes minutes); its history
+  linkedin profile <id> fill [--by clicks|calls] [--dry-run]
+                                         BH puts the headline, About and skills it keeps into LinkedIn in the
+                                         account's open browser, signed in, after LinkedIn's welcome steps, the
+                                         industry picked where LinkedIn's Edit intro has none; the step is done once
+                                         all went in. --by clicks (the default) types them as a person types, each
+                                         part on its own form, saved; --by calls sends each form's own Save as
+                                         LinkedIn's page sends it, from inside that page, the skills one by one into
+                                         the Skills section by LinkedIn's id (the About's top skills left as they
+                                         are); --dry-run (calls) opens the forms and saves nothing, its history saying
+                                         what each Save would send. It answers as it starts; its history
                                          (bh linkedin history <id>) says each part as it goes
   linkedin profile <id> done [--undo]    the profile step done by your word (the person wrote it in the browser),
                                          or open again; optional, best before the ID check, never in its way
@@ -2980,6 +2985,8 @@ const FLAGS = {
   clear: { type: 'boolean' },
   // bh linkedin fill's form, and bh linkedin browser --close.
   form: { type: 'string' },
+  // bh linkedin profile fill: by clicks or by calls.
+  by: { type: 'string' },
   close: { type: 'boolean' },
   project: { type: 'string' },
   name: { type: 'string' },
@@ -9247,8 +9254,29 @@ async function main(argv: string[]): Promise<void> {
           return out(
             await call(config, o.undo ? 'DELETE' : 'PUT', `${path}/done`, o.undo ? undefined : {}),
           )
-        if (act === 'fill')
-          return out(await call(config, 'POST', `${account()}/browser/fill`, { form: 'profile' }))
+        if (act === 'fill') {
+          // Typed into LinkedIn's forms (clicks, the default) or sent as their Saves (calls).
+          const by = o.by === undefined ? undefined : String(o.by)
+          if (by !== undefined && by !== 'clicks' && by !== 'calls')
+            throw new BhError(
+              'By clicks or by calls?',
+              { hint: `bh linkedin profile ${arg} fill --by clicks|calls` },
+              2,
+            )
+          if (o['dry-run'] && by !== 'calls')
+            throw new BhError(
+              'A dry run is of the calls',
+              { hint: `bh linkedin profile ${arg} fill --by calls --dry-run` },
+              2,
+            )
+          return out(
+            await call(config, 'POST', `${account()}/browser/fill`, {
+              form: 'profile',
+              ...(by ? { by } : {}),
+              ...(o['dry-run'] ? { dryRun: true } : {}),
+            }),
+          )
+        }
         if (act === 'suggest')
           return out(
             await call(
