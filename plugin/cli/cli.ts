@@ -1361,6 +1361,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          bh meeting update <id> --join-url, or the lead's new invitation); a pending
                                          one stays pending; a no_show that was in truth moved is corrected (a person)
   meeting cancel <id> [--reason <t>]     after 60 s, on the calendar too; the lead is told (a person only)
+                                         one marked no_show by mistake: cancelled at once with --reason, nobody told
   meeting uncancel <id>                  keep it: within the 60 s after cancel
   meeting void <id> --reason <t>         a meeting recorded by mistake (the wrong project, never a meeting): off in our
                                          books and out of every count, nobody told, no calendar change; one whose
