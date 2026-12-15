@@ -1377,9 +1377,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          --guest: the prospect's other people it invites from now on, in place of
                                          those it had (--no-guests: none); --description: its own text ("" the
                                          project's again)
-  meeting recording [on|off]             whether our host bot joins and records the project's meetings through the
-                                         organizer, for those booked from now on (a person only; on is refused
-                                         while the host bot is off)
+  meeting app [meet|teams]               which call the project's meetings through the organizer are held on: Google
+                                         Meet, or a Teams meeting our Microsoft organizer makes, for those booked
+                                         from now on (a person only)
+  meeting recording [on|off]             whether the project's meetings through the organizer are recorded, for those
+                                         booked from now on (a person only; on Meet our host bot must be on, on
+                                         Teams Teams records by itself)
   meeting reminders [on|off]             whether the engine reminds the project's leads of their meetings a day and
                                          an hour before (on by default); off for a project whose people write every
                                          message themselves, its unsent reminders dropped (a person only)
@@ -7768,6 +7771,12 @@ async function main(argv: string[]): Promise<void> {
             ...(o.location ? { location: o.location } : {}),
           }),
         )
+      }
+      if (sub === 'app') {
+        if (arg === undefined) return out(await call(config, 'GET', `/projects/${p()}/meeting-app`))
+        if (arg !== 'meet' && arg !== 'teams')
+          throw new BhError('Meet or Teams?', { hint: 'bh meeting app teams' }, 2)
+        return out(await call(config, 'PUT', `/projects/${p()}/meeting-app`, { app: arg }))
       }
       if (sub === 'recording') {
         if (arg === undefined)

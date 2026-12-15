@@ -658,6 +658,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   meeting: {
     '*': [],
+    app: ['project'],
     book: [
       'at',
       'calendar',
@@ -1530,6 +1531,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
   meetbot: 2,
   meeting: {
     '*': 2,
+    app: 3,
     cancel: 3,
     move: 3,
     place: 4,
