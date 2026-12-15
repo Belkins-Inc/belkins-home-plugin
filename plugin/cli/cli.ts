@@ -623,6 +623,15 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                  [--limit <n>] [--stuck]    at most n leads of the strategy (stuck ones first), so a new mailbox
                                          is filled with a few days of what it starts; only leads stuck on
                                          mailbox_room. With --to-sender too.
+                 [--late]                   only leads whose first email is more than a day late (stuck on
+                                         mailbox_room, sending_hold, domain_cap or domain_outreach), each to the
+                                         sender's mailbox that would send it soonest, weighing the follow-ups due
+                                         on each within a day (they go before a new lead) and the leads not yet
+                                         written to there: what the waiting task offers. With --to-sender too.
+                 [--new-thread]             also move leads that continue an earlier thread written from their
+                                         mailbox (never moved without it): each opens a new thread from its new
+                                         mailbox, the thread is let go, and its first email's copy, written as an
+                                         answer, is cleared to be written again (newThread on the move)
                  [--enrollment <id,…>]      only these leads; with --to-sender they move whatever the load (undoes
                                          a wrong move). A referral or re-engagement lead keeps the sender of the
                                          thread it follows: it moves to another sender only back to that one
@@ -3049,6 +3058,8 @@ const FLAGS = {
   'to-sender': { type: 'string' },
   enrollment: { type: 'string' },
   stuck: { type: 'boolean' },
+  late: { type: 'boolean' },
+  'new-thread': { type: 'boolean' },
   spread: { type: 'boolean' },
   summary: { type: 'string' },
   for: { type: 'string' },
@@ -4156,6 +4167,8 @@ async function main(argv: string[]): Promise<void> {
             ...(o['to-sender'] ? { toSender: o['to-sender'] } : {}),
             ...(o.limit ? { limit: Number(o.limit) } : {}),
             ...(o.stuck ? { stuck: true } : {}),
+            ...(o.late ? { late: true } : {}),
+            ...(o['new-thread'] ? { newThread: true } : {}),
             ...(o.enrollment ? { enrollments: list(o.enrollment) } : {}),
           }),
         )
