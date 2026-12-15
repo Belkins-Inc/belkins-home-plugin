@@ -225,10 +225,10 @@ function mailboxPlan(ctx: Ctx) {
     downTable: 0,
     waits: have ? 0 : perDay,
     gatewayWaits: 0,
-    // The scenario's domains hold too few mailboxes to reach a young domain's cap.
+    // The scenario has no sending seed's domain, the one kind with a whole-day cap.
     youngDomains: {
       outreachCap: 100,
-      untilDays: 60,
+      untilDays: null,
       domains: 0,
       mailboxes: 0,
       capped: { google: 0, microsoft: 0 },

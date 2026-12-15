@@ -310,9 +310,9 @@ real limits:
   strategy has sample emails (`bh copy sample`, `copywriting` skill). So prepare the strategy and its
   samples while the mailboxes warm, and launch when they are ready; when outreach will go out through
   another platform, keep the strategy a draft with samples and never launch it.
-- **A young domain** — under 60 days old, a mailbox sends at most 40 a day in all (32 outreach once
-  warmed) and the domain at most 100 outreach emails a day across all its mailboxes; a mailbox
-  marked warmed on a domain under 14 days old sends only a trickle, 1–3 a day. More volume early is more domains, not more mailboxes on one.
+- **A young domain** — under 60 days old, a mailbox sends Microsoft-hosted leads at most 20 outreach
+  emails a day and the domain at most 50 across all its mailboxes (40 and 100 from an older domain); every other lead goes by the mailbox's limit and its provider's budget, as from an older domain. A mailbox
+  marked warmed on a domain under 14 days old sends only a trickle, 1–3 a day. More volume to Microsoft-hosted leads early is more domains, not more mailboxes on one.
 - **The engine's protection** — when a domain's seed notes slip into spam, its ladder stops
   climbing; when they fall below half in the inbox at Google (60% at Microsoft), the engine holds the
   domain's outreach to that side's leads only (Google-hosted; Microsoft-hosted; leads behind a
@@ -372,13 +372,14 @@ real limits:
   does not change.
 
 Worked with the engine's defaults: 250 leads on a four-step email plan are 1,000 messages. Four fresh
-mailboxes on one new domain send about 80 in their first two weeks and about 800 in the two after; the domain's
-cap of 100 outreach a day then carries the other 120 in about two more sending days, so the last
+mailboxes on one new domain send about 80 in their first two weeks and about 800 in the two after; past
+the ladder each sends 52, 70 and then 92 a day, so the other 120 go on the next sending day and the last
 step goes out around week five. The other way round: a goal needing 1,000 leads a month on four
-steps is 4,000 messages in about 21 sending days. A warmed mailbox on an old domain gives about 670
-of them, a domain under 60 days old at most 2,100 however many mailboxes it has (four warmed
-mailboxes reach its 100 a day), so the month needs six warmed mailboxes on old domains or two young
-domains of four mailboxes each — and 67 LinkedIn
+steps is 4,000 messages in about 21 sending days, about 190 a day. A warmed mailbox at the default limit gives
+92 a day, so three carry it by their limits; what binds first is the providers' budgets (`bh behaviour
+limits-and-pacing`): where 40% of the leads are Microsoft-hosted, that is 76 a day to them, which takes
+two mailboxes on an old domain (40 each, 100 a domain) or four on two domains under 60 days old (20
+each, 50 a domain) — and 67 LinkedIn
 account days if every lead gets an invite.
 
 Record the arithmetic in a `decision` note with `--strategy`, and set `targetActive` from it.

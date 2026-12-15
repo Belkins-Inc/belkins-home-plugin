@@ -30,8 +30,8 @@ years. It goes from lookalikes that 301-redirect to the client's site:
 - `.com` by default; `.co`, `.io`, `.net` when the `.com` is gone. Never the cheap zones (`.xyz`,
   `.top`, `.online` …): filters already distrust them.
 - How many: at most 5 mailboxes go on one domain (the engine refuses a sixth), and each mailbox
-  sends `dailyLimit` a day (40 by default; no outreach in its first three days, then 1 to 3 a day to the end of its second week, then climbing, and a domain
-  under 60 days old sends at most 100 outreach a day across its mailboxes — the `strategy-and-plans`
+  sends `dailyLimit` a day (100 by default; no outreach in its first three days, then 1 to 3 a day to the end of its second week, then climbing; Microsoft-hosted leads get at most 40 a mailbox and 100 a domain a day, and from a domain
+  under 60 days old 20 and 50 — the `strategy-and-plans`
   skill does the arithmetic). Buy about four weeks before the volume is needed. Fewer mailboxes per domain over more domains keeps one domain's reputation from
   carrying everyone's.
 - A domain that resembles a client's brand needs the client's permission, which the contract
@@ -44,9 +44,9 @@ years. It goes from lookalikes that 301-redirect to the client's site:
   from Google first, so Microsoft mailboxes are worth buying only in proportion to the project's
   Gmail leads; gateway leads never go to Microsoft, and want Google on domains of 90 days or more
   (`agedGoogle`). Mailboxes the plan shows `beyondNeed` are a reason not to buy more of that host;
-  `beyondNeedMailboxes` names them, the ones to let go first. The plan counts a domain under 60
-  days old at what it may send (100 outreach a day across its mailboxes), and `youngDomains.grows`
-  gives the dates that room comes back: a shortfall that closes within days is not one to buy for. `bh domain quote` answers the same
+  `beyondNeedMailboxes` names them, the ones to let go first. The plan does not count the
+  providers' daily budgets: a domain sends Microsoft-hosted leads at most 100 a day (50 while it is
+  under 60 days old) however many mailboxes it has, so a project heavy in them needs more domains, not more mailboxes on one. `bh domain quote` answers the same
   plan (`mailboxPlan`) beside the prices. Once new mailboxes send, the engine moves waiting leads
   onto them by the table each morning by itself; `bh strategy repick-mailboxes` does it at once.
   To anyone but an admin it shows each client tenant's room: `domains` against `maxDomains`, and for
@@ -160,7 +160,7 @@ bh domain approve <name> --closeout --max-cents <total> --redirect <url>
   a new domain. Ten days without it arriving shows as its `failure` in `bh domains`. Ask the
   person to raise it with Porkbun.
 - Its age is the registry's: `bh domains` shows `firstRegisteredAt` (the first registration,
-  years back) beside `registeredAt` (the day it reached us), and the young-domain caps count from
+  years back) beside `registeredAt` (the day it reached us), and a young domain's rules (its lower budgets for Microsoft-hosted leads) count from
   `firstRegisteredAt`, so a closeout is not paced as a new domain.
 
 ## 4. Order the mailboxes (a person)
