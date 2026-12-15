@@ -284,6 +284,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   copy: {
     '*': [],
+    approve: ['project'],
     check: [
       'angle',
       'body',
@@ -302,6 +303,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     'sample-remove': ['project'],
     samples: ['project'],
     test: ['project', 'to'],
+    unlock: ['project', 'why'],
     write: ['file', 'project', 'replace'],
   },
   crm: {
@@ -625,6 +627,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   mailbox: {
     '*': ['daily-limit', 'delay-max', 'delay-min', 'not-warmed', 'warmed'],
+    approve: ['project'],
     cancel: ['project'],
     connect: ['paused', 'project', 'provider', 'sender'],
     'delete-user': ['confirm', 'project'],
@@ -638,6 +641,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     retry: ['project'],
     smtp: ['file', 'project'],
     test: ['body', 'project', 'subject', 'to'],
+    unlock: ['project', 'why'],
     update: ['intake', 'project', 'reason', 'recipients', 'sender', 'sending-days', 'status'],
   },
   mailboxes: {
@@ -1382,12 +1386,14 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
   conversions: 1,
   copy: {
     '*': 2,
+    approve: 3,
     clear: null,
     queue: 3,
     sample: 3,
     'sample-remove': 4,
     samples: 3,
     test: 3,
+    unlock: 3,
   },
   crm: {
     '*': 3,
@@ -1504,6 +1510,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
   'mail-health': 2,
   mailbox: {
     '*': 2,
+    approve: 3,
     cancel: 3,
     'delete-user': null,
     hold: 3,
@@ -1512,6 +1519,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     reconnect: 3,
     retry: 3,
     test: 3,
+    unlock: 3,
     update: 3,
   },
   mailboxes: 2,

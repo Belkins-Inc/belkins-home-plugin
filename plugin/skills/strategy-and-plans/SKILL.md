@@ -135,7 +135,8 @@ that name; copy whose variant changed needs copy again), and the file must keep 
 live leads are on. A template whose leads have all ended (stopped or completed) may be left out:
 those leads keep their history and no plan, which is how a draft drops its `linkedin_only` template
 to launch email-only once that template's leads are stopped (`bh lead stop`). Once launched, or once anything was sent, it is refused, so settle the steps before
-launch; after that `bh plan step` edits a step's guidance (which holds for each of its variants), a
+launch; after that `bh plan step` edits a step's guidance (which holds for each of its variants; not
+while the strategy's copy is approved, `bh copy approve`: the copywriting skill), a
 variant's own (`{"variants": [{"name": "…", "guidance": "…"}]}`, names it has), or gives a step
 without variants 2 to 4 that split its unsent messages (copy written under an angle of a variant's
 name goes to it; other written copy stays, counted as `writtenBefore`), and `bh plan

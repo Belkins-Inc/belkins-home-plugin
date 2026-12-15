@@ -46,8 +46,9 @@ wrote is refused with who wrote it and when: read theirs (`bh preview`), and rep
    strategy** (pick leads with a typical signal, not the richest), check them (step 6), and show
    them to the person as plain text: subject, then each step's body. Take their edits back into the
    strategy's step `guidance` (`bh plan set`), not only into the samples, and write the samples
-   again from the new guidance until they approve. Only then write the rest. At a few hundred
-   messages, copy written before anyone has seen the style is copy written twice.
+   again from the new guidance until they approve. Once they say they approve, record it:
+   `bh copy approve <strategy-id>` (see "Approved copy is locked"). Only then write the rest. At a
+   few hundred messages, copy written before anyone has seen the style is copy written twice.
 4. Write **one lead's whole plan as one story**: step 3 knows what steps 1 and 2 said. Follow each
    step's `guidance` and its place on the ask ladder (interest → value → goal). Where the guidance
    gives a question word for word, use it word for word.
@@ -88,7 +89,28 @@ wrote is refused with who wrote it and when: read theirs (`bh preview`), and rep
 9. Repeat until the queue is empty; `bh strategy show <id>` → `beforeLaunch` "Copy for every step".
 
 A message is rewritable while it is `needs_copy` or `ready`; once `sending`/`sent` it is refused.
-A `ready` message can also be cleared back to `needs_copy` by a person (`bh copy clear`).
+A `ready` message can also be cleared back to `needs_copy` by a person (`bh copy clear`). Neither
+while the strategy's copy is approved (below).
+
+## Approved copy is locked
+
+Once the person approves the strategy's copy (the samples, the first leads' messages), run
+`bh copy approve <strategy-id>`. From then on the engine refuses, with `copy_locked`: rewriting a
+message that already has copy (`bh copy write`), `bh copy clear`, writing or removing its samples,
+and changing a step's guidance, hypothesis, variants or note (`bh plan step`, `bh plan set`).
+`bh strategy show` says so (`copyApproval`), and `bh copy check` names every message a write would
+refuse. Copy for messages still waiting for it (`bh copy queue`: new leads, a step added) is
+written as before, in the approved copy's words.
+
+- **Change only what you are asked to change.** When the person asks to change some sentences, a
+  step, a word, change exactly those and keep every other line, the openers and the questions
+  included, word for word. Never "improve" what nobody asked about, before or after approval.
+- **Unlock only on the person's own yes.** Rewriting approved copy needs
+  `bh copy unlock <strategy-id> --why "<what changes and who asked>"`, which drops the approval.
+  Ask the person first, quoting what will change; a task, a check's warning or your own idea is not
+  a yes. After the change, show the person the changed lines and approve again once they agree.
+- A task asking to rewrite a step (strangers file it in spam) on an approved strategy says so:
+  bring it to the person, who decides whether to unlock.
 
 ## What the engine checks (`copyProblems`) — refused exactly for these
 
@@ -108,8 +130,9 @@ A `ready` message can also be cleared back to `needs_copy` by a person (`bh copy
   brackets holding only letters and spaces** (case-insensitive, so `[see below]` is refused too).
 - any channel: "a dash (—, – or a spaced hyphen); write two sentences or use a comma" for an em
   or en dash, or a hyphen standing between words (`word - word`) or opening a line, in the body or
-  the subject. Hyphens inside words stay. This holds for copy a client approved with a dash too:
-  write it with a comma, a colon or two sentences.
+  the subject. Hyphens inside words stay. Copy a client approved with a dash cannot be written as
+  it is: tell the person, propose that one change (a comma, a colon or two sentences) and write it
+  on their yes, leaving the rest of their copy word for word.
 - any channel: "two spaces between words: a value was left out of the copy" for two spaces or
   more between two letters in the body or the subject (a variable the template did not fill). Two
   spaces after a full stop are allowed.
@@ -282,7 +305,8 @@ strategy's **sample emails** instead. Nothing is launched and no lead is touched
    `--replace` swaps the strategy's earlier samples for the new set.
 3. `bh copy samples <strategy-id>` lists them with how many warm-up and placement notes carried each;
    `bh copy sample-remove <strategy-id> <sample-id>` takes one out. Rewrite them when the sequence
-   changes: they are not tied to the plan templates.
+   changes: they are not tied to the plan templates. While the strategy's copy is approved they
+   are locked like the rest of it.
 
 Samples go only to our seeds and do not count toward launch: launch still waits on every lead's own
 copy. A mailbox carries its projects' copy from its fourth sending day; a network mailbox no

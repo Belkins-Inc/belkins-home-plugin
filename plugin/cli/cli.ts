@@ -1148,7 +1148,13 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   copy check --strategy <id> --contact <id> --position <n> [--plan <kind>] [--subject <s>] [--body <t> | --body-file <path|->] [--angle <a>]
                                          one such draft; with no body, the strategy's sample of that step
   copy clear <message-id> [<message-id> …]   take a written message's copy back out: it waits for copy again
-                                         (needs_copy); not once sent; a person only
+                                         (needs_copy); not once sent, nor while the strategy's copy is approved;
+                                         a person only
+  copy approve <strategy-id>             a person approved the strategy's copy: its steps' guidance, the copy
+                                         written for its leads and its samples are locked (rewriting, clearing
+                                         and plan changes refused); copy still waiting is written as before
+  copy unlock <strategy-id> --why <t>    a person unlocks the approved copy, dropping the approval; never
+                                         without the person's own yes
   copy sample <strategy-id> --file <json|jsonl|-> [--replace]   [{"position","subject","body","newThread"}]
                                          sample emails of the strategy's steps, written for no lead: warm-up and
                                          placement tests carry them before launch, or when we send through another
@@ -3108,6 +3114,7 @@ const FLAGS = {
   titles: { type: 'string' },
   value: { type: 'string' },
   reason: { type: 'string' },
+  why: { type: 'string' },
   'approved-by': { type: 'string' },
   guards: { type: 'string' },
   contact: { type: 'string' },
@@ -6144,6 +6151,23 @@ async function main(argv: string[]): Promise<void> {
           answers.push(await call(config, 'POST', `/messages/${seg(id)}/clear-copy`, {}))
         return out(answers.length === 1 ? answers[0] : answers)
       }
+      if (sub === 'approve') {
+        if (!arg) throw new BhError('Which strategy?', { hint: 'bh copy approve <strategy-id>' }, 2)
+        return out(await call(config, 'POST', `/strategies/${seg(arg)}/copy/approve`, {}))
+      }
+      if (sub === 'unlock') {
+        if (!arg || !o.why)
+          throw new BhError(
+            'Which strategy, and why?',
+            {
+              hint: 'bh copy unlock <strategy-id> --why "<what changes and who asked>"; only on a person\'s own yes',
+            },
+            2,
+          )
+        return out(
+          await call(config, 'POST', `/strategies/${seg(arg)}/copy/unlock`, { why: o.why }),
+        )
+      }
       if (sub === 'test') {
         if (!arg || !o.to)
           throw new BhError(
@@ -8095,6 +8119,23 @@ async function main(argv: string[]): Promise<void> {
         if (!arg)
           throw new BhError('Which mailbox?', { hint: 'bh mailboxes lists them, with ids' }, 2)
         return out(await call(config, 'POST', `/mailboxes/${seg(arg)}/reconnect`, {}))
+      }
+      if (sub === 'approve') {
+        if (!arg) throw new BhError('Which strategy?', { hint: 'bh copy approve <strategy-id>' }, 2)
+        return out(await call(config, 'POST', `/strategies/${seg(arg)}/copy/approve`, {}))
+      }
+      if (sub === 'unlock') {
+        if (!arg || !o.why)
+          throw new BhError(
+            'Which strategy, and why?',
+            {
+              hint: 'bh copy unlock <strategy-id> --why "<what changes and who asked>"; only on a person\'s own yes',
+            },
+            2,
+          )
+        return out(
+          await call(config, 'POST', `/strategies/${seg(arg)}/copy/unlock`, { why: o.why }),
+        )
       }
       if (sub === 'test') {
         if (!arg || !o.to)

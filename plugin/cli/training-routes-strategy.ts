@@ -367,6 +367,8 @@ function showStrategy(ctx: Ctx) {
   return {
     id: s.id,
     name: s.name,
+    // The training run never approves its copy (bh copy approve).
+    copyApproval: null,
     owner: userEmail(ctx.state, ctx.sc, project?.createdBy ?? null) ?? ctx.state.person.email,
     launchedBy: s.launchedBy
       ? (userEmail(ctx.state, ctx.sc, s.launchedBy) ?? ctx.state.person.email)
