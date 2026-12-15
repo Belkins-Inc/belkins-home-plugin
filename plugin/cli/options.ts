@@ -563,7 +563,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     pages: ['project'],
     password: [],
     'password-change': [],
-    phone: ['rent'],
+    phone: ['rent', 'stop-renewal'],
     'phone-code': [],
     'phone-number': [],
     'phone-signed-out': [],

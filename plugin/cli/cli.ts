@@ -2029,6 +2029,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          from its mailbox) in its open browser, on its own IP
   linkedin phone <id> --rent             (an organisation admin) rents it a US mobile number of its own at TextVerified,
                                          renewing monthly, for LinkedIn's texts; only on a US IP, one live number each
+  linkedin phone <id> --stop-renewal     (an organisation admin) stops its number renewing at TextVerified: it stays
+                                         its own, taking LinkedIn's texts, until its paid month runs out
   linkedin phone-number <id>             types its number into LinkedIn's phone form in its open browser and sends it,
                                          then types the code LinkedIn texts to it
   linkedin phone-code <id>               types LinkedIn's latest texted code (last 10 minutes) into its open browser
@@ -2958,6 +2960,7 @@ const FLAGS = {
   workplace: { type: 'boolean' },
   pending: { type: 'boolean' },
   rent: { type: 'boolean' },
+  'stop-renewal': { type: 'boolean' },
   'sign-up': { type: 'boolean' },
   browser: { type: 'boolean' },
   chrome: { type: 'string' },
@@ -9438,11 +9441,13 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'phone-signed-out')
         return out(await call(config, 'PUT', `${account()}/phone-signed-out`, {}))
       if (sub === 'phone') {
+        if (o['stop-renewal'])
+          return out(await call(config, 'POST', `${account()}/phone/stop-renewal`, {}))
         if (!o.rent)
           throw new BhError(
-            'Rent a number?',
+            'Rent a number, or stop it renewing?',
             {
-              hint: `bh linkedin phone ${arg ?? '<id>'} --rent: a US mobile number at TextVerified, renewing monthly (bh linkedin show prints the one it has)`,
+              hint: `bh linkedin phone ${arg ?? '<id>'} --rent: a US mobile number at TextVerified, renewing monthly; --stop-renewal: it ends with its paid month (bh linkedin show prints the one it has)`,
             },
             2,
           )
