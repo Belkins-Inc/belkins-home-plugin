@@ -256,7 +256,7 @@ takes back the departure an earlier check set. The check's note ends with what i
 copy of the profile (up to two weeks old, so someone who left last week can still read as current)
 or LinkedIn itself, and the day. When it must be today's page (a refill of people who change jobs
 at the year's end, a reply that hints they moved), `bh contacts employer <id> --live` reads
-LinkedIn itself. A profile that turns out to be a namesake's comes
+LinkedIn itself ($0.03 a person against $0.0045: for the few whose answer must be today's). A profile that turns out to be a namesake's comes
 off with a person's `bh contacts employer <id> --unconfirm --clear-linkedin --note <why>`.
 
 Why Apollo goes first and a verifier decides (measured 2026-10-07, with Bouncer, against what our

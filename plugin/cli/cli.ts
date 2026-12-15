@@ -902,7 +902,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          now from their LinkedIn profile ($0.0045, free when read in the last
                                          three days), as the engine does before a first step; the note says
                                          what was read and when: Generect's copy, up to two weeks old, or
-                                         LinkedIn itself. --live reads LinkedIn itself, now (about five
+                                         LinkedIn itself. --live reads LinkedIn itself, now ($0.03, about five
                                          seconds; when the answer must be today's: a first step to someone who
                                          may have just left); --confirm records that you know they
                                          do, which lets their held leads go for 90 days (a person only); a read

@@ -365,8 +365,9 @@ The one way to read a person by URL. Generect answers from its own copy when tha
 weeks old and reads LinkedIn live otherwise (a few seconds more), $0.0045 either way — fresh enough
 to check a current title, but a copy misses whoever left in its two weeks (BH issue 1657: five CIOs
 gone in November and December read as current). `"up_to_the_second_fresh": true` in the body makes
-it read LinkedIn now, whatever copy it holds (about five seconds, `amount: -1` as any other; it is
-never answered from the cache). To check where a contact works, `bh contacts employer <id> --live`
+it read LinkedIn now, whatever copy it holds: **$0.03**, Generect's realtime price, about seven
+times the plain call (about five seconds, `amount: -1` as any other; it is never answered from the
+cache), so it is for the one person whose answer must be today's, never for a list. To check where a contact works, `bh contacts employer <id> --live`
 does that and judges the answer. A live answer is tagged `"source": "lead_by_link"` and carries no
 `company_location_country`; a copy carries it. It lives on Generect's older API (`/api/linkedin`, the engine knows), so
 the body is `url`, not `linkedin_url`, and the answer is `{ "amount": -1, "lead": { … } }` with no
