@@ -90,3 +90,20 @@ Five, named as LinkedIn names them, so each can be picked from LinkedIn's own li
 `B2B Sales`, `Account Management`, `Negotiation`, `Lead Generation`, `Cold Calling`,
 `Logistics Management`, `Customer Relationship Management (CRM)`, `Business Development`. They match
 the job. No soft words like "Hard Working" or "Communication".
+
+## Job description
+
+Up to 2,000 characters; aim for 250 to 500, two to four sentences, one paragraph. It goes on the
+person's current job (title and company as LinkedIn has them, Full-time, Remote), under the
+job in their Experience, so it says what this job is, not who the person is.
+
+- What the job is at this company and who it is for, then what a normal week of it looks like:
+  the people they talk to, the work that fills the days.
+- First person, the same plain voice as the About, but its own words: no sentence of the About
+  again, no city, nothing outside work.
+- No results, numbers, clients or years unless the facts give them; no list, no bullets.
+
+An example, from the same made-up facts:
+
+> I look after freight for mid-size shippers at Stonebray. Most weeks go on quotes, lanes and
+> carriers, and on keeping customers posted when a load runs late.

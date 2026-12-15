@@ -1930,15 +1930,18 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          answers a day, 2-500 characters, no link, hashtag or mention
   linkedin profile <id>                  (an organisation admin) a managed account's profile before LinkedIn's ID check:
                                          what BH knows of its person (name, job title, company, city), the facts an
-                                         admin gave, the headline, About and skills, the words in them that read as
-                                         AI, and whether the step is done. Write them by the linkedin-profile skill
-                                         and show them to your person before you keep them
+                                         admin gave, the headline, About, skills and current job's description, the
+                                         words in them that read as AI, and whether the step is done. Write them by
+                                         the linkedin-profile skill and show them to your person before you keep them
   linkedin profile <id> [--headline <t>] [--industry <t>] [--about <t>] [--skills "<a, b>"] [--facts <t>]
-                     [--file <json|->]   keeps the words; --file holds {"headline","industry","about","skills","facts"},
-                                         a field left out stays (220 characters, 2,600 for the About, 10 skills; the
-                                         industry one of LinkedIn's, its closest named when it is not)
-  linkedin profile <id> suggest [--facts <t>]   BH suggests the headline, industry, About and skills in one model call
-                                         from the job title, company, city and facts; it replaces the words it has
+                     [--job-description <t>] [--file <json|->]
+                                         keeps the words; --file holds {"headline","industry","about","skills",
+                                         "jobDescription","facts"}, a field left out stays (220 characters, 2,600 for
+                                         the About, 2,000 for the job's, 10 skills; the industry one of LinkedIn's,
+                                         its closest named when it is not)
+  linkedin profile <id> suggest [--facts <t>]   BH suggests the headline, industry, About, skills and job description in
+                                         one model call from the job title, company, city and facts; it replaces the
+                                         words it has
   linkedin profile <id> fill [--by clicks|calls] [--dry-run]
                                          BH puts the headline, About and skills it keeps into LinkedIn in the
                                          account's open browser, signed in, after LinkedIn's welcome steps, the
@@ -1948,7 +1951,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          LinkedIn's page sends it, from inside that page, the skills one by one into
                                          the Skills section by LinkedIn's id (the About's top skills left as they
                                          are); --dry-run (calls) opens the forms and saves nothing, its history saying
-                                         what each Save would send. It answers as it starts; its history
+                                         what each Save would send. With a job description kept, the job at the
+                                         person's company gets it on its Edit role, with the job title, Full-time,
+                                         Remote and the profile's city where it has none, Notify network off; company
+                                         and dates never change. It answers as it starts; its history
                                          (bh linkedin history <id>) says each part as it goes
   linkedin profile <id> done [--undo]    the profile step done by your word (the person wrote it in the browser),
                                          or open again; optional, best before the ID check, never in its way
@@ -3192,6 +3198,7 @@ const FLAGS = {
   about: { type: 'string' },
   skills: { type: 'string' },
   facts: { type: 'string' },
+  'job-description': { type: 'string' },
   post: { type: 'string' },
   chat: { type: 'string' },
   text: { type: 'string' },
@@ -9322,7 +9329,7 @@ async function main(argv: string[]): Promise<void> {
         if (Array.isArray(file) || typeof file !== 'object' || file === null)
           throw new BhError(
             '--file holds one object',
-            { hint: '{"headline","industry","about","skills","facts"}' },
+            { hint: '{"headline","industry","about","skills","jobDescription","facts"}' },
             2,
           )
         const words: Record<string, unknown> = {
@@ -9331,6 +9338,9 @@ async function main(argv: string[]): Promise<void> {
           ...(o.industry !== undefined ? { industry: String(o.industry) } : {}),
           ...(o.about !== undefined ? { about: String(o.about) } : {}),
           ...(o.facts !== undefined ? { facts: String(o.facts) } : {}),
+          ...(o['job-description'] !== undefined
+            ? { jobDescription: String(o['job-description']) }
+            : {}),
           ...(o.skills !== undefined
             ? {
                 skills: String(o.skills)
