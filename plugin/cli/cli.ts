@@ -2032,8 +2032,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          again (pressing nothing), welcome the steps after the sign-up (location, job);
                                          a field LinkedIn has moved is left for a person
   linkedin email-code <id>               (an organisation admin) types LinkedIn's latest emailed code (last 10 minutes,
-                                         from its mailbox) into its open browser; looks while it arrives, the answer
-                                         does not wait
+                                         from its mailbox) into its open browser; looks while it arrives, answering
+                                         within about half a minute what became of it (typing.done); when the page
+                                         has no field for it, prints the code (typing.code) to type in yourself
   linkedin id-check <id>                 (an organisation admin) opens LinkedIn's verification page in its open browser,
                                          signed in, and presses Verify your identity (the web app's Start ID check);
                                          answers whether it pressed
@@ -2045,7 +2046,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          its own, taking LinkedIn's texts, until its paid month runs out
   linkedin phone-number <id>             types its number into LinkedIn's phone form in its open browser and sends it,
                                          then types the code LinkedIn texts to it
-  linkedin phone-code <id>               types LinkedIn's latest texted code (last 10 minutes) into its open browser
+  linkedin phone-code <id>               types LinkedIn's latest texted code (last 10 minutes) into its open browser,
+                                         answering as email-code does: the code itself when the page has no field
   linkedin texted-code <id>              shows LinkedIn's latest code texted to its number (last 10 minutes), typing
                                          nothing: a person types it in themselves (an organisation admin)
   linkedin mailbox <id> --workplace      its LinkedIn codes read from its person's workplace mailbox (an account
