@@ -1952,6 +1952,19 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          (an organisation admin) what a managed account does by itself each day: likes
                                          (connections' posts first, else its feed; default: 2 or 3), comments your own
                                          Claude writes, the topics its feed is searched for; no flag: as it is set
+  linkedin warmup <id> [--invites-a-day <0-5|default>] [--invites-weekend <0-5|default>]
+       [--invite-weeks <0-12|default>] [--invites-a-week <10-200|default>]
+       [--invite-withdraw-days <7-60|default>] [--invite-pause-below <0-100|default>]
+       [--invites resume]
+                                         (an organisation admin) its network invitations: a few a day to people
+                                         LinkedIn suggests on its My Network page, apart from its invitations to
+                                         leads, from the day its warm-up starts; only through BH's browser. A
+                                         random 1 to --invites-a-day each weekday (default 5; 0: none), 0 to
+                                         --invites-weekend a Saturday or Sunday (2), for --invite-weeks (4); no
+                                         more once its invitations of both kinds in 7 days reach --invites-a-week
+                                         (80); one unanswered --invite-withdraw-days (21) withdrawn; stopped when
+                                         fewer than --invite-pause-below percent (30) of the last 20 were
+                                         accepted, and --invites resume starts them again
   linkedin warmup <id> --start now|default
                                          (an organisation admin) a profile BH made keeps its warm-up quiet in its first
                                          14 days (warmup.quietUntil); now: its likes, comments and answers start now,
@@ -3146,6 +3159,13 @@ const FLAGS = {
   outreach: { type: 'string' },
   warmup: { type: 'string' },
   'likes-a-day': { type: 'string' },
+  'invites-a-day': { type: 'string' },
+  'invites-weekend': { type: 'string' },
+  'invite-weeks': { type: 'string' },
+  'invites-a-week': { type: 'string' },
+  'invite-withdraw-days': { type: 'string' },
+  'invite-pause-below': { type: 'string' },
+  invites: { type: 'string' },
   start: { type: 'string' },
   'comments-a-day': { type: 'string' },
   topics: { type: 'string' },
@@ -9109,29 +9129,55 @@ async function main(argv: string[]): Promise<void> {
         const comments = o['comments-a-day']
         const topics = o.topics
         const start = o.start
+        const resume = o.invites
         if (start !== undefined && start !== 'now' && start !== 'default')
           throw new BhError(
             '--start is now or default',
             { hint: `bh linkedin warmup ${arg ?? '<id>'} --start now|default` },
             2,
           )
-        if (likes === undefined && comments === undefined && topics === undefined) {
-          if (start === undefined)
-            return out(((await call(config, 'GET', account())) as { warmup: unknown }).warmup)
-          return out(
-            (
-              (await call(
-                config,
-                start === 'now' ? 'PUT' : 'DELETE',
-                `${account()}/warmup-start`,
-              )) as { warmup: unknown }
-            ).warmup,
+        if (resume !== undefined && resume !== 'resume')
+          throw new BhError(
+            '--invites is resume',
+            { hint: `bh linkedin warmup ${arg ?? '<id>'} --invites resume` },
+            2,
           )
+        // Its network invitations' settings: a number, or default to drop a person's value.
+        const inviteFlags = [
+          ['aDay', 'invites-a-day', o['invites-a-day']],
+          ['weekend', 'invites-weekend', o['invites-weekend']],
+          ['weeks', 'invite-weeks', o['invite-weeks']],
+          ['aWeek', 'invites-a-week', o['invites-a-week']],
+          ['withdrawDays', 'invite-withdraw-days', o['invite-withdraw-days']],
+          ['pauseBelow', 'invite-pause-below', o['invite-pause-below']],
+        ] as const
+        const invites: Record<string, number | null> = {}
+        for (const [key, flag, v] of inviteFlags) {
+          if (v === undefined) continue
+          if (String(v) === 'default') invites[key] = null
+          else if (/^\d+$/.test(String(v))) invites[key] = Number(v)
+          else
+            throw new BhError(
+              `--${flag} is a whole number or default`,
+              { hint: `bh linkedin warmup ${arg ?? '<id>'} --${flag} <n|default>` },
+              2,
+            )
+        }
+        const settings = Object.keys(invites).length > 0
+        if (likes === undefined && comments === undefined && topics === undefined && !settings) {
+          if (start === undefined && resume === undefined)
+            return out(((await call(config, 'GET', account())) as { warmup: unknown }).warmup)
+          if (start !== undefined)
+            await call(config, start === 'now' ? 'PUT' : 'DELETE', `${account()}/warmup-start`)
+          if (resume !== undefined) await call(config, 'DELETE', `${account()}/warm-invites-pause`)
+          return out(((await call(config, 'GET', account())) as { warmup: unknown }).warmup)
         }
         if (start !== undefined)
           await call(config, start === 'now' ? 'PUT' : 'DELETE', `${account()}/warmup-start`)
+        if (resume !== undefined) await call(config, 'DELETE', `${account()}/warm-invites-pause`)
         return out(
           await call(config, 'PUT', `${account()}/warmup`, {
+            ...(settings ? { invites } : {}),
             ...(likes !== undefined
               ? {
                   likesADay: String(likes) === 'default' ? null : Number(likes),
