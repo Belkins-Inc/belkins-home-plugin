@@ -74,11 +74,13 @@ Against our own sends (addresses Bouncer had called `deliverable`, checked again
 ## Slow answers and its rate limit
 
 - **It does not always answer at once.** Most answers take about a second, but one that has to ask
-  a slow mail server takes longer. The engine gives a call up at 15 seconds: `504
-  provider_timeout`, nothing charged — ask that address again some minutes later. Such timeouts
-  come in bursts (a few calls in a hundred, up to one in six for an hour); `bh address check` asks
-  twice more by itself before it answers 504, so a 504 from it means wait minutes, not seconds. A
-  greylisting
+  a slow mail server takes longer: an address at a domain with no mail server (no MX record) comes
+  back `invalid` (`no_mx_record`) after 15 to 16 seconds, one at a slow server `unknown` after 20
+  to 40. The engine gives a call up at 45 seconds: `504 provider_timeout`, nothing charged — ask
+  that address again some minutes later. QEV also stalls on a few calls in a hundred, in bursts,
+  and answers those at once when asked again: `bh address check` waits 20 seconds, then asks once
+  more for the whole 45 by itself before it answers 504, so a 504 from it means wait minutes, not
+  seconds. A greylisting
   server makes the first answer `unknown` with `reason: temporarily_blocked` (free); asked again 30
   to 60 minutes later (`--again`), about 60% settle to a verdict. Do not ask again sooner: it
   answers the same.
