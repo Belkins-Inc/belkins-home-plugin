@@ -168,8 +168,14 @@ Mark it handled with `bh triage` and say why in `--note`.
   `bh meeting record --thread <id> --at <iso> --calendar <external calendar id>` when the page is one
   of the project's external calendars, else `--through <where it was booked> [--minutes <n>]`.
   Nothing is written to any calendar.
-- Booking pauses the lead's colleagues at the same company until a week after the meeting; nothing
-  to do about it, but do not write to them in the meantime.
+- A meeting keeps the lead out of every plan and follow-up while it is on (as its lead or a guest,
+  until a week after its time), and the lead's colleagues at the same company too: the engine stops
+  or pauses their steps, `bh enroll`, `bh reengage`, `bh lead resume` and `bh lead restart` refuse
+  them (`meeting_on`), and `bh copy queue` leaves them out. **Add no do-not-contact entry after a
+  booking** to keep the company out: nothing more is needed, and an entry stops more than outreach
+  (its colleagues' own answers, and later a new conversation). Answers in the lead's own thread —
+  the confirmation, anything they ask — still go, past the entries of reason `other`, `crm`,
+  `existing_customer` and `competitor` (`bh behaviour meetings`, "A contact with a meeting on").
 - Where a meeting is already booked, state its day and time exactly as recorded; that is the one
   date you may name without offering it.
 

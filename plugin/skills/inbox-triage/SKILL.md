@@ -307,6 +307,9 @@ offer; re-engagements and referrals made or handed to whom; what to watch>"`.
   person's own new address is no departure: it is `other`, the engine holds the lead
   (`address_changed`) and opens a task; `bh address replace` takes the address the note gave
   without a check and lets the lead go on.
+- Putting a lead who booked, or their company, on do-not-contact to keep the colleagues out: the
+  engine already sends nothing cold to anyone there while the meeting is on, and the lead's own
+  thread stays open for the confirmation and their questions (references/answers.md, Meetings).
 - An unsubscribe from a different address than the one we wrote to: the engine blocks the address
   that wrote; add the contact's own address too (`bh dnc add --kind email`), and the domain
   (`--kind domain`) when they speak for the company ("remove all of us").

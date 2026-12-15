@@ -81,7 +81,8 @@ day: a lead who wants to talk waits for the next pass, not for the morning.
      engine stops chasing once two unanswered answers have gone.
    - `copy` — a follow-up plan (re-engagement, referral) has `steps` messages with no copy:
      `copywriting` skill (`bh copy queue <strategyId>`, `bh copy write`), with the lead's thread as
-     context. A step someone else wrote in the meantime (the teammate who referred the lead, say)
+     context. Nobody with a meeting on is listed, and copy for one is refused (`a meeting with the
+     contact is on <day>`): never write them a follow-up — answer in their own thread instead. A step someone else wrote in the meantime (the teammate who referred the lead, say)
      is refused with who and when: leave theirs, never `--replace` it on a pass.
    Writing or revising in a thread settles what waited there; an item still listed on the next pass
    was not done.
