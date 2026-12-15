@@ -2178,11 +2178,15 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          (--sender: that sender's mailbox on the thread's domain, else their only
                                          one); the move and why go to the approver and the record (a person only)
   reply draft --contact <id> --subject <s> --body <text> | --body-file <path> [--mailbox <address>]
-       [--note …] [--send-at …] [--approve-by …] [--reviewer …] [--cc …] [--bcc …] [--attach <file>]…
+       [--to <address>] [--note …] [--send-at …] [--approve-by …] [--reviewer …] [--cc …] [--bcc …]
+       [--attach <file>]…
                                          a first email to a lead we have no email thread with (met on a call,
                                          sequence not started): opens a thread on the mailbox their plan writes
                                          from (--mailbox: another of the project's), approved and sent as an
-                                         answer; refused when a thread exists (write in it); one whose first
+                                         answer; --to: another address than the contact's, where the lead asked
+                                         to be written (their info@), the lead still the contact (their answer
+                                         lands in the thread, do-not-contact and --attach read the lead);
+                                         refused when a thread exists (write in it); one whose first
                                          email never went (discarded, failed) is taken up, moved to --mailbox
                                          when it names another (refused while a draft waits there); no times. --attach
                                          (a person only) only to a lead who knows us: a meeting, a call with a
@@ -7119,6 +7123,7 @@ async function main(argv: string[]): Promise<void> {
             body: o['body-file'] ? await readText(o['body-file']) : need(o.body),
             subject: o.subject,
             ...(o.mailbox ? { mailbox: o.mailbox } : {}),
+            ...(o.to ? { to: o.to } : {}),
             ...(o.note ? { note: o.note } : {}),
             ...(o['send-at'] ? { sendAt: o['send-at'] } : {}),
             ...(o['approve-by'] ? { approveBy: o['approve-by'] } : {}),
