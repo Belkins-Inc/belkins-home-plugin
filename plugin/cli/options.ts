@@ -1017,7 +1017,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     unsubscribe: ['email'],
   },
   schema: {
-    '*': ['agencies'],
+    '*': ['agencies', 'reply-io'],
   },
   search: {
     '*': [],
@@ -1089,7 +1089,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     add: ['note', 'operation', 'project', 'provider', 'strategy', 'usd'],
   },
   sql: {
-    '*': ['agencies', 'limit', 'project'],
+    '*': ['agencies', 'limit', 'project', 'reply-io'],
   },
   staff: {
     '*': ['project'],

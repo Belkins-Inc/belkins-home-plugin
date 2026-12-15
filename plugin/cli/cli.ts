@@ -441,6 +441,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the answer names each organisation and yours: name a row's
                                          organisation by projects.organisation_id, not projects.agency_name
   schema [<table>] [--agencies]         the tables and views bh sql reads: columns, checks, references
+  sql --reply-io "<select …>" [--limit <n>]
+                                         the Reply.io archive: every workspace Reply held before it was
+                                         dropped (contacts, sequences, emails sent, LinkedIn, threads and their
+                                         messages, calls), read-only, 60 s a read; Belkins' people alone
+  schema --reply-io [<view>]            the archive's views and what each holds, with their columns
   note add --kind <decision|insight|client_feedback|rule|todo> --title <t> [--body <b> | --body-file <path|->] [--supersedes <id,id>]
        [--strategy <id>] [--segment <id>]   --supersedes: the notes it replaces, each by its id or the
                                          start of it (8 characters or more); one it cannot find refuses the note
@@ -3006,6 +3011,7 @@ const FLAGS = {
   supersedes: { type: 'string' },
   all: { type: 'boolean' },
   agencies: { type: 'boolean' },
+  'reply-io': { type: 'boolean' },
   assignee: { type: 'string' },
   priority: { type: 'string' },
   harm: { type: 'string' },
@@ -3766,6 +3772,13 @@ async function main(argv: string[]): Promise<void> {
       )
     case 'sql': {
       let query = sub ?? ''
+      if (o['reply-io'])
+        return out(
+          await call(config, 'POST', '/reply-io/sql', {
+            query,
+            ...(o.limit ? { limit: Number(o.limit) } : {}),
+          }),
+        )
       // @project stands for the current project's id: no shell expands it, and SQL has no use for it.
       // Only as a token of its own: inside quotes or comments it is left as written.
       if (hasProjectToken(query)) {
@@ -3783,6 +3796,14 @@ async function main(argv: string[]): Promise<void> {
       )
     }
     case 'schema': {
+      if (o['reply-io'])
+        return out(
+          await call(
+            config,
+            'GET',
+            `/reply-io/schema${sub ? `?${new URLSearchParams({ table: sub })}` : ''}`,
+          ),
+        )
       const q = new URLSearchParams({
         ...(sub ? { table: sub } : {}),
         ...(o.agencies ? { scope: 'agencies' } : {}),

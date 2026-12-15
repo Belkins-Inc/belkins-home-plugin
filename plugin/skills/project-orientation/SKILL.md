@@ -84,6 +84,15 @@ the views — `inbox_queue`, `stalled_enrollments`, `goal_progress`, `strategy_s
 [references/sql-recipes.md](references/sql-recipes.md). `bh schema` lists every table and view `bh sql`
 reads, with its columns, checks (a status's values) and references; `bh schema <table>` one of them.
 
+What a client ran in Reply.io before it was dropped (2026-12) — its sequences and their copy, who was
+emailed and when, how they answered, threads with every message, LinkedIn actions, calls — is in the
+Reply.io archive: `bh sql --reply-io "<select …>"` (read-only, 60 s, Belkins' people), and
+`bh schema --reply-io` names its views (`contacts`, `sequences`, `steps`, `variants`,
+`sequence_contacts`, `emails`, `linkedin`, `threads`, `messages`, `calls`, `meetings`, …). A workspace
+is mostly one client: `select team_id, name from workspaces where name ilike '%acme%'`. Addresses,
+domains and LinkedIn URLs are lower-cased, and a lookup by one is quick —
+`bh sql --reply-io "select workspace, sequence_name, delivered_at, replied from emails where email = 'ann@acme.com'"`.
+
 Do-not-contact: `bh dnc list [--q] [--kind] [--reason]` shows the project's entries and the
 every-project ones; `bh dnc check <value>…` answers whether one is blocked, as enroll decides it — a
 contact is covered by its address, its company's domain or its LinkedIn profile. `dnc` in `bh sql`

@@ -56,8 +56,9 @@ export const timeoutFor = (path: string) => (SLOW.some((r) => r.test(path)) ? SL
 /** How much of an answer that is not JSON (a proxy's HTML page) an error carries. */
 const SHOWN = 300
 
-/** A request that changes nothing: a GET, or a read-only query to POST /sql. */
-const onlyReads = (method: string, path: string) => method === 'GET' || path === '/sql'
+/** A request that changes nothing: a GET, or a read-only query to POST /sql or the Reply.io archive. */
+const onlyReads = (method: string, path: string) =>
+  method === 'GET' || path === '/sql' || path === '/reply-io/sql'
 
 type Options = {
   /** Sent without a token — a login starts before there is one, and a stale one would be refused. */
