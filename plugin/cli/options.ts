@@ -823,6 +823,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     cancel: ['env', 'project'],
     code: ['confidence', 'evidence', 'meaning'],
     codes: ['code', 'days', 'env', 'moved', 'source'],
+    detections: ['project', 'since', 'until'],
     digests: ['all', 'days'],
     domain: ['days', 'limit'],
     grow: ['max-seeds', 'off', 'project'],

@@ -1828,6 +1828,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          (those in the environments named); a test that sent none does not
                                          count toward the week, nor do its notes toward the 40
   placement show <test-id>               a test's notes: verdict, folders, filter scores
+  placement detections --since <ISO> --until <ISO>   Microsoft decisions on this project's copy and mailbox tests
+                                         to registered Microsoft seeds, up to an hour and 100 tests, end excluded
   placement look <seed address> --message-id <id>   where one message sits in a seed, e.g. a step sent
                                          there with bh copy test: verdict, folders, filter scores
   placement look <seed address> --from <address> [--days <n>]   the same for everything that sender sent
@@ -8390,6 +8392,18 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'GET', `/placement${o.days ? `?days=${Number(o.days)}` : ''}`),
         )
       if (sub === 'seeds') return out(await call(config, 'GET', '/placement/seeds'))
+      if (sub === 'detections') {
+        if (!o.since || !o.until)
+          throw new BhError(
+            'Which interval?',
+            {
+              hint: 'Pass --since and --until as ISO timestamps with time zones, at most one hour apart',
+            },
+            2,
+          )
+        const q = new URLSearchParams({ since: o.since, until: o.until })
+        return out(await call(config, 'GET', `/projects/${p()}/placement/detections?${q}`))
+      }
       if (sub === 'room')
         return out(
           await call(config, 'GET', `/placement/room${o.days ? `?days=${Number(o.days)}` : ''}`),
