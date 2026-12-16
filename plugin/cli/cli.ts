@@ -2075,6 +2075,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          answering as email-code does: the code itself when the page has no field
   linkedin texted-code <id>              shows LinkedIn's latest code texted to its number (last 10 minutes), typing
                                          nothing: a person types it in themselves (an organisation admin)
+  linkedin mail <id> [--since <time>] [--limit <n>] [--whole]
+                                         (an organisation admin) the emails LinkedIn sent to its own mailbox since
+                                         --since (a date or an ISO time; a week back by default), newest first, at
+                                         most --limit (20; 30 at most), Spam and Trash too: when, from, subject,
+                                         where it lies and the start of its text (--whole: all of it), links left
+                                         out; reads only, the history keeping who read them
   linkedin mailbox <id> --workplace      its LinkedIn codes read from its person's workplace mailbox (an account
                                          that was theirs before they joined a company; refused until it is
                                          connected); the address on LinkedIn itself is changed in its browser
@@ -9591,6 +9597,13 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'phone-number' || sub === 'phone-code')
         return out(await call(config, 'POST', `${account()}/browser/${sub}`, {}))
       if (sub === 'texted-code') return out(await call(config, 'GET', `${account()}/texted-code`))
+      if (sub === 'mail') {
+        const query = new URLSearchParams()
+        if (o.since) query.set('since', String(o.since))
+        if (o.limit) query.set('limit', String(o.limit))
+        if (o.whole) query.set('whole', 'true')
+        return out(await call(config, 'GET', `${account()}/mail?${query}`))
+      }
       if (sub === 'mailbox') {
         if (!o.workplace)
           throw new BhError(

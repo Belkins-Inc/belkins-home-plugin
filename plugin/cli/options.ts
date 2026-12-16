@@ -560,6 +560,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     invite: ['project', 'sender'],
     login: ['totp', 'username'],
     look: ['out', 'page', 'press', 'type', 'type-into'],
+    mail: ['limit', 'since', 'whole'],
     mailbox: ['workplace'],
     open: ['chrome'],
     owner: [],
