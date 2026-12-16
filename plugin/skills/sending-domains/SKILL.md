@@ -273,8 +273,11 @@ in that unit.
 - `bh domain dns <name>` lists its records; `bh domain dns <name> add --type TXT --host @ --content
 "<value>"` adds a verification or a subdomain record (a person only). MX, SPF, DMARC and DKIM are
   the engine's and refused.
-- DMARC: a bought domain starts at `p=none`. A person raises it with `bh domain dmarc <name> --policy
-quarantine` (or `reject`) once it sends only through our mailboxes — for example when the client
+- DMARC: a domain bought for a project since 2026-12-16 starts at `p=quarantine` (its subdomains
+  too); one bought before, or a closeout, is at `p=none` unless someone raised it. `bh domains`
+  shows which. A person changes it with `bh domain dmarc <name> --policy none|quarantine|reject`:
+  `none` if the client must send other mail from the domain before it is set up, `reject` once it
+  sends only through our mailboxes — for example when the client
   sells security or IT and its sending domains must not look weaker than what it pitches. The
   engine keeps the chosen policy; `bh domains` shows it as `dmarcPolicy`. A client that needs more
   than the policy (`sp=`, `fo=`, its own report address) gets the whole record: `bh domain dmarc
