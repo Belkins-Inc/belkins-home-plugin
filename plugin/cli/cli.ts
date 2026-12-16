@@ -1450,7 +1450,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   mailbox delete-user <id|address> [<id|address>…] [--confirm]   an archived mailbox's user deleted from the
                                          Google or Microsoft tenant we made it in, its mail with it, so its seat is
                                          no longer paid for; it cannot be brought back. Without --confirm it only says
-                                         what it would delete (a platform admin; bh tenants cleanup names them)
+                                         what it would delete (a platform admin; bh tenants cleanup names them). A
+                                         workplace mailbox only once nothing holds it: its person's LinkedIn archived,
+                                         no strategy or live lead on it; a refusal names what still does
   mailbox import --file <json|jsonl|-> [--daily-limit <n>] [--delay-min <s>] [--delay-max <s>] [--warmed] [--paused]
                                          from another platform, by the refresh token it holds (same OAuth app):
                                          [{"provider":"google|microsoft","refreshToken","sender":"<name>"|"senderId"}];
