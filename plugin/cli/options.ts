@@ -1304,7 +1304,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     ],
     'sending-seeds': ['project', 'redirect', 'senders'],
     status: ['project'],
-    trim: ['apply', 'count', 'domain', 'limit'],
+    trim: ['apply', 'count', 'domain', 'limit', 'staff'],
     'trust-trial': ['days', 'reason'],
   },
   whoami: {

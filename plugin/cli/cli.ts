@@ -1696,13 +1696,14 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          notes they took, when the last should leave (platform admin)
   warmup let-go <admin email> --reason <t>   lets one Google seed organisation of ours go from the warm-up: paused,
                                          its seeds retired, its trust-trial pair out; its users stay in Google
-                                         until a person cancels it in its own Admin console (platform admin)
-  warmup trim [--count 4] [--domain <d>] [--limit 10] [--apply]
+                                         until a person suspends it in Partner Sales Console (platform admin)
+  warmup trim [--count 4] [--domain <d>] [--limit 10] [--staff] [--apply]
                                          cuts our Google seed organisations to that many users each, all seeds:
                                          the ones that send kept first, then the oldest; the admin handed to the
                                          oldest kept and admin@ deleted with the rest. Without --apply: what the
                                          cut would be, nothing changed; with it, up to --limit organisations cut,
-                                         and how many are left (platform admin)
+                                         and how many are left. --staff: deletes the admin@ and console users
+                                         left where the admin is already a seed (--limit up to 300) (platform admin)
   warmup observers [--days 14]           the observer seeds, which never act on a note: how many each side has,
                                          and where their first-contact notes landed over the days, the share in
                                          spam by sending domain and by week of the domain's age (platform admin)
@@ -3259,6 +3260,7 @@ const FLAGS = {
   stop: { type: 'string' },
   class: { type: 'string' },
   keep: { type: 'boolean' },
+  staff: { type: 'boolean' },
   apply: { type: 'boolean' },
   cc: { type: 'string' },
   bcc: { type: 'string' },
@@ -8819,6 +8821,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.count === undefined ? {} : { keep: Number(o.count) }),
             ...(o.limit === undefined ? {} : { limit: Number(o.limit) }),
             ...(o.domain === undefined ? {} : { domain: String(o.domain) }),
+            staff: Boolean(o.staff),
             apply: Boolean(o.apply),
           }),
         )
