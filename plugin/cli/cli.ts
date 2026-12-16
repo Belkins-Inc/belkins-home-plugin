@@ -1961,8 +1961,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the About, 2,000 for the job's, 10 skills; the industry one of LinkedIn's,
                                          its closest named when it is not)
   linkedin profile <id> suggest [--facts <t>]   BH suggests the headline, industry, About, skills and job description in
-                                         one model call from the job title, company, city and facts; it replaces the
-                                         words it has
+                                         one model call from the job title, company and its site, city and facts; it
+                                         replaces the words it has
   linkedin profile <id> fill [--by clicks|calls] [--dry-run]
                                          BH puts the headline, About and skills it keeps into LinkedIn in the
                                          account's open browser, signed in, after LinkedIn's welcome steps, the

@@ -24,13 +24,16 @@ LinkedIn, before they say yes.
    have done this work, where they live, something they like. If `facts` is empty or thin, ask the
    person you work with for two or three. Never make a fact up: a shorter profile is better than an
    invented one. LinkedIn bans invented identities, and a profile that does not match its person is
-   a risk to the account.
+   a risk to the account. Read the company's own site too (`from.site`): what the company does is a
+   fact you may use, and without it the words guess how the company works. BH's own suggestion
+   reads it the same way.
 3. **Write them all yourself**, by [references/writing.md](references/writing.md): the headline,
    the industry (one of LinkedIn's, the company's), the About, five skills and the description of
    their current job (the one at `from.company`, its title `from.title`), in the account's person's
-   own voice. Read the About back as if you were the person saying it out loud to a new
-   colleague: any sentence that sounds like a brochure, a cover letter or a model gets said more
-   simply. Check none of the words that guide lists is in it.
+   own voice, like the guide's examples of a person rather than a model. Read the About back as
+   the person: any sentence that could sit unchanged in a stranger's profile at another company
+   gets made specific or cut. Check it against the guide's list of what reads as AI, and that none
+   of the words it lists is in it.
 4. **Show them and ask.** Put the five in your message exactly as LinkedIn will show them, and ask
    one question: keep these for the account? Change what the person asks, then show the whole
    thing again and ask again. Their yes is for these exact words; any change needs a new yes.
