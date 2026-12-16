@@ -1285,6 +1285,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     'gateway-trial': ['reason'],
     grow: ['max-microsoft', 'max-orgs'],
     'ladder-trial': ['assign-days', 'reason'],
+    'let-go': ['reason'],
     notes: ['project', 'reason'],
     observers: ['days'],
     off: [],
@@ -1303,6 +1304,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     ],
     'sending-seeds': ['project', 'redirect', 'senders'],
     status: ['project'],
+    trim: ['apply', 'count', 'domain', 'limit'],
     'trust-trial': ['days', 'reason'],
   },
   whoami: {
@@ -1815,6 +1817,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     clients: 4,
     'gateway-trial': 3,
     'ladder-trial': 3,
+    'let-go': 3,
     notes: 4,
     seeds: 3,
     'sending-seeds': 5,

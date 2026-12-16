@@ -1694,6 +1694,15 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          when it started), in the name of whoever set it; 0 stops it. Without
                                          --per-day: how far it is — the organisations left, today's share of
                                          notes they took, when the last should leave (platform admin)
+  warmup let-go <admin email> --reason <t>   lets one Google seed organisation of ours go from the warm-up: paused,
+                                         its seeds retired, its trust-trial pair out; its users stay in Google
+                                         until a person cancels it in its own Admin console (platform admin)
+  warmup trim [--count 4] [--domain <d>] [--limit 10] [--apply]
+                                         cuts our Google seed organisations to that many users each, all seeds:
+                                         the ones that send kept first, then the oldest; the admin handed to the
+                                         oldest kept and admin@ deleted with the rest. Without --apply: what the
+                                         cut would be, nothing changed; with it, up to --limit organisations cut,
+                                         and how many are left (platform admin)
   warmup observers [--days 14]           the observer seeds, which never act on a note: how many each side has,
                                          and where their first-contact notes landed over the days, the share in
                                          spam by sending domain and by week of the domain's age (platform admin)
@@ -3250,6 +3259,7 @@ const FLAGS = {
   stop: { type: 'string' },
   class: { type: 'string' },
   keep: { type: 'boolean' },
+  apply: { type: 'boolean' },
   cc: { type: 'string' },
   bcc: { type: 'string' },
   attach: { type: 'string', multiple: true },
@@ -8787,6 +8797,31 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       }
+      // One Google seed organisation of ours let go from the warm-up.
+      if (sub === 'let-go') {
+        if (!arg || o.reason === undefined)
+          throw new BhError(
+            'Which organisation, by its admin, and why?',
+            { hint: 'bh warmup let-go <admin email> --reason <text>' },
+            2,
+          )
+        return out(
+          await call(config, 'POST', '/warmup/seeds/let-go', {
+            adminEmail: arg,
+            reason: String(o.reason),
+          }),
+        )
+      }
+      // Our Google seed organisations cut to four users, the admin one of the seeds.
+      if (sub === 'trim')
+        return out(
+          await call(config, 'POST', '/warmup/seeds/trim', {
+            ...(o.count === undefined ? {} : { keep: Number(o.count) }),
+            ...(o.limit === undefined ? {} : { limit: Number(o.limit) }),
+            ...(o.domain === undefined ? {} : { domain: String(o.domain) }),
+            apply: Boolean(o.apply),
+          }),
+        )
       // Folderly's lent seed organisations leaving the pool, step by step.
       if (sub === 'phase-out')
         return out(
