@@ -1756,8 +1756,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          only among its first twenty outreach emails of the day
   warmup gateway-trial end [--reason <text>]
                                          ends the running trial: its capped mailboxes write to them as ever
-  warmup sending-seeds                   seed organisations of ours on Google whose domain also sends for
-                                         projects while every seed of theirs stays a seed, each with its
+  warmup sending-seeds                   seed organisations of ours, on Google or Microsoft 365, whose domain
+                                         also sends for projects while every seed of theirs stays a seed, each with its
                                          mailboxes, what it waits for, the project it is on and where its
                                          domain forwards (platform admin)
   warmup sending-seeds enable <domain> [--senders 4]
@@ -1765,7 +1765,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          domain sends, no mailbox on it writes to them, each answers at most 5
                                          notes a day, and it leaves a running trust trial with its pair; the
                                          engine then makes a mailbox on each of its oldest ready seeds (1 to 6),
-                                         warming through the Gmail API until a project has them
+                                         warming through the Gmail API until a project has them (a Microsoft
+                                         tenant's through Graph, always)
   warmup sending-seeds disable <domain>  makes it a plain one again; refused while a mailbox of ours is on its
                                          domain
   warmup sending-seeds assign <domain> --project <slug> [--redirect <url>]
