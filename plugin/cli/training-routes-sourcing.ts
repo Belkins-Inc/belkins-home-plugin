@@ -12,7 +12,13 @@ import {
   type Route,
   str,
 } from './training-http.ts'
-import { CATALOG, findPerson, providerAnswer, qevStatus, qevVerdict } from './training-providers.ts'
+import {
+  bouncerVerdict,
+  CATALOG,
+  findPerson,
+  providerAnswer,
+  qevStatus,
+} from './training-providers.ts'
 import { brokenBy, describeExclusion, dncEntryFor } from './training-rules.ts'
 import type { Company, Persona, Segment } from './training-state.ts'
 import { live, outcomes } from './training-view.ts'
@@ -547,7 +553,9 @@ function checkAddress(ctx: Ctx) {
       '3 addresses were already checked for this contact',
       'Let the lead go, or find the address another way',
     )
-  const status = qevStatus(qevVerdict(ctx.sc, address))
+  // The engine's verifier while Bouncer has credits, as the universe's always has.
+  const said = bouncerVerdict(ctx.sc, address).status
+  const status = said === 'deliverable' ? 'valid' : said === 'undeliverable' ? 'invalid' : 'unknown'
   const check = {
     id: id(ctx),
     projectId: c.projectId,
@@ -562,9 +570,9 @@ function checkAddress(ctx: Ctx) {
     id: id(ctx),
     projectId: c.projectId,
     createdAt: nowIso(ctx),
-    provider: 'quickemailverification',
+    provider: 'bouncer',
     operation: 'verification',
-    usd: 0.0007,
+    usd: 0.0056,
     note: null,
   })
   let addressSet = false
@@ -577,7 +585,7 @@ function checkAddress(ctx: Ctx) {
   return {
     id: check.id,
     address,
-    provider: 'quickemailverification',
+    provider: 'bouncer',
     status,
     ...(addressSet ? { addressSet: true } : {}),
   }
@@ -940,10 +948,7 @@ export const sourcingRoutes: Route[] = [
         baseUrl: `https://training.${c.name}.example`,
         docs: `https://training.${c.name}.example/docs`,
         agentMayCall: c.name === 'bouncer' || c.name === 'quickemailverification',
-        off:
-          c.name === 'bouncer'
-            ? 'Bouncer is off for now: QuickEmailVerification verifies addresses instead'
-            : null,
+        off: null,
         ...(c.usd ? { usdPerCredit: c.usd, creditsLeft: 5000, creditsLeftAt: null } : {}),
         endpoints: c.endpoints.map(
           ([method, path, operation, perCallUsd, perResultUsd, guardRepeats, what]) => ({
@@ -1060,7 +1065,7 @@ export const sourcingRoutes: Route[] = [
         .map((a) => ({
           id: a.id,
           address: a.address,
-          provider: 'quickemailverification',
+          provider: 'bouncer',
           reason: a.reason,
           status: a.status,
           requestedAt: a.createdAt,

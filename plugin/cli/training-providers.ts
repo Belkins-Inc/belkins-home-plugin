@@ -3,9 +3,9 @@ import type { Contact, State } from './training-state.ts'
 
 // The paid providers behind `bh call`, answered from the scenario's universe in each provider's own
 // answer shape and at its real price (apps/engine/src/modules/providers/catalog.ts): Generect for
-// companies and people, Apollo for matching people to addresses and phones, QuickEmailVerification
-// for checking an address (Bouncer, off as on the engine, still answers), BetterContact for finding
-// one. Nothing is paid; the spend is the mock's.
+// companies and people, Apollo for matching people to addresses and phones, Bouncer for checking
+// an address (QuickEmailVerification, the engine's once Bouncer's credits are out, answers too),
+// BetterContact for finding one. Nothing is paid; the spend is the mock's.
 
 export const APOLLO_CREDIT_USD = 0.006473
 export const BETTERCONTACT_CREDIT_USD = 0.05

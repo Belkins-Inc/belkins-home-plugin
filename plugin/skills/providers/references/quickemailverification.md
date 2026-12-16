@@ -1,7 +1,8 @@
 # QuickEmailVerification
 
-Real-time address verification: **the verifier that decides** while Bouncer is off (no credits since
-2026-12-02), until QEV's prepaid credits (about four million on 2026-12-03) are spent. Base
+Real-time address verification: **the verifier once Bouncer's credits are out** (Bouncer verifies
+first from 2026-12-16, on 100,000 credits: bouncer.md; QEV decided alone from 2026-12-03 to 12-16),
+on QEV's prepaid credits (about four million on 2026-12-03). Base
 `https://api.quickemailverification.com`; the engine adds the key as the `apikey` query parameter
 (never put one in the path yourself: it is replaced). **A scheduled agent may call it.**
 
@@ -10,8 +11,9 @@ An `unknown` takes no credit and is booked at $0.
 Bouncer was $0.0056. The account (Belkins' Premium plan) holds persistent credits bought ahead. The
 balance comes back in the `X-QEV-Remaining-Credits` header only, which `bh call` does not show.
 
-`bh address check <contact-id> --address <a> [--reason …]` checks with QEV by default (provider
-`quickemailverification`); `--provider bouncer` is refused while Bouncer is off. In `address_checks`
+`bh address check <contact-id> --address <a> [--reason …]` checks with Bouncer while it has
+credits and with QEV after (the engine picks; `--provider quickemailverification` names QEV). Dylan's
+customers' checks are always QEV's. In `address_checks`
 a `valid` at a domain that accepts all mail is kept `risky`, and the contact gets `catch_all`, as
 Bouncer's risky catch-all was.
 

@@ -1,15 +1,17 @@
 # Bouncer
 
-**Off for now.** Bouncer ran out of credits on 2026-12-02. Until a person tops it up, the engine
-refuses its paid calls with `409 provider_off`, and `bh address check` refuses `--provider
-bouncer`. QuickEmailVerification verifies instead, until its prepaid credits are spent:
-[quickemailverification](quickemailverification.md). What follows is how Bouncer works, for when it
-is back and for reading its past answers (`bh call show <call-id>`).
+**The verifier while its credits last.** A person bought 100,000 credits on 2026-12-16 (it had
+run out on 2026-12-02). Verify with Bouncer until it answers `402` (no credits left, nothing
+charged); from then on verify with [quickemailverification](quickemailverification.md). The engine
+switches by itself: `bh address check` (no `--provider`) and the engine's own check of an address
+nobody checked ask Bouncer while the engine last heard it had credits (the hourly balance read, or a
+`402`), and ask QEV the check Bouncer refused and every one after it. A top-up the hourly read sees
+brings Bouncer back. `bh limits` shows its balance.
 
 Real-time address verification. Base `https://api.usebouncer.com/v1.1`; the engine sends the key
 as `x-api-key`. **A scheduled agent may call it** (address checks after a bounce).
 
-Price: one credit per address, $0.0056 ($28 for 5,000 credits; credits do not expire).
+Price: one credit per address, booked at $0.0056 (the 5,000-credit price, $28; credits do not expire).
 
 ## Verify one address ($0.0056)
 
@@ -70,4 +72,6 @@ bh call bouncer GET /credits      # → {"credits": 18240}
   `bh call show <call-id>` prints Bouncer's whole answer again. Re-check with `--again` (both
   `bh call` and `bh address check` take it) only when something changed, e.g. an address older than
   ~90 days.
-- 402 (balance), 429, 5xx: wait and retry. Other 4xx: the address or request is malformed.
+- 402: Bouncer's credits are out. Do not retry it: check the address with QEV
+  (quickemailverification.md), or `bh address check` without `--provider`.
+- 429, 5xx: wait and retry. Other 4xx: the address or request is malformed.

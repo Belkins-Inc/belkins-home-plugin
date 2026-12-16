@@ -1,6 +1,6 @@
 ---
 name: email-finding
-description: Finding and verifying email addresses and phone numbers — Apollo first, then FullEnrich while its prepaid credits last, then BetterContact async enrichment, QuickEmailVerification (QEV) verification (Bouncer is off), catch-all and unknown handling (LinkedIn instead of email; Scrubby is off), the email_status values, and replacing an address after a hard bounce with up to three checked guesses. Use when contacts need addresses, when an address's status is in doubt, or when a "Replace the bounced address" task is open.
+description: Finding and verifying email addresses and phone numbers — Apollo first, then FullEnrich while its prepaid credits last, then BetterContact async enrichment, verification with Bouncer while its credits last and QuickEmailVerification (QEV) after, catch-all and unknown handling (LinkedIn instead of email; Scrubby is off), the email_status values, and replacing an address after a hard bounce with up to three checked guesses. Use when contacts need addresses, when an address's status is in doubt, or when a "Replace the bounced address" task is open.
 ---
 
 # Finding and verifying addresses
@@ -8,12 +8,16 @@ description: Finding and verifying email addresses and phone numbers — Apollo 
 Provider mechanics: [apollo](../providers/references/apollo.md),
 [bettercontact](../providers/references/bettercontact.md),
 [fullenrich](../providers/references/fullenrich.md) (before BetterContact while its credits last),
-[quickemailverification](../providers/references/quickemailverification.md),
-[bouncer](../providers/references/bouncer.md) (off for now), [scrubby](../providers/references/scrubby.md) (off for now).
+[bouncer](../providers/references/bouncer.md) (the verifier while its credits last),
+[quickemailverification](../providers/references/quickemailverification.md) (once they are out),
+[scrubby](../providers/references/scrubby.md) (off for now).
 
-**Email goes only to an address QuickEmailVerification (QEV) called valid**, or to a catch-all one
-when the strategy's policy is `send`. Bouncer is off (no credits) until a person tops it up: QEV
-verifies until its prepaid credits are spent. Scrubby is off for now, so nothing settles an
+**Email goes only to an address a verifier called valid**, or to a catch-all one when the
+strategy's policy is `send`. **Verify with Bouncer while it has credits** (100,000 bought on
+2026-12-16); once it answers `402` (out of credits, nothing charged) verify with
+QuickEmailVerification (QEV) — the engine does the same by itself: `bh address check` and its own
+check of an unchecked address before an email ask Bouncer while it has credits and QEV after, and
+the check Bouncer refused is asked of QEV at once. `bh limits` shows Bouncer's balance. Scrubby is off for now, so nothing settles an
 `unknown` or a catch-all later: `unknown`, `invalid` and unchecked addresses go by LinkedIn, and the
 engine chooses that by itself at `bh enroll`. **Nothing is sent to an address nobody checked.** Every bounce costs the sending domain's
 reputation, and strategy health opens a task at 3% hard bounces.
@@ -22,11 +26,11 @@ reputation, and strategy health opens a task at 3% hard bounces.
 
 | Status | Means | The engine at enrollment |
 | --- | --- | --- |
-| `valid` | QEV `valid` on a domain that does not accept all mail (Bouncer `deliverable` before 2026-12-03) | email steps go |
-| `catch_all` | the domain accepts every address (QEV `valid` with `accept_all: "true"`, or `valid` while a made-up address at the domain is valid too: the call's `notice` says so); this mailbox is unconfirmed | the strategy's `catch_all_policy`: `hold` (held when there is no LinkedIn), `linkedin_only`, or `send` |
+| `valid` | Bouncer `deliverable`, or QEV `valid` on a domain that does not accept all mail | email steps go |
+| `catch_all` | the domain accepts every address (Bouncer `risky` with `domain.acceptAll: "yes"`, QEV `valid` with `accept_all: "true"`, or `valid` while a made-up address at the domain is valid too: the call's `notice` says so); this mailbox is unconfirmed | the strategy's `catch_all_policy`: `hold` (held when there is no LinkedIn), `linkedin_only`, or `send` |
 | `unknown` | the check could not settle (greylisting, timeout, a low score) | no email; LinkedIn only if there is a profile |
-| `invalid` | QEV `invalid` (Bouncer `undeliverable` before) | no email; LinkedIn only if there is a profile |
-| none | never checked | no email; LinkedIn only if there is a profile — check it with QEV first |
+| `invalid` | Bouncer `undeliverable`, QEV `invalid` | no email; LinkedIn only if there is a profile |
+| none | never checked | no email; LinkedIn only if there is a profile — check it first (`bh address check`) |
 | `bounced` | set by the engine after a `no_such_user` bounce | no email; a replacement task is opened |
 
 ## Read first
@@ -92,24 +96,29 @@ or another employer's domain passes a check of the company's own domain.
    ```
 
    Match rows to your contacts by `contact_id` or the LinkedIn URL and take those candidates straight
-   to QEV (step 5). On one project stored answers covered 205 of 333 people for nothing.
+   to the verifier (step 5). On one project stored answers covered 205 of 333 people for nothing.
 4. **Ask Apollo** for the rest (`people/bulk_match`, 10 a call, $0.0065 per person matched;
    apollo.md): LinkedIn URL, `first_name`, `last_name`, domain, company name. Keep the contact id
    beside each `details[]` entry — `matches[]` comes back in the same order. **The engine guesses
    first**: for each person asked with a full name and the domain it tries the addresses the
-   domain's likeliest patterns write (up to three, each checked with QEV) and answers with the
+   domain's likeliest patterns write (up to three, each checked with the engine's verifier) and answers with the
    first valid one, `source: "pattern"`, before Apollo is paid; at a domain that accepts all mail
    it guesses nothing (apollo.md). Always send both names: a guess needs them. Write such an
-   address with `"source":"pattern"` in step 8; its QEV check in step 5 is read back free.
-5. **Verify every Apollo address with QEV**, one call each, tied to the contact:
+   address with `"source":"pattern"` in step 8; its check in step 5 is read back free.
+5. **Verify every Apollo address**, one call each, tied to the contact. **With Bouncer while it has
+   credits**: `bh call bouncer GET "/email/verify?email=<urlencoded>&timeout=20" --contact <id>`
+   ($0.0056; up to 10 calls at once, bouncer.md). Map the answer: `deliverable` → `valid`;
+   `undeliverable` → `invalid`; `risky` with `domain.acceptAll: "yes"` → `catch_all`; any other
+   `risky` or `unknown` → `unknown`. **Once Bouncer answers `402`** (its credits are out; nothing
+   charged), verify the rest, that address included, with QEV:
    `bh call quickemailverification GET "/v1/verify?email=<urlencoded>" --contact <id>` ($0.0007, an
-   `unknown` free; up to 10 calls at once, quickemailverification.md). Map the answer: `valid` with
+   `unknown` free; up to 10 calls at once, quickemailverification.md). Map QEV's answer: `valid` with
    `accept_all: "false"` → `valid`, **unless the answer's `notice` says it is catch-all**; `valid`
    with `accept_all: "true"` → `catch_all`; `invalid` → `invalid`; `unknown` → `unknown`. At some
    domains that accept all mail QEV says `valid` with `accept_all: "false"` for any address (larue,
    2026-12-07), so with `--contact` the engine also asks about a made-up address at the domain
    (one call a domain, reused for 30 days): valid too, the `notice` says the address is catch-all,
-   not valid. Never call QEV without `--contact` to settle an address: that answer is QEV's alone. When the address is the one the contact already holds, the
+   not valid. Never call a verifier without `--contact` to settle an address: that answer is its alone. When the address is the one the contact already holds, the
    engine writes that status to `contacts.email_status` itself (as `bh address check <contact-id>
    --address <a> --reason new_contact` does). An Apollo candidate is not on the contact yet, so
    nothing is written for it: **only `valid` settles the contact** — write the address with
@@ -118,7 +127,7 @@ or another employer's domain passes a check of the company's own domain.
    An `unknown` with `reason: "temporarily_blocked"` is a greylisting server: asked again 30 to 60
    minutes later with `--again`, most settle (about 60% did in our test) — do that before paying
    FullEnrich or BetterContact for the person.
-   **Valid is not enough when the address is at another organisation** (section A2): QEV says only
+   **Valid is not enough when the address is at another organisation** (section A2): a verifier says only
    that the mailbox exists, and Apollo often answers with a person's address at a new or second
    employer.
 6. **Submit the rest to FullEnrich first, then BetterContact.** FullEnrich holds prepaid credits
@@ -129,9 +138,9 @@ or another employer's domain passes a check of the company's own domain.
    (`bh call fullenrich POST /contact/enrich/bulk`, ≤ 100 a batch, `enrich_fields:
    ["contact.emails"]`, `custom.contact` = the contact id, LinkedIn URL, both names, domain and
    company name; [fullenrich](../providers/references/fullenrich.md)), save the `enrichment_id` in a
-   todo note as below, collect it once `status` is `FINISHED`, verify what it found with QEV as in
+   todo note as below, collect it once `status` is `FINISHED`, verify what it found as in
    step 5 and write it with `"source":"fullenrich"` (step 8). Only those FullEnrich did not settle
-   (nothing found, or an address QEV does not call valid) go on to BetterContact. Once FullEnrich's
+   (nothing found, or an address the verifier does not call valid) go on to BetterContact. Once FullEnrich's
    credits are spent (`bh providers`: its `creditsLeft` near 0) the engine lets BetterContact take
    everyone again by itself, and this step is BetterContact's alone.
    **BetterContact** — only people Apollo was asked about: the engine refuses an
@@ -156,7 +165,7 @@ or another employer's domain passes a check of the company's own domain.
    `bh note add --kind todo --title "Collect BetterContact batch <id>" --body "<strategy>, <n> contacts"`
    so another session can collect it, and supersede the note once collected.
 7. **Collect once**, when `status` is `terminated` (minutes, sometimes twenty). Match rows by the
-   echoed `custom_fields` entry named `contact`, and verify every address it found with QEV as in
+   echoed `custom_fields` entry named `contact`, and verify every address it found as in
    step 5. BetterContact's catch-all and unknown addresses are written with that status (section B).
 8. **Write** with the contact's existing key, so the upsert updates it instead of creating a second
    contact — always include the `linkedinUrl` the contact already has:
@@ -170,7 +179,7 @@ or another employer's domain passes a check of the company's own domain.
    `source` is where the address came from (`apollo`, `bettercontact`, `fullenrich`, `pattern`
    for a guess the engine checked, `legacy_bh`).
    **`emailStatus` `valid` or `catch_all` is kept only for an address with a check on record**
-   (step 5's QEV call, `bh address check`, in any project of the organisation). Without one the
+   (step 5's verifier call, `bh address check`, in any project of the organisation). Without one the
    engine saves the address unchecked and the row's answer warns: a provider's "verified" or a
    list's own status column is no check (a quarter of such addresses were catch-all, and they
    bounced). Check it — `bh address check <contact-id> --address <a> --reason new_contact` — and
@@ -211,7 +220,7 @@ domain). Anything else — a bank's, a university's, a city council's, another c
 a person at a consumer brand — is not the contact's work address:
 
 1. Do not write it as the contact's address. Look for one at the company's own domain: the next
-   provider in the waterfall, and QEV must call it valid.
+   provider in the waterfall, and the verifier must call it valid.
 2. Found none → no email for this contact: it goes LinkedIn-only (or nowhere without a profile).
    Record why, so nobody buys it again and someone checks where the person works now:
    `"facts":{"email_search":{"value":"other_domain","source":"apollo","note":"lena@bank.example, not at the company, 2026-11-09"},"employer_check":{"value":"needed","source":"email-finding"}}`.
@@ -266,7 +275,11 @@ bounced `no_such_user`, and its catch-all patterns are plausible guesses verific
 So an Apollo address is taken only on the verifier's `valid`, and a catch-all one goes to
 BetterContact instead.
 
-Why QEV now (2026-12-03): Bouncer ran out of credits, and QEV holds about four million prepaid ones.
+Why Bouncer first again (2026-12-16): a person bought it 100,000 credits, and it tells a confident
+address on a domain that accepts all mail from a doubtful one, which QEV does not (below): fewer
+addresses end up catch-all. QEV takes over by itself once they are spent.
+
+Why QEV (2026-12-03 to 12-16): Bouncer ran out of credits, and QEV holds about four million prepaid ones.
 Against our own sends, QEV's `invalid` caught a fifth of the dead mailboxes Bouncer had called
 deliverable and called none of 800 live mailboxes invalid. Unlike Bouncer it does not tell a
 confident address on a domain that accepts all mail from a doubtful one: it calls them all `valid`
@@ -343,8 +356,8 @@ third time.
    - never the address that bounced; a changed domain (the company rebranded, the person moved) is a
      different question — check the company first.
 3. **Check each**: `bh address check <contact-id> --address <guess> --reason bounce_replacement`
-   (QEV by default, instant; `--provider bouncer` is refused while Bouncer is off). `valid` → go to
-   4. `risky` means the domain is catch-all: QEV calls every guess there valid, so it confirms none,
+   (Bouncer while it has credits, QEV after: the engine picks; instant). `valid` → go to
+   4. `risky` means the domain is catch-all: a verifier there calls every guess valid or risky, so it confirms none,
    and with Scrubby off nothing can — treat it as not confirmed. A valid verdict at a domain where a
    verified address bounced NoSuchUser in the last 180 days is kept `risky` too, whichever verifier
    gave it.
@@ -363,7 +376,7 @@ third time.
    `bh task close <task-id> --status cancelled --note "three guesses checked, none valid"`. The lead
    continues on LinkedIn if it has a plan there.
 
-A scheduled agent can call only the verifiers (QEV; Bouncer and Scrubby are off), so it replaces by
+A scheduled agent can call only the verifiers (Bouncer and QEV; Scrubby is off), so it replaces by
 guessing and checking; a new BetterContact search is a person's session.
 
 ## D. Phone numbers (when a person wants phones)
@@ -441,7 +454,7 @@ and not "in case": a number bought for a list that is never made is paid for not
 - Choosing between two spellings on a catch-all domain because both "verified".
 - Reading a check's `risky` as invalid (it is catch-all, or a valid doubted at its domain) or
   Scrubby's `Risky` as valid.
-- Reading QEV's `valid` with `accept_all: "true"` as valid: it is catch-all. So is a `valid` whose
+- Reading QEV's `valid` with `accept_all: "true"`, or Bouncer's `risky`, as valid: it is catch-all (or unknown). So is a `valid` whose
   `notice` says a made-up address at its domain was valid too.
 - Running more than 5 QEV calls at once: it refuses a burst with 429. The engine retries a few
   times; if a 429 still reaches you, wait 10 seconds and send it again.
@@ -451,5 +464,5 @@ and not "in case": a number bought for a list that is never made is paid for not
 - Submitting a BetterContact batch again because it is `on hold`: it runs by itself after a top-up,
   and a second submit pays twice.
 - Buying phones nobody asked for: only when a person wants phones, and from Apollo first (section D).
-- Writing an Apollo address that QEV called catch-all, unknown or invalid — that contact goes to
+- Writing an Apollo address that the verifier called catch-all, unknown or invalid — that contact goes to
   BetterContact.
