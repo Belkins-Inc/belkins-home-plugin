@@ -1658,12 +1658,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   agent cancel <run-id>                  stop a queued or running run (a person only)
   agent on | agent off                   the project's switch: whether the engine starts runs by itself
   warmup status                          the seeds, and each mailbox's ladder, notes and placement. Warm-up is
-                                         always on: every mailbox climbs the four-week ladder on our own seeds —
+                                         always on: every mailbox climbs the thirty-day ladder on our own seeds —
                                          three days of warm-up alone, a trickle of 1–3 outreach a day to day 14,
-                                         then 3 a day to 15 beside 15 notes (every other one the project's copy);
-                                         warmed once its domain's notes are in the inbox, it keeps 8 notes a day
-                                         going. Notes in spam hold the ladder; below 50% in the inbox at Google (60%
-                                         at Microsoft) the engine holds the domain's outreach to that side's leads.
+                                         then about a quarter more a day, 4 to 92, beside 15 notes (every other one
+                                         the project's copy); warmed past its 30th day, it keeps 8 notes a day
+                                         going. Notes in spam are said and stop nothing; under 10% in the inbox at
+                                         Google or Microsoft the engine holds the domain's outreach to that side's leads.
                                          Per mailbox: today's rung, the warm-up due
                                          by now, placement tests today (they count against the daily limit, not
                                          the rung), why it is behind (behind.why), and its domain's mail-health
@@ -1840,8 +1840,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          warm-up notes to our warm-up seeds and where they landed; its hold
   placement domain <domain> [--days <n>] [--limit <n>]   the same for every mailbox on a domain, and hold:
                                          each side's seeds as the seed hold reads them (5 days, Google first notes).
-                                         state hold is not "outreach held": between holdsBelow and climbsFrom only the
-                                         warm-up ladder stands; bad (below holdsBelow) holds outreach; means says which
+                                         state hold is not "outreach held": between holdsBelow and climbsFrom the notes
+                                         are slipping and nothing stops; bad (below holdsBelow) holds outreach; means says which
   placement codes [--days <n>] [--env m365|m365_defender|m365_proofpoint] [--source sfs|eng|atp|field|detection]
                   [--code <code>] [--moved]   Microsoft's codes on the notes of the last days (30): Junk with and
                                          without each, where seen, its meaning, new or moved on the last day (an admin)

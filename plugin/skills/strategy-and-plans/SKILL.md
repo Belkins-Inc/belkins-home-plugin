@@ -294,30 +294,39 @@ real limits:
 
 - **Messages needed** = leads × steps on each channel. Every step spends capacity, not only the
   first touch; count a conditional step at the share expected to fire.
-- **Email** — each mailbox sends at most its `dailyLimit` a day (`bh mailboxes`; 40 by default, 60
-  the most the engine allows), on the strategy's `sendDays` only (weekdays by default). Warm-up
-  notes draw on the same day: warm-up is always on, and a warmed mailbox keeps 8 notes a day going, so it
-  carries 32 outreach emails of its 40. What a mailbox may send as outreach today is its
-  `outreachBudget` (with `ladderDay` while not warmed): count capacity from that, not from
-  `dailyLimit`, which an unwarmed mailbox is far below.
-- **The ladder** — a mailbox not yet `warmed` climbs for four weeks of sending days: three days of
+- **Email** — each mailbox sends at most its `dailyLimit` a day (`bh mailboxes`; 100 by default,
+  which is also the most the engine allows unless an owner set the project's own), on the
+  strategy's `sendDays` only (weekdays by default). Warm-up notes draw on the same day: warm-up is
+  always on, and a warmed mailbox keeps 8 notes a day going, so it carries 92 outreach emails of its
+  100. What a mailbox may send as outreach today is its `outreachBudget` (with `ladderDay` while not
+  warmed): count capacity from that, not from `dailyLimit`, which an unwarmed mailbox is far below.
+- **Outreach grows, it does not jump** — whatever its limit, a mailbox writes at most a quarter more
+  outreach than on its busiest day of the last fourteen, and never less than 15. So a warmed mailbox
+  that has only warmed up, or comes back from a long pause, writes 15, 19, 24, 30, 38, 48, 60, 75,
+  92: nine sending days to its full day, about 400 emails in them. Plan a launch on idle mailboxes
+  with that in mind; launch readiness weighs the queue against the coming week, not the limit.
+- **The ladder** — a mailbox not yet `warmed` climbs for thirty sending days: three days of
   warm-up alone, then a trickle of 1–3 outreach emails a day to the end of its second week (about
-  20), then 5 a day rising by one or two a day to 25, about 200 emails over those two weeks. It is
-  warmed only when its domain's seed notes are in the inbox, so plan on a new mailbox carrying a
-  test batch in its first two weeks and its full share from its fifth. Buy domains about four weeks before a client needs volume (`sending-domains`).
+  20), then about a quarter more each day from 4 on day 15 to 60 on day 28, 75 and 92 on the last
+  two: about 60 emails by day 20 and 490 over the thirty. It climbs whatever its domain's seed
+  notes say and is warmed at the end of it, so plan on a new mailbox carrying a test batch in its
+  first three weeks and its full share from its fifth. Buy domains about four weeks before a client
+  needs volume (`sending-domains`).
 - **Warming ahead, or for another platform** — a mailbox climbs whether or not anything is
   launched, and its warm-up notes carry the strategy's text once steps are written for leads or the
   strategy has sample emails (`bh copy sample`, `copywriting` skill). So prepare the strategy and its
   samples while the mailboxes warm, and launch when they are ready; when outreach will go out through
   another platform, keep the strategy a draft with samples and never launch it.
 - **A young domain** — under 60 days old, a mailbox sends Microsoft-hosted leads at most 20 outreach
-  emails a day and the domain at most 50 across all its mailboxes (40 and 100 from an older domain); every other lead goes by the mailbox's limit and its provider's budget, as from an older domain. A mailbox
+  emails a day and the domain at most 50 across all its mailboxes (40 and 100 from an older domain, climbed to over the week from its 60th day); every other lead goes by the mailbox's limit and its provider's budget, as from an older domain. A mailbox
   marked warmed on a domain under 14 days old sends only a trickle, 1–3 a day. More volume to Microsoft-hosted leads early is more domains, not more mailboxes on one.
-- **The engine's protection** — when a domain's seed notes slip into spam, its ladder stops
-  climbing; when they fall below half in the inbox at Google (60% at Microsoft), the engine holds the
-  domain's outreach to that side's leads only (Google-hosted; Microsoft-hosted; leads behind a
-  gateway and other providers wait only once both sides are), opens an urgent task for the project's owner and
-  lets outreach to that side go again once five days of its notes are back at 60% (80% at Microsoft). Where each one stands,
+- **The engine's protection** — the seeds measure every domain and say what they see
+  (`bh placement domain`, `bh mail-health`: `hold` and `watch` mean slipping, and stop nothing). Only
+  when everything is in spam on a side, under a tenth of its seed notes in the inbox, does the engine
+  hold the domain's outreach to that side's leads (Google-hosted; Microsoft-hosted; leads behind a
+  gateway and other providers wait only once both sides are), list it in a task for the project's owner and
+  let outreach to that side go again once five days of its notes are back at 30%. A domain at five or
+  seven notes of ten in spam keeps sending: whether to slow it is a person's call. Where each one stands,
   held ones with `outreachHeldSides`, `outreachHeldAt` and why: `bh mailboxes`, or for a set of
   senders `bh sql "select address, daily_limit, warmed, sending_days, placement_state,
   outreach_held_google_at, outreach_held_microsoft_at, recipient_esps from mailboxes where sender_id
