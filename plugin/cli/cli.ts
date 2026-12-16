@@ -1830,6 +1830,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   placement show <test-id>               a test's notes: verdict, folders, filter scores
   placement detections --since <ISO> --until <ISO>   Microsoft decisions on this project's copy and mailbox tests
                                          to registered Microsoft seeds, up to an hour and 100 tests, end excluded
+  placement google-reasons --project <slug> --domain <sender-domain> --since <ISO> --until <ISO>
+                                         Gmail classifications for this project's Google senders on one domain
+                                         (platform admins). First-contact warm-up to Workspace seeds and Google
+                                         placement and manual tests. Up to 48 hours, end excluded.
   placement look <seed address> --message-id <id>   where one message sits in a seed, e.g. a step sent
                                          there with bh copy test: verdict, folders, filter scores
   placement look <seed address> --from <address> [--days <n>]   the same for everything that sender sent
@@ -8403,6 +8407,30 @@ async function main(argv: string[]): Promise<void> {
           )
         const q = new URLSearchParams({ since: o.since, until: o.until })
         return out(await call(config, 'GET', `/projects/${p()}/placement/detections?${q}`))
+      }
+      if (sub === 'google-reasons') {
+        const domain = o.domain?.trim()
+        if (!domain || domain.includes('@'))
+          throw new BhError('Which sending domain?', { hint: 'Pass --domain <sender-domain>' }, 2)
+        const { since, until } = o
+        const zoned = /(?:Z|[+-]\d{2}:\d{2})$/
+        const span = since && until ? Date.parse(until) - Date.parse(since) : 0
+        if (
+          !since ||
+          !until ||
+          !zoned.test(since) ||
+          !zoned.test(until) ||
+          !(span > 0 && span <= 48 * 3_600_000)
+        )
+          throw new BhError(
+            'Which interval?',
+            {
+              hint: 'Pass --since and a later --until as ISO timestamps with time zones, up to 48 hours apart',
+            },
+            2,
+          )
+        const q = new URLSearchParams({ since, until, domain })
+        return out(await call(config, 'GET', `/projects/${p()}/placement/google-reasons?${q}`))
       }
       if (sub === 'room')
         return out(

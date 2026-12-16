@@ -826,6 +826,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     detections: ['project', 'since', 'until'],
     digests: ['all', 'days'],
     domain: ['days', 'limit'],
+    'google-reasons': ['domain', 'project', 'since', 'until'],
     grow: ['max-seeds', 'off', 'project'],
     look: ['days', 'from', 'message-id'],
     mailbox: ['days', 'limit'],
