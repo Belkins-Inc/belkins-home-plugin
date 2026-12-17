@@ -1191,11 +1191,15 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the --signature text, never the HTML or a picture; an empty file clears it;
                                          on update an empty --title or --signature "" clears it; a signature that
                                          starts with -- is given as --signature='--…'
+  sender update <id> --strategy <strategy-id> [--signature <text>] [--signature-html-file <file.html>]
+                                         how they sign on that strategy alone (a client's other brand): it wins over
+                                         the project's and their own; empty clears it, and those sign again
   sender image <id> <file.png|jpg>       a picture for the HTML signature (100 KB at most); use the src it answers
   sender images <id> | sender image-remove <id> <image-id>
   sender photo <id> [<file.jpg|png> | --image <image-id> | --none]   the face beside their name: the engine sets it
                                          on each of their mailboxes in our tenants; with nothing, where each stands
-  sender signature <id> [--out <file.html>]   how they sign on this project; --out writes it to open in a browser
+  sender signature <id> [--strategy <strategy-id>] [--out <file.html>]   how they sign on this project, or on
+                                         that strategy; --out writes it to open in a browser
   sender move <id> --to <project>        with their mailboxes and LinkedIn, while nothing was written as them
   sender remove <id>                     one nothing refers to (no mailbox, LinkedIn, message or strategy)
   sender merge <id> --into <id> [--dry-run]   the same person twice (a name spelt two ways): their mailboxes,
@@ -7397,7 +7401,28 @@ async function main(argv: string[]): Promise<void> {
             ...(await signatureHtml(o['signature-html-file'])),
           }),
         )
-      if (sub === 'update')
+      if (sub === 'update') {
+        if (o.strategy) {
+          // How they sign on one strategy (#1761): a brand of the client's that is not the project's.
+          if (o.name !== undefined || o.title !== undefined)
+            throw new BhError(
+              'A strategy sets only how they sign',
+              { hint: '--name and --title are the sender’s own: drop --strategy to change them' },
+              2,
+            )
+          return out(
+            await call(
+              config,
+              'PUT',
+              `/strategies/${seg(o.strategy)}/senders/${seg(arg)}/signature`,
+              {
+                // Given empty, the strategy's goes and the project's or the sender's signs again.
+                ...(o.signature !== undefined ? { signature: o.signature || null } : {}),
+                ...(await signatureHtml(o['signature-html-file'])),
+              },
+            ),
+          )
+        }
         return out(
           await call(config, 'PATCH', `/senders/${seg(arg)}`, {
             ...(o.name ? { name: o.name } : {}),
@@ -7407,6 +7432,7 @@ async function main(argv: string[]): Promise<void> {
             ...(await signatureHtml(o['signature-html-file'])),
           }),
         )
+      }
       if (sub === 'image')
         return out(
           await call(config, 'POST', `/senders/${seg(arg)}/images`, {
@@ -7435,7 +7461,7 @@ async function main(argv: string[]): Promise<void> {
         const signature = (await call(
           config,
           'GET',
-          `/projects/${p()}/senders/${seg(arg)}/signature`,
+          `/projects/${p()}/senders/${seg(arg)}/signature${o.strategy ? `?strategy=${encodeURIComponent(o.strategy)}` : ''}`,
         )) as {
           name: string
           text: string | null

@@ -441,6 +441,9 @@ function showStrategy(ctx: Ctx) {
     senders: ((d.senders as string[]) ?? []).map((sid) => ({
       id: sid,
       name: ctx.state.senders.find((x) => x.id === sid)?.name ?? '',
+      // How they sign on this strategy alone: the training run sets none.
+      signature: null,
+      signatureHtml: null,
     })),
     plans: s.plans.map((plan) => ({
       id: plan.id,

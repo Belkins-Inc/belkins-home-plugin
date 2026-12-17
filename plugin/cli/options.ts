@@ -1064,9 +1064,9 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     photo: ['image', 'none', 'project'],
     remove: ['project'],
     share: ['daily-share', 'project', 'signature', 'signature-html-file', 'title'],
-    signature: ['out', 'project'],
+    signature: ['out', 'project', 'strategy'],
     unshare: ['project'],
-    update: ['name', 'project', 'signature', 'signature-html-file', 'title'],
+    update: ['name', 'project', 'signature', 'signature-html-file', 'strategy', 'title'],
   },
   senders: {
     '*': ['project'],

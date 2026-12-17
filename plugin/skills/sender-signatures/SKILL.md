@@ -1,6 +1,6 @@
 ---
 name: sender-signatures
-description: Build a sender's email signature — the plain-text one and an HTML one with links, a layout and a photo — and put it on the sender or on one project through `bh`. Use when a signature should have clickable links or a photo, when someone hands over a signature (a screenshot, an HTML file, a description) to reproduce, or when a signature shows raw URLs.
+description: Build a sender's email signature — the plain-text one and an HTML one with links, a layout and a photo — and put it on the sender, on one project or on one strategy (a client's other brand) through `bh`. Use when a signature should have clickable links or a photo, when someone hands over a signature (a screenshot, an HTML file, a description) to reproduce, when a signature shows raw URLs, or when one person writes for two brands of a client that must sign differently.
 ---
 
 # Sender signatures
@@ -17,6 +17,12 @@ Every email carries its sender's signature after the body. A sender has two:
 
 An agency sender put on a project signs there with the project's own signature (it names the
 client); each of the two falls back to the sender's own when the project leaves it empty.
+
+A strategy can carry its own signature for each of its senders, which wins over both: a client
+with two brands that must never be combined (83bar and Antidote) has one person write for both,
+each strategy is one brand, and each strategy's mail signs with its brand. The order is the
+strategy's, then the project's, then the sender's own, the text and the HTML each on its own.
+Use it for a brand, not for a mailbox: a mailbox sends for every strategy of its sender.
 
 Setting either is a person's decision: `bh` refuses it on a scheduled agent's token. Work in a
 person's session, show them the result, set it when they agree.
@@ -122,8 +128,14 @@ the lines it takes.
 bh sender update <sender-id> --signature "$(cat signature.txt)" --signature-html-file signature.html
 # an agency sender's, on this project only
 bh sender share <sender-id> --signature "$(cat signature.txt)" --signature-html-file signature.html
+# how they sign on one strategy only (a client's other brand); empty clears it again
+bh sender update <sender-id> --strategy <strategy-id> --signature "$(cat signature.txt)" --signature-html-file signature.html
 # a new sender: the HTML may show a photo only once it is uploaded, so add, upload, then update
 ```
+
+The sender must already be one of the strategy's (`bh strategy show` lists each with the
+signature it has there). Naming the strategy's senders again keeps it; taking the sender off the
+strategy loses it.
 
 An empty `--signature-html-file` clears the HTML one: the sender goes back to plain text.
 
@@ -131,6 +143,7 @@ An empty `--signature-html-file` clears the HTML one: the sender goes back to pl
 
 ```sh
 bh sender signature <sender-id> --out signature-preview.html && open signature-preview.html
+bh sender signature <sender-id> --strategy <strategy-id>   # how they sign on that strategy
 bh preview <message-id>        # a written step as it goes out: plain text, the signature as text
 ```
 
