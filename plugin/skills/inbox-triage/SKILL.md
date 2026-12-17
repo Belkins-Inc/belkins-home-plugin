@@ -98,7 +98,10 @@ there are many:
      and `bh triage undo` it instead: that leaves it to come back on every run.
 4. **Answer if it needs one** (references/answers.md says which classes get none):
    `bh reply draft <threadId> --body-file <path> --note "<for the approver>" [--send-at <iso>]
-   [--approve-by <iso>] [--sender <id>] [--cc <a,b>] [--bcc <c>] [--subject <s>]`. The answer
+   [--approve-by <iso>] [--sender <id>] [--cc <a,b>] [--bcc <c>] [--subject <s>]`. A draft that
+   answers with `doNotContact` cannot go as it is: an entry covers whom it goes to (the entry,
+   whom, and what to do are in it). Say so to the person and the project's owner now; the client
+   decides whether the entry stays. The answer
    goes under "Re: " and the subject of the lead's last message (a lead who wrote a fresh email
    under a subject of their own is answered under it); `bh replies` and `bh thread` show the
    subject each draft goes under. `--subject` sends it under that one, exactly as written — use it
