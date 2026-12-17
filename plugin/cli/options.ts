@@ -391,6 +391,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'allow-namesakes',
       'allow-replied',
       'allow-written-before',
+      'client-list',
       'dry-run',
       'file',
       'project',

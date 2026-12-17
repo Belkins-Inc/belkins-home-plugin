@@ -1091,7 +1091,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          taken off — what the engine does every 15 minutes; --dry-run counts and
                                          names them, writing nothing, and with --body '{"object",…}' tries a field
                                          before it is set
-  enroll <strategy-id> --file <json|jsonl|-> [--dry-run] [--allow-namesakes] [--allow-written-before] [--allow-replied] [--allow-completed]    [{"contactId","segmentId","personaId","senderId"?,"mailboxId"?,"threadId"?}]
+  enroll <strategy-id> --file <json|jsonl|-> [--dry-run] [--allow-namesakes] [--allow-written-before] [--allow-replied] [--allow-completed] [--client-list <what the list is>]    [{"contactId","segmentId","personaId","senderId"?,"mailboxId"?,"threadId"?}]
+                                         --client-list "<whose list, of what, and when>" (a person): the batch is a
+                                         list the client gave of people they vouch for (an event's attendees): its
+                                         leads need no qualified company (none at all for a free-mail address) and
+                                         wait for no employer check; a disqualified company, do-not-contact, the
+                                         address check and every other rule still hold; kept on each lead
                                          senderId: write as that sender of the strategy (skipped with why when they
                                          cannot carry the plan); each result names its senderId, mailbox and
                                          mailboxId; mailboxId: write from that mailbox (one the strategy's leads may
@@ -3297,6 +3302,7 @@ const FLAGS = {
   'allow-written-before': { type: 'boolean' },
   'allow-replied': { type: 'boolean' },
   'allow-completed': { type: 'boolean' },
+  'client-list': { type: 'string' },
   stop: { type: 'string' },
   class: { type: 'string' },
   keep: { type: 'boolean' },
@@ -6170,6 +6176,7 @@ async function main(argv: string[]): Promise<void> {
           ...(o['allow-written-before'] ? { allowWrittenBefore: true } : {}),
           ...(o['allow-replied'] ? { allowReplied: true } : {}),
           ...(o['allow-completed'] ? { allowCompleted: true } : {}),
+          ...(o['client-list'] ? { clientList: o['client-list'] } : {}),
         }),
       )
     case 'stand':

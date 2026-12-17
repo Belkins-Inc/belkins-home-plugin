@@ -416,6 +416,15 @@ skips it, for that batch. Always:
    or why it is skipped.
 2. Read the skips, fix what is fixable, then run without `--dry-run`.
 
+**A list the client gave** (an event's attendees, the people who asked for a demo): the client
+vouches for each person, so they need no qualified company and no employer check — someone who
+registered with a gmail address has no company at all. A person who has the client's word, and
+says so in this session, enrolls the batch with `--client-list "<whose list, of what, and when>"`
+(`"IGS webinar registrants, HOT-TEK 2 Dec, sent by the client 2026-12-17"`), dry run first. Every
+other rule still holds (do-not-contact, a disqualified company, the address check, catch-all, the
+caps), the note is kept on each lead, and `bh copy queue` shows it as `clientList`: write from it,
+not from a company signal. Never use it to get past a segment for people we sourced ourselves.
+
 What the engine enforces (skip reasons you will see): contact not in the project; segment or
 persona not in the strategy; on the do-not-contact list; the company is excluded from this
 strategy; `rejected` for this strategy; catch-all

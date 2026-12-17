@@ -702,6 +702,8 @@ function copyQueue(ctx: Ctx) {
           enrollmentId: e.id,
           kind: e.kind,
           followsEnrollmentId: null,
+          // The training enrolls no client's list.
+          clientList: null,
           strategyBrief: (s.data.brief as string) ?? null,
           greeting: (s.data.greeting as string) ?? null,
           signal,
