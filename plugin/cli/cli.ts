@@ -2210,6 +2210,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
        [--replace]                        a draft another person wrote waits in the thread: yours replaces it all
                                          the same, with its reviewer and held times (left out: refused, saying
                                          who drafted it and when). A new version of your own needs none
+                                         An answer approved for the same --send-at that has not gone refuses a new
+                                         draft (two would go): bh reply unapprove <id> first, yours its next version
        [--mailbox <address> | --sender <id>] [--reason <why>]   from another of the project's mailboxes than
                                          the thread's (its sender is off the project, its mailbox should not
                                          write): a thread there carries on this one, answering the lead's message
@@ -2217,7 +2219,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          one); the move and why go to the approver and the record (a person only)
   reply draft --contact <id> --subject <s> --body <text> | --body-file <path> [--mailbox <address>]
        [--to <address>] [--note …] [--send-at …] [--approve-by …] [--reviewer …] [--cc …] [--bcc …]
-       [--attach <file>]…
+       [--attach <file>]… [--slots <iso,iso> [--calendar <id>]]
                                          a first email to a lead we have no email thread with (met on a call,
                                          sequence not started): opens a thread on the mailbox their plan writes
                                          from (--mailbox: another of the project's), approved and sent as an
@@ -2226,7 +2228,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          lands in the thread, do-not-contact and --attach read the lead);
                                          refused when a thread exists (write in it); one whose first
                                          email never went (discarded, failed) is taken up, moved to --mailbox
-                                         when it names another (refused while a draft waits there); no times. --attach
+                                         when it names another (refused while a draft waits there); --slots
+                                         holds the times it offers, as an answer's are. --attach
                                          (a person only) only to a lead who knows us: a meeting, a call with a
                                          conversation, or a reply of theirs in any thread; else send a link
   replies [--status draft|approved|sent|failed|discarded]
@@ -2239,6 +2242,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          whom it goes to and everyone it copies, the thread's lead only when it
                                          goes to them
   reply discard <id>                     withdraws a draft, an approved reply not gone yet, or a failed one
+                                         (the thread's answer task its approval closed opens again while nothing
+                                         else answers the lead)
   reply retry <id> [--allow-dnc --reason <why>]   sends a failed reply again as it was, after the undo minute (a
                                          person only); --allow-dnc as for approve; a LinkedIn answer that may have
                                          gone is looked for in its chat first
@@ -2569,6 +2574,18 @@ function dncOverride(reason: string | undefined): string {
       2,
     )
   return reason.trim()
+}
+
+/** `--slots <iso,iso> [--calendar <id>]`: the times a draft offers, held with it. */
+function offered(o: { slots?: string; calendar?: string }) {
+  if (!o.slots) return {}
+  return {
+    slots: String(o.slots)
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean),
+    ...(o.calendar ? { calendarId: o.calendar } : {}),
+  }
 }
 
 function copies(o: { cc?: string; bcc?: string }) {
@@ -7185,6 +7202,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.reviewer ? { reviewer: o.reviewer } : {}),
             ...copies(o),
             ...(await attached(o)),
+            ...offered(o),
           }),
         )
       }
@@ -7206,15 +7224,7 @@ async function main(argv: string[]): Promise<void> {
             ...copies(o),
             ...(o.subject !== undefined ? { subject: o.subject } : {}),
             ...(await attached(o)),
-            ...(o.slots
-              ? {
-                  slots: String(o.slots)
-                    .split(',')
-                    .map((x) => x.trim())
-                    .filter(Boolean),
-                  ...(o.calendar ? { calendarId: o.calendar } : {}),
-                }
-              : {}),
+            ...offered(o),
           }),
         )
       }

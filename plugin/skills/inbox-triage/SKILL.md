@@ -219,7 +219,10 @@ there are many:
   labels on the lead or their company; `bh labels` lists them, `bh label remove` takes one off. The
   team sorts by them (the Label filter on Leads); the engine never acts on one. Use the names the
   project already has before making a new one.
-- `bh reply discard <id>` withdraws a draft, an approved reply not yet sent, or a failed one.
+- `bh reply discard <id>` withdraws a draft, an approved reply not yet sent, or a failed one. A
+  withdrawn answer whose approval closed the lead's "Answer …" task opens it again: write the
+  answer that goes instead. To change an approved answer, `bh reply unapprove <id>` and draft
+  again — a draft beside an approved one waiting for the same time is refused (two would go).
 - A failed reply (`bh replies --status failed`, `lastError`) is usually a disconnected mailbox; fix
   the mailbox (a person runs `bh mailbox reconnect <id>`: a sign-in link, or for a seat in one of
   our Google tenants an immediate retry), then `bh reply retry <id>` sends it again as it was (a
