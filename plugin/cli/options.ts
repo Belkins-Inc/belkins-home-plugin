@@ -620,6 +620,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'start',
       'topics',
     ],
+    'welcome-done': ['undo'],
     withdrawals: ['days', 'project'],
   },
   login: {

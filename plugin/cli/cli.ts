@@ -1966,6 +1966,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          --browser: with the session its remote browser holds
   linkedin checkpoint <id> [--code <c>]  the code LinkedIn asked for; no code waits for an approval in the app
   linkedin code|password <id>            its authenticator code now, or its password (both recorded)
+  linkedin welcome-done <id> [--undo]   LinkedIn's welcome pages after its sign-up done by your word (finished in the
+                                         browser where BH did not see the feed); --undo: BH waits for the feed again
   linkedin created|verified <id> [--owner <user id|none>] [--undo]   marks it made on LinkedIn, or through its checks
                                          (verified: the engine then signs the ID check's phone out, as devices does)
   linkedin password-change <id>          (an organisation admin) its LinkedIn password changed in its browser to a new
@@ -1990,7 +1992,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   linkedin answer <id> --chat <chat-id> --text <t>
                                          answers in a chat bh linkedin chats showed: in its working hours, within its
                                          answers a day, 2-500 characters, no link, hashtag or mention
-  linkedin profile <id>                  (an organisation admin) a managed account's profile before LinkedIn's ID check:
+  linkedin profile <id>                  (an organisation admin) a managed account's profile after LinkedIn's ID check:
                                          what BH knows of its person (name, job title, company, city), the facts an
                                          admin gave, the headline, About, skills and current job's description, the
                                          words in them that read as AI, and whether the step is done. Write them by
@@ -2019,7 +2021,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          and dates never change. It answers as it starts; its history
                                          (bh linkedin history <id>) says each part as it goes
   linkedin profile <id> done [--undo]    the profile step done by your word (the person wrote it in the browser),
-                                         or open again; optional, best before the ID check, never in its way
+                                         or open again; optional, after the ID check, never in another step's way
+  linkedin profile <id> skip [--undo]    the profile step skipped for now: the setup goes on, the step stays to
+                                         come back to; --undo takes the skip back
   linkedin profile-posts <id> on|off     (a person) posts on its owner's own profile allowed, or not: off, it posts
                                          only as the pages they manage
   linkedin through <id> [--outreach unipile|browser] [--warmup unipile|browser]
@@ -9441,6 +9445,15 @@ async function main(argv: string[]): Promise<void> {
         )
       if (sub === 'code') return out(await call(config, 'GET', `${account()}/code`))
       if (sub === 'password') return out(await call(config, 'GET', `${account()}/password`))
+      if (sub === 'welcome-done')
+        return out(
+          await call(
+            config,
+            o.undo ? 'DELETE' : 'PUT',
+            `${account()}/welcome-done`,
+            o.undo ? undefined : {},
+          ),
+        )
       if (sub === 'created' || sub === 'verified') {
         const path = `${account()}/${sub}`
         if (o.undo) return out(await call(config, 'DELETE', path))
@@ -9570,6 +9583,15 @@ async function main(argv: string[]): Promise<void> {
         if (act === 'done')
           return out(
             await call(config, o.undo ? 'DELETE' : 'PUT', `${path}/done`, o.undo ? undefined : {}),
+          )
+        if (act === 'skip')
+          return out(
+            await call(
+              config,
+              o.undo ? 'DELETE' : 'PUT',
+              `${path}/skipped`,
+              o.undo ? undefined : {},
+            ),
           )
         if (act === 'fill') {
           // Typed into LinkedIn's forms (clicks, the default) or sent as their Saves (calls).
