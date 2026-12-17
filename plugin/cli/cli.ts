@@ -1361,10 +1361,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          taken over, not counted twice (one already on a calendar of ours is refused)
   meeting record --thread <id> | --contact <id> --at <iso> --calendar <external id> | --through <where>
                  [--minutes <n>] [--sender <id>] [--notes <t>] [--pending] [--booked-at <iso>]
-                 [--channel email|linkedin|call] [--join-url <url>]
+                 [--channel email|linkedin|call] [--join-url <url>] [--place video|in_person [--location <address>]]
                                          a meeting booked outside Home (an external calendar, the client's own
                                          link): counted, written to no calendar; --join-url: the call's link the
-                                         page's confirmation gives; the sender defaults to the
+                                         page's confirmation gives; --place: a call or in person (at --location),
+                                         as its reminders word it (unsaid: a call when it has a link, else just
+                                         "our meeting"); the sender defaults to the
                                          calendar's, then the thread's (a person only); --pending: agreed, but the
                                          client counts it only once the prospect confirms it; --booked-at: when it
                                          was booked there, if before now (the client's figures count a meeting in
@@ -1411,6 +1413,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                   [--feedback <client's words>] [--notes <t>] [--thread <id>] [--lead-timezone <iana>]
                   [--invite <uid>] [--join-url <url>] [--invite-sent [--at <iso>]] [--booked-at <iso>]
                   [--at <iso>] [--channel email|linkedin|call|none] [--minutes <n>] [--sender <id>]
+                  [--place video|in_person [--location <address>]]
                                          (a person only)
                                          --thread ties it to the thread it came from: it counts for that thread's
                                          plan, and takes its sender when it has none; --invite ties it to a calendar
@@ -1432,7 +1435,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          (none: as its thread or call says), the channel the client's figures
                                          count it under;
                                          --minutes: how long one booked outside Home is (5-480; Home's own lasts as
-                                         its calendar event); --sender: the project's sender it is credited to
+                                         its calendar event); --sender: the project's sender it is credited to;
+                                         --place: where one to come is held, as bh meeting place sets it (its
+                                         reminders not sent yet say it)
   mailboxes                              each mailbox, with its ladder day, today's outreach and warm-up as the engine
                                          sends them (outreachBudget, warmupBudget: count capacity from these, not
                                          dailyLimit), domainAgeDays as a young domain's rules read it (from the
@@ -7828,6 +7833,8 @@ async function main(argv: string[]): Promise<void> {
             ...(o['booked-at'] ? { bookedAt: o['booked-at'] } : {}),
             ...(o.channel ? { channel: o.channel } : {}),
             ...(o['join-url'] ? { joinUrl: o['join-url'] } : {}),
+            ...(o.place ? { place: o.place } : {}),
+            ...(o.location ? { location: o.location } : {}),
             at: o.at,
           }),
         )
@@ -7932,6 +7939,8 @@ async function main(argv: string[]): Promise<void> {
             ...(o.channel ? { channel: o.channel === 'none' ? null : o.channel } : {}),
             ...(o.minutes ? { minutes: Number(o.minutes) } : {}),
             ...(o.sender ? { senderId: o.sender } : {}),
+            ...(o.place ? { place: o.place } : {}),
+            ...(o.location ? { location: o.location } : {}),
           }),
         )
       break

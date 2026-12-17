@@ -217,6 +217,7 @@ export function meetingRow(state: State, sc: Scenario, m: Meeting) {
     threadId: m.threadId,
     providerEventId: null,
     inviteSentAt: null,
+    noticeBouncedTo: null,
     calendarError: null,
     rescheduledFrom: null,
     outcome: m.outcome,
