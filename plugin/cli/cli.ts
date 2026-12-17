@@ -325,6 +325,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          lines per caller (under the dialer organization's cap) and mode; parallel rings
                                          2 to 5 people for one caller and hangs up on a second who answers
                                          (ABANDONED_SECOND_ANSWER), power rings one at a time (its organisation's admin)
+  dialer country <CC|none> [--queue <id|name>] --project <p>   whose numbers call a lead of a country the queue
+                                         holds no number of (the dialer's default: GB); a European country, e.g. DE
+                                         for a DACH project; every queue of the workspace unless one is named
+                                         (its organisation's admin)
   dialer key <dialer-org-id>            what our key opens there: scopes, writes, workspaces, expiry (platform admin)
   dialer read <dialer-org-id> <path[?query]>   reads what the dialer holds there, e.g. workspaces/<id>/numbers, coverage (platform admin)
   dialer invite <email,…> [--role operator|manager|admin] --project <p>   invites people to the project's dialer workspace
@@ -4735,6 +4739,20 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'PUT', `/projects/${p()}/dialer/lines`, {
             ...(arg ? { linesPerCaller: Number(arg) } : {}),
             ...(o.mode ? { mode: o.mode } : {}),
+            ...(o.queue ? { queue: o.queue } : {}),
+          }),
+        )
+      }
+      if (sub === 'country') {
+        if (!arg)
+          throw new BhError(
+            'Which country should call a lead of a country the queue has no number of?',
+            { hint: 'bh dialer country DE --project <project>, or none' },
+            2,
+          )
+        return out(
+          await call(config, 'PUT', `/projects/${p()}/dialer/country`, {
+            country: arg.toLowerCase() === 'none' ? null : arg,
             ...(o.queue ? { queue: o.queue } : {}),
           }),
         )
