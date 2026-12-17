@@ -1657,6 +1657,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   agent run                              queue a run for the waiting work now (a person only)
   agent cancel <run-id>                  stop a queued or running run (a person only)
   agent on | agent off                   the project's switch: whether the engine starts runs by itself
+  warmup review <domain> <google|microsoft> <open|release> --reason "<why>" --project <slug>
+                                         An admin holds new emails and automatic mailbox moves for this
+                                         project domain and recipient side, or releases that review.
+                                         warmup status lists earlyPlacementWarnings, placementWarnings and placementReviews.
   warmup status                          the seeds, and each mailbox's ladder, notes and placement. Warm-up is
                                          always on: every mailbox climbs the thirty-day ladder on our own seeds —
                                          three days of warm-up alone, a trickle of 1–3 outreach a day to day 14,
@@ -1834,6 +1838,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          Gmail classifications for this project's Google senders on one domain
                                          (platform admins). First-contact warm-up to Workspace seeds and Google
                                          placement and manual tests. Up to 48 hours, end excluded.
+  placement detections | google-reasons  Add --watch --domain <sender-domain> to either report to read only
+                                         first-contact warm-up including mailbox seeds (platform admins).
+                                         Same time limits. A missing receiving report leaves the reason unknown.
   placement look <seed address> --message-id <id>   where one message sits in a seed, e.g. a step sent
                                          there with bh copy test: verdict, folders, filter scores
   placement look <seed address> --from <address> [--days <n>]   the same for everything that sender sent
@@ -3212,6 +3219,7 @@ const FLAGS = {
   'message-id': { type: 'string' },
   'dry-run': { type: 'boolean' },
   'with-mailboxes': { type: 'boolean' },
+  watch: { type: 'boolean' },
   after: { type: 'string' },
   plan: { type: 'string' },
   leads: { type: 'string' },
@@ -8406,6 +8414,15 @@ async function main(argv: string[]): Promise<void> {
             2,
           )
         const q = new URLSearchParams({ since: o.since, until: o.until })
+        if (o.watch) {
+          const domain = o.domain?.trim()
+          if (!domain || domain.includes('@'))
+            throw new BhError('Which sending domain?', { hint: 'Pass --domain <sender-domain>' }, 2)
+          q.set('watch', 'true')
+          q.set('domain', domain)
+        } else if (o.domain) {
+          throw new BhError('Which tests?', { hint: 'Use --watch with --domain' }, 2)
+        }
         return out(await call(config, 'GET', `/projects/${p()}/placement/detections?${q}`))
       }
       if (sub === 'google-reasons') {
@@ -8430,6 +8447,7 @@ async function main(argv: string[]): Promise<void> {
             2,
           )
         const q = new URLSearchParams({ since, until, domain })
+        if (o.watch) q.set('watch', 'true')
         return out(await call(config, 'GET', `/projects/${p()}/placement/google-reasons?${q}`))
       }
       if (sub === 'room')
@@ -8791,7 +8809,34 @@ async function main(argv: string[]): Promise<void> {
       return out(await call(config, 'GET', `/orgs/${encodeURIComponent(sub)}/bounces${qs}`))
     }
     case 'warmup':
-      if (!sub || sub === 'status') return out(await call(config, 'GET', `/projects/${p()}/warmup`))
+      if (!sub || sub === 'status')
+        return out(await call(config, 'GET', `/projects/${p()}/warmup?monitoring=true`))
+      if (sub === 'review') {
+        const side = pos[3]
+        const action = pos[4]
+        if (
+          !arg ||
+          (side !== 'google' && side !== 'microsoft') ||
+          (action !== 'open' && action !== 'release') ||
+          !o.reason ||
+          !o.project ||
+          pos.length !== 5
+        )
+          throw new BhError(
+            'Which project, domain, side, action and reason?',
+            {
+              hint: 'bh warmup review <domain> <google|microsoft> <open|release> --reason "<why>" --project <slug>',
+            },
+            2,
+          )
+        return out(
+          await call(config, 'PUT', `/projects/${p()}/warmup/review/${seg(arg)}`, {
+            side,
+            action,
+            reason: o.reason,
+          }),
+        )
+      }
       // What one sending domain's notes carry (#1338): all neutral, or the project's copy again.
       if (sub === 'notes') {
         const notes = pos[3]
