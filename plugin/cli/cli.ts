@@ -340,7 +340,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   dialer queues --project <p>           the queues of the project's dialer workspace a list can go on (calls push --queue):
                                          the project's own (project: true), callers' own, any made on the dialer's desktop,
                                          each with the dialer's lists on it (listIds) and the project's call lists among them
-  dialer numbers buy <1-10> [--country US|CA|DE|…] [--type local|mobile] [--region NY] [--area-code 212] [--city <c>] --project <p>   caller numbers for the project's workspace, a month of rent each from the dialer budget; outside the US and Canada only under a bundle the dialer's operator mapped (platform admin, a person)
+  dialer numbers buy <1-10> [--country US|CA|DE|…] [--type local|mobile] [--region NY] [--area-code 212] [--city <c>] --project <p>   caller numbers for the project's workspace, a month of rent each from the dialer budget; outside the US and Canada only under a bundle the dialer's operator mapped (the project's owner or an admin of its organisation, a person)
   dialer agents <email,…> --project <p>  who works the project's queue; replaces the set (its organisation's admin)
   dialer orgs                           the dialer organizations our key can see, and the organisation linked to each (platform admin)
   dialer workspaces <dialer-org-id>     its workspaces and their queues, and the project linked to each (platform admin)
