@@ -592,6 +592,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     'settle-archived': ['dry-run', 'project'],
     show: [],
     'sign-in': ['browser'],
+    start: ['undo'],
     'texted-code': [],
     through: ['outreach', 'warmup'],
     'two-step': [],

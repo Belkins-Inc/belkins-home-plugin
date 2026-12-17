@@ -1966,6 +1966,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          --browser: with the session its remote browser holds
   linkedin checkpoint <id> [--code <c>]  the code LinkedIn asked for; no code waits for an approval in the app
   linkedin code|password <id>            its authenticator code now, or its password (both recorded)
+  linkedin start <id> [--undo]          (an organisation admin) starts its work in BH's browser, once its ID check
+                                         is done and, where BH keeps the login, two-step sign-in is on with BH's key:
+                                         its warm-up, and its outreach once leads are enrolled; --undo: back to doing
+                                         nothing
   linkedin welcome-done <id> [--undo]   LinkedIn's welcome pages after its sign-up done by your word (finished in the
                                          browser where BH did not see the feed); --undo: BH waits for the feed again
   linkedin created|verified <id> [--owner <user id|none>] [--undo]   marks it made on LinkedIn, or through its checks
@@ -9445,6 +9449,15 @@ async function main(argv: string[]): Promise<void> {
         )
       if (sub === 'code') return out(await call(config, 'GET', `${account()}/code`))
       if (sub === 'password') return out(await call(config, 'GET', `${account()}/password`))
+      if (sub === 'start')
+        return out(
+          await call(
+            config,
+            o.undo ? 'DELETE' : 'PUT',
+            `${account()}/started`,
+            o.undo ? undefined : {},
+          ),
+        )
       if (sub === 'welcome-done')
         return out(
           await call(
