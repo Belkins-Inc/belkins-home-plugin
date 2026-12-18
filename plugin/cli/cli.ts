@@ -331,6 +331,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          holds no number of (the dialer's default: GB); a European country, e.g. DE
                                          for a DACH project; every queue of the workspace unless one is named
                                          (its organisation's admin)
+  dialer hours [<08:00-18:00>] [--queue <id|name>] --project <p>   the calling hours of every queue of the project's
+                                         workspace (callers' own and desktop ones included), or with hours sets them
+                                         there or on the one named (its organisation's admin); on each lead's own
+                                         clock, the dialer's only one: no caller's clock, no window per region
   dialer key <dialer-org-id>            what our key opens there: scopes, writes, workspaces, expiry (platform admin)
   dialer read <dialer-org-id> <path[?query]>   reads what the dialer holds there, e.g. workspaces/<id>/numbers, coverage (platform admin)
   dialer invite <email,…> [--role operator|manager|admin] --project <p>   invites people to the project's dialer workspace
@@ -803,6 +807,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          it went, its transcript (Rep: / Prospect: lines) and whether it was recorded;
                                          --recording mints a link that plays it, for a few minutes, from the first
                                          address that opens it (a person only)
+  calls follow-ups [--caller <email>] [--overdue] --project <p>   the follow-ups still to do: each person's latest
+                                         follow-up no later call that reached them settled (a meeting, a no, the
+                                         wrong person or another follow-up settles it), soonest first, with its kind
+                                         (CALL, EMAIL, SEND_INFORMATION) and the calls since that reached nobody
+  calls call-back <call-id> --at <iso> [--note <t>]   sets or moves the call-back on that call in the dialer (its id
+                                         or the dialer's): for a follow-up on no Home list, which calls outcome cannot reach
   calls create --name <n> --file <json|jsonl|-> [--note <t>] [--allow-repeat] [--allow-backlog]   (a person only)
        [--attempts <1-10>] [--spacing <15-10080 minutes>] [--open-days <1-90>] [--caller <email> [--new-queue <name>]]
        [--only-list-number]
@@ -3426,6 +3436,8 @@ const FLAGS = {
   'allow-backlog': { type: 'boolean' },
   'only-list-number': { type: 'boolean' },
   recording: { type: 'boolean' },
+  // bh calls follow-ups: only those whose time has come.
+  overdue: { type: 'boolean' },
   mode: { type: 'string' },
   'allow-dnc': { type: 'boolean' },
   attempts: { type: 'string' },
@@ -4676,6 +4688,29 @@ async function main(argv: string[]): Promise<void> {
             contacts: await readRows(need(o.file)),
           }),
         )
+      if (sub === 'follow-ups')
+        return out(
+          await call(
+            config,
+            'GET',
+            `/projects/${p()}/call-follow-ups?${new URLSearchParams({
+              ...(o.caller ? { caller: o.caller } : {}),
+              ...(o.overdue ? { due: 'true' } : {}),
+            }).toString()}`,
+          ),
+        )
+      if (sub === 'call-back') {
+        if (!arg)
+          throw new BhError('Which call?', { hint: 'bh calls follow-ups --project <project>' }, 2)
+        if (!o.at)
+          throw new BhError('When?', { hint: '--at 2026-12-19T15:00:00Z, with its zone' }, 2)
+        return out(
+          await call(config, 'PUT', `/calls/${seg(arg)}/call-back`, {
+            at: o.at,
+            ...(o.note ? { note: o.note } : {}),
+          }),
+        )
+      }
       if (sub === 'call') {
         if (!arg) throw new BhError('Which call?', { hint: 'bh calls show <list-id>' }, 2)
         if (o.recording) return out(await call(config, 'POST', `/calls/${seg(arg)}/recording`))
@@ -4848,6 +4883,15 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'PUT', `/projects/${p()}/dialer/country`, {
             country: arg.toLowerCase() === 'none' ? null : arg,
+            ...(o.queue ? { queue: o.queue } : {}),
+          }),
+        )
+      }
+      if (sub === 'hours') {
+        if (!arg) return out(await call(config, 'GET', `/projects/${p()}/dialer/hours`))
+        return out(
+          await call(config, 'PUT', `/projects/${p()}/dialer/hours`, {
+            ...callingHours(arg),
             ...(o.queue ? { queue: o.queue } : {}),
           }),
         )
