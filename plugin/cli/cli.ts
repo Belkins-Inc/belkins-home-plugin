@@ -1911,6 +1911,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          them), they rest until then and messages go
   linkedin available [--workspace main|legacy]   accounts linked in Unipile that no project has attached
                                          (legacy: legacy BH's Unipile workspace, production only)
+  linkedin cleanup                       (a platform admin) the LinkedIn accounts we pay Unipile for that do nothing:
+                                         in Unipile and attached to no sender, archived here and still in Unipile,
+                                         disconnected a week or more, paused two weeks or more, active and nothing
+                                         sent for two weeks or more; with what they cost a month (both workspaces)
   linkedin connect <unipile-account-id> [--sender <id>] [--invite-limit <n>] [--message-limit <n>] [--workspace main|legacy]
                                          attaches it to the sender named like its owner unless --sender;
                                          legacy: an account of legacy BH's Unipile, kept with its id and chats
@@ -9351,6 +9355,7 @@ async function main(argv: string[]): Promise<void> {
         ...(o['message-limit'] ? { dailyMessageLimit: Number(o['message-limit']) } : {}),
       }
       if (!sub) return out(await call(config, 'GET', `/projects/${p()}/linkedin-accounts`))
+      if (sub === 'cleanup') return out(await call(config, 'GET', '/linkedin/cleanup'))
       if (sub === 'available')
         return out(
           await call(

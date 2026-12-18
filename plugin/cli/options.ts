@@ -547,6 +547,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     calls: ['page'],
     chats: [],
     checkpoint: ['code'],
+    cleanup: [],
     code: [],
     comment: ['author', 'post', 'text', 'url'],
     connect: ['project', 'sender', 'workspace'],
