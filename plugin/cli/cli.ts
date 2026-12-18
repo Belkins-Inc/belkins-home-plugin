@@ -622,8 +622,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                  [--to-sender <id>]         only this: leads of the strategy's other senders with nothing sent on any
                                          channel move to this one of its senders, onto their least-loaded mailbox
                                          (--only/--skip/--to-provider narrow which) while it carries 2 fewer leads
-                                         than the lead's; stuck-on-room leads first. Copy naming the old sender is cleared (needsCopy).
-                                         Their LinkedIn account, or with none the email_only template, or with
+                                         than the lead's; stuck-on-room leads first. Copy naming the old sender is cleared (needsCopy,
+                                         the messages in needsCopyMessages). Their LinkedIn account, or with none the
+                                         email_only template (a step asking what the old one asked keeps its copy), or with
                                          none their LinkedIn steps skipped when emails do not wait on them;
                                          otherwise the lead stays (refused). A LinkedIn-only lead (no mailbox)
                                          moves onto their least-loaded LinkedIn account while it carries 2 fewer
