@@ -290,7 +290,8 @@ count on any particular email having gone before it.
 ### 5. Capacity: can the senders carry it
 
 Before enrolling, turn the leads into messages and the messages into sender days, with the engine's
-real limits:
+real limits. They change often; `bh behaviour limits-and-pacing` says where they stand today and
+wins over the figures below:
 
 - **Messages needed** = leads × steps on each channel. Every step spends capacity, not only the
   first touch; count a conditional step at the share expected to fire.
@@ -309,7 +310,10 @@ real limits:
   warm-up alone, then a trickle of 1–3 outreach emails a day to the end of its second week (about
   20), then about a quarter more each day from 4 on day 15 to 60 on day 28, 75 and 92 on the last
   two: about 60 emails by day 20 and 490 over the thirty. It climbs whatever its domain's seed
-  notes say and is warmed at the end of it, so plan on a new mailbox carrying a test batch in its
+  notes say and is warmed at the end of it. Its days are the UTC days it sent warm-up or outreach,
+  weekends included (before 2026-12-16 a day its domain's notes were slipping did not count, so
+  older mailboxes can read fewer), and a day set by hand cannot pass the days its domain has
+  existed. So plan on a new mailbox carrying a test batch in its
   first three weeks and its full share from its fifth. Buy domains about four weeks before a client
   needs volume (`sending-domains`).
 - **Warming ahead, or for another platform** — a mailbox climbs whether or not anything is
@@ -317,6 +321,11 @@ real limits:
   strategy has sample emails (`bh copy sample`, `copywriting` skill). So prepare the strategy and its
   samples while the mailboxes warm, and launch when they are ready; when outreach will go out through
   another platform, keep the strategy a draft with samples and never launch it.
+- **The providers' budgets** — whatever its limit, a mailbox writes at most 50 outreach emails a
+  day to Google-hosted leads and 40 to Microsoft-hosted ones; a domain's mailboxes together at most
+  300 to Google-hosted leads, 100 to Microsoft-hosted, 100 behind Proofpoint, 50 behind Mimecast, 40
+  behind Barracuda, 200 to everyone else's and 700 in all. A lead whose budget is spent waits for the
+  next UTC day and holds up no one behind it.
 - **A young domain** — under 60 days old, a mailbox sends Microsoft-hosted leads at most 20 outreach
   emails a day and the domain at most 50 across all its mailboxes (40 and 100 from an older domain, climbed to over the week from its 60th day); every other lead goes by the mailbox's limit and its provider's budget, as from an older domain. A mailbox
   marked warmed on a domain under 14 days old sends only a trickle, 1–3 a day. More volume to Microsoft-hosted leads early is more domains, not more mailboxes on one.
@@ -345,7 +354,7 @@ real limits:
   caps first touches; `{"dailyLimit": 0}` (a person only) starts no new lead while the leads already
   written to go on with their follow-ups, where pausing the strategy would stop them too.
 - **The engine's own brake** — a mailbox starts each day only as many new leads as their whole
-  sequences fit its daily limit (a four-email plan on 40 a day: ten new leads), and sends follow-ups
+  sequences fit its daily limit (a four-email plan on 100 a day: 25 new leads), and sends follow-ups
   before first emails. Enrolling more than the mailboxes carry does not break sequences; it starts
   the extra leads days or weeks later. So the plan above still decides when the goal is met.
   A strategy whose leads must all be started before a date (an event's attendees) can turn this
@@ -381,14 +390,17 @@ real limits:
   does not change.
 
 Worked with the engine's defaults: 250 leads on a four-step email plan are 1,000 messages. Four fresh
-mailboxes on one new domain send about 80 in their first two weeks and about 800 in the two after; past
-the ladder each sends 52, 70 and then 92 a day, so the other 120 go on the next sending day and the last
-step goes out around week five. The other way round: a goal needing 1,000 leads a month on four
-steps is 4,000 messages in about 21 sending days, about 190 a day. A warmed mailbox at the default limit gives
-92 a day, so three carry it by their limits; what binds first is the providers' budgets (`bh behaviour
-limits-and-pacing`): where 40% of the leads are Microsoft-hosted, that is 76 a day to them, which takes
-two mailboxes on an old domain (40 each, 100 a domain) or four on two domains under 60 days old (20
-each, 50 a domain) — and 67 LinkedIn
+mailboxes on one new domain send about 80 in their first two weeks on the ladder; from day 15 each
+climbs about a quarter a day (4 on day 15, 26 on day 24, 49 on day 27), so the four have sent the
+1,000 around their 27th sending day. The other way round: a goal needing 1,000 leads a month on four
+steps is 4,000 messages in about 21 sending days, about 190 a day. A warmed mailbox at the default
+limit gives 92 a day, so three carry it by their limits; what binds first is the providers' budgets
+(`bh behaviour limits-and-pacing`): one mailbox writes at most 50 a day to Google-hosted leads and 40
+to Microsoft-hosted ones (20 from a domain under 60 days old), one domain at most 300 to Google-hosted
+leads, 100 to Microsoft-hosted ones (50 when young), 200 to everyone else's and 700 in all. Where 40%
+of the leads are Microsoft-hosted, that is 76 a day to them, which takes two mailboxes on an old
+domain (40 each, 100 a domain) or four on two domains under 60 days old (20 each, 50 a domain); the
+other 114 a day, mostly Google-hosted, take at least three mailboxes at 50 each. And 67 LinkedIn
 account days if every lead gets an invite.
 
 Record the arithmetic in a `decision` note with `--strategy`, and set `targetActive` from it.
