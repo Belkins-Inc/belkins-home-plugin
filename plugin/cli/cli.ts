@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { parseArgs } from 'node:util'
 
+import { ArgumentError, argumentsOf } from './args.ts'
 import { attachmentPath, saveNew } from './attachment.ts'
 import { copyCheckParts, merge, refusedIn, sendRows, warnedIn } from './batch.ts'
 import { consoleLogin, meetbotLogin } from './console-login.ts'
@@ -3501,9 +3502,10 @@ const FLAGS = {
  */
 function parsed(argv: string[]) {
   try {
-    return parseArgs({ args: argv, allowPositionals: true, options: FLAGS })
+    return parseArgs({ args: argumentsOf(argv, FLAGS), allowPositionals: true, options: FLAGS })
   } catch (error) {
-    throw new BhError((error as Error).message.split('\n')[0]!, { hint: 'bh --help' }, 2)
+    const hint = error instanceof ArgumentError ? error.hint : 'bh --help'
+    throw new BhError((error as Error).message.split('\n')[0]!, { hint }, 2)
   }
 }
 
@@ -5614,7 +5616,7 @@ async function main(argv: string[]): Promise<void> {
           // --address is one value elsewhere; here it repeats, and a repeat must not drop the others.
           const given = o.address
             ? (parseArgs({
-                args: argv,
+                args: argumentsOf(argv, FLAGS),
                 allowPositionals: true,
                 options: { ...FLAGS, address: { type: 'string', multiple: true } },
               }).values.address ?? [])
