@@ -837,9 +837,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          only agent
   calls claim <list-id> [--contact <id,…>]   the people the dialer left off the list as IDENTITY_CONFLICT for a lead it
                                          holds (legacy BH's, or one made on its desktop): the one live lead with their
-                                         e-mail becomes theirs (re-keyed to the contact; its calls come to Home from then
-                                         on) and the list is handed over again; who could not be claimed is named with
-                                         why (a person only)
+                                         e-mail, else the one with their number named as they are and no other
+                                         contact's number, becomes theirs (re-keyed to the contact; its calls come to
+                                         Home from then on) and the list is handed over again; who could not be claimed
+                                         is named with why (a person only)
   calls restart <list-id> [--outcomes <o,…>|all] [--call-anyway]   start the list over in the dialer: its people whose
                                          last outcome is one of --outcomes are called again, tries counted afresh and its
                                          open days from now (default: nobody reached them: never_called, no_outcome,

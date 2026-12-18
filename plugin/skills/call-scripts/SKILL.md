@@ -16,6 +16,8 @@ Both start from the **base** a strategy keeps (`callScript`, beside its emails a
 script every person of the strategy is called from, its blocks and wording in the call's language,
 with slots for what changes per person. The engine sends the base, slots filled, for each lead its
 call step lists, so a caller always has a script; a script written for one person replaces it.
+A call-step lead gets their own script (`bh calls briefs`) before they are dialled: the base is the
+fallback, not the script.
 
 The script is what to say to this person. The reason is one or two lines on why we call them now
 (the signal, what they already got from us), for the caller's eyes only. Both are plain text: no
@@ -112,13 +114,24 @@ changes it (the engine refuses any other `{…}`):
 | `{full}` | first and last name | `[name]` |
 | `{company}` | company name | `[company]` |
 | `{title}` | job title | `[title]` |
+| `{rating}` | the company's rating (fact `rating`) | `[rating]` |
+| `{reviews}` | its review count (fact `review_count`) | `[reviews]` |
+| `{read}` | the day the rating was read (the fact's `at`, or the date its note names) | `[date read]` |
+| `{fact:<key>}` | any fact of the company by its key (`{fact:trustpilot_category}`) | `[<key>]` |
 
-What the caller fills in aloud stays in brackets (`[your name]`, `[your number]`). WHY YOU in a base
+Keep a fact the opener needs on the company (`bh companies upsert`, `{"rating": {"value": 3.4, "at": "2026-12-18"}}`), its `value` and the day it was
+read, so the slot fills it. What the caller fills in aloud stays in brackets (`[your name]`,
+`[your number]`, the day and time they offer). Never leave the lead's own signal in brackets
+(`[rating]`, `[gap]`, `[the fact from his first email]`): the engine refuses a bracket that names a
+slot (`[rating]` is `{rating}`), and every call-step lead whose script still holds another blank is
+named in the project's task "call-step lists hand callers scripts with blanks" until a person gives
+them their own script. WHY YOU in a base
 names the role and the problem the brief says that role has; the specific observation is what a
 script written for one person adds. Show the base to the person you work with, take their edits,
 then set it: `bh strategy update <strategy-id> --file base.json` with `{"callScript": "..."}`
 (`null` takes it off). Leads already on the call list keep what they have; the base reaches those
-listed after, and `bh calls briefs` changes the others.
+listed after. Every lead on the list still on the base gets their own script with `bh calls briefs`
+before they are dialled, the day they join it.
 
 ## A list from outside: an Apollo export, a CSV, people just researched
 
@@ -199,4 +212,5 @@ reception for them in the first one's brief meanwhile.
 A strategy's call-step list (`<strategy> (call steps)`) gains people as they reach the step, each
 with the step's guidance as their reason and the base, filled in, as their script. Find those
 still on the base (`x.briefed_via = 'engine'` in the select above, or `x.script is null` when the
-strategy had no base) and write theirs with `bh calls briefs`.
+strategy had no base) and write theirs with `bh calls briefs` the day they join, before a caller
+dials them: the project's task names the lists whose leads would be read a blank.
