@@ -534,9 +534,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          {last}, {full}, {company}, {title} are filled per person when a call step
                                          puts a lead on the call list; scripts for one person are written from it
                                          (call-scripts skill); null takes it off
-                                         "callPolicy": {"attempts":5,"spacingMinutes":1440,"openForDays":14}, the tries of
-                                         its call-step list in the dialer (1-10, 15-10080 minutes apart, open 1-90 days; 3 a
-                                         day apart for 14 days for what is left out), set before any lead reaches a call
+                                         "callPolicy": {"attempts":5,"spacingMinutes":30,"openForDays":14}, the tries of
+                                         its call-step list in the dialer (1-10, 15-10080 minutes apart, open 1-90 days; 3 half
+                                         an hour apart for 14 days for what is left out), set before any lead reaches a call
                                          step; changed later, the dialer's list gets it within five minutes; null takes it off;
                                          a call step with its own "callPolicy" (bh plan step) calls its leads from a list of its own
   strategy launch <id> | strategy pause <id> [--reason <t>] | strategy archive <id>   (a person only); launch
@@ -666,7 +666,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   plan set <strategy-id> --file <json>                 {"plans":[{"appliesWhen":"email_only","steps":[{"channel":"email"},…]}]}
                                          a "call" step puts the lead on the strategy's call list when reached
                                          (handed to the dialer when the project is linked); its guidance is the brief;
-                                         "callPolicy": {"attempts":5,"spacingMinutes":1440,"openForDays":5} on a call step
+                                         "callPolicy": {"attempts":5,"spacingMinutes":30,"openForDays":5} on a call step
                                          gives it tries of its own on a list of its own (what it leaves out: the strategy's
                                          callPolicy), so a plan calls in blocks between emails; joining it ends the
                                          lead's block before; a call step without one shares the strategy's list and tries;
@@ -821,7 +821,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          --only-list-number: the dialer gets each person's listed number alone, never
                                          their other numbers (a list of mobiles never rings a main line); in a project linked to
                                          a dialer workspace the list goes to the dialer too: tries per person (3), minutes
-                                         between them (1440), days it stays open (14); --caller gives it to that caller
+                                         between them (30), days it stays open (14); --caller gives it to that caller
                                          alone: it goes on their own queue (made the first time, them its only agent), not
                                          the project's queue every caller works and shares retries on (bh dialer people
                                          shows each one's ownQueueId); its "dialer" says what went and who was left out

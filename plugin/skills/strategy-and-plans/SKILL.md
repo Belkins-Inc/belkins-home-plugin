@@ -95,7 +95,7 @@ calling script** beside its emails and LinkedIn: `bh strategy update <id> --file
 The engine sends it to the dialer for each lead its call step lists, with `{first}`, `{full}`,
 `{company}` and `{title}` filled in; scripts written for one person replace it. How often the
 dialer calls each lead is the strategy's too, set before launch: `{"callPolicy": {"attempts": 5,
-"spacingMinutes": 1440, "openForDays": 14}}` in the same file (3 tries a day apart for 14 days for
+"spacingMinutes": 30, "openForDays": 14}}` in the same file (3 tries half an hour apart for 14 days for
 what is left out; `bh behaviour calls-and-phones`, "A call step in a plan"); a second call step in the
 plan adds no tries unless it carries its own. To call in blocks between emails (emails 1 to 3, five
 tries, emails 4 to 6, five more), give each block's call step its own `"callPolicy"` (on the step in
