@@ -677,6 +677,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'thread',
     ],
     cancel: ['project', 'reason'],
+    emails: ['project'],
     move: ['at', 'join-url', 'project'],
     place: ['location', 'project'],
     record: [
@@ -1548,6 +1549,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     '*': 2,
     app: 3,
     cancel: 3,
+    emails: 3,
     move: 3,
     place: 4,
     recording: 3,

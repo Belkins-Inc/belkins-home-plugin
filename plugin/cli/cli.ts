@@ -1403,6 +1403,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   meeting reminders [on|off]             whether the engine reminds the project's leads of their meetings a day and
                                          an hour before (on by default); off for a project whose people write every
                                          message themselves, its unsent reminders dropped (a person only)
+  meeting emails [on|off]                whether the engine emails the client's people with portal access about the
+                                         project's meetings: booked, moved, cancelled, how it went (on by default);
+                                         off for a project whose account manager tells the client themselves; also
+                                         lists who stopped them for themselves (a person only)
   meeting transcript <id>                what a meeting through the organizer left: who came and how long, the
                                          host bot's comings and goings, the transcript, Meet's Docs
   meeting text [--text <t> | --file <path>]   the project's own text on its meetings' invitations, in place of
@@ -7900,6 +7904,15 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'PUT', `/projects/${p()}/meeting-recording`, {
             recording: arg === 'on',
           }),
+        )
+      }
+      if (sub === 'emails') {
+        if (arg === undefined)
+          return out(await call(config, 'GET', `/projects/${p()}/meeting-emails`))
+        if (arg !== 'on' && arg !== 'off')
+          throw new BhError('On or off?', { hint: 'bh meeting emails off' }, 2)
+        return out(
+          await call(config, 'PUT', `/projects/${p()}/meeting-emails`, { emails: arg === 'on' }),
         )
       }
       if (sub === 'reminders') {
