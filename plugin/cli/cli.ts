@@ -438,6 +438,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          client portal and its sign-in mail name it, never the organisation;
                                          off (default): the organisation's own name
   brief [--project <slug>]              read this first, every session
+  brief --client [--project <slug>]     what the client reads on the portal's Brief: which of the brief's
+                                         headings, items and labels, under which heading, and that text;
+                                         "(team only)" in a heading, item or label always hides it
   behaviour [<topic>] | behaviour --search <words>   how the engine behaves ("When …, the engine …"):
                                          the topics, one topic's entries, or the entries with every word;
                                          read it before answering "what happens when …"
@@ -2197,6 +2200,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          its imported messages; again on one left out: replaces the note
   threads exclude --note <why> (--ids <id,…> | --file <ids.txt>)   the same for several at once
   thread include <id>                    takes that back: the client sees it and the figures count it
+  thread not-our-lead <id> [--note <why>]   "Not our lead", as the web app's class picker: left out of the
+                                         outreach as exclude does (note "Not our lead" unless given) and closed
   thread review <id> [--class <c>] [--note <t>] [--follow-up <yyyy-mm-dd>] [--return <yyyy-mm-dd>]
                                          every reply in it nobody reviewed yet is, as triage does one; --class goes
                                          on the newest (Home's settle a conversation without answering it); answers
@@ -3891,6 +3896,7 @@ async function main(argv: string[]): Promise<void> {
         )
       break
     case 'brief':
+      if (o.client) return out(await call(config, 'GET', `/projects/${p()}/client-brief`))
       return out(await call(config, 'GET', `/projects/${p()}/brief`))
     case 'answers':
       return out(await call(config, 'GET', `/me/answers${o.all ? '?all=1' : ''}`))
@@ -7076,6 +7082,18 @@ async function main(argv: string[]): Promise<void> {
             ids: [arg],
             note: o.note,
           }),
+        )
+      }
+      if (sub === 'not-our-lead') {
+        if (!arg)
+          throw new BhError('Which thread?', { hint: 'bh thread not-our-lead <thread-id>' }, 2)
+        return out(
+          await call(
+            config,
+            'POST',
+            `/threads/${seg(arg)}/not-our-lead`,
+            o.note ? { note: o.note } : {},
+          ),
         )
       }
       if (sub === 'include') {

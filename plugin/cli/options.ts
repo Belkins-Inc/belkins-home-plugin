@@ -97,7 +97,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     '*': ['days', 'project'],
   },
   brief: {
-    '*': ['project'],
+    '*': ['client', 'project'],
   },
   cache: {
     '*': ['domain'],
@@ -1239,6 +1239,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     exclude: ['note', 'project'],
     forward: ['meeting', 'messages', 'project', 'subject', 'to', 'whole'],
     include: ['project'],
+    'not-our-lead': ['note', 'project'],
     'pause-colleagues': ['only', 'project'],
     refetch: ['project'],
     reopen: ['project'],
@@ -1792,6 +1793,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     exclude: 3,
     forward: 3,
     include: 3,
+    'not-our-lead': 3,
     'pause-colleagues': 3,
     refetch: 3,
     reopen: 3,

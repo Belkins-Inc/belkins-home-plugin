@@ -90,6 +90,9 @@ by a task once a Microsoft tenant is ordered.
    take the fuller reading and write it once.
 8. **Save the brief.** Write it to a file, then `bh project update --brief-file <path>` (or
    `--brief "<text>"`). It replaces the whole brief, so the file holds all of it, not the changes.
+   The client reads part of it on the portal's Brief (what they sell, to whom, regions, titles,
+   meetings, by heading name): `bh brief --client` shows which headings. Put "(team only)" in a
+   heading, item or label the client must never read (booking steps, notes naming leads).
    A person's token only — an interactive session has one; a scheduled agent opens a task
    (`bh task open --title "Set the project brief" … --done-when "bh brief shows the new
    project.brief"`) with the brief in `--body`.

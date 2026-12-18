@@ -128,7 +128,8 @@ there are many:
    that came with a moved project's history, a note between colleagues — is left out of the
    client's Inbox and of every figure with `bh thread exclude <threadId> --note "<whose chat it
    is>"` (`bh threads exclude --ids <id,…> --note …` for several; `bh thread include` takes it
-   back). Closing or classifying it `other` does not hide it from the client. Never leave out a
+   back). In the web app a person does the same, and closes it, with "Not our lead" at the end of
+   a reply's class picker. Closing or classifying it `other` does not hide it from the client. Never leave out a
    prospect someone wrote to by hand: their answer is the project's result.
    Many at once: `bh threads` lists the project's conversations, lead-less test mail too, by
    `--status`, `--from <address|domain>`, `--lead none`, `--since`; `bh threads close --note "<why>"`
