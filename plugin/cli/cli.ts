@@ -2208,7 +2208,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the ids reviewed, each taken back with triage undo
   thread attachments <message-id>        the files a message carried, read from its mailbox, then the pictures it
                                          shows in place (inline: true; a signature's logo, or a pasted photo that is
-                                         the whole reply)
+                                         the whole reply); a LinkedIn message's, kept with it (kept: false for a
+                                         shared post, a card, or a file LinkedIn removed)
   thread refetch <message-id>            a LinkedIn message asked for again: its text, what it carried (files, a
                                          voice note, a sticker, a shared post), and bodyMissing when still empty
   thread attachment <message-id> <n> [--out <file>]   saves file or picture n (from the list) as bh-attachments/<message-id>/<n>-<its name>,
