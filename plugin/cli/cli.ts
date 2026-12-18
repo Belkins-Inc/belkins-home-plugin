@@ -647,6 +647,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          mailbox (never moved without it): each opens a new thread from its new
                                          mailbox, the thread is let go, and its first email's copy, written as an
                                          answer, is cleared to be written again (newThread on the move)
+                 [--emailed]                with --to-sender: also leads already emailed (and nothing else sent), each
+                                         onto a new thread from the new sender's mailbox, all its unsent copy
+                                         cleared to be written again (emailed on the move); one whose sender is
+                                         off the strategy moves whatever the load. Without it a sender taken off
+                                         keeps writing to their emailed leads from their mailbox until each ends
                  [--enrollment <id,…>]      only these leads; with --to-sender they move whatever the load (undoes
                                          a wrong move). A referral or re-engagement lead keeps the sender of the
                                          thread it follows: it moves to another sender only back to that one
@@ -3170,6 +3175,7 @@ const FLAGS = {
   stuck: { type: 'boolean' },
   late: { type: 'boolean' },
   'new-thread': { type: 'boolean' },
+  emailed: { type: 'boolean' },
   spread: { type: 'boolean' },
   summary: { type: 'string' },
   for: { type: 'string' },
@@ -4310,6 +4316,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.stuck ? { stuck: true } : {}),
             ...(o.late ? { late: true } : {}),
             ...(o['new-thread'] ? { newThread: true } : {}),
+            ...(o.emailed ? { emailed: true } : {}),
             ...(o.enrollment ? { enrollments: list(o.enrollment) } : {}),
           }),
         )
