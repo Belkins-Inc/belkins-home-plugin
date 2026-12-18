@@ -714,6 +714,10 @@ function copyQueue(ctx: Ctx) {
           referredBy: e.referredBy
             ? contactName(ctx.state.contacts.find((x) => x.id === e.referredBy))
             : null,
+          // The thread of the reply that named them: the referrer's.
+          referredInThread: e.referredBy
+            ? (ctx.state.threads.find((t) => t.contactId === e.referredBy)?.id ?? null)
+            : null,
           // The training's referrals come from replies, never a call.
           referredOnCall: null,
           position: c.position,

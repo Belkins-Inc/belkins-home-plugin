@@ -956,7 +956,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     '*': ['on', 'project'],
   },
   refer: {
-    '*': ['call', 'email', 'first-name', 'last-name', 'linkedin', 'project', 'title'],
+    '*': ['call', 'email', 'first-name', 'last-name', 'linkedin', 'project', 'strategy', 'title'],
   },
   registrar: {
     '*': [],

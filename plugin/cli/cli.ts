@@ -2377,9 +2377,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   address replace <contact-id> --undo    takes the replacement back within its minute (undoUntil): the old address
                                          returns, the step sent again is dropped (a person only)
   reengage <message-id> [--on <yyyy-mm-dd>]           write again from that day; the id is the reply's, from bh inbox (a person only)
-  refer <message-id> --email <e> [--first-name <n>] [--last-name <n>] [--title <t>] [--linkedin <url>]   the colleague they named (a person; the server agent only from a lead's referral, to a checked valid address);
+  refer <message-id> --email <e> [--first-name <n>] [--last-name <n>] [--title <t>] [--linkedin <url>] [--strategy <id>]   the colleague they named (a person; the server agent only from a lead's referral, to a checked valid address);
                                          names given set theirs on a contact already held; the lead's whole plan is
-                                         copied and its steps need copy (bh copy queue); the company's cap does not count them
+                                         copied and its steps need copy (bh copy queue); the company's cap does not count them;
+                                         --strategy (a person): a reply whose writer was never a lead here (a conversation
+                                         brought from legacy BH) refers into that strategy, written by the thread's sender;
+                                         refused for a catch-all address the strategy will not email and no --linkedin
   refer --call <call-id> --email <e> [--first-name <n>] [--last-name <n>] [--title <t>] [--linkedin <url>]   the colleague named on a call
                                          (Home's id, as its "Referral from a call" task gives it, or the dialer's): as from a reply, the plan of the
                                          person called copied; the server agent only to the address the caller took down
@@ -6945,7 +6948,13 @@ async function main(argv: string[]): Promise<void> {
           )
         return out(await call(config, 'POST', `/calls/${seg(o.call)}/refer`, body))
       }
-      return out(await call(config, 'POST', `/thread-messages/${seg(sub)}/refer`, body))
+      return out(
+        await call(config, 'POST', `/thread-messages/${seg(sub)}/refer`, {
+          ...body,
+          // A reply whose writer was never a lead here (BH issue 1825): the strategy a person names.
+          ...(o.strategy ? { strategyId: o.strategy } : {}),
+        }),
+      )
     }
     case 'inbox':
       if (sub === 'test-send')

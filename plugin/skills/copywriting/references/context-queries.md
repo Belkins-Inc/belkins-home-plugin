@@ -12,7 +12,9 @@ from threads t where t.enrollment_id = '<followsEnrollmentId>'
 ```
 
 Then `bh thread <thread_id>` for the whole conversation. For a referral, the referrer's reply is in
-their thread (the referrer's enrollment is `followsEnrollmentId`).
+their thread (the referrer's enrollment is `followsEnrollmentId`). A referral from a conversation
+brought from legacy BH follows no lead (`followsEnrollmentId` null): its item's `referredInThread`
+is that conversation's thread.
 
 ## Re-engagements due for copy in the next days (`bh answers` lists them as `copy`)
 

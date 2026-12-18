@@ -33,13 +33,15 @@ wrote is refused with who wrote it and when: read theirs (`bh preview`), and rep
    `re_engagement`, `referral`), `followsEnrollmentId`, `position`, `channel`, `condition`,
    `guidance`, `hypothesis`, `newThread`, `threadOf`, `earlierThread`, `strategyBrief`, `greeting` (the strategy's own, or null for
    "Hi {first},"), the contact (`firstName`, `lastName`,
-   `title`, `email`, `timezone`, `contactFacts`, `referredBy` — the referrer's name or null), the
+   `title`, `email`, `timezone`, `contactFacts`, `referredBy` — the referrer's name or null,
+   `referredInThread` — the thread of the reply that named them), the
    company (`company`, `domain`, `companyFacts`, `signal` — why it is in the segment, null when
    there is none), `persona`, `personaAngle`, `segment`, `sender` (who writes the step),
    `signature`, `linkedinFrom` and `emailSender` (see "LinkedIn"), `earlierSteps`
    (subject and body of this lead's steps already written), and `problem` — set when a first-contact
    lead has **no signal**: nothing specific is known, so its copy makes no observation (see "Specific
-   or silent"). Tell the person how many leads in the batch have no signal before writing them.
+   or silent"), or on an email the strategy will not send because the lead's address reads as
+   catch-all: write nothing for it, and follow what the problem says. Tell the person how many leads in the batch have no signal before writing them.
 2. For a `referral` or `re_engagement` item, read the earlier conversation it follows (`bh thread`;
    how to find it: [references/context-queries.md](references/context-queries.md)).
 3. **Sample gate, before any bulk copy.** Write every step for **one lead per persona and
