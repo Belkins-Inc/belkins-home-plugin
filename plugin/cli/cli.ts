@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // bh — the team's CLI for the engine's API (docs/decisions/tools.md). JSON out; errors verbatim.
 
+import { randomBytes } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -339,6 +340,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   dialer role <email> operator|manager|admin --project <p>   the role of someone already in the project's dialer
                                          organization; an admin sees every workspace there (platform admin, a person)
   dialer people --project <p>           who is in the project's dialer workspace, and who works its queue (its organisation's admin)
+  dialer holds --project <p>            who is off every dialer list while a meeting with them or their company is on, by meeting
+  dialer hold call-again|keep-off <meeting-id> --project <p>   after a meeting cancelled or missed: its person and their
+                                         colleagues back on the dialer lists they were on, or kept off them (a person)
   dialer remove <email|user-id> --project <p>   takes someone out of the project's dialer workspace and its queues,
                                          keeping their other workspaces; someone only invited loses it from the
                                          invitation; ownLists are lists given to them alone (its organisation's admin)
@@ -3506,6 +3510,31 @@ const FLAGS = {
   months: { type: 'string' },
 } as const
 
+/** A UUID of version 7 (time first, then random), as the engine's own ids are. */
+function uuidv7(): string {
+  const bytes = randomBytes(16)
+  const ms = BigInt(Date.now())
+  for (let i = 0; i < 6; i++) bytes[i] = Number((ms >> BigInt(8 * (5 - i))) & 0xffn)
+  bytes[6] = (bytes[6]! & 0x0f) | 0x70
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80
+  const hex = bytes.toString('hex')
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
+
+/** A provider call whose answer never came back, named so it can be read rather than made again. */
+function callUnanswered(error: BhError, callId: string): BhError {
+  return new BhError(
+    error.message,
+    {
+      ...(error.payload as object),
+      callId,
+      hint: `The engine may have made the call: bh call show ${callId} reads it once it is on the ledger (the provider's answer, what it cost); not there after a few minutes, it was not made, and running the command again is safe`,
+    },
+    error.exitCode,
+    { unsure: true },
+  )
+}
+
 /**
  * The flags as given. A flag bh does not know, or one missing its value, is a usage error (exit 2,
  * with a hint) like every other, not a crash.
@@ -4764,6 +4793,24 @@ async function main(argv: string[]): Promise<void> {
             ...callingHours(o.hours),
             ...(o.replace ? { replace: true } : {}),
           }),
+        )
+      }
+      if (sub === 'holds') return out(await call(config, 'GET', `/projects/${p()}/dialer/holds`))
+      if (sub === 'hold') {
+        const meeting = pos[2]
+        if ((arg !== 'call-again' && arg !== 'keep-off') || !meeting)
+          throw new BhError(
+            'Call them again, or keep them off?',
+            { hint: 'bh dialer hold call-again|keep-off <meeting-id> --project <project>' },
+            2,
+          )
+        return out(
+          await call(
+            config,
+            'POST',
+            `/projects/${p()}/dialer/holds/${encodeURIComponent(meeting)}`,
+            { decision: arg === 'call-again' ? 'call_again' : 'keep_off' },
+          ),
         )
       }
       if (sub === 'lines') {
@@ -6752,14 +6799,21 @@ async function main(argv: string[]): Promise<void> {
           ] as const
         ).filter(([, v]) => v),
       )
+      // The ledger's id for the call, chosen here: when no answer comes back (a timeout, a dropped
+      // connection), the error names it, and bh call show reads the call once the engine made it
+      // (#1758), so it is neither lost nor paid for twice.
+      const callId = uuidv7()
       const answer = (await call(config, 'POST', `/providers/${seg(name)}/call`, {
         project: current ? decodeURIComponent(p()) : undefined,
         method,
         path: providerPath(path),
+        callId,
         ...(raw === undefined ? {} : { body: raw }),
         ...(o.again ? { again: true } : {}),
         ...(o['allow-backlog'] ? { allowBacklog: true } : {}),
         ...(Object.keys(refs).length ? { refs } : {}),
+      }).catch((error: unknown) => {
+        throw error instanceof BhError && error.unsure ? callUnanswered(error, callId) : error
       })) as {
         callId: string | null
         status: number
