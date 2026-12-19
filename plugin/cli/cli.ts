@@ -1796,12 +1796,14 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          sign in by single sign-on and what holds the rest, the last day's
                                          visits, notes opened and rescued in Gmail and those done through the API
                                          after all, and the domains on each side (platform admin)
-  warmup browser split [--share 50]      draws that share of our ready seed organisations for the browser (within
+  warmup browser split [--share 50] [--redraw]
+                                         draws that share of our ready seed organisations for the browser (within
                                          each side of the clients' split), the rest kept on the API; the console
                                          grants each the SSO scope, the engine sets up its own identity provider,
                                          and once a working day the console opens and rescues each seed's notes in
                                          Gmail. Once 90% sign in by SSO, the domains that start warming draw a side
-                                         and write to Google seeds of that side only (platform admin)
+                                         and write to Google seeds of that side only. --redraw draws it again
+                                         while no seed has been visited (platform admin)
   warmup ladder-trial                    trials of a gentler ladder for new domains: each arm's domains, outreach
                                          and warm-up a domain a day and first contacts in Google seeds' spam by
                                          domain week, the measure over days 21–41, and the leads' reply rate
@@ -3473,6 +3475,8 @@ const FLAGS = {
   // pending move.
   share: { type: 'string' },
   cancel: { type: 'boolean' },
+  // bh warmup browser split --redraw: draw the split again before any visit.
+  redraw: { type: 'boolean' },
   'max-licences': { type: 'string' },
   'max-orgs-day': { type: 'string' },
   'google-key': { type: 'string' },
@@ -9237,12 +9241,10 @@ async function main(argv: string[]): Promise<void> {
         if (!arg) return out(await call(config, 'GET', '/warmup/browser'))
         if (arg === 'split')
           return out(
-            await call(
-              config,
-              'POST',
-              '/warmup/browser/split',
-              o.share !== undefined ? { share: Number(o.share) } : {},
-            ),
+            await call(config, 'POST', '/warmup/browser/split', {
+              ...(o.share !== undefined ? { share: Number(o.share) } : {}),
+              ...(o.redraw ? { redraw: true } : {}),
+            }),
           )
         throw new BhError(
           `bh warmup browser ${arg} is not a command`,
