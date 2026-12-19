@@ -1301,6 +1301,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   warmup: {
     '': ['project'],
     '*': [],
+    browser: ['share'],
     'cap-trial': ['cap', 'count', 'days', 'provider', 'reason'],
     clients: ['cancel', 'key', 'share', 'to'],
     'gateway-trial': ['reason'],
@@ -1841,6 +1842,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
   },
   warmup: {
     '*': 2,
+    browser: 3,
     'cap-trial': 3,
     clients: 4,
     'gateway-trial': 3,

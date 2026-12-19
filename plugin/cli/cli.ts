@@ -1792,6 +1792,16 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   warmup clients move <domain> --to <client> | --cancel
                                          moves one seed organisation to a client (a pilot before the split),
                                          or cancels its pending move (platform admin)
+  warmup browser                         seeds in a browser: the split's organisations on each side, how many
+                                         sign in by single sign-on and what holds the rest, the last day's
+                                         visits, notes opened and rescued in Gmail and those done through the API
+                                         after all, and the domains on each side (platform admin)
+  warmup browser split [--share 50]      draws that share of our ready seed organisations for the browser (within
+                                         each side of the clients' split), the rest kept on the API; the console
+                                         grants each the SSO scope, the engine sets up its own identity provider,
+                                         and once a working day the console opens and rescues each seed's notes in
+                                         Gmail. Once 90% sign in by SSO, the domains that start warming draw a side
+                                         and write to Google seeds of that side only (platform admin)
   warmup ladder-trial                    trials of a gentler ladder for new domains: each arm's domains, outreach
                                          and warm-up a domain a day and first contacts in Google seeds' spam by
                                          domain week, the measure over days 21–41, and the leads' reply rate
@@ -3459,7 +3469,8 @@ const FLAGS = {
   upcoming: { type: 'boolean' },
   count: { type: 'string' },
   'max-orgs': { type: 'string' },
-  // bh warmup clients split: the share of seed organisations; move --cancel: drop a pending move.
+  // bh warmup clients split / browser split: the share of seed organisations; move --cancel: drop a
+  // pending move.
   share: { type: 'string' },
   cancel: { type: 'boolean' },
   'max-licences': { type: 'string' },
@@ -9218,6 +9229,24 @@ async function main(argv: string[]): Promise<void> {
         throw new BhError(
           `bh warmup clients ${arg} is not a command`,
           { hint: 'bh warmup clients [add|split|move]' },
+          2,
+        )
+      }
+      // Seeds in a browser (docs/decisions/seed-sso.md): the split, and where it stands.
+      if (sub === 'browser') {
+        if (!arg) return out(await call(config, 'GET', '/warmup/browser'))
+        if (arg === 'split')
+          return out(
+            await call(
+              config,
+              'POST',
+              '/warmup/browser/split',
+              o.share !== undefined ? { share: Number(o.share) } : {},
+            ),
+          )
+        throw new BhError(
+          `bh warmup browser ${arg} is not a command`,
+          { hint: 'bh warmup browser [split]' },
           2,
         )
       }
