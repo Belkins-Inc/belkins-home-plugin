@@ -447,6 +447,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     grow: ['free-users'],
     make: ['company', 'for', 'ip', 'key-from', 'licences', 'seeds'],
     move: [],
+    'sso-grant': [],
     update: ['ip', 'retry'],
   },
   health: {
@@ -1486,6 +1487,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     '*': 2,
     make: 3,
     move: 3,
+    'sso-grant': 3,
     update: 3,
   },
   health: 1,

@@ -310,6 +310,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          console grant our delegation again, adds and verifies it, gives it DKIM, then
                                          renames each seed onto it (its mailbox and its circles stay); for one whose
                                          seeds' answers Gmail files as spam for its domain (platform admin)
+  google-orgs sso-grant <domain>        the seed sign-in pilot: has the console grant the organisation's seed client
+                                         Cloud Identity's SSO scope beside its seed scopes, and says whether Google
+                                         mints a token under it yet; asked again, where it stands (platform admin)
   google-orgs grow [--free-users <n>]    the room the clients' Google tenants have, and the free users the engine keeps
                                          there by ordering sending organisations itself, one at a time, in your name;
                                          0 stops it. Domains whose mailboxes wait in a full tenant move to one with room
@@ -5123,6 +5126,10 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'move' && arg)
         return out(
           await call(config, 'POST', `/google-orgs/${encodeURIComponent(arg)}/seed-domain`, {}),
+        )
+      if (sub === 'sso-grant' && arg)
+        return out(
+          await call(config, 'POST', `/google-orgs/${encodeURIComponent(arg)}/sso-grant`, {}),
         )
       if (sub === 'update' && arg)
         return out(
