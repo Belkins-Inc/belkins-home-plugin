@@ -2084,7 +2084,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   linkedin warmup <id> [--invites-a-day <0-5|default>] [--invites-weekend <0-5|default>]
        [--invite-weeks <0-12|default>] [--invites-a-week <10-200|default>]
        [--invite-withdraw-days <7-60|default>] [--invite-pause-below <0-100|default>]
-       [--invites resume]
+       [--invites now|resume]
                                          (an organisation admin) its network invitations: a few a day to people
                                          LinkedIn suggests on its My Network page, apart from its invitations to
                                          leads, from the day its warm-up starts; only through BH's browser. A
@@ -2093,7 +2093,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          more once its invitations of both kinds in 7 days reach --invites-a-week
                                          (80); one unanswered --invite-withdraw-days (21) withdrawn; stopped when
                                          fewer than --invite-pause-below percent (30) of the last 20 were
-                                         accepted, and --invites resume starts them again
+                                         accepted, and --invites resume starts them again; --invites now sends one
+                                         more to someone LinkedIn suggests, whatever the day planned, within about
+                                         20 minutes and the same limits (bh linkedin history <id> says how it went)
   linkedin warmup <id> --start now|default
                                          (an organisation admin) a profile BH made keeps its warm-up quiet in its first
                                          14 days (warmup.quietUntil); now: its likes, comments and answers start now,
@@ -9657,12 +9659,16 @@ async function main(argv: string[]): Promise<void> {
             { hint: `bh linkedin warmup ${arg ?? '<id>'} --start now|default` },
             2,
           )
-        if (resume !== undefined && resume !== 'resume')
+        if (resume !== undefined && resume !== 'resume' && resume !== 'now')
           throw new BhError(
-            '--invites is resume',
-            { hint: `bh linkedin warmup ${arg ?? '<id>'} --invites resume` },
+            '--invites is now or resume',
+            { hint: `bh linkedin warmup ${arg ?? '<id>'} --invites now|resume` },
             2,
           )
+        const askInvites = async () => {
+          if (resume === 'now') await call(config, 'POST', `${account()}/warm-invite`)
+          if (resume === 'resume') await call(config, 'DELETE', `${account()}/warm-invites-pause`)
+        }
         // Its network invitations' settings: a number, or default to drop a person's value.
         const inviteFlags = [
           ['aDay', 'invites-a-day', o['invites-a-day']],
@@ -9690,12 +9696,12 @@ async function main(argv: string[]): Promise<void> {
             return out(((await call(config, 'GET', account())) as { warmup: unknown }).warmup)
           if (start !== undefined)
             await call(config, start === 'now' ? 'PUT' : 'DELETE', `${account()}/warmup-start`)
-          if (resume !== undefined) await call(config, 'DELETE', `${account()}/warm-invites-pause`)
+          await askInvites()
           return out(((await call(config, 'GET', account())) as { warmup: unknown }).warmup)
         }
         if (start !== undefined)
           await call(config, start === 'now' ? 'PUT' : 'DELETE', `${account()}/warmup-start`)
-        if (resume !== undefined) await call(config, 'DELETE', `${account()}/warm-invites-pause`)
+        await askInvites()
         return out(
           await call(config, 'PUT', `${account()}/warmup`, {
             ...(settings ? { invites } : {}),
