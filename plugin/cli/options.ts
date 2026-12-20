@@ -737,12 +737,12 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   'microsoft-seeds': {
     '': [],
-    '*': ['retry'],
+    '*': ['regrant', 'retry'],
     grow: ['free-domains'],
     mailbox: [],
     make: ['for', 'seeds'],
     move: [],
-    update: [],
+    update: ['regrant', 'retry'],
   },
   network: {
     '': [],
