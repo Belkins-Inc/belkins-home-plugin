@@ -2220,6 +2220,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          replies with no answer, answers and rewrites you asked for, threads a client's
                                          answer reached that nothing we sent since carries (bh question written when an
                                          earlier message did), follow-up copy (--all: every project you see)
+  answers done <thread-id> --note <why>  what a person asked for there is done, or no longer wanted, with nothing to
+                                         write in it (a colleague was written to in a thread of their own): it
+                                         leaves the list, the note kept with what was asked (a person only)
   inbox test-send --from <our address> --to <our address> [--subject <t>] [--body <t>] [--reply]
                                          a test of the round trip: sends through the provider; the
                                          answer reaches the inbox only through the reader. --reply answers
@@ -4005,6 +4008,17 @@ async function main(argv: string[]): Promise<void> {
       if (o.client) return out(await call(config, 'GET', `/projects/${p()}/client-brief`))
       return out(await call(config, 'GET', `/projects/${p()}/brief`))
     case 'answers':
+      if (sub === 'done') {
+        if (!o.note)
+          throw new BhError(
+            'What was asked needs a note saying why nothing is left to write',
+            {
+              hint: 'bh answers done <thread-id> --note "<where it was done, or why it is not wanted>"',
+            },
+            2,
+          )
+        return out(await call(config, 'POST', `/threads/${seg(arg)}/asked/done`, { note: o.note }))
+      }
       return out(await call(config, 'GET', `/me/answers${o.all ? '?all=1' : ''}`))
     case 'behaviour':
       if (o.search)

@@ -84,6 +84,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   answers: {
     '*': ['all'],
+    done: ['note', 'project'],
   },
   behaviour: {
     '*': ['search'],
@@ -1378,7 +1379,10 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     cancel: 3,
     show: 3,
   },
-  answers: 1,
+  answers: {
+    '*': 2,
+    done: 3,
+  },
   behaviour: 2,
   benchmark: 2,
   bounces: 2,

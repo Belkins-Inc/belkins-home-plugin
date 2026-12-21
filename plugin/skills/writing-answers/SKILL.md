@@ -65,6 +65,12 @@ day: a lead who wants to talk waits for the next pass, not for the morning.
      --body-file <path> --note "<what changed>"`). No draft: write the answer, as they asked; `ask`
      null means they said nothing more than to write it ("Draft with Claude", Slack's "Write an
      answer"): answer the lead's last reply (`messageId`) as for a `reply`.
+     Read `bh thread <threadId>` first. When nothing is left to write there (they asked for a
+     colleague named only in the message's text, whom you wrote to in a new thread with `bh reply
+     draft --contact`; or what they asked for has already gone), take it off the list and say why:
+     `bh answers done <threadId> --note "<where it was done, or why nothing is written>"`. Never
+     write to the lead only to settle an ask, and never settle one you are unsure of: leave it, and
+     name it in your last line.
    - `client` — the client answered a question (`question`, `answer`) the thread waited for.
      Write it in: revise the waiting draft (`draftId`), or draft the follow-up when the holding
      answer went already. Read `bh thread <threadId>` first: a message we sent after the answer
