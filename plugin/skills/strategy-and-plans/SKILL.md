@@ -338,8 +338,8 @@ wins over the figures below:
   agree with leads (Google-hosted; Microsoft-hosted; leads behind a gateway and other providers wait
   only once both sides are) — lists it in the held-outreach task for the project's owner and lets
   outreach to that side go again once five days of its notes are back at 30% at Google, 50% at
-  Microsoft. A side below that, not held, is in the project's slipping-domains task: whether to slow
-  it is a person's call. Where each one stands,
+  Microsoft. A side below that, not held, is in the project's slipping-domains task (not on a
+  project whose seed hold is off): whether to slow it is a person's call. Where each one stands,
   held ones with `outreachHeldSides`, `outreachHeldAt` and why: `bh mailboxes`, or for a set of
   senders `bh sql "select address, daily_limit, warmed, sending_days, placement_state,
   outreach_held_google_at, outreach_held_microsoft_at, recipient_esps from mailboxes where sender_id
