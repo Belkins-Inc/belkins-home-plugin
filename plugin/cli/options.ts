@@ -317,8 +317,9 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     dnc: ['auto', 'dry-run', 'no-domains', 'no-emails', 'no-phones'],
     export: ['json', 'out', 'per-person', 'project', 'since'],
     invite: ['project', 'revoke'],
+    segments: [],
     settings: ['body', 'body-file'],
-    stops: ['body', 'body-file', 'dry-run'],
+    stops: ['body', 'body-file', 'dry-run', 'segment'],
     sync: ['auto', 'confirm', 'dry-run', 'limit', 'people', 'project', 'since'],
   },
   dialer: {

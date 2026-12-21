@@ -1039,8 +1039,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          legacy private app's token still works) with crm.objects.contacts.read
                                          and crm.objects.contacts.write, refused without them, and
                                          crm.schemas.contacts.write, crm.objects.owners.read,
-                                         crm.objects.companies.read, crm.objects.companies.write and
-                                         communication_preferences.write, said when missing; Pipedrive's an admin's API token (Personal preferences → API);
+                                         crm.objects.companies.read, crm.objects.companies.write,
+                                         communication_preferences.write and crm.lists.read, said when missing;
+                                         Pipedrive's an admin's API token (Personal preferences → API);
                                          Attio's an API key (Workspace settings → Developers; an admin) with
                                          record_permission:read-write and object_configuration:read, refused
                                          without them, and read-write on activity_configuration,
@@ -1066,7 +1067,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          of an hour; on from the start for attio, close and salesforce, for the
                                          others once set.
                                          Without their companies: bh crm settings <crm> --body
-                                         '{"dnc":{"domains":false}}'; companies already on the list stay
+                                         '{"dnc":{"domains":false}}'; companies already on the list stay.
+                                         Only the people of a segment of theirs, every 15 minutes: segment, below
   crm export [--since <date>] [--per-person] [--json] [--out <file>]
                                          the project's per-person activity, for any CRM: a CSV row per step sent,
                                          LinkedIn invitation accepted, reply (its class), answer, meeting and call,
@@ -1118,19 +1120,26 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          meaning do-not-contact: {"object":"companies"|"contacts","property",
                                          "values":[…]}, [] any value; null none), companyFields (HubSpot: a segment
                                          signal key onto a company property, written on each synced contact's
-                                         primary company: {"tier":"belkins_tier"}; null stops one); with a body,
-                                         changes it (a person).
+                                         primary company: {"tier":"belkins_tier"}; null stops one),
+                                         segment (HubSpot: {"id":"123"}: while dnc is on (--auto on), only
+                                         the people of that HubSpot segment are on dnc, read every 15 minutes, as
+                                         long as they are in it, by the settings' dnc; null: everyone, once a
+                                         day); with a body, changes it (a person).
                                          hubspot: also what an admin who makes the Belkins properties by hand
                                          needs: each field's internal name (default), label, type (string:
                                          single-line text; enumeration: a dropdown) and a dropdown's options (each
                                          the label and the internal value), and leadId, the same of
                                          belkins_lead_id (unique: its values must be)
-  crm stops <crm> [--dry-run] [--body <json>]
+  crm segments <crm>                     the segments of contacts the client has there (HubSpot; its lists): id, name,
+                                         active or not, people; own: the client's domains, never blocked by one;
+                                         missing: what the key or our app lacks to read them
+  crm stops <crm> [--dry-run] [--body <json> | --segment <id>]
                                          the records the settings' stop field marks onto dnc (reason crm: a
-                                         company's domains, a contact's addresses), and those it no longer marks
-                                         taken off — what the engine does every 15 minutes; --dry-run counts and
-                                         names them, writing nothing, and with --body '{"object",…}' tries a field
-                                         before it is set
+                                         company's domains, a contact's addresses) and the people of the settings'
+                                         segment, and those no longer marked, or who left it, taken off — what the
+                                         engine does every 15 minutes; --dry-run counts and names them, writing
+                                         nothing, and with --body '{"object",…}' tries a field, with --segment <id>
+                                         a segment (its people, and the live leads it would stop), before it is set
   enroll <strategy-id> --file <json|jsonl|-> [--dry-run] [--allow-namesakes] [--allow-written-before] [--allow-replied] [--allow-completed] [--client-list <what the list is>]    [{"contactId","segmentId","personaId","senderId"?,"mailboxId"?,"threadId"?}]
                                          --client-list "<whose list, of what, and when>" (a person): the batch is a
                                          list the client gave of people they vouch for (an event's attendees): its
@@ -6836,6 +6845,7 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       }
+      if (sub === 'segments') return out(await call(config, 'GET', `${base()}/segments`))
       if (sub === 'stops') {
         const stop = o['body-file']
           ? await readInput(o['body-file'])
@@ -6846,6 +6856,7 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'POST', `${base()}/stops`, {
             dryRun: Boolean(o['dry-run']),
             ...(stop === undefined ? {} : { stop }),
+            ...(o.segment ? { segment: { id: o.segment } } : {}),
           }),
         )
       }
