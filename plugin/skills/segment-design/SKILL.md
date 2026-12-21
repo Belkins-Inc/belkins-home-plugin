@@ -199,6 +199,9 @@ Details and examples in [references/judging.md](references/judging.md). The core
 - **The client approved one company despite an exclusion** (they reviewed the list and OK'd it):
   a person records it, `bh exclusion except <exclusion-id> --company <domain> --approved-by "<who,
   where>" --reason "<why>"`, and the company then qualifies while the rule keeps refusing the rest.
+  An exception to a size rule also passes the segments' employee bands, whatever their numbers, so
+  no segment refuses that company for its size: qualify it only where the segment's message fits a
+  company that size. Other rules and do-not-contact still hold.
   Never lift the rule for the whole project or understate a headcount to get one company through.
 - **Size**: a segment's employee band and the client's size rules read a headcount the verdict
   checked (`"signal": {"headcount": 88}`) before the company's `employeeCount`; a count that is only
