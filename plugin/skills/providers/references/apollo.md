@@ -127,6 +127,12 @@ bh call apollo POST /people/bulk_match --strategy <id> --body '{"details":[…],
   empty and no phone credits are charged. Since deliveries got slower, an empty `deliveries` is not
   a verdict by itself: wait until `webhook_result` says `success` (or a day has passed) before you
   record the miss (email-finding, section D). Each contact's stamp says the same (below).
+- **A delivery that never reaches the engine is not lost.** Three minutes after the call the engine
+  reads `webhook_result` itself, every few minutes at first, and books what it holds as the
+  delivery: do not add those numbers by hand with `bh phones add`. `webhook_status: "failed"` there
+  means only that the delivery did not get through; the numbers follow within minutes.
+- `phone_enrichment.status` `not_attempted` in the answer: Apollo looked for nobody's phone, charged
+  nothing for phones and will send nothing; the contacts' phone stamps read `not_found` at once.
 - **Five credits ($0.032) per person a number was found for**, nothing otherwise — so there is no
   need to check first whether a phone exists.
 - `type_cd`: `mobile`, `work_direct`, `home`, `other`. The engine ranks a mobile first, then
