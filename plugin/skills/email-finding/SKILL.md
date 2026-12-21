@@ -344,7 +344,10 @@ go"), and the lead goes on by LinkedIn if its plan has LinkedIn steps, else stop
 `no_channel_left`. Never work around it: no `bh lead restart` or new enrollment to send the step a
 third time.
 
-1. Find them: `bh task list`, then
+1. Find them. A scheduled run's prompt names its tasks, each with its contact, its lead and the
+   bounced address — at most 15 a run, the oldest first: work exactly those, every one, and leave
+   the other bounce tasks for the next run (a task handed to a run counts as tried for a week,
+   worked or not). In your own session: `bh task list`, then
    `bh sql "select k.id, k.first_name, k.last_name, k.email, c.domain from contacts k left join companies c on c.id = k.company_id where k.email_status = 'bounced' and k.project_id = @project"`
    and `bh address checks <contact-id>` (guesses already made count toward the three).
 2. **Guess up to three addresses** — three distinct addresses per contact, across providers; the
@@ -374,7 +377,11 @@ third time.
    re-sent: the contact takes the address, the task closes, and the answer's `notResent` says why.
 5. **No guess confirmed** after three: let the email channel go —
    `bh task close <task-id> --status cancelled --note "three guesses checked, none valid"`. The lead
-   continues on LinkedIn if it has a plan there.
+   continues on LinkedIn if it has a plan there. With nothing else in its plan it stops
+   `no_channel_left`; if the contact has a LinkedIn profile never invited, the engine lists the
+   lead for a person in the project's task "… leads stopped after a bounce could be invited on
+   LinkedIn", with the `bh enroll` into a LinkedIn strategy. Enrolling is a person's: a scheduled
+   agent leaves it.
 
 A scheduled agent can call only the verifiers (Bouncer and QEV; Scrubby is off), so it replaces by
 guessing and checking; a new BetterContact search is a person's session.
