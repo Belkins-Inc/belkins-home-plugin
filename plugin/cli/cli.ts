@@ -1915,8 +1915,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          warm-up notes to our warm-up seeds and where they landed; its hold
   placement domain <domain> [--days <n>] [--limit <n>]   the same for every mailbox on a domain, and hold:
                                          each side's seeds as the seed hold reads them (5 days, Google first notes).
-                                         state hold is not "outreach held": between holdsBelow and climbsFrom the notes
-                                         are slipping and nothing stops; bad (below holdsBelow) holds outreach; means says which
+                                         state slipping is not "outreach held": between holdsBelow and climbsFrom
+                                         nothing stops; bad (below holdsBelow) holds outreach; means says which
   placement codes [--days <n>] [--env m365|m365_defender|m365_proofpoint] [--source sfs|eng|atp|field|detection]
                   [--code <code>] [--moved]   Microsoft's codes on the notes of the last days (30): Junk with and
                                          without each, where seen, its meaning, new or moved on the last day (an admin)

@@ -330,12 +330,14 @@ wins over the figures below:
   emails a day and the domain at most 50 across all its mailboxes (40 and 100 from an older domain, climbed to over the week from its 60th day); every other lead goes by the mailbox's limit and its provider's budget, as from an older domain. A mailbox
   marked warmed on a domain under 14 days old sends only a trickle, 1–3 a day. More volume to Microsoft-hosted leads early is more domains, not more mailboxes on one.
 - **The engine's protection** — the seeds measure every domain and say what they see
-  (`bh placement domain`, `bh mail-health`: `hold` and `watch` mean slipping, and stop nothing). Only
-  when everything is in spam on a side, under a tenth of its seed notes in the inbox, does the engine
-  hold the domain's outreach to that side's leads (Google-hosted; Microsoft-hosted; leads behind a
-  gateway and other providers wait only once both sides are), list it in a task for the project's owner and
-  let outreach to that side go again once five days of its notes are back at 30%. A domain at five or
-  seven notes of ten in spam keeps sending: whether to slow it is a person's call. Where each one stands,
+  (`bh placement domain`, `bh mail-health`: `slipping` and `watch` stop nothing). The engine holds a
+  domain's outreach to one side's leads only when its seed notes are lost there — at Google
+  everything in spam, under a tenth in the inbox; at Microsoft under three in ten, where the seeds
+  agree with leads (Google-hosted; Microsoft-hosted; leads behind a gateway and other providers wait
+  only once both sides are) — lists it in the held-outreach task for the project's owner and lets
+  outreach to that side go again once five days of its notes are back at 30% at Google, 50% at
+  Microsoft. A side below that, not held, is in the project's slipping-domains task: whether to slow
+  it is a person's call. Where each one stands,
   held ones with `outreachHeldSides`, `outreachHeldAt` and why: `bh mailboxes`, or for a set of
   senders `bh sql "select address, daily_limit, warmed, sending_days, placement_state,
   outreach_held_google_at, outreach_held_microsoft_at, recipient_esps from mailboxes where sender_id
