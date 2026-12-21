@@ -1815,6 +1815,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          Gmail. Once 90% sign in by SSO, the domains that start warming draw a side
                                          and write to Google seeds of that side only. --redraw draws it again
                                          while no seed has been visited (platform admin)
+  warmup browser outlook [--share 50]    draws that share of the Microsoft 365 seed tenants not in the split yet
+                                         for the browser, the rest kept on the API: each browser one's seeds'
+                                         domain is federated to its own identity provider, and once a working day
+                                         the console opens each seed's notes in Outlook on the web and reports the
+                                         ones in Junk Email as not junk (platform admin)
   warmup ladder-trial                    trials of a gentler ladder for new domains: each arm's domains, outreach
                                          and warm-up a domain a day and first contacts in Google seeds' spam by
                                          domain week, the measure over days 21–41, and the leads' reply rate
@@ -9289,9 +9294,18 @@ async function main(argv: string[]): Promise<void> {
               ...(o.redraw ? { redraw: true } : {}),
             }),
           )
+        if (arg === 'outlook')
+          return out(
+            await call(
+              config,
+              'POST',
+              '/warmup/browser/outlook',
+              o.share !== undefined ? { share: Number(o.share) } : {},
+            ),
+          )
         throw new BhError(
           `bh warmup browser ${arg} is not a command`,
-          { hint: 'bh warmup browser [split]' },
+          { hint: 'bh warmup browser [split|outlook]' },
           2,
         )
       }
