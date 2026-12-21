@@ -1434,7 +1434,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     agents: null,
     archive: 3,
     country: 3,
-    hold: 3,
+    hold: 4,
     hours: 3,
     invite: null,
     key: 3,

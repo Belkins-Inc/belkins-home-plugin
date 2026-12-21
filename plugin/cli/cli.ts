@@ -4894,7 +4894,7 @@ async function main(argv: string[]): Promise<void> {
       }
       if (sub === 'holds') return out(await call(config, 'GET', `/projects/${p()}/dialer/holds`))
       if (sub === 'hold') {
-        const meeting = pos[2]
+        const meeting = pos[3]
         if ((arg !== 'call-again' && arg !== 'keep-off') || !meeting)
           throw new BhError(
             'Call them again, or keep them off?',
