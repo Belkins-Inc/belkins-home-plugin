@@ -154,6 +154,8 @@ function brief(ctx: Ctx) {
         .filter((a) => a.projectId === p.id && a.status !== 'archived')
         .map((a) => ({ kind: 'linkedin', name: a.profileUrl, status: a.status, problem: null })),
     ],
+    // The training's LinkedIn accounts keep up with their invitations: no queue runs past today.
+    linkedinQueues: [],
     lastSessions: state.handovers
       .filter((h) => h.projectId === p.id)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
