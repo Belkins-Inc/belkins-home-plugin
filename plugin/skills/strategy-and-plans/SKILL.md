@@ -466,7 +466,10 @@ true` on the strategy (`bh strategy update <id> --file`, a person): their emails
 `unserved_provider` in `bh leads --state stuck`; a Microsoft mailbox pointed at them then `bh
 strategy repick-mailboxes <id>` starts them, or `holdUnserved: false` sends them from what they
 have. No need to pause them one by one. Starts are spread over `startSpreadDays`; a second
-person at a company starts `companyStaggerDays` after the first.
+person at a company starts `companyStaggerDays` after the first. When a few companies need many
+people each on LinkedIn (enterprise accounts) and one or two each on email, set
+`"companyStaggerChannels": "email"` (a person): the stagger then holds only first emails, and the
+invitations go at the account's daily limit, not one person per company per stagger.
 
 Moving leads that have sent nothing (a person runs it; `--dry-run` first): `bh strategy
 repick-mailboxes <id>` moves them off mailboxes that would not send; `--even` also spreads them onto
