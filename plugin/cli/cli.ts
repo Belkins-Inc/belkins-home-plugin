@@ -681,7 +681,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          a "telegram_message" step goes from the sender's own Telegram to a lead it
                                          knows (a peer matched to the contact: bh telegram match), else it is skipped;
                                          a linkedin_invite step goes without a note unless it says "withoutNote": false;
-                                         "withdrawAfterDays" (1-30) on it withdraws an invitation still unaccepted that long;
+                                         "withdrawAfterDays" (1-30) on it withdraws an invitation still unaccepted that long
+                                         (unset: the account's days, else 30; never off);
                                          "inmail": true on a linkedin_message step sends it to a lead the account is not
                                          connected to as an InMail from its Sales Navigator, under the copy's subject (one
                                          credit; none to an open profile), and as a message to a connection; on no
@@ -704,8 +705,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          between them, copy written under an angle of a variant's name to that one, the
                                          rest in turn; copy already written stays (the answer counts it, writtenBefore)
                                          withoutNote (a LinkedIn invite; a person only): send it with no note; unsent invites follow
-                                         withdrawAfterDays (a LinkedIn invite, 1-30 or null; a person only): withdraw its invitations
-                                         still unaccepted after that many days, those already out included
+                                         withdrawAfterDays (a LinkedIn invite, 1-30 or null for the account's, else 30; a person
+                                         only): withdraw its invitations still unaccepted after that many days, those already out included
                                          callPolicy (a call step, {attempts,spacingMinutes,openForDays} or null; a person only):
                                          leads reaching it from then on go on its own list with these tries; null shares the
                                          strategy's list again (leads on its own list keep their block)
@@ -1966,8 +1967,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          paused or resumed it
        [--ramp yes|no]                   yes: invitations climb again from 5 a day, starting now; a profile we
                                          made climbs from 5 a day when its first 14 days end, yes or no
-       [--withdraw-after <1-30|off>]     withdraw its invitations still unaccepted after that many days where their
-                                         step sets none (off by default; never one sent by hand; a person only)
+       [--withdraw-after <1-30>]         withdraw its invitations still unaccepted after that many days where their
+                                         step sets none (30 by default, never off; never one sent by hand; a person only)
   linkedin update <id> --sender <id>    (a person) moves a project's account attached to the wrong sender to another
                                          of the project's, while no lead, chat or strategy is on it yet
   linkedin settle-archived <id> [--dry-run]   (a person) the live leads of an account archived for good: one that
@@ -1975,8 +1976,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          sender, the others' unsent LinkedIn steps are skipped so they complete after
                                          their last email; the engine does it by itself for accounts archived from
                                          8 Dec 2026, so this is for one archived before
-  linkedin withdrawals [<id>] [--days <1-30|off>]   the invitations the engine would withdraw on its next read of
-                                         the account (each of this project's without <id>), asking LinkedIn nothing;
+  linkedin withdrawals [<id>] [--days <1-30>]   the invitations the engine will withdraw from the account (each
+                                         of this project's without <id>), any lead and age, oldest first, and the days
+                                         the backlog takes at about 40 a day, asking LinkedIn nothing;
                                          --days: as if the account were set so
   linkedin pages <id>                    the company pages the account's owner manages: a post can go out as one
   linkedin posts [--status scheduled|publishing|published|failed|cancelled]   this project's posts, by time
@@ -2748,6 +2750,22 @@ function yesNo(name: string, value: string | undefined): Record<string, boolean>
   if (['yes', 'true', 'on'].includes(value)) return { [name]: true }
   if (['no', 'false', 'off'].includes(value)) return { [name]: false }
   throw new BhError(`--${name} takes yes or no, not ${value}`, {}, 2)
+}
+
+/**
+ * `--withdraw-after <1-30>`: the days after which an account's invitations still unaccepted are
+ * withdrawn. Withdrawal is always on (30 by default), so "off" is refused with what to do instead.
+ */
+function withdrawAfter(value: string | boolean): number {
+  const days = Number(value)
+  if (Number.isInteger(days) && days >= 1 && days <= 30) return days
+  throw new BhError(
+    `--withdraw-after takes 1 to 30 days, not ${String(value)}`,
+    {
+      hint: 'Invitations still unaccepted are always withdrawn, after 30 days unless the account sets fewer: --withdraw-after 30 for the default',
+    },
+    2,
+  )
 }
 
 /** A long text from --<name> or --<name>-file <path|-> (stdin), never both (belkins-home-plugin#112). */
@@ -10140,10 +10158,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.reason ? { reason: o.reason } : {}),
             ...yesNo('ramp', o.ramp),
             ...(o['withdraw-after'] !== undefined
-              ? {
-                  withdrawAfterDays:
-                    String(o['withdraw-after']) === 'off' ? null : Number(o['withdraw-after']),
-                }
+              ? { withdrawAfterDays: withdrawAfter(o['withdraw-after']) }
               : {}),
           }),
         )

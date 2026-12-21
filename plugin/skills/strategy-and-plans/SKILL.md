@@ -211,18 +211,20 @@ Accepted values:
   and the copy should introduce it ("a 40-second video of how it works"). Only a LinkedIn message
   step: an email step never carries a file (docs/decisions/attachments.md), it offers or links to
   it. `bh strategy show` lists each step's files.
-- `withdrawAfterDays` (`linkedin_invite` only, 1 to 30, default none): an invitation still
-  unaccepted this many days after it went is withdrawn on LinkedIn, so the account stays under
-  LinkedIn's cap on pending invitations (an account at it sends no more). The steps waiting on
+- `withdrawAfterDays` (`linkedin_invite` only, 1 to 30; unset, the account's days, else 30): an
+  invitation the engine sent and still unaccepted this many days after it went is withdrawn on
+  LinkedIn, whatever its lead's state (paused and stopped too), so the account stays under
+  LinkedIn's cap on pending invitations (an account at it sends no more). Withdrawal is always on:
+  a step or an account may only make it sooner. The steps waiting on
   that invitation then move on as for one never accepted: a message after it is skipped and a
   fallback goes, even inside their `maxWaitDays`. LinkedIn lets the account invite that person
   again only some weeks later. `bh plan step <strategy-id> <step-id> --file` with
-  `{"withdrawAfterDays": 21}` (or `null` to stop) changes a frozen template's invite step (a person
-  only), and reaches the invitations already out.
-  A LinkedIn account may set days of its own for the steps that set none (`bh linkedin update <id>
-  --withdraw-after <1-30|off>`, a person only, off by default); `bh linkedin withdrawals [<id>]
-  [--days <n>]` shows what would be withdrawn before anyone sets it. An invitation a person sent by
-  hand is never withdrawn.
+  `{"withdrawAfterDays": 21}` (or `null` for the account's days) changes a frozen template's invite
+  step (a person only), and reaches the invitations already out.
+  A LinkedIn account may set fewer days of its own for the steps that set none (`bh linkedin update
+  <id> --withdraw-after <1-30>`, a person only, 30 by default); `bh linkedin withdrawals [<id>]
+  [--days <n>]` shows what will be withdrawn and how many days the backlog takes (about 40 an
+  account a day). An invitation a person sent by hand is never withdrawn.
 - An invitation a person sent by hand from the lead's account (LinkedIn then refuses the step as
   already invited, `invited_earlier`, or it is simply not yet due): `bh lead invited <message-id>
   [--at <time>]` records it (a person only), so the engine watches it for the acceptance and the

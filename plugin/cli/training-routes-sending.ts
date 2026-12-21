@@ -487,7 +487,7 @@ function linkedinRow(ctx: Ctx, a: Ctx['state']['linkedinAccounts'][number]) {
     shared: false,
     dailyInviteLimit: a.dailyInviteLimit,
     dailyMessageLimit: a.dailyMessageLimit,
-    withdrawAfterDays: null,
+    withdrawAfterDays: 30,
     readAt: nowIso(ctx),
     readError: null,
     disconnectedReason: null,
@@ -575,7 +575,7 @@ function updateLinkedin(ctx: Ctx) {
     dailyInviteLimit: a.dailyInviteLimit,
     dailyMessageLimit: a.dailyMessageLimit,
     inviteRampFrom: null,
-    withdrawAfterDays: null,
+    withdrawAfterDays: 30,
   }
 }
 
