@@ -1318,10 +1318,6 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          <account id>); without pageId on that person's own profile, once
                                          bh linkedin profile-posts <id> on; cancel one with linkedin post cancel
   calendars                              the project's calendars: state, event type or booking link, last sync
-  calendar connect --sender <id> [--key - [--event-type <id>]]
-                                         the sender's Cal.com; --key - reads its API key from stdin (or asks
-                                         for it, hidden); without a key, a URL to open: sign in to
-                                         Cal.com (or sign up, connecting Google or Outlook) and allow us
   calendar connect --sender <id> --freebusy <address> | --hours-only <address> | --ics <feed url> --address <address>
                   [--timezone <iana>] [--hours "mon-fri 09:00-17:00; sat 10:00-12:00"] [--minutes <n>]
                   [--buffer <min>] [--notice <min>] [--cap <per day>] [--window <days>]
@@ -7819,19 +7815,14 @@ async function main(argv: string[]): Promise<void> {
             },
           ),
         )
-      if (sub === 'connect' && !o.key)
-        return out(
-          await call(config, 'POST', `/projects/${p()}/calendars/calcom/authorize`, {
-            senderId: o.sender,
-          }),
-        )
+      // Cal.com is no longer connected (decided 2026-12-21); the calendars already on it keep working.
       if (sub === 'connect')
-        return out(
-          await call(config, 'POST', `/projects/${p()}/calendars/calcom`, {
-            key: await secret(o.key!, 'Cal.com API key: '),
-            senderId: o.sender,
-            ...(o['event-type'] ? { eventType: o['event-type'] } : {}),
-          }),
+        throw new BhError(
+          'calendar connect takes --freebusy, --hours-only or --ics',
+          {
+            hint: 'A Google or Microsoft account signs in from the Senders screen, or by bh calendar invite',
+          },
+          2,
         )
       if (sub === 'add-external')
         return out(

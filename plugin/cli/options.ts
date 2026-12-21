@@ -113,7 +113,6 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'hours',
       'hours-only',
       'ics',
-      'key',
       'minutes',
       'notice',
       'timezone',
@@ -121,7 +120,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     ],
     'add-external': ['minutes', 'name', 'project', 'sender', 'timezone', 'url'],
     archive: ['project'],
-    connect: ['address', 'event-type', 'freebusy', 'hours-only', 'ics', 'key', 'project', 'sender'],
+    connect: ['address', 'freebusy', 'hours-only', 'ics', 'project', 'sender'],
     invite: ['organize', 'project', 'sender'],
     shared: ['project'],
     update: [
