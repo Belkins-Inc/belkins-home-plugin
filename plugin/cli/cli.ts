@@ -590,6 +590,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          to it, else on the one of its sender's that would start it soonest; its first
                                          email goes with the mailbox's follow-ups, by due age, before its never-emailed
                                          leads; the caps do not count it again; --file: [{"enrollmentId"}] (a person only)
+  lead restart --mailbox <mailbox-id> [--strategy <id>] [--dry-run]   the same for the running leads already written
+                                         to that wait on a paused or archived mailbox (the project's waiting task names
+                                         them), the 200 waiting longest a run; left counts the rest (a person only)
   lead skip-invite <enrollment-id>... --note <why> [--file <json|jsonl|->] [--dry-run]   do not send the
                                          leads' LinkedIn invitations that have not gone: each is skipped with the
                                          note, its lead's emails go on, and its LinkedIn messages that waited on the
@@ -7739,6 +7742,22 @@ async function main(argv: string[]): Promise<void> {
         )
       }
       if (sub === 'restart') {
+        // The leads already written to that wait on a paused or archived mailbox (the waiting task).
+        if (o.mailbox) {
+          if (o.file || pos.length > 2)
+            throw new BhError(
+              'Name the leads or a mailbox, not both',
+              { hint: 'bh lead restart --mailbox <mailbox-id> [--strategy <id>] [--dry-run]' },
+              2,
+            )
+          return out(
+            await call(config, 'POST', '/enrollments/restart', {
+              mailboxId: o.mailbox,
+              ...(o.strategy ? { strategyId: o.strategy } : {}),
+              dryRun: Boolean(o['dry-run']),
+            }),
+          )
+        }
         const ids = o.file
           ? (await readRows(o.file)).map((r) =>
               typeof r === 'string' ? r : (r as { enrollmentId?: unknown }).enrollmentId,
@@ -7748,7 +7767,7 @@ async function main(argv: string[]): Promise<void> {
           throw new BhError(
             'Which leads?',
             {
-              hint: 'bh lead restart <enrollment-id>..., or --file [{"enrollmentId"}]',
+              hint: 'bh lead restart <enrollment-id>..., --file [{"enrollmentId"}], or --mailbox <mailbox-id>',
             },
             2,
           )

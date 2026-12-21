@@ -522,7 +522,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     invited: ['at', 'project'],
     linkedin: ['dry-run', 'from', 'note', 'project', 'text'],
     pause: ['note', 'project', 'until'],
-    restart: ['dry-run', 'file', 'project'],
+    restart: ['dry-run', 'file', 'mailbox', 'project', 'strategy'],
     resume: ['project'],
     send: ['checked', 'project'],
     show: ['project'],
