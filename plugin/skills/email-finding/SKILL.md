@@ -210,6 +210,33 @@ or another employer's domain passes a check of the company's own domain.
    `"facts":{"email_search":{"value":"not_found","source":"apollo,fullenrich,bettercontact","note":"2026-12-10"}}`.
    There is no further try. The contact goes LinkedIn-only.
 
+**Both FullEnrich and BetterContact out of credits** (`bh providers`: `creditsLeft` 0 on both, a
+submit refused `credits_short`): the waterfall ends at Apollo for every project until a platform
+admin tops one of them up (the alerts channel says so daily; `bh limits` shows both). Do not send
+the batch again in a loop or in smaller pieces: nothing gets through. Meanwhile:
+
+- Enroll the people Apollo settled; those it did not go by LinkedIn when the strategy has LinkedIn
+  steps (the engine chooses that at `bh enroll`). An email-only strategy needs more people Apollo
+  can find, not a wait on these.
+- **Do not write `not_found`** (step 9) for them: nobody asked FullEnrich or BetterContact, so it
+  is not true, and a person marked so is never looked for again.
+- Leave a `todo` note naming the strategy and how many wait, so the session after the top-up
+  finds them. The query in step 1 does not: it skips anyone with any address search stamped,
+  Apollo's included. After a top-up, select them instead with:
+
+  ```sh
+  bh sql "select k.id, k.first_name, k.last_name, k.linkedin_url, c.domain, c.name
+          from strategy_contacts x join contacts k on k.id = x.contact_id
+          left join companies c on c.id = k.company_id
+          where x.strategy_id = '<strategy>' and x.status = 'candidate' and k.email is null
+            and exists (select 1 from contact_searches a where a.contact_id = k.id
+                         and a.kind = 'email' and a.provider = 'apollo')
+            and not exists (select 1 from contact_searches s where s.contact_id = k.id
+                         and s.kind = 'email' and s.provider in ('fullenrich', 'bettercontact'))" --limit 100
+  ```
+
+  and go on from step 6.
+
 ## A2. An address at another organisation's domain
 
 Before writing an address as `valid`, compare its domain with the company's domain. It belongs to
