@@ -449,8 +449,11 @@ and not "in case": a number bought for a list that is never made is paid for not
    first; a call that asks phones for anyone who is no contact (by Apollo id, by name alone) is
    refused before it is paid (`not_contacts`, apollo.md). So is one for people nobody will call
    (`no_calling` in a project that does not call, `call_queue_full` past the callers' `room`;
-   apollo.md). Five credits (about four cents) per person a number was found for, booked when it
-   comes: until then `bh spend` counts the most they will cost under `pending`.
+   apollo.md). It costs 1 credit per person matched, also for someone matched before for their
+   address, plus 5 per person a number is found for: quote $0.045 a person (10 people: at most $0.45).
+   The 5 are booked when the number comes: until then `bh spend` counts the most they will cost under
+   `pending`. People of the list saved without an address need only this request: it brings the address
+   too, so do not match them for it first.
 2. **FullEnrich, then BetterContact, for whom Apollo found none**: FullEnrich with
    `enrich_fields: ["contact.phones"]` (ten credits, about $0.55, a number found) while its credits
    last — the engine refuses BetterContact's phone search for a contact FullEnrich was not asked for

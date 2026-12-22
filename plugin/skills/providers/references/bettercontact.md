@@ -39,7 +39,7 @@ bh call bettercontact POST / --strategy <strategy-id> --body-file /tmp/<slug>-bc
   `not_found` per kind), so the next session skips them (email-finding, step A1).
 - Give it everything you have: a LinkedIn URL raises the hit rate; a name plus domain works without.
 - **`enrich_phone_number` stays false** unless a person wants phones and Apollo found none for these
-  people: a number here costs ten credits ($0.50), Apollo's $0.037 (apollo.md). On one project's 280
+  people: a number here costs ten credits ($0.50), Apollo's six, the match included ($0.045, apollo.md). On one project's 280
   BetterContact found 207 numbers for $99; Apollo 255 for about $10. A phone-only batch is
   `"enrich_email_address": false, "enrich_phone_number": true` (see Phones below).
 - The submit is guarded against repeats: the same batch body twice within 30 days is refused with

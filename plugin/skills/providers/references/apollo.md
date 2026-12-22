@@ -25,7 +25,9 @@ employer either way.
 the `domain` you name, is answered from what was bought before, free, and only the rest go to
 Apollo; the answer comes back whole and in order, and stderr says how many were answered free. So
 always pass `domain` (the employer's), never filter people out yourself, and use `--again` only when
-a kept address failed verification (docs/decisions/reveal.md).
+a kept address failed verification (docs/decisions/reveal.md). **Not so when you ask for phones**: then
+only people whose number we hold are answered free, and Apollo charges the match again for the rest,
+matched before or not ("What a phone costs", below).
 
 **Legacy BH's people answer too.** A person named by `linkedin_url`, or by an Apollo `id` legacy
 saw (about 200,000 people it revealed phones for), whom nothing bought stands in for, and whom
@@ -82,8 +84,9 @@ or leads of a plan with a call step (email-finding, section D) — never on a ba
 
 ```sh
 bh call apollo POST /people/bulk_match --strategy <id> --body '{"details":[…], "reveal_personal_emails": false, "reveal_phone_number": true}'
-# apollo 200 · $0.0647 · 10 credits · 10 results · call <call-id>
+# apollo 200 · $0.0746 · 10 credits · 10 results · call <call-id>
 # the rest arrives later, to the engine: bh call show <call-id> lists it under deliveries
+# up to 50 credits more with it ($0.3730), not in the cost above: bh spend counts them under pending
 ```
 
 - **A number we already hold is not bought again.** A person for whom Apollo or BetterContact
@@ -134,9 +137,17 @@ bh call apollo POST /people/bulk_match --strategy <id> --body '{"details":[…],
   means only that the delivery did not get through; the numbers follow within minutes.
 - `phone_enrichment.status` `not_attempted` in the answer: Apollo looked for nobody's phone, charged
   nothing for phones and will send nothing; the contacts' phone stamps read `not_found` at once.
-- **Five credits ($0.037) per person a number was found for**, beside the one for matching them, and
-  nothing more when none is found — so there is no need to check first whether a phone exists. Apollo's
-  public price list says eight; our plan is charged five (its balance falls by five).
+- **What a phone costs: 1 credit per person matched, plus 5 per person a number is found for** — 6
+  credits ($0.045) with a number, 1 ($0.0075) without. The 1 is charged on every request, also for
+  someone matched minutes earlier for their address: Apollo takes it itself. Quote both: 78 people are at
+  most 78 × 6 = 468 credits ($3.49), not 390 ($2.91). (2026-12-22: 78 people matched for their
+  addresses and again 14 minutes later for phones cost 76 credits for the second match and 375 for 75
+  numbers, $3.36 against a quote of $2.50.) There is no need to check first whether a phone exists.
+  Apollo's public price list says eight a number; our plan is charged five (its balance falls by five).
+- **One request instead of two, when nearly all of them will be called.** Contacts already saved, with
+  no address yet, who are going on a call list: ask for phones at once, the answer carries the addresses
+  too and the match is paid once. Only then: a number costs five times a match, so it pays when more than
+  8 in 10 of them would be asked for a phone anyway. Never for people just found, who may yet be judged out.
 - **They are paid for when you ask, and booked when they come.** Until then `bh call` prints the most
   they will add and `bh spend` lists it under `pending`; add it before you decide to ask for more.
 - `type_cd`: `mobile`, `work_direct`, `home`, `other`. The engine ranks a mobile first, then
