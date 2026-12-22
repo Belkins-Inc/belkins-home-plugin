@@ -170,13 +170,14 @@ read the file from disk wherever it was saved (`~/Downloads` included).
    the first live one should be dialled.
 3. A new list: `bh calls create --name <n> --file rows.json [--note <t>]` (a person only). In a
    project linked to a dialer workspace the list goes to the dialer with the scripts and briefs,
-   and only if its callers will reach everyone on it before the list closes: `bh calls queue`
-   answers `room` (read it before choosing the people and finding their phones; with
-   `--caller <email>`, that caller's own queue, where a list given to them goes), and a list past
-   it is refused with `call_queue_full` (`details.room` fit). Make it smaller, or tell the person:
-   waiting, taking back a list nobody needs (`bh calls remove`) or `--allow-backlog` is theirs to
-   choose. The dialer calls a new list first, so priority (signal) leads made anyway are dialled
-   first and people already waiting go unheard instead. `bh calls add` checks the same.
+   whatever its size: make it as big as the person asks, for callers moving to more calls a day
+   above all. When the callers' past pace would not reach everyone before the list closes, the
+   answer carries `backlog` (`message`, `waiting`, `perDay`, `uncalled`): tell the person in one
+   sentence, and what they can do about it if they want to: keep the list open longer
+   (`--open-days 30`) or take back a list nobody needs (`bh calls remove`). The dialer calls a new
+   list first, so it is people already waiting who may go unheard. `bh calls add` says the same;
+   `bh calls queue` (`--caller <email>` for that caller's own queue) shows the figures beforehand.
+   Buying numbers for the list has a limit of its own (email-finding, section D).
    Several callers on one project share every list and its retries on the project's queue; to keep
    a list's people to one caller, add `--caller <their email>` (their own queue, made the first
    time; `bh behaviour dialer`, "A call list given to one caller"); every list given to them goes

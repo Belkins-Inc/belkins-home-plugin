@@ -872,10 +872,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          script: what to say to them (≤10,000, line breaks kept; the dialer's calling script,
                                          shown first on the call); all or nothing: a contact on dnc, outside the project,
                                          with no such number or already on a list is refused (--allow-repeat lets the last through)
-                                         In a project linked to the dialer a list its callers would not reach in time is
-                                         refused (call_queue_full): the people waiting on its dialer lists and these, at
-                                         the pace of the last 14 days, past the list's open days; details.room says how
-                                         many fit, --allow-backlog makes it anyway. Find phones for those you list, not before
+                                         In a project linked to the dialer a list of any size is made; its "backlog" warns
+                                         (null: no need) when the people waiting on its dialer lists and these, at the pace
+                                         of the last 14 days, would not all be dialled within the list's open days: tell the
+                                         person. --allow-backlog is no longer needed. Buying phones has its own limit (calls queue)
   calls push <list-id> [--attempts …] [--caller <email|none> | --queue <queue-id|name|none>] [--new-queue <name>]
                                          hand the list to the dialer again after a push that failed (a person only); --attempts, --spacing,
                                          --open-days change the tries of a list the dialer already has (what is left out
@@ -912,8 +912,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          (lastCallId, lastDialerCallId), and its calls (id, dialerCallId): bh calls call
                                          takes either; --out writes the caller's CSV (call_id, dialer_call_id)
   calls add <list-id> --file <json|jsonl|-> [--allow-repeat] [--allow-backlog]   [{"contactId","phone","reason","script"}]
-                                         people added after the ones on the list, checked as calls create checks them
-                                         (the dialer's queue included), all or nothing;
+                                         people added after the ones on the list, checked as calls create checks them,
+                                         all or nothing, with the same "backlog" warning;
                                          a list the dialer has gets them at once ("dialer", as calls push answers); on a
                                          strategy's call-step list only someone the engine took off it for a UK number held
                                          for TPS/CTPS, put back (a person only)
