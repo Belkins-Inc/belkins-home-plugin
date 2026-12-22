@@ -2341,6 +2341,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   replies [--status draft|approved|sent|failed|discarded]
   reply approve <id> [--body <final text>] [--cc …] [--bcc …] [--subject <s>] [--send-at <iso|"">]
        [--approve-by <iso|"">]           (a person only); --send-at "" sends it as soon as it may
+                                         an email to a lead who never spoke with us (a missed-call note) is
+                                         outreach: five a day go from a mailbox at once, the rest take what is
+                                         left of its day or wait for the next send day (waits says so; replies
+                                         --status approved: waitsUntil and lastError, until when and why)
        [--allow-dnc --reason <why>]       it goes even to an address on do-not-contact: a compliance answer (a data-
                                          subject request, an erasure confirmed) to whoever wrote last in their own
                                          thread, copying nobody, no times; one per message of theirs; recorded, the

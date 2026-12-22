@@ -200,6 +200,11 @@ there are many:
 - `bh reply approve <id> [--body "<final text>"] [--subject "<s>"]` sends it (at `send_at`, or
   now). Only a person's token can approve; read the thread, the note and the subject it goes under
   (`bh replies`) first, and edit the body or subject in the same call if it needs a change.
+- An email to a lead who never spoke with us (a missed-call note, a nudge beside the plan) is
+  outreach, not an answer: the first five a day go from a mailbox at once, the rest take what is
+  left of its day or wait for the next send day. `waits` in what `bh reply approve` answers says so;
+  `bh replies --status approved` shows until when (`waitsUntil`) and why. Do not get round it by
+  spreading a batch over other mailboxes: tell the person how many days it takes.
 - An answer the law requires to a lead on do-not-contact — a data-subject request (where their data
   came from, what is held, erase it) from someone who unsubscribed — goes with
   `bh reply approve <id> --allow-dnc --reason "<the request>"`: that one answer only, to the address
