@@ -453,7 +453,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   brief [--project <slug>]              read this first, every session
   brief --client [--project <slug>]     what the client reads on the portal's Brief: which of the brief's
                                          headings, items and labels, under which heading, and that text;
-                                         "(team only)" in a heading, item or label always hides it
+                                         "(team only)" in a heading, item or label always hides it and all under it
   behaviour [<topic>] | behaviour --search <words>   how the engine behaves ("When …, the engine …"):
                                          the topics, one topic's entries, or the entries with every word;
                                          read it before answering "what happens when …"
