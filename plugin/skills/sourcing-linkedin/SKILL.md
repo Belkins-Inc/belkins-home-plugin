@@ -33,6 +33,8 @@ Decide before spending, and write the reason in one sentence (a note or the sess
    Cheapest measured: Apollo's company search, each row screened free, then one person matched at
    each company left, with its domain, and the company judged on the match (apollo.md, "Sourcing a
    firmographic segment") — about 2.4 credits a qualified company against 4.3 matching blind.
+   Match the people whose row says `has_email: true` first; one without an address is a credit for
+   LinkedIn or a call alone (apollo.md, step 4 of that recipe).
    Its size filter leaks, so re-check the size on each match. Phones never ride on the match by id:
    upsert the people who stand, then ask their phones by profile. Generect's lead walk is the other way.
 3. **More companies** from the source, from its cursor.

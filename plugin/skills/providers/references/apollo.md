@@ -222,6 +222,12 @@ contact's email.
 - `has_direct_phone: "Yes"` was right 203 times of 203 on Fuel Me; `"Maybe: …"` 1 of 7. It is never
   "No", and 51 of 70 people the search did not find by name and domain still had a number. Use it to
   size a batch before ordering, not to skip people.
+- **`has_email` says before you pay whether Apollo holds a work address; read it on every row.** Of
+  people matched after a search, 97 of 114 with `has_email: false` came back with no address, and 2
+  of 567 with `true` (9–21 December 2026). A match costs the same credit either way, and of the
+  people paid for with no address 9 in 100 were ever enrolled. So a person with an address goes
+  first, and one without is matched only to be reached by LinkedIn or by phone (step 4 of the recipe
+  below).
 - Whether a company has anyone with a title at all:
 
 ```sh
@@ -270,7 +276,11 @@ first; 70% of one strategy's companies were disqualified afterwards.
 4. **People inside the rest**: `POST /mixed_people/api_search` (free) with the persona ladder in
    `person_titles[]` and `q_organization_domains_list[]` (about 25 domains a call), `--strategy <id>`.
    Tell each row's company by its `organization.name` against the domains asked. Take the top rung's
-   person at each company, up to the strategy's cap.
+   person at each company, up to the strategy's cap, **among the rows with `has_email: true`**: the
+   next rung with an address comes before the top one without. Take a row with `has_email: false`
+   only when the strategy's plan has LinkedIn or call steps and that company shows nobody on the
+   ladder with an address, one person a company (the match brings the profile both need). A plan of
+   emails alone never pays for one: leave that company.
 5. **Match them with the domain beside the id**: `POST /people/bulk_match` with
    `{"details":[{"id":"<row id>","domain":"acme.com"}, …]}`, 10 a call, one credit ($0.0075) a match:
    full name, `linkedin_url`, `email`, `email_status`, `email_domain_catchall`, and the organisation
@@ -317,6 +327,8 @@ Its traps:
 - **Keyword tags and industries leak**: a search for "embedded" or "healthcare" companies with an
   engineering title found logistics firms and mediators (2026-12-09). The share qualified on the
   first page shows it; a run of thousands shows it too late.
+- **A person with no address, paid for like any other**: 12 of every 100 people matched off a search
+  on 14–20 December 2026 came back without one, and `has_email: false` had said so for nearly all.
 - **Enrich only what a match cannot settle.** An enrichment costs the credit a match costs and brings
   no person: enriching a company that then qualifies and matching its person pays twice.
 - **Do not resolve a people search row's employer elsewhere.** Its row names the organisation and
