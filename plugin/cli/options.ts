@@ -204,7 +204,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   'client-brief': {
     '': [],
-    '*': ['file', 'project', 'seen'],
+    '*': ['file', 'lines', 'project', 'seen'],
     publish: [],
   },
   commitment: {
@@ -1071,7 +1071,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   segment: {
     '*': [],
-    create: ['body', 'body-file', 'criteria', 'estimate', 'name', 'project'],
+    create: ['body', 'body-file', 'client-line', 'criteria', 'estimate', 'name', 'project'],
     update: ['body', 'body-file', 'criteria', 'estimate', 'name', 'project', 'status'],
   },
   segments: {

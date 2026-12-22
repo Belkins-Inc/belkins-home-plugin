@@ -114,7 +114,8 @@ by a task once a Microsoft tenant is ordered.
    **Later** nothing you do to the team's brief changes what the client reads. When it should change
    (`teamBriefChangedAt` in `bh client-brief` says the team's brief moved on, or the person asks):
    `bh client-brief`, change its text in a file, `bh client-brief draft --file <path> --seen
-   <version>`. Then ask the person one question: publish it now, or review it first?
+   <version>` (the lines they read of each segment on Plan are there too, `--lines`; how to write
+   one: `segment-design`, step 2). Then ask the person one question: publish it now, or review it first?
    - **Publish**: `bh client-brief publish --seen <version>`, and say the client sees it from now.
    - **Review first**: show them what changed, the old line and the new, or point them to Settings,
      Brief, where they can edit and publish it themselves. Publish once they say yes.

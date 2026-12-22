@@ -460,10 +460,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          brief, which no client reads. brief: what they read now; draft: saved, not
                                          published; teamBriefChangedAt: the team's brief changed since; version: what
                                          --seen takes. (brief --client answers the same)
-  client-brief draft --file <path|-> --seen <version>
+  client-brief draft [--file <path|->] [--lines <json|path>] --seen <version>
                                          saves a draft: the parts ## What you sell, ## Who you sell to, ## Regions,
                                          ## Titles and ## Meetings, any of them left out, said to the client in plain
-                                         words. The client reads none of it until it is published: ask the person
+                                         words. --lines: what the client reads of segments on Plan, {"<segment id>":
+                                         "<one short line>"} (segments in bh client-brief lists them; line null: none
+                                         yet). The client reads none of it until it is published: ask the person
                                          you work with whether to publish it now or review it first
   client-brief publish --seen <version>  (a person only) the client reads the draft from now: only on that person's yes
   behaviour [<topic>] | behaviour --search <words>   how the engine behaves ("When …, the engine …"):
@@ -530,7 +532,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   task close <id> [--status done|cancelled] [--note <text>] | task reopen <id>
   task assign <id> --assignee <email> [--note <text>]   hand an open task to someone else; Slack tells them afresh
   session end --summary <text>           the hand-over: done, left, to watch
-  segments | segment create --name <n> [--body <definition> | --body-file <path|->] [--criteria <json>] [--estimate <n>]
+  segments | segment create --name <n> --client-line <text> [--body <definition> | --body-file <path|->] [--criteria <json>] [--estimate <n>]
+                                         --client-line: what the client reads of it on Plan, one short line said to
+                                         them (who they are, size, where; 240 characters at most), never our notes; a
+                                         new segment is refused without it. Later: bh client-brief draft --lines
   segment update <id> [--name <n>] [--body <definition> | --body-file <path|->] [--criteria <json>] [--estimate <n|null>] [--status active|paused|exhausted|archived]
                                          a definition of several lines goes by --body-file: some shells end the
                                          command at the first line break of --body and drop the flags after it
@@ -3363,6 +3368,8 @@ const FLAGS = {
   address: { type: 'string' },
   'brief-file': { type: 'string' },
   'client-brief-file': { type: 'string' },
+  'client-line': { type: 'string' },
+  lines: { type: 'string' },
   seen: { type: 'string' },
   brief: { type: 'string' },
   criteria: { type: 'string' },
@@ -4067,7 +4074,7 @@ async function main(argv: string[]): Promise<void> {
       if (sub !== 'draft' && sub !== 'publish') break
       const hint =
         sub === 'draft'
-          ? 'bh client-brief draft --file <path|-> --seen <version>'
+          ? 'bh client-brief draft [--file <path|->] [--lines <json|path>] --seen <version>'
           : 'bh client-brief publish --seen <version>'
       if (!/^\d+$/.test(o.seen ?? ''))
         throw new BhError(
@@ -4077,10 +4084,12 @@ async function main(argv: string[]): Promise<void> {
         )
       const seen = Number(o.seen)
       if (sub === 'publish') return out(await call(config, 'POST', `${path}/publish`, { seen }))
-      if (!o.file) throw new BhError('A draft needs its text', { hint }, 2)
+      if (!o.file && !o.lines)
+        throw new BhError('A draft needs its text, or the lines of segments', { hint }, 2)
       const saved = (await call(config, 'PUT', path, {
         seen,
-        text: await readText(o.file),
+        ...(o.file ? { text: await readText(o.file) } : {}),
+        ...(o.lines ? { lines: await readInput(o.lines) } : {}),
       })) as Record<string, unknown>
       // Whoever saved it is with the person now: the change is not left waiting to be noticed.
       return out({
@@ -4339,10 +4348,26 @@ async function main(argv: string[]): Promise<void> {
     case 'segments':
       return out(await call(config, 'GET', `/projects/${p()}/segments`))
     case 'segment':
-      if (sub === 'create')
+      if (sub === 'create') {
+        // A new segment comes with what its client reads of it, never our definition.
+        if (o['client-line'] === undefined) {
+          const client = (await call(config, 'GET', `/projects/${p()}/client-brief`)) as {
+            clientPortal: boolean
+            segments?: { name: string }[]
+          }
+          if (client.clientPortal && !client.segments?.some((s) => s.name === o.name))
+            throw new BhError(
+              'Say what the client reads of this segment',
+              {
+                hint: '--client-line "<one short line said to them: who, what size, where, who not>", 240 characters at most, nothing of ours in it. They read it on Plan once a strategy with the segment is launched',
+              },
+              2,
+            )
+        }
         return out(
           await call(config, 'POST', `/projects/${p()}/segments`, {
             name: o.name,
+            ...(o['client-line'] !== undefined ? { clientLine: o['client-line'] } : {}),
             // A definition of several lines goes by --body-file: a shell that ends the command at
             // its first line break drops the flags after it (#1698).
             ...withText('definition', await textOf('body', o.body, o['body-file'])),
@@ -4350,6 +4375,7 @@ async function main(argv: string[]): Promise<void> {
             ...estimateOf(o.estimate),
           }),
         )
+      }
       if (sub === 'update')
         return out(
           await call(config, 'PATCH', `/segments/${seg(arg)}`, {

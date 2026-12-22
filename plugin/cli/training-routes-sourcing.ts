@@ -149,12 +149,14 @@ function upsertSegment(ctx: Ctx, segment?: Segment) {
     s.data.criteria = ctx.body.criteria
   if (ctx.body.estimatedCompanies !== undefined)
     s.data.estimatedCompanies = ctx.body.estimatedCompanies
+  if (ctx.body.clientLine !== undefined) s.data.clientLine = ctx.body.clientLine
   if (str(ctx.body, 'status')) s.status = str(ctx.body, 'status') as Segment['status']
   const row = {
     id: s.id,
     name: s.name,
     status: s.status,
     estimatedCompanies: (s.data.estimatedCompanies as number) ?? null,
+    clientLine: (s.data.clientLine as string) ?? '',
   }
   // New criteria list the segment's qualified companies that break them; none is taken out.
   return criteriaChanged ? { ...row, qualifiedThatBreakThem: criteriaBreaks(ctx, s) } : row

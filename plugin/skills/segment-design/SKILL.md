@@ -47,8 +47,18 @@ below). Paid enrichment stays a person's.
 
    ```
    bh segment create --name "E-commerce with poor support reviews" --body-file definition.md \
+     --client-line "Online stores in the US and UK with 50 to 1,000 people and support to improve." \
      --criteria '{"employees":{"from":50,"to":1000},"countries":["US","GB"]}' --estimate <n>
    ```
+
+   `--client-line` is what the client reads of the segment on their Plan, in place of the
+   definition, which is ours alone. One short line said to them, 240 characters at most: who the
+   companies are, what size, where, and who is left out when it matters. Nothing of ours in it: how
+   a company is judged, rules and lists, tools, who approved what, tests and waves. A new segment is
+   refused without one. The name shows on Plan too, so keep it readable. To change a line later:
+   `bh client-brief` lists them with their ids, `bh client-brief draft --lines '{"<id>":"<line>"}'
+   --seen <version>`, then ask the person whether to publish it now or review it first
+   (`client-brief`, step 8).
 
    Write the definition to a file and pass `--body-file` (`-` reads stdin): a definition of several
    lines given as `--body` can end the command at its first line break in some shells, and the
