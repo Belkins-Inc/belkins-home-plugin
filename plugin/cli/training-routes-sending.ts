@@ -490,6 +490,8 @@ function linkedinRow(ctx: Ctx, a: Ctx['state']['linkedinAccounts'][number]) {
     withdrawAfterDays: 30,
     readAt: nowIso(ctx),
     readError: null,
+    messageWaitingSince: null,
+    readingWaits: null,
     disconnectedReason: null,
     statusChangedAt: a.createdAt,
     profilePosts: false,

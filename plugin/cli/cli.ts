@@ -2000,6 +2000,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          without their note until then
                                          invitesLimitedUntil: LinkedIn refuses its invitations (its limit on
                                          them), they rest until then and messages go
+                                         messageWaitingSince: a message arrived then and is not read yet;
+                                         readingWaits: why its inbox waits to be read, once a message waits
+                                         over an hour or none was read in six
   linkedin available [--workspace main|legacy]   accounts linked in Unipile that no project has attached
                                          (legacy: legacy BH's Unipile workspace, production only)
   linkedin cleanup                       (a platform admin) the LinkedIn accounts we pay Unipile for that do nothing:
