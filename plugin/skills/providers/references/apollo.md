@@ -11,9 +11,9 @@ free people search followed by `bulk_match` by id is also a sourcing path, the c
 (below). A segment defined by a company-level fact the people index cannot see is still sourced
 company first, with Generect (generect.md).
 
-Priced in credits: $3,560 for 550,000 a month, **$0.006473 a credit**. The engine books each call by
-the credits it used (`bh call` prints them); an admin changes the price with
-`bh providers price apollo --usd <n>`.
+Priced in credits: **$0.00746 a credit** (`usdPerCredit` in `bh providers` is what holds now). The
+engine books each call by the credits it used (`bh call` prints them); an admin sets a new price, from
+the day it holds, with `bh providers price apollo --usd <n> --from <date>`.
 
 ## Emails and phones — `people/bulk_match` (the first step of the waterfall)
 
@@ -64,7 +64,7 @@ bh call apollo POST /people/bulk_match --strategy <id> --body '{
 ```
 
 - `matches[]` follows `details[]` in order; `null` is a person Apollo does not know. **One credit
-  ($0.0065) per person matched**, nothing for a miss (`credits_consumed`: 401 for 401 matched of 406).
+  ($0.0075) per person matched**, nothing for a miss (`credits_consumed`: 401 for 401 matched of 406).
 - **Email**: `matches[i].email` with `email_status` (`verified`, `extrapolated`, `unavailable`).
   An Apollo address is a candidate, not an address: it counts only once
   **QuickEmailVerification** says `valid` (email-finding). Apollo's `verified` is not a verdict — on 2026-10-07 it called
@@ -133,8 +133,11 @@ bh call apollo POST /people/bulk_match --strategy <id> --body '{"details":[…],
   means only that the delivery did not get through; the numbers follow within minutes.
 - `phone_enrichment.status` `not_attempted` in the answer: Apollo looked for nobody's phone, charged
   nothing for phones and will send nothing; the contacts' phone stamps read `not_found` at once.
-- **Five credits ($0.032) per person a number was found for**, nothing otherwise — so there is no
-  need to check first whether a phone exists.
+- **Five credits ($0.037) per person a number was found for**, beside the one for matching them, and
+  nothing more when none is found — so there is no need to check first whether a phone exists. Apollo's
+  public price list says eight; our plan is charged five (its balance falls by five).
+- **They are paid for when you ask, and booked when they come.** Until then `bh call` prints the most
+  they will add and `bh spend` lists it under `pending`; add it before you decide to ask for more.
 - `type_cd`: `mobile`, `work_direct`, `home`, `other`. The engine ranks a mobile first, then
   `work_direct` (kind `direct`), then the rest.
 - `dnc_status_cd: "found"` — the number is on a national do-not-call registry Apollo screens in its
@@ -268,7 +271,7 @@ first; 70% of one strategy's companies were disqualified afterwards.
    Tell each row's company by its `organization.name` against the domains asked. Take the top rung's
    person at each company, up to the strategy's cap.
 5. **Match them with the domain beside the id**: `POST /people/bulk_match` with
-   `{"details":[{"id":"<row id>","domain":"acme.com"}, …]}`, 10 a call, one credit ($0.0065) a match:
+   `{"details":[{"id":"<row id>","domain":"acme.com"}, …]}`, 10 a call, one credit ($0.0075) a match:
    full name, `linkedin_url`, `email`, `email_status`, `email_domain_catchall`, and the organisation
    (`primary_domain`, `estimated_num_employees`, `industry`, `keywords`, `short_description`,
    `country`, `linkedin_url`). Never match a person with no domain: nobody looked at their company.
@@ -324,7 +327,7 @@ Its traps:
 
 `POST /organizations/bulk_enrich` with `{"domains": [...]}` (up to 10) returns one organization per
 domain, `null` for a domain Apollo does not know. `GET /organizations/enrich?domain=<domain>`
-answers one as `organization`. **One credit ($0.0065) per company enriched**, nothing for a miss;
+answers one as `organization`. **One credit ($0.0075) per company enriched**, nothing for a miss;
 the engine books it by `unique_enriched_records` (the companies that came back). Both are guarded
 against repeats, and every company either brings back is kept: `GET /organizations/enrich?domain=`
 of a company anyone enriched in the last 180 days is answered free from the data cache
@@ -332,7 +335,7 @@ of a company anyone enriched in the last 180 days is answered free from the data
 
 ```sh
 bh call apollo POST /organizations/bulk_enrich --segment <seg> --body '{"domains":["acme.com","globex.com"]}'
-# apollo 200 · $0.0129 · 2 credits · 2 results
+# apollo 200 · $0.0149 · 2 credits · 2 results
 ```
 
 Each organization carries what the company search rows do not: `short_description`,
@@ -369,7 +372,7 @@ bh call apollo POST "/mixed_companies/search?q_organization_job_titles[]=control
 posts (`organization_job_postings[]`: `title`, `url`, `city`, `state`, `country`, `posted_at`,
 `last_seen_at`) — the dated evidence for a hiring signal.
 
-- **Price**: Apollo's API reference says each consumes **one credit per page** ($0.0065), whatever
+- **Price**: Apollo's API reference says each consumes **one credit per page** ($0.0075), whatever
   the page holds; the answers do not state it, so the engine books one credit per answered call
   under `company_search`. This was taken from Apollo's documentation, not measured on our account.
 - Pages go up to 500 (50,000 records) on the company search; both are guarded against repeats.

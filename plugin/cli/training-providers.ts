@@ -7,7 +7,7 @@ import type { Contact, State } from './training-state.ts'
 // an address (QuickEmailVerification, the engine's once Bouncer's credits are out, answers too),
 // BetterContact for finding one. Nothing is paid; the spend is the mock's.
 
-export const APOLLO_CREDIT_USD = 0.006473
+export const APOLLO_CREDIT_USD = 0.00746
 export const BETTERCONTACT_CREDIT_USD = 0.05
 
 /** The providers `bh providers` lists, with the endpoints training answers. */
@@ -120,6 +120,8 @@ export type ProviderAnswer = {
   credits: number | null
   operation: string
   deliveredLater?: boolean
+  /** The most the phones asked for may add to the cost. */
+  pending?: { credits: number; costUsd: number }
 }
 
 const fold = (t: string) =>
@@ -448,6 +450,14 @@ export function providerAnswer(
         credits,
         operation: 'enrichment',
         deliveredLater: phones,
+        ...(phones && credits
+          ? {
+              pending: {
+                credits: credits * 5,
+                costUsd: Math.round(credits * 5 * APOLLO_CREDIT_USD * 1e6) / 1e6,
+              },
+            }
+          : {}),
       }
     }
     if (bare === '/people/match') {

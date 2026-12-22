@@ -929,7 +929,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     '*': [],
     cap: ['project', 'reason', 'usd'],
     caps: ['project'],
-    price: ['project', 'usd'],
+    price: ['from', 'project', 'usd'],
   },
   proxies: {
     '*': [],

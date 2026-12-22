@@ -2393,7 +2393,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   reply-template archive <id>            take an automatic answer out of use (a person only)
   providers                              what bh call reaches, whether it is configured, prices, credits left,
                                          and "paused" on one that paused our account (Apollo over a payment)
-  providers price <provider> --usd <n>   the dollar price of one credit (an admin); books earlier calls at it
+  providers price <provider> --usd <n> [--from <date>]   the dollar price of one credit from that day (UTC)
+                                         on, or from now (an admin); calls already booked at a price keep it
   providers caps                         each paid provider's daily cap on the project and its organisation's,
                                          and what today (UTC) used of them; past one a call is refused, unpaid
   providers cap <provider> --usd <n>|default [--reason <text>]   the project's own daily cap on the provider
@@ -6576,12 +6577,13 @@ async function main(argv: string[]): Promise<void> {
         if (!arg || !o.usd)
           throw new BhError(
             'Which provider, at what price?',
-            { hint: 'bh providers price bettercontact --usd 0.05' },
+            { hint: 'bh providers price bettercontact --usd 0.05 --from 2026-12-09' },
             2,
           )
         return out(
           await call(config, 'PUT', `/providers/${seg(arg)}/credit-price`, {
             usdPerCredit: Number(o.usd),
+            ...(o.from ? { from: o.from } : {}),
           }),
         )
       }
@@ -6959,6 +6961,8 @@ async function main(argv: string[]): Promise<void> {
         credits: number | null
         creditsLeft: number | null
         deliveredLater?: boolean
+        /** The most what comes later will add; its cost left out for who does not see the money. */
+        pending?: { credits: number; costUsd?: number | null }
         cached?: { fetchedAt: string; callId: string | null }
         notice?: string
         body: unknown
@@ -6983,6 +6987,10 @@ async function main(argv: string[]): Promise<void> {
       if (answer.deliveredLater)
         process.stderr.write(
           `# the rest arrives later, to the engine: bh call show ${answer.callId} lists it under deliveries\n`,
+        )
+      if (answer.pending)
+        process.stderr.write(
+          `# up to ${answer.pending.credits} credits more with it${answer.pending.costUsd == null ? '' : ` ($${answer.pending.costUsd.toFixed(4)})`}, not in the cost above: bh spend counts them under pending\n`,
         )
       if (answer.notice) process.stderr.write(`# ${answer.notice}\n`)
       // An answer that is not JSON (a CSV, a page) is printed as the provider sent it, not as a

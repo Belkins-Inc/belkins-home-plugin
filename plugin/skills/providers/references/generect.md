@@ -119,7 +119,7 @@ anyone can be searched inside it.
 
 **Not for an Apollo row's employer.** A person from Apollo's free people search names the employer
 and nothing else (apollo.md). Do not look that name up here: match the person by id
-(`/people/bulk_match`, $0.0065), and the answer carries the organisation's `linkedin_url`,
+(`/people/bulk_match`, $0.0075), and the answer carries the organisation's `linkedin_url`,
 `primary_domain`, size and industry with the person and the address (28,668 of 28,861 matches on
 2026-12-03). One project instead looked up 21,359 such employers by name on realtime that day ($163),
 then enriched them and searched their people on Generect: the Generect company-first path, about

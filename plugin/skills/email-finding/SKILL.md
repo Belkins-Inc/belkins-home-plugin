@@ -97,7 +97,7 @@ or another employer's domain passes a check of the company's own domain.
 
    Match rows to your contacts by `contact_id` or the LinkedIn URL and take those candidates straight
    to the verifier (step 5). On one project stored answers covered 205 of 333 people for nothing.
-4. **Ask Apollo** for the rest (`people/bulk_match`, 10 a call, $0.0065 per person matched;
+4. **Ask Apollo** for the rest (`people/bulk_match`, 10 a call, $0.0075 per person matched;
    apollo.md): LinkedIn URL, `first_name`, `last_name`, domain, company name. Keep the contact id
    beside each `details[]` entry — `matches[]` comes back in the same order. **The engine guesses
    first**: for each person asked with a full name and the domain it tries the addresses the
@@ -445,7 +445,8 @@ and not "in case": a number bought for a list that is never made is paid for not
    first; a call that asks phones for anyone who is no contact (by Apollo id, by name alone) is
    refused before it is paid (`not_contacts`, apollo.md). So is one for people nobody will call
    (`no_calling` in a project that does not call, `call_queue_full` past the callers' `room`;
-   apollo.md). Five credits ($0.032) per person a number was found for.
+   apollo.md). Five credits (about four cents) per person a number was found for, booked when it
+   comes: until then `bh spend` counts the most they will cost under `pending`.
 2. **FullEnrich, then BetterContact, for whom Apollo found none**: FullEnrich with
    `enrich_fields: ["contact.phones"]` (ten credits, about $0.55, a number found) while its credits
    last — the engine refuses BetterContact's phone search for a contact FullEnrich was not asked for

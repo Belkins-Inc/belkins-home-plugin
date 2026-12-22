@@ -317,5 +317,5 @@ Say which of these it was; a missing title is a persona change for a person to a
   not hold its people.
 - Keeping a realtime row without checking its employer (`linkedin_company_id`).
 - Looking up the employers of Apollo people-search rows by name on Generect realtime: $0.007 a
-  name for a page Apollo's $0.0065 match carries with the person
+  name for a page Apollo's $0.0075 match carries with the person
   (21,359 lookups, $163, in one project on 2026-12-03).

@@ -122,13 +122,18 @@ kept. Never invent a cost. If an invoice for such a provider arrives, a person r
 `bh spend add --provider <p> --operation data_purchase --usd <n> --note <what>`.
 
 BetterContact, FullEnrich and Apollo state the credits a call used, and the engine books those at
-the plan's price per credit (BetterContact $0.05, FullEnrich $0.055, Apollo $0.006473; `usdPerCredit`
-in `bh providers`). When a plan changes, an admin sets the new price with
-`bh providers price <provider> --usd <n>`; it applies from then on.
+the plan's price per credit (BetterContact $0.05, FullEnrich $0.055, Apollo $0.00746;
+`usdPerCredit` in `bh providers` is what holds now). When a plan changes, an admin sets
+the new price with `bh providers price <provider> --usd <n>`, and `--from <date>` when it holds since
+a day already past; the calls before it keep theirs.
 
 ### Spend
 
 `bh spend` (this month by provider and operation) or `bh spend --from 2026-09-01 --to 2026-10-01`.
+**Apollo's phones are paid for when you ask and booked when they come**, an hour later at times:
+`pending` in `bh spend` is the most they will still add, and it is not in `totalUsd`. To hold a run to
+an amount, count both, or have an admin set the project's daily cap (`bh providers cap apollo --usd
+<n>`), which counts them by itself; never read `provider_calls.cost_usd` alone for it.
 Its `balances` are the credits left on each provider account that reports them, figured as in
 `bh providers` — the account's, not the project's.
 Check it before a large order and mention it in `bh session end`.
@@ -144,11 +149,11 @@ Check it before a large order and mention it in `bh session end`.
 | People who used to work at a given company | Generect realtime leads with `past_company_names`, $0.007/row; count with `limit_by: 1` | [generect](references/generect.md) |
 | A person's current title and employer from their LinkedIn URL | Generect lead by link (`/leads/by_link/`), $0.0045, at most two weeks old (`"up_to_the_second_fresh": true` reads LinkedIn now, for $0.03); free from the cache when a lead by link of the last 30 days is kept (never from a search row) | [generect](references/generect.md) |
 | Which LinkedIn profile is this named person | Apollo `people/match` first, Generect realtime leads only when Apollo is silent | [apollo](references/apollo.md) |
-| A person's email address — first try | Apollo `people/bulk_match` (10 a call), $0.0065 per person matched; the verifier decides | [apollo](references/apollo.md) |
-| A company's LinkedIn page from its domain or name | `bh cache company --domain` (free), then the company's own site (Firecrawl, $0.0009), then Generect realtime companies with `keywords` and `limit_by` 1–3, $0.007/row. Never for the employer of an Apollo people-search row: its `bulk_match` ($0.0065) carries the organisation's `linkedin_url` | [generect](references/generect.md) |
+| A person's email address — first try | Apollo `people/bulk_match` (10 a call), $0.0075 per person matched; the verifier decides | [apollo](references/apollo.md) |
+| A company's LinkedIn page from its domain or name | `bh cache company --domain` (free), then the company's own site (Firecrawl, $0.0009), then Generect realtime companies with `keywords` and `limit_by` 1–3, $0.007/row. Never for the employer of an Apollo people-search row: its `bulk_match` ($0.0075) carries the organisation's `linkedin_url` | [generect](references/generect.md) |
 | A person's email address — second try, for whom Apollo gave nothing the verifier calls valid | FullEnrich (async, up to 100 per batch), $0.055 per address found from prepaid credits, while they last (the engine refuses BetterContact for a contact FullEnrich was not asked about: `fullenrich_first`) | [fullenrich](references/fullenrich.md) |
 | A person's email address — third try, for whom FullEnrich gave nothing the verifier calls valid, or every second try once FullEnrich's credits are spent | BetterContact (async, up to 100 per batch), $0.05 per address found | [bettercontact](references/bettercontact.md) |
-| A phone number, for the people of a call list the dialer will reach (`bh calls queue`) or leads of a plan with a call step — never a whole sourcing batch | Apollo `bulk_match` with `reveal_phone_number`, $0.032 per number found; FullEnrich for whom Apollo has none while its credits last, ~$0.55 per number; then BetterContact, ~$0.50 per number | [apollo](references/apollo.md) |
+| A phone number, for the people of a call list the dialer will reach (`bh calls queue`) or leads of a plan with a call step — never a whole sourcing batch | Apollo `bulk_match` with `reveal_phone_number`, $0.037 per number found; FullEnrich for whom Apollo has none while its credits last, ~$0.55 per number; then BetterContact, ~$0.50 per number | [apollo](references/apollo.md) |
 | Is this address deliverable, is the domain catch-all | Bouncer while its credits last (100,000 bought 2026-12-16), $0.0056/address; up to 10 calls at once | [bouncer](references/bouncer.md) |
 | The same, once Bouncer answers 402 (out of credits) | QuickEmailVerification, $0.0007/address (an unknown free); up to 10 calls at once. `bh address check` and the engine's own checks switch by themselves | [quickemailverification](references/quickemailverification.md) |
 | Does this phone number exist, is it a mobile, whose name is it registered to | **off** — Twilio Lookup was removed 2026-12-04: about 18,000 checks found two dead numbers and did not change who answered; a wrong number is marked by the call itself (`wrong_number`) | — |
@@ -156,8 +161,8 @@ Check it before a large order and mention it in `bh session end`.
 | A web page as text, a site's page list, a web search | Firecrawl scrape / map, $0.0009 each; search $0.0018 per 10 results | [firecrawl](references/firecrawl.md) |
 | Companies with bad (or good) Trustpilot reviews | Bright Data Trustpilot dataset, $2.50 / 1,000 rows | [brightdata](references/brightdata.md) |
 | Who reacted to, commented on or follows a company's LinkedIn page or posts | **not available** — no provider we hold returns the people, only counts; do not promise it to a client | [brightdata](references/brightdata.md#linkedin-post-engagement-not-available) |
-| Companies hiring for given roles now (a hiring signal), with the job posts | `bh hiring companies` first (free, our copy of Greenhouse, Lever, Ashby and Workable boards); then TheirStack company search with `job_filters`, $0.06/company, for Workday and job-site postings; or Apollo company search with job titles, one credit ($0.0065) a page | [segment-design hiring](../segment-design/references/hiring.md), [theirstack](references/theirstack.md), [apollo](references/apollo.md) |
-| People with given titles in a segment defined by industry, country and size | Apollo company search (a credit a page of 100), rows screened free, then the people search (free) inside the rest and one match each with its domain ($0.0065 a match), the company judged on the match | [apollo](references/apollo.md) |
+| Companies hiring for given roles now (a hiring signal), with the job posts | `bh hiring companies` first (free, our copy of Greenhouse, Lever, Ashby and Workable boards); then TheirStack company search with `job_filters`, $0.06/company, for Workday and job-site postings; or Apollo company search with job titles, one credit ($0.0075) a page | [segment-design hiring](../segment-design/references/hiring.md), [theirstack](references/theirstack.md), [apollo](references/apollo.md) |
+| People with given titles in a segment defined by industry, country and size | Apollo company search (a credit a page of 100), rows screened free, then the people search (free) inside the rest and one match each with its domain ($0.0075 a match), the company judged on the match | [apollo](references/apollo.md) |
 
 Rules that cut across providers:
 

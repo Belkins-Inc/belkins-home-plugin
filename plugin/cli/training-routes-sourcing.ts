@@ -284,6 +284,7 @@ function callProvider(ctx: Ctx) {
     credits: answer.credits,
     creditsLeft: answer.credits === null ? null : 5000,
     deliveredLater: answer.deliveredLater ?? false,
+    ...(answer.pending ? { pending: answer.pending } : {}),
     body: answer.body,
     contentType: 'application/json',
   }
@@ -733,6 +734,8 @@ function spendAnswer(ctx: Ctx) {
       })),
       limitUsd: null,
     },
+    // The mock's phones are in at once: none is still to be delivered.
+    pending: [],
     // The mock's sourcing pays Apollo for nobody it does not keep.
     apolloPaid: [],
     balances: [],
