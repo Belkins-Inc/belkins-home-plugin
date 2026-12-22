@@ -23,8 +23,8 @@ bh call firecrawl POST /scrape --company <company-id> --body '{
   "url": "https://acme.com/about",
   "formats": ["markdown"],
   "onlyMainContent": true
-}' > /tmp/fc/acme-about.json
-jq -r '.data.markdown' /tmp/fc/acme-about.json
+}' > /tmp/<slug>-acme-about.json
+jq -r '.data.markdown' /tmp/<slug>-acme-about.json
 ```
 
 - Success: `{ "success": true, "data": { "markdown": "…", "metadata": { "title", "statusCode", … } } }`.

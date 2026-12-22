@@ -157,7 +157,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          and why. Each session keeps its own and none is ever defaulted;
                                          outside a session, --project or BH_PROJECT; either beats bh use.
                                          Subagents share their session's pick: once it picked two projects,
-                                         every command must name its own (--project or BH_PROJECT). A slug as a
+                                         every command must name its own (--project or BH_PROJECT), and every
+                                         file it saves an answer to or sends (/tmp/<slug>-brief.json): agents
+                                         in parallel write over a name they share. A slug as a
                                          word (bh brief acme, bh project update acme) is refused, never
                                          dropped for the pick
   whoami | health

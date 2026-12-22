@@ -17,7 +17,7 @@ company missing from the copy is not proof it is not hiring.
 ## Companies hiring for given roles
 
 ```sh
-bh hiring companies --body-file /tmp/h/q.json > /tmp/h/page0.json
+bh hiring companies --body-file /tmp/<slug>-hiring-q.json > /tmp/<slug>-hiring-page0.json
 ```
 
 ```json

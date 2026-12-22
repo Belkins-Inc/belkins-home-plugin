@@ -6,7 +6,7 @@ key as `X-API-Key`. Asynchronous: submit a batch, poll until it is finished.
 ## Submit (free; up to 100 people per request)
 
 ```sh
-bh call bettercontact POST / --strategy <strategy-id> --body-file /tmp/bc/batch1.json
+bh call bettercontact POST / --strategy <strategy-id> --body-file /tmp/<slug>-bc-batch1.json
 ```
 
 ```json

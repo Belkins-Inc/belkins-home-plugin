@@ -53,7 +53,7 @@ makes of a leading `/`, and a path may also be written without it.
 ```sh
 bh call generect POST /search/database/companies/count/ --body '{"locations":["United Kingdom"]}'
 bh call quickemailverification GET "/v1/verify?email=anna%40acme.com" --contact <contact-id>
-bh call bettercontact POST / --body-file batch.json
+bh call bettercontact POST / --body-file /tmp/<slug>-batch1.json
 ```
 
 - **Path** is relative to the provider's base URL (see `bh providers` or the reference file); the
@@ -63,7 +63,10 @@ bh call bettercontact POST / --body-file batch.json
 - **stdout** is the provider's answer, untouched. Pipe it to a scratch file and read it with `jq`.
 - **stderr** is one line: `# <provider> <status> · $<cost> · <n> results · call <call-id>`. Keep the
   call id — `bh search record` needs it. Capture both:
-  `bh call … > /tmp/p/page1.json 2> /tmp/p/page1.meta`.
+  `bh call … > /tmp/<slug>-page1.json 2> /tmp/<slug>-page1.meta`.
+- **Every file's name carries the project's slug**, and what it is for when several agents work one
+  project: agents working in parallel share `/tmp`, and a plain `batch1.json` one of them wrote over
+  is sent, and paid for, as another client's.
 - A provider answer ≥ 400 still prints the body and exits 1. A 4xx/5xx is recorded at $0 (these
   providers do not charge refusals). `provider_unreachable` means nothing was charged; try again.
 

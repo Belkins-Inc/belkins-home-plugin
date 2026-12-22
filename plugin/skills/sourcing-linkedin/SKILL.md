@@ -81,7 +81,7 @@ Decide before spending, and write the reason in one sentence (a note or the sess
 
    ```sh
    bh call generect POST /search/database/companies/ --segment <seg> --source <src> \
-     --body '{…query…, "limit_by": 100, "offset_by": 0}' > /tmp/li/p3.json 2> /tmp/li/p3.meta
+     --body '{…query…, "limit_by": 100, "offset_by": 0}' > /tmp/<slug>-li-p3.json 2> /tmp/<slug>-li-p3.meta
    ```
 
    Every company a page bought is kept with the source and in the cache, even rows you did not

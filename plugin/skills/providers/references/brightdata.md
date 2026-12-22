@@ -19,7 +19,7 @@ Trustpilot reviews bought as dataset snapshots through the Filter API. Base
 ## 1. Order a snapshot (the order itself is free)
 
 ```sh
-bh call brightdata POST /datasets/filter --segment <seg> --source <src> --body-file /tmp/bd/wave1.json
+bh call brightdata POST /datasets/filter --segment <seg> --source <src> --body-file /tmp/<slug>-bd-wave1.json
 ```
 
 ```json
@@ -84,7 +84,7 @@ bh call brightdata GET /datasets/snapshots/s_…
 ## 3. Download (charged: $0.0025 × rows)
 
 ```sh
-bh call brightdata GET "/datasets/snapshots/s_…/download?format=json" --segment <seg> --source <src> > /tmp/bd/wave1-rows.json
+bh call brightdata GET "/datasets/snapshots/s_…/download?format=json" --segment <seg> --source <src> > /tmp/<slug>-bd-wave1-rows.json
 ```
 
 An array of review rows. Company fields repeat on every review of that company:

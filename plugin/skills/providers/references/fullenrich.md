@@ -15,7 +15,7 @@ sends the key as `Authorization: Bearer …`. Asynchronous: submit, then poll.
 ## Submit (free)
 
 ```sh
-bh call fullenrich POST /contact/enrich/bulk --strategy <strategy-id> --body-file /tmp/fe/batch1.json
+bh call fullenrich POST /contact/enrich/bulk --strategy <strategy-id> --body-file /tmp/<slug>-fe-batch1.json
 ```
 
 ```json

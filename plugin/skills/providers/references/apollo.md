@@ -61,7 +61,7 @@ bh call apollo POST /people/bulk_match --strategy <id> --body '{
      "domain": "acme.com", "organization_name": "Acme"}
   ],
   "reveal_personal_emails": false
-}' > /tmp/p/apollo1.json 2> /tmp/p/apollo1.meta
+}' > /tmp/<slug>-apollo1.json 2> /tmp/<slug>-apollo1.meta
 ```
 
 - `matches[]` follows `details[]` in order; `null` is a person Apollo does not know. **One credit

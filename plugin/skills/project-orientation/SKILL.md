@@ -29,11 +29,15 @@ previous session did or did not do something — read it.
    A command that works no project (`bh whoami`, `bh answers`, `bh projects`) refuses `--project`;
    `BH_PROJECT` it lets be. Under a named project, an id of another project's row is refused
    (`other_project`, naming its project): check the id, do not drop the flag to get past it.
-   When you start subagents for different projects, give each its slug and tell it so. Once a
-   session has picked a second project — a subagent's, or the person moving on mid-session — `bh
-use` holds none: every command not naming its project is refused, so name it on each from then
-   on. Write `bh` output to a file only under a name that carries the project
-   (`clients/<slug>/…`), never a shared one like `/tmp/brief.json`: parallel agents overwrite it.
+   When you start subagents for different projects, give each its slug and tell it so, and the rule
+   about files below: a subagent has not read this. Once a session has picked a second project — a
+   subagent's, or the person moving on mid-session — `bh use` holds none: every command not naming
+   its project is refused, so name it on each from then on.
+   **A file's name carries the project** (`clients/<slug>/…`, `/tmp/<slug>-brief.json`): one you save
+   `bh`'s answer to, and one you pass with `--file` or `--body-file`. Parallel agents share the disk,
+   and the next one writes over a plain `brief.json` in `/tmp`: half of it then reads as another
+   client's, or another client's text is sent as yours. What reads as two clients at once most likely
+   came from such a file: run the command again and read its answer straight.
 3. `bh brief` — read all of it before doing anything. Then read the parts that matter for today in
    full (see "Where to look next").
 

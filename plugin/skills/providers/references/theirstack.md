@@ -17,7 +17,7 @@ a count returns one row and pays for it. `bh call theirstack GET /v0/billing/cre
 ## Company search with a hiring filter
 
 ```sh
-bh call theirstack POST /v1/companies/search --segment <seg> --source <src> --body-file /tmp/ts/count.json
+bh call theirstack POST /v1/companies/search --segment <seg> --source <src> --body-file /tmp/<slug>-ts-count.json
 ```
 
 ```json
