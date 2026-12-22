@@ -1256,6 +1256,8 @@ function leadsPage(ctx: Ctx) {
           stopReason: e.stopReason,
           pauseReason: e.status === 'paused' && e.pausedUntil ? `until ${e.pausedUntil}` : null,
           pauseNote: e.status === 'paused' ? (e.pauseNote ?? null) : null,
+          // The training plays every lead on all its channels: none is taken off one.
+          channelsOff: [] as string[],
           stuckReason: e.stuck,
           stuckCode: e.stuck ? 'stuck' : null,
           stuckStep: null,

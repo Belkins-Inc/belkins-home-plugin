@@ -593,6 +593,17 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   lead restart --mailbox <mailbox-id> [--strategy <id>] [--dry-run]   the same for the running leads already written
                                          to that wait on a paused or archived mailbox (the project's waiting task names
                                          them), the 200 waiting longest a run; left counts the rest (a person only)
+  lead channel-off <enrollment-id>... --channel <email|linkedin|call|telegram,…> --note <why>
+               [--file <json|jsonl|->] [--dry-run]
+                                         take leads off a channel and keep their others: their steps there that
+                                         have not gone are cancelled (off call, they leave the call lists they
+                                         are on too), and only channel-on brings the channel back; refused for
+                                         a lead nothing else goes to (bh lead stop); answers what goes on
+                                         (goesOn); someone who asks not to be contacted at all: bh dnc add;
+                                         --file: [{"enrollmentId"}] (a person only)
+  lead channel-on <enrollment-id>... --channel <…> [--note <why>] [--file <json|jsonl|->] [--dry-run]
+                                         put them back on it: the steps and call lists channel-off took come
+                                         back, no others (a person only)
   lead skip-invite <enrollment-id>... --note <why> [--file <json|jsonl|->] [--dry-run]   do not send the
                                          leads' LinkedIn invitations that have not gone: each is skipped with the
                                          note, its lead's emails go on, and its LinkedIn messages that waited on the
@@ -7839,6 +7850,47 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'POST', '/enrollments/restart', {
             enrollmentIds: ids,
+            dryRun: Boolean(o['dry-run']),
+          }),
+        )
+      }
+      if (sub === 'channel-off' || sub === 'channel-on') {
+        const off = sub === 'channel-off'
+        const known = ['email', 'linkedin', 'call', 'telegram']
+        const usage = `bh lead ${sub} <enrollment-id>... --channel ${known.join('|')}${off ? ' --note <why>' : ''}`
+        const ids = o.file
+          ? (await readRows(o.file)).map((r) =>
+              typeof r === 'string' ? r : (r as { enrollmentId?: unknown }).enrollmentId,
+            )
+          : pos.slice(2)
+        if (!ids.length)
+          throw new BhError(
+            'Which leads?',
+            { hint: `${usage}; or --file [{"enrollmentId"}] in place of the ids` },
+            2,
+          )
+        const channels = String(o.channel ?? '')
+          .split(',')
+          .map((c) => c.trim().toLowerCase())
+          .filter(Boolean)
+        const unknown = channels.filter((c) => !known.includes(c))
+        if (!channels.length || unknown.length)
+          throw new BhError(
+            unknown.length ? `No such channel: ${unknown.join(', ')}` : 'Which channel?',
+            { hint: `${usage}; several with commas` },
+            2,
+          )
+        if (off && (typeof o.note !== 'string' || !o.note.trim()))
+          throw new BhError(
+            'Why are they taken off the channel?',
+            { hint: '--note "<why>": the lead and its history keep it' },
+            2,
+          )
+        return out(
+          await call(config, 'POST', '/enrollments/channels', {
+            enrollmentIds: ids,
+            ...(off ? { off: channels } : { on: channels }),
+            ...(o.note ? { note: o.note } : {}),
             dryRun: Boolean(o['dry-run']),
           }),
         )

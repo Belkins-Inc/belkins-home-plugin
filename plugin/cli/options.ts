@@ -521,6 +521,8 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   lead: {
     '*': [],
+    'channel-off': ['channel', 'dry-run', 'file', 'note'],
+    'channel-on': ['channel', 'dry-run', 'file', 'note'],
     invited: ['at', 'project'],
     linkedin: ['dry-run', 'from', 'note', 'project', 'text'],
     pause: ['note', 'project', 'until'],
@@ -1518,6 +1520,8 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
   labels: 1,
   lead: {
     '*': 2,
+    'channel-off': null,
+    'channel-on': null,
     invited: 3,
     linkedin: 4,
     pause: 3,
