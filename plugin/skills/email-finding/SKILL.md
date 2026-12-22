@@ -101,11 +101,14 @@ or another employer's domain passes a check of the company's own domain.
    apollo.md): LinkedIn URL, `first_name`, `last_name`, domain, company name. Keep the contact id
    beside each `details[]` entry — `matches[]` comes back in the same order. **The engine guesses
    first**: for each person asked with a full name and the domain it tries the addresses the
-   domain's likeliest patterns write (up to three, each checked with the engine's verifier) and answers with the
+   domain's likeliest patterns write (up to three, each checked with QuickEmailVerification) and answers with the
    first valid one, `source: "pattern"`, before Apollo is paid; at a domain that accepts all mail
    it guesses nothing (apollo.md). Always send both names: a guess needs them. Write such an
-   address with `"source":"pattern"` in step 8; its check in step 5 is read back free.
-5. **Verify every Apollo address**, one call each, tied to the contact. **With Bouncer while it has
+   address with `"source":"pattern"` in step 8.
+   **Do not check it again in step 5**: QuickEmailVerification already called it valid and that check
+   is on record, so write it with `emailStatus: "valid"`. The same goes for a match with
+   `source: "legacy_bh"`. A Bouncer check of either would be paid for on top.
+5. **Verify every address Apollo itself gave**, one call each, tied to the contact. **With Bouncer while it has
    credits**: `bh call bouncer GET "/email/verify?email=<urlencoded>&timeout=20" --contact <id>`
    ($0.0056; up to 10 calls at once, bouncer.md). Map the answer: `deliverable` → `valid`;
    `undeliverable` → `invalid`; `risky` with `domain.acceptAll: "yes"` → `catch_all`; any other

@@ -2,7 +2,8 @@
 
 Real-time address verification: **the verifier once Bouncer's credits are out** (Bouncer verifies
 first from 2026-12-16, on 100,000 credits: bouncer.md; QEV decided alone from 2026-12-03 to 12-16),
-on QEV's prepaid credits (about four million on 2026-12-03). Base
+on QEV's prepaid credits (about four million on 2026-12-03), and at any time the verifier of what the
+engine checks inside another call (an Apollo match's guesses, the made-up address at a domain). Base
 `https://api.quickemailverification.com`; the engine adds the key as the `apikey` query parameter
 (never put one in the path yourself: it is replaced). **A scheduled agent may call it.**
 

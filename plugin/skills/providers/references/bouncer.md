@@ -6,7 +6,10 @@ charged); from then on verify with [quickemailverification](quickemailverificati
 switches by itself: `bh address check` (no `--provider`) and the engine's own check of an address
 nobody checked ask Bouncer while the engine last heard it had credits (the hourly balance read, or a
 `402`), and ask QEV the check Bouncer refused and every one after it. A top-up the hourly read sees
-brings Bouncer back. `bh limits` shows its balance.
+brings Bouncer back. `bh limits` shows its balance. What the engine checks inside another call is
+always QEV's, whatever Bouncer has: the guesses and legacy's addresses in an Apollo match, and the
+made-up address at a domain. `bh address check` of an address QEV called valid in the last 30 days
+reads that answer again free.
 
 Real-time address verification. Base `https://api.usebouncer.com/v1.1`; the engine sends the key
 as `x-api-key`. **A scheduled agent may call it** (address checks after a bounce).

@@ -31,7 +31,7 @@ a kept address failed verification (docs/decisions/reveal.md).
 saw (about 200,000 people it revealed phones for), whom nothing bought stands in for, and whom
 legacy BH knew with an address it bought at the `domain` you name, is answered from legacy once the
 engine has checked that address with QuickEmailVerification and it came back valid (booked on the
-project's ledger, so your own check of it is read back free): `id` the one you asked by (else null),
+project's ledger, so it needs no check of yours: write it as valid): `id` the one you asked by (else null),
 `source: "legacy_bh"`, `email_status: "verified"`, `legacy.verified_by: "quickemailverification"`.
 Addresses a client imported into legacy never answer. **Without `domain` legacy answers nobody**:
 put the employer's domain on every `details[]` entry you know it for — the contact's company, or
@@ -51,7 +51,8 @@ QuickEmailVerification until one is valid (~$0.002 at most, against ~$0.04 a mat
 accepts all mail nothing is guessed: Apollo is asked. Such a person comes back with
 `source: "pattern"`, `email_status: "verified"` and `pattern.pattern` (`flast`, `first.last`…), and
 nothing else Apollo would say (no title or employment history): write them with
-`"source":"pattern"`. So send `first_name` and `last_name` with every entry you have them for.
+`"source":"pattern"` and `emailStatus: "valid"`, with no check of your own (this one is on record).
+So send `first_name` and `last_name` with every entry you have them for.
 
 ```sh
 bh call apollo POST /people/bulk_match --strategy <id> --body '{
