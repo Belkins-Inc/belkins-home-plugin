@@ -428,6 +428,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   positions set <org> <position-id> [--name <n>] [--kpis <k,k>] [--target <kpi=n|none,…>] [--from YYYY-MM]
                                          change it; targets apply from --from (this month by default) on
   project update [--name <n>] [--timezone <tz>] [--domain-cap <n>] [--brief <text> | --brief-file <path>]   (a person only)
+       [--client-brief-file <path>]      with the brief: what the client reads of it (bh client-brief says how it is
+                                         written). The project's first goes live to the client at once, and a first
+                                         brief is refused without it; a later one is a draft
        [--reply-bcc a@x.com,b@y.com]     every answer in its email threads copies them without the lead seeing
                                          them ("" for nobody)
        [--reply-cc a@x.com]              every answer in its email threads copies them in the open, besides the
@@ -451,9 +454,16 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          client portal and its sign-in mail name it, never the organisation;
                                          off (default): the organisation's own name
   brief [--project <slug>]              read this first, every session
-  brief --client [--project <slug>]     what the client reads on the portal's Brief: which of the brief's
-                                         headings, items and labels, under which heading, and that text;
-                                         "(team only)" in a heading, item or label always hides it and all under it
+  client-brief [--project <slug>]       what the client reads on the portal's Brief: a text apart from the team's
+                                         brief, which no client reads. brief: what they read now; draft: saved, not
+                                         published; teamBriefChangedAt: the team's brief changed since; version: what
+                                         --seen takes. (brief --client answers the same)
+  client-brief draft --file <path|-> --seen <version>
+                                         saves a draft: the parts ## What you sell, ## Who you sell to, ## Regions,
+                                         ## Titles and ## Meetings, any of them left out, said to the client in plain
+                                         words. The client reads none of it until it is published: ask the person
+                                         you work with whether to publish it now or review it first
+  client-brief publish --seen <version>  (a person only) the client reads the draft from now: only on that person's yes
   behaviour [<topic>] | behaviour --search <words>   how the engine behaves ("When …, the engine …"):
                                          the topics, one topic's entries, or the entries with every word;
                                          read it before answering "what happens when …"
@@ -3348,6 +3358,8 @@ const FLAGS = {
   alerts: { type: 'string' },
   address: { type: 'string' },
   'brief-file': { type: 'string' },
+  'client-brief-file': { type: 'string' },
+  seen: { type: 'string' },
   brief: { type: 'string' },
   criteria: { type: 'string' },
   'excluded-titles': { type: 'string' },
@@ -3963,9 +3975,28 @@ async function main(argv: string[]): Promise<void> {
             o.role ? { role: o.role } : {},
           ),
         )
-      if (sub === 'update')
+      if (sub === 'update') {
+        // The first brief comes with what the client reads of it, or their page stays empty.
+        if ((o.brief || o['brief-file']) && !o['client-brief-file']) {
+          const client = (await call(config, 'GET', `/projects/${p()}/client-brief`)) as {
+            clientPortal: boolean
+            brief: string | null
+            draft: unknown
+          }
+          if (client.clientPortal && !client.brief && !client.draft)
+            throw new BhError(
+              "This project's client has no brief to read yet: write it with the team brief",
+              {
+                hint: 'Add --client-brief-file <path>: ## What you sell, ## Who you sell to, ## Regions, ## Titles, ## Meetings, in plain words said to the client, nothing internal in it. It goes live to the client at once',
+              },
+              2,
+            )
+        }
         return out(
           await call(config, 'PATCH', `/projects/${p()}`, {
+            ...(o['client-brief-file']
+              ? { clientBrief: await readText(o['client-brief-file']) }
+              : {}),
             ...(o.name ? { name: o.name } : {}),
             ...(o.timezone ? { timezone: o.timezone } : {}),
             ...(o['domain-cap'] ? { dailyDomainCap: Number(o['domain-cap']) } : {}),
@@ -4024,7 +4055,35 @@ async function main(argv: string[]): Promise<void> {
                 : {}),
           }),
         )
+      }
       break
+    case 'client-brief': {
+      const path = `/projects/${p()}/client-brief`
+      if (!sub) return out(await call(config, 'GET', path))
+      if (sub !== 'draft' && sub !== 'publish') break
+      const hint =
+        sub === 'draft'
+          ? 'bh client-brief draft --file <path|-> --seen <version>'
+          : 'bh client-brief publish --seen <version>'
+      if (!/^\d+$/.test(o.seen ?? ''))
+        throw new BhError(
+          'Read the client brief first, and pass its version as --seen',
+          { hint: `bh client-brief, then ${hint}` },
+          2,
+        )
+      const seen = Number(o.seen)
+      if (sub === 'publish') return out(await call(config, 'POST', `${path}/publish`, { seen }))
+      if (!o.file) throw new BhError('A draft needs its text', { hint }, 2)
+      const saved = (await call(config, 'PUT', path, {
+        seen,
+        text: await readText(o.file),
+      })) as Record<string, unknown>
+      // Whoever saved it is with the person now: the change is not left waiting to be noticed.
+      return out({
+        next: `The client does not see it yet. Ask the person: publish it now (bh client-brief publish --seen ${saved.version}), or review it first?`,
+        ...saved,
+      })
+    }
     case 'brief':
       if (o.client) return out(await call(config, 'GET', `/projects/${p()}/client-brief`))
       return out(await call(config, 'GET', `/projects/${p()}/brief`))

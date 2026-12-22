@@ -614,6 +614,15 @@ export const projectRoutes: Route[] = [
       return projectRow(ctx.state, p)
     },
   ],
+  // The training's client has no portal, so no brief of their own to read.
+  [
+    'GET',
+    '/projects/:slug/client-brief',
+    (ctx) => {
+      projectOf(ctx)
+      return { clientPortal: false, brief: null, draft: null, published: null, version: 0 }
+    },
+  ],
   ['GET', '/projects/:slug/company-details', (ctx) => companyDetailsAnswer(projectOf(ctx))],
   [
     'PUT',

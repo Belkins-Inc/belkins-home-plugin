@@ -88,14 +88,39 @@ by a task once a Microsoft tenant is ordered.
    differently (a price, a segment, a market, a number, a date), write both readings with their
    sources and `bh question add` it. A difference of wording, rounding or detail is not a conflict:
    take the fuller reading and write it once.
-8. **Save the brief.** Write it to a file, then `bh project update --brief-file <path>` (or
-   `--brief "<text>"`). It replaces the whole brief, so the file holds all of it, not the changes.
-   The client reads part of it on the portal's Brief (what they sell, to whom, regions, titles,
-   meetings, by heading name): `bh brief --client` shows which headings. Put "(team only)" in a
-   heading, item or label the client must never read (booking steps, notes naming leads).
+8. **Write what the client reads, and save both.** The client never reads this brief. They read a
+   text of their own on the portal's Brief (`bh client-brief`), so write it whenever you write a
+   project's first brief, from the same materials, in a second file:
+   - Five parts, any of them left out: `## What you sell`, `## Who you sell to`, `## Regions`,
+     `## Titles`, `## Meetings`. Nothing else has a place in it.
+   - Said to the client ("your"), in plain words and short lines: no bold names, no sources in
+     brackets, no words of ours (ICP, persona, segment, wave).
+   - Nothing internal, left out as you write and not marked: names or addresses of leads and how we
+     reached them, who opted out, objections heard, what we must never claim, prices we were told not
+     to say, how we book and which of us does it, tools, Belkins Home 2.0.
+   - Nothing open or disputed, terms and money above all (what counts as a meeting, a deposit): that
+     is a question to them (`bh question add`), not a line they find on their page.
+   - Theirs to read: the people of theirs who take the meetings, their own words for their product,
+     whom they asked us to leave out once that is settled, a price or result they publish.
+   - A thing you are not sure they should read, leave out: the team's brief keeps it.
+
+   Then `bh project update --brief-file <path> --client-brief-file <path>` (or `--brief "<text>"`).
+   The brief replaces the whole brief, so its file holds all of it, not the changes. The project's
+   first client brief is live to the client at once, so read it over as they would before saving.
    A person's token only — an interactive session has one; a scheduled agent opens a task
    (`bh task open --title "Set the project brief" … --done-when "bh brief shows the new
    project.brief"`) with the brief in `--body`.
+
+   **Later** nothing you do to the team's brief changes what the client reads. When it should change
+   (`teamBriefChangedAt` in `bh client-brief` says the team's brief moved on, or the person asks):
+   `bh client-brief`, change its text in a file, `bh client-brief draft --file <path> --seen
+   <version>`. Then ask the person one question: publish it now, or review it first?
+   - **Publish**: `bh client-brief publish --seen <version>`, and say the client sees it from now.
+   - **Review first**: show them what changed, the old line and the new, or point them to Settings,
+     Brief, where they can edit and publish it themselves. Publish once they say yes.
+
+   Never publish a change without that yes, and never leave one waiting without asking. With nobody
+   to ask (a scheduled run), leave it unpublished and say so in what you hand over.
 9. **Saving is not approval.** On a new project, or when the brief changes who we sell to or what we
    say, a person reads it before anything is collected. It is part one of the proposal in
    `segment-design` ("Propose, then stop"): the brief, the titles with free counts, the segment and

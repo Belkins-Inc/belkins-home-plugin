@@ -202,6 +202,11 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     link: ['project'],
     remove: ['project'],
   },
+  'client-brief': {
+    '': [],
+    '*': ['file', 'project', 'seen'],
+    publish: [],
+  },
   commitment: {
     '': ['project'],
     '*': [],
@@ -911,6 +916,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'agency-name',
       'brief',
       'brief-file',
+      'client-brief-file',
       'copy-allow',
       'domain-cap',
       'lead-cost-alert',
@@ -1410,6 +1416,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     link: 3,
     remove: 3,
   },
+  'client-brief': 2,
   commitment: 2,
   companies: {
     '*': 2,
