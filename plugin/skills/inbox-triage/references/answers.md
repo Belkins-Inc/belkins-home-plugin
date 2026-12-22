@@ -145,7 +145,11 @@ Mark it handled with `bh triage` and say why in `--note`.
   `bh meeting book --thread <id> --calendar <id> --at <iso>`. The engine asks the calendar again
   and writes the event. The guest is whoever wrote the thread's last reply: a colleague the lead
   passed it to is invited (made a contact if needed) and the meeting still counts for the lead's
-  plan; the answer's `attendee` says who. Add `--contact <id>` to name another guest, still with
+  plan; the answer's `attendee` says who. The lead is told the time in the zone the thread, or
+  their call, names with it ("11:30 am CT"); add `--lead-timezone <iana>` when they said one another
+  way. An answer whose
+  `confirmation.sendsAt` is null was not sent, nor the invitation: the zone was only a guess, and
+  its `hint` says how to set it and approve. Add `--contact <id>` to name another guest, still with
   `--thread`. A meeting already booked without its thread is tied to it with
   `bh meeting update <id> --thread <id>` (a person), never a second `meeting record`.
 - When the lead sends their own invitation (a Teams or Zoom invite in the thread), the engine books

@@ -1403,6 +1403,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   meeting record --thread <id> | --contact <id> --at <iso> --calendar <external id> | --through <where>
                  [--minutes <n>] [--sender <id>] [--notes <t>] [--pending] [--booked-at <iso>]
                  [--channel email|linkedin|call] [--join-url <url>] [--place video|in_person [--location <address>]]
+                 [--lead-timezone <iana>]
                                          a meeting booked outside Home (an external calendar, the client's own
                                          link): counted, written to no calendar; --join-url: the call's link the
                                          page's confirmation gives; --place: a call or in person (at --location),
@@ -1413,7 +1414,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          was booked there, if before now (the client's figures count a meeting in
                                          the period it was booked); --channel: where it was booked from, when the
                                          thread it lands on does not say (a call, a conversation not in Home): the
-                                         client's Outreach and Results count it there; a time
+                                         client's Outreach and Results count it there; --lead-timezone:
+                                         the zone the lead agreed the time in, when neither the emails nor
+                                         the call say it (their reminders tell the time in it); a time
                                          passed is recorded too, then marked: bh meeting update <id> --status held
   meeting move <id> --at <iso> [--join-url <url>]   on the calendar too (an agent: only to an offered slot);
                                          one booked outside Home moves in our books only, after it was moved there,
@@ -8066,6 +8069,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o['booked-at'] ? { bookedAt: o['booked-at'] } : {}),
             ...(o.channel ? { channel: o.channel } : {}),
             ...(o['join-url'] ? { joinUrl: o['join-url'] } : {}),
+            ...(o['lead-timezone'] ? { leadTimezone: o['lead-timezone'] } : {}),
             ...(o.place ? { place: o.place } : {}),
             ...(o.location ? { location: o.location } : {}),
             at: o.at,
