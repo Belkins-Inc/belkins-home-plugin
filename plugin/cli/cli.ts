@@ -776,7 +776,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          its "linkedinUrl" company page, no "domain"; kept by that page
                                          a company already there keeps its employee count from the first source
                                          (another's goes to its employee_counts fact) and takes nothing from a
-                                         record of another entity on its domain; "overwrite": true replaces both
+                                         record of another entity on its domain; a country its state or its LinkedIn page
+                                         speaks against is not saved (countryKept says why); "overwrite": true
+                                         replaces all three
                                          every --file of rows: a JSON array, or JSONL (a .jsonl file always is);
                                          sent 500 rows or 512 KB at a time, answered as one; a refused row exits 1
   companies judge <segment-id> --file <json|jsonl|->   [{"domain","status":"new|qualified|disqualified","reason","questionId","signal":{…},"sourceId","searchId",
@@ -2389,7 +2391,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          else answers the lead)
   reply retry <id> [--allow-dnc --reason <why>]   sends a failed reply again as it was, after the undo minute (a
                                          person only); --allow-dnc as for approve; a LinkedIn answer that may have
-                                         gone is looked for in its chat first
+                                         gone is looked for in its chat first, an email or a Telegram one refused:
+                                         look, then discard it or draft it again
   reply check <id>                       a failed LinkedIn answer looked for in its chat, sending nothing: found,
                                          it is recorded as sent; not found, it stays failed
   reply resend <id> --mailbox <address> --reason <why> [--subject <s>] [--send-at …] [--approve-by …] [--reviewer …]

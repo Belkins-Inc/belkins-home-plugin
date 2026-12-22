@@ -235,7 +235,11 @@ there are many:
   person only; no new draft). Once a newer answer went in the thread, discard the old failure.
 - A LinkedIn answer whose `lastError` says "it may have gone" (a timeout): `bh reply check <id>`
   reads its chat and sends nothing; found, it is recorded as sent. `bh reply retry <id>` looks in
-  the chat first too, so it never goes twice; nobody needs to open LinkedIn.
+  the chat first too, so it never goes twice; nobody needs to open LinkedIn. An email or a Telegram
+  answer that says so is refused by `bh reply retry`: look in the mailbox's sent mail or the chat,
+  then `bh reply discard <id>` when it is there, or draft it again when it is not.
+- A task "Answer to … has not gone yet": the engine is still trying. Write nothing in its place, or
+  the lead gets it twice; it closes by itself once the answer goes.
 
 ## The server agent
 

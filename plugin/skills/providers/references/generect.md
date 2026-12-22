@@ -103,7 +103,7 @@ Company row (34 fields). What to keep:
 | --- | --- |
 | `domain` | `domain` (the key; drop rows without one) |
 | `name` | `name` |
-| `hq_country_code` | `country` (ISO alpha-2; `hq_country` is a name and is refused by `bh companies upsert`) |
+| `location` (its last part), else `hq_country_code` | `country` (ISO alpha-2; a name is refused by `bh companies upsert`). The index reads a page that says only a country as a town of that name abroad: `location` "Turkey" comes with `hq_country_code` US, New Providence, New Jersey. When the two differ, `location` is right and `hq_city`, `hq_state` are nobody's: leave them out |
 | `headcount_exact` (else `headcount_range`) | `employeeCount` (a number) — unreliable on this index (gotchas); never the only evidence for a size rule |
 | `industry` | `industry` |
 | `linkedin_urn` / `linkedin_link` | `linkedinUrl` = `https://www.linkedin.com/company/<linkedin_urn>` — needed for the lead search |

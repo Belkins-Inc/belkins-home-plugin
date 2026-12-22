@@ -105,8 +105,9 @@ Decide before spending, and write the reason in one sentence (a note or the sess
    provider's `website` is often a bit.ly, linktr.ee, a jobs portal or a LinkedIn page, which the
    engine refuses with `not_a_company_domain` — take the site from the company's page or a search;
    a company with no site of its own is still saved by its `linkedinUrl` alone, `domain` left out:
-   the answer says `keptBy: "linkedin"` and every other field is kept), `name`, `country` from
-   `hq_country_code` (ISO-2), `employeeCount` from `headcount_exact`, `industry`, `linkedinUrl`
+   the answer says `keptBy: "linkedin"` and every other field is kept), `name`, `country` as
+   ISO-2 from the last part of `location`, else `hq_country_code` (a `location` of only "Turkey"
+   comes with the code US: `providers`, generect.md), `employeeCount` from `headcount_exact`, `industry`, `linkedinUrl`
    (`https://www.linkedin.com/company/<linkedin_urn>` — the lead search needs it), `timezone` when
    the HQ city makes it plain, `source: "generect"`, and `facts` as `{key: {value, source, note}}`
    (description, tagline, specialities, founded year, company type). A company the project already
@@ -116,7 +117,9 @@ Decide before spending, and write the reason in one sentence (a note or the sess
    that differs from the company in two of LinkedIn page, country and a tenfold headcount is
    another entity on the same domain (a subsidiary, a namesake): the answer says `otherEntity` and
    nothing of it is written. Only when the row is the company itself and the stored record is the
-   wrong one, send it again with `"overwrite": true`.
+   wrong one, send it again with `"overwrite": true`. `countryKept` on a row says its country was
+   not saved, what the company has instead and why: its state or its LinkedIn page says another.
+   Check it on the company's site before you send that row with `"overwrite": true`.
 6. **Judge** (`bh companies judge <segment-id> --file verdicts.jsonl`), every row with `sourceId`
    and `searchId`:
    - `qualified` — passes every criterion you can check; a `reason` says why in a sentence ("DTC
@@ -311,6 +314,8 @@ Say which of these it was; a missing title is a persona change for a person to a
 - Filtering people by `company_headcounts` on the lead index (almost empty there).
 - A parent industry on leads without its children (disjoint on leads, nested on companies).
 - Writing `hq_country` ("United Kingdom") as the company's country — it must be `GB`.
+- Working out a country from the city's name: Venice is in California and Italy, Newtown in
+  Pennsylvania and Wales. With no country and no state, leave `country` out.
 - Qualifying from the provider's industry label alone.
 - Enrolling former employees (`is_current: false`).
 - Standing people as candidates, or telling a person the leads are fine, from the index rows and a

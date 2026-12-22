@@ -381,6 +381,12 @@ bh call apollo POST "/mixed_companies/search?q_organization_job_titles[]=control
 # rows at organizations[] (and accounts[] for companies already saved in Apollo); pagination.total_entries
 ```
 
+**Where a company is: `organization_country`, `organization_state`, `organization_city` on an
+`accounts[]` row, and `organization.country` (never `account.country`) on a match.** An account is
+our own Apollo account's record of the company, and its `country`, `state` and `city` are a look-up
+of whatever was typed there: `raw_address` "venice" made Osea Malibu, of Venice, California, Italian
+(BH issue 1898). An `organizations[]` row has only its own `country`, which is right to take.
+
 `GET /organizations/<organization id>/job_postings?page=1&per_page=25` lists one company's open
 posts (`organization_job_postings[]`: `title`, `url`, `city`, `state`, `country`, `posted_at`,
 `last_seen_at`) — the dated evidence for a hiring signal.
