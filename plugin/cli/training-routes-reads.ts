@@ -95,6 +95,7 @@ function brief(ctx: Ctx) {
         author: m.from,
         text: m.text,
         postedAt: m.createdAt,
+        unknownAuthor: false,
         link: `https://slack.com/archives/C0TRAINING/p${m.id.replace(/-/g, '').slice(0, 16)}`,
       })),
     openHypotheses: state.hypotheses

@@ -448,6 +448,7 @@ function clientMessageRow(ctx: Ctx, m: Ctx['state']['clientMessages'][number]) {
     author: m.from,
     authorEmail: null,
     fromClient: true,
+    unknownAuthor: false,
     text: m.text,
     files: [],
     postedAt: m.createdAt,

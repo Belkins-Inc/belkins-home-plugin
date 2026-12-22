@@ -149,8 +149,11 @@ their messages waits in `bh brief` (`clientMessages`) and Home until someone say
 `bh client handle <id> --as note` keeps it as `client_feedback` (add `--title` for a better one than
 their first line), `--as answer --ref <question-id>` answers an open client question with their
 words, `--as task --ref <task-id>` ties it to the task you opened for it, `--as nothing` closes a
-"thanks!". `bh client messages --all` shows the whole channel, the team's messages too; a message
-counted as the client's that was a teammate's: `bh client message <id> --ours`.
+"thanks!". `bh client messages --all` shows the whole channel, the team's messages too. One marked
+`unknownAuthor` was written by a guest in our own Slack whom the engine cannot tell from the client:
+ask the person you work with who it is, then `bh client message <id> --client` or `--ours` (a
+teammate, a partner). The same command corrects a message counted wrongly; it holds for everything
+its author wrote on the project and writes next.
 
 **Hypotheses** — an idea worth testing that is not yet how we work: a buyer we think is someone
 other than the brief says, a vertical we have not tried, a strategy drafted but not launched.

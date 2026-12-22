@@ -802,11 +802,13 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          keeps refusing the rest; bh exclusions lists each exclusion's exceptions
   exclusion except <id> --company <domain> --remove   holds the company to the exclusion again
   client messages [--all] [--limit <n>] what the client wrote in the project's Slack channel and nobody
-                                         has handled; --all for the whole channel, the team's included
+                                         has handled, and what someone wrote whom nobody has named
+                                         (unknownAuthor); --all for the whole channel, the team's included
   client handle <id> --as note|answer|task|nothing [--ref <note|question|task id>] [--title <t>]
                                          what became of it: client feedback (a note, made unless --ref),
                                          the answer to an open question (--ref), a task (--ref), nothing
-  client message <id> --client|--ours    the engine counted whose it is wrongly: say whose it is
+  client message <id> --client|--ours    whose it is, when the engine cannot tell or counted it wrongly:
+                                         holds for all its author wrote on the project, and writes next
   questions [--status open|asked|answered|dropped|all] | question add (--body <question> | --body-file <path|->) [--note <context>] [--asked]
                                          [--thread <thread-id>]: the lead's thread whose answer waits for it
   question ask <id>                      post it in the project's client Slack channel; the client's reply
