@@ -2467,7 +2467,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          without a bounce (a lead who named another address), the plan and the
                                          answers in their thread go to it from now on; --reason is kept with the change;
                                          the new address the contact's own note gave (free mail too) needs no check, and a lead held
-                                         for it goes on
+                                         for it goes on; an address a message gives as a colleague's (who took over
+                                         from someone who left) is refused, someone_elses: bh refer makes them a
+                                         contact of their own
   address replace <contact-id> --address <a> --confirmed-by-person --note <how you know it>
                                          a person (never an agent) confirms an address nothing else does (a catch-all
                                          one two providers found, spelled on a call); it stands as catch-all: a

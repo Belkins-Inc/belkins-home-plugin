@@ -315,7 +315,8 @@ offer; re-engagements and referrals made or handed to whom; what to watch>"`.
 - Classing an away note that names a colleague as `referral`: it stays `out_of_office`.
 - Classing "I have left the company, write to purchasing@" as `other` or `out_of_office`: a note
   that the person is gone is `wrong_person` (or `referral` when it names someone), or the plan goes
-  on writing to a dead mailbox. A named colleague still gets `bh refer`. A note that gives the same
+  on writing to a dead mailbox. A named colleague still gets `bh refer`, never `bh address replace`
+  on the contact of who left: the colleague would be greeted by the other's name. A note that gives the same
   person's own new address is no departure: it is `other`, the engine holds the lead
   (`address_changed`) and opens a task; `bh address replace` takes the address the note gave
   without a check and lets the lead go on.

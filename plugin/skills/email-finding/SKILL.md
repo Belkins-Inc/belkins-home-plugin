@@ -401,7 +401,10 @@ third time.
    lead by itself and the move is yours to make), their own call (the transcript or the caller's note, spelled aloud
    too), or their company's own message writing it from the domain it is at (a colleague's
    auto-reply "please contact Jane Roe jane.roe@acme.com"), with the contact's name before the @:
-   that confirms it with no check, at a catch-all domain too, and the answer needs nothing paid. The engine then updates the contact, re-sends the bounced step to the new address,
+   that confirms it with no check, at a catch-all domain too, and the answer needs nothing paid. An
+   address a message gives as somebody else's ("Jane has left, please write to Ann Lee at ann@acme.com")
+   is refused with `someone_elses`, valid or not: Jane keeps her address, and Ann becomes a contact of
+   her own with `bh refer`. With the address taken, the engine updates the contact, re-sends the bounced step to the new address,
    restores the remaining email steps (reopening the lead if the bounce had ended it) and closes the
    task. If the step already went twice (a full mailbox retried, then bounced again), nothing is
    re-sent: the contact takes the address, the task closes, and the answer's `notResent` says why.
