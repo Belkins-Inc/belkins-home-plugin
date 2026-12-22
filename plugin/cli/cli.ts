@@ -1330,7 +1330,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          people who manages the page, as in linkedin post (bh linkedin pages
                                          <account id>); without pageId on that person's own profile, once
                                          bh linkedin profile-posts <id> on; cancel one with linkedin post cancel
-  calendars                              the project's calendars: state, event type or booking link, last sync
+  calendars                              the project's calendars: state, event type or booking link, last sync;
+                                         markedFreeDates on a signed-in Outlook one: days with an all-day event
+                                         marked Free, still offered (away? --blackout them)
   calendar connect --sender <id> --freebusy <address> | --hours-only <address> | --ics <feed url> --address <address>
                   [--timezone <iana>] [--hours "mon-fri 09:00-17:00; sat 10:00-12:00"] [--minutes <n>]
                   [--buffer <min>] [--notice <min>] [--cap <per day>] [--window <days>]
@@ -1366,7 +1368,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   calendar archive <id>                  out of booking for good; connecting again writes a new row
   slots [--days <n>] [--calendar <id>] [--limit <n>]   free slots, soonest first (not yet offered to anyone);
                                          --days up to 60 (a calendar of our own lists as far as its window,
-                                         Cal.com 15 days)
+                                         Cal.com 15 days); a note on one says its owner may be away that day
   slots offer <thread-id> --slots <iso,iso> [--calendar <id>]
                                          holds them for this lead for 72 h; a newer offer replaces an older one and
                                          may keep the times the thread already holds. For times a reply sent later
