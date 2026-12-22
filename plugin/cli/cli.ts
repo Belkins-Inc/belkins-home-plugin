@@ -2150,14 +2150,17 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          (an organisation admin) what a managed account does by itself each day: likes
                                          (connections' posts first, else its feed; default: 2 or 3), comments your own
                                          Claude writes, the topics its feed is searched for; no flag: as it is set
-  linkedin warmup <id> [--invites-a-day <0-5|default>] [--invites-weekend <0-5|default>]
+  linkedin warmup <id> [--invites-a-day <0-10|default>] [--invites-weekend <0-5|default>]
        [--invite-weeks <0-12|default>] [--invites-a-week <10-200|default>]
        [--invite-withdraw-days <7-60|default>] [--invite-pause-below <0-100|default>]
        [--invites now|resume]
                                          (an organisation admin) its network invitations: a few a day to people
                                          LinkedIn suggests on its My Network page, apart from its invitations to
                                          leads, from the day its warm-up starts; only through BH's browser. A
-                                         random 1 to --invites-a-day each weekday (default 5; 0: none), 0 to
+                                         random 1 to --invites-a-day each weekday (default 5; 0: none; more than 5
+                                         only once its ID check is done and two weeks went well: 14 days since the
+                                         first, 40% accepted, nothing held back by LinkedIn;
+                                         then from 5 to it each weekday, never fewer), 0 to
                                          --invites-weekend a Saturday or Sunday (2), for --invite-weeks (4); no
                                          more once its invitations of both kinds in 7 days reach --invites-a-week
                                          (80); one unanswered --invite-withdraw-days (21) withdrawn; stopped when
