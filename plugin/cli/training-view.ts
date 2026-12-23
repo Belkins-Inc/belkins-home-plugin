@@ -216,6 +216,7 @@ export function meetingRow(state: State, sc: Scenario, m: Meeting) {
     calendarError: null,
     rescheduledFrom: null,
     outcome: m.outcome,
+    noShowBy: m.noShowBy ?? null,
     clientFeedback: null,
     cancelAt: null,
     bookedThrough: calendar ? 'external' : null,

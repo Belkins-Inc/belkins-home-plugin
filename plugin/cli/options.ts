@@ -735,6 +735,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'lead-timezone',
       'location',
       'minutes',
+      'missed-by',
       'notes',
       'outcome',
       'place',

@@ -444,6 +444,7 @@ function updateMeeting(ctx: Ctx) {
   )
   const status = str(ctx.body, 'status')
   const outcome = str(ctx.body, 'outcome')
+  const noShowBy = str(ctx.body, 'noShowBy')
   if (!['scheduled', 'held', 'no_show'].includes(m.status))
     throw conflict(`That meeting is ${m.status === 'void' ? 'cancelled' : m.status}`)
   if (status && !['held', 'no_show', 'pending', 'scheduled'].includes(status))
@@ -452,8 +453,14 @@ function updateMeeting(ctx: Ctx) {
     throw conflict('That meeting has not happened yet')
   if (outcome && (status ?? m.status) !== 'held')
     throw invalid('Only a held meeting has an outcome', '--status held')
+  if (noShowBy && !['lead', 'rep', 'both'].includes(noShowBy))
+    throw invalid('noShowBy: Invalid option: expected one of "lead"|"rep"|"both"')
+  if (noShowBy && (status ?? m.status) !== 'no_show')
+    throw invalid('Only a no-show has somebody who missed it', '--status no_show')
+  if (status && status !== m.status) m.noShowBy = null
   if (status) m.status = status as Meeting['status']
   if (status === 'no_show') m.outcome = null
+  if (noShowBy) m.noShowBy = noShowBy as Meeting['noShowBy']
   if (outcome) m.outcome = outcome
   if (status) m.settledAt = nowIso(ctx)
   return { id: m.id, status: m.status, outcome: m.outcome, clientFeedback: null }

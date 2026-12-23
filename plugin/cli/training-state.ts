@@ -326,6 +326,8 @@ export type Meeting = Row & {
   minutes: number
   status: 'scheduled' | 'held' | 'no_show' | 'cancelled' | 'void'
   outcome: string | null
+  /** Who missed a no-show, once somebody says; runs started before it have none. */
+  noShowBy?: 'lead' | 'rep' | 'both' | null
   source: string
   /** What the scenario says happens when it passes. */
   fate: 'held' | 'no_show' | null

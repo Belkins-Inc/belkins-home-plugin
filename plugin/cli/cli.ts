@@ -1597,12 +1597,15 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the lead's details: {first} {last} {full} {company} {title} filled per
                                          lead (one lacking a value it names gets the standard text); the Meet
                                          and recording line follows it; --text "" takes it off (a person only)
-  meeting update <id> [--status held|no_show|pending|scheduled] [--outcome qualified|not_qualified|opportunity|won|lost]
+  meeting update <id> [--status held|no_show|pending|scheduled] [--missed-by lead|rep|both]
+                  [--outcome qualified|not_qualified|opportunity|won|lost]
                   [--feedback <client's words>] [--notes <t>] [--thread <id>] [--lead-timezone <iana>]
                   [--invite <uid>] [--join-url <url>] [--invite-sent [--at <iso>]] [--booked-at <iso>]
                   [--at <iso>] [--channel email|linkedin|call|none] [--minutes <n>] [--sender <id>]
                   [--place video|in_person [--location <address>]]
                                          (a person only)
+                                         --missed-by: who missed a no_show: the lead, rep (the client's person did
+                                         not come, the lead did) or both; alone, of one marked no_show already;
                                          --thread ties it to the thread it came from: it counts for that thread's
                                          plan, and takes its sender when it has none; --invite ties it to a calendar
                                          invitation's UID, so the invitation's moves and cancellation follow it (one
@@ -3656,6 +3659,7 @@ const FLAGS = {
   'in-reply-to': { type: 'string' },
   'send-at': { type: 'string' },
   'lead-timezone': { type: 'string' },
+  'missed-by': { type: 'string' },
   'sales-email': { type: 'string' },
   place: { type: 'string' },
   organize: { type: 'boolean' },
@@ -8815,6 +8819,7 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'PATCH', `/meetings/${seg(arg)}`, {
             ...(o.status ? { status: o.status } : {}),
+            ...(o['missed-by'] ? { noShowBy: o['missed-by'] } : {}),
             ...(o.outcome ? { outcome: o.outcome } : {}),
             ...(o.feedback ? { feedback: o.feedback } : {}),
             ...(o.notes ? { notes: o.notes } : {}),
