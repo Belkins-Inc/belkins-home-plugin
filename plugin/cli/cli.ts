@@ -666,6 +666,26 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          note, its lead's emails go on, and its LinkedIn messages that waited on the
                                          acceptance are skipped; nothing is withdrawn; --file: [{"enrollmentId"}]
                                          (a person only)
+  step move <message-id>... --to <YYYY-MM-DD | ISO time> [--only] [--note <why>] [--file <json|jsonl|->] [--dry-run]
+                                         one lead's step that has not gone goes no earlier than that day (from its
+                                         first minute where the lead is): the send window and the limits still say
+                                         when; the lead's later steps keep their distance behind it, or with --only
+                                         their own days; it cannot bring a step before the day its plan has it on;
+                                         the ids are the steps' (their id in bh lead show); every lead's: bh plan step;
+                                         --file: [{"messageId","to","note"}] (a person only)
+  step skip <message-id>... --note <why> [--file <json|jsonl|->] [--dry-run]   do not send them: each lead's plan goes on
+                                         without the step, the next one counting its delay from the last that went; a
+                                         lead with no step left completes; every lead's: bh plan remove;
+                                         --file: [{"messageId","note"}] (a person only)
+  step reopen <message-id>... [--note <why>] [--file <json|jsonl|->] [--dry-run]   put back steps a person skipped (step
+                                         skip, lead skip-invite), never one the engine skipped, while no later
+                                         step has gone; --file: [{"messageId","note"}] (a person only)
+  step add <enrollment-id>... --file <step.json> [--dry-run]   one more step for these leads alone, after their last:
+                                         {"channel","delayDays","delayHours","note"}; an email or a Telegram message
+                                         then waits for its copy (bh copy write), a LinkedIn one carries its "text" (an
+                                         invitation's note, or the message) and "linkedinAccountId" as bh lead linkedin
+                                         does; in the middle of a plan: bh plan add-step; or --file alone, each lead with its
+                                         own: [{"enrollmentId","channel","delayDays",…}] (a person only)
   strategy unlaunch <id>                 undo a launch or resume within a minute, before anything is sent (a person only)
   strategy owner <id> --email <e> | strategy owner <id> --clear   whose its leads are: the person mentioned on their
                                          replies in Slack, whose answers queue and tasks they reach; whoever launched it
@@ -3770,7 +3790,11 @@ function callUnanswered(error: BhError, callId: string): BhError {
  * The flags as given. A flag bh does not know, or one missing its value, is a usage error (exit 2,
  * with a hint) like every other, not a crash.
  */
-function parsed(argv: string[]) {
+function parsed(given: string[]) {
+  // `--only` names rows on other commands; on `bh step move` it is a switch (its later steps stay).
+  const argv = given.some((w, i) => w === 'step' && given[i + 1] === 'move')
+    ? given.map((w) => (w === '--only' ? '--only=yes' : w))
+    : given
   try {
     return parseArgs({ args: argumentsOf(argv, FLAGS), allowPositionals: true, options: FLAGS })
   } catch (error) {
@@ -8254,6 +8278,63 @@ async function main(argv: string[]): Promise<void> {
         )
       }
       break
+    case 'step': {
+      const words = pos.slice(2)
+      const dryRun = Boolean(o['dry-run'])
+      if (sub === 'move') {
+        const usage =
+          'bh step move <message-id>... --to <YYYY-MM-DD>, or --file [{"messageId","to","note"?}]'
+        const steps = await namedRows(o.file, words, 'messageId', usage)
+        if (!o.to && !steps.every(({ row }) => row.to))
+          throw new BhError('When do they go?', { hint: usage }, 2)
+        const rows = steps.map(({ id, row }) => ({
+          messageId: id,
+          ...(row.to ? { to: row.to } : {}),
+          ...(row.note ? { note: row.note } : {}),
+        }))
+        const to = o.to ? { to: o.to } : {}
+        const only = Boolean(o.only)
+        const note = o.note?.trim() ? { note: o.note } : {}
+        return outRows(
+          await call(config, 'POST', '/messages/move', { rows, ...note, ...to, only, dryRun }),
+        )
+      }
+      if (sub === 'skip' || sub === 'reopen') {
+        const usage =
+          sub === 'skip'
+            ? 'bh step skip <message-id>... --note <why>, or --file [{"messageId","note"}]'
+            : 'bh step reopen <message-id>..., or --file [{"messageId"}]'
+        const steps = await namedRows(o.file, words, 'messageId', usage)
+        const note = o.note?.trim() ? { note: o.note } : {}
+        if (sub === 'skip' && !note.note && !steps.every(({ row }) => row.note))
+          throw new BhError('Why are they skipped?', { hint: usage }, 2)
+        const rows = steps.map(({ id, row }) => ({
+          messageId: id,
+          ...(row.note ? { note: row.note } : {}),
+        }))
+        return outRows(await call(config, 'POST', `/messages/${sub}`, { rows, ...note, dryRun }))
+      }
+      if (sub === 'add') {
+        const usage =
+          'bh step add <enrollment-id>... --file {"channel":"email","delayDays":3}, or --file [{"enrollmentId","channel","delayDays"}]'
+        if (!o.file) throw new BhError('Which step?', { hint: usage }, 2)
+        if (!words.length) {
+          const leads = await namedRows(o.file, [], 'enrollmentId', usage)
+          const rows = leads.map(({ id, row: { id: _, ...step } }) => ({
+            ...step,
+            enrollmentId: id,
+          }))
+          return outRows(await call(config, 'POST', '/enrollments/steps', { rows, dryRun }))
+        }
+        const [step, ...more] = await readRows(o.file)
+        if (!step || more.length)
+          throw new BhError('The leads named get one step: a file of one', { hint: usage }, 2)
+        return outRows(
+          await call(config, 'POST', '/enrollments/steps', { enrollmentIds: words, step, dryRun }),
+        )
+      }
+      break
+    }
     case 'calendars':
       return out(await call(config, 'GET', `/projects/${p()}/calendars`))
     case 'calendar': {

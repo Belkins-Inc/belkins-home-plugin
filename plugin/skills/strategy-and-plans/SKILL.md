@@ -384,6 +384,13 @@ wins over the figures below:
   step on `"track": "linkedin"` goes to those leads alone (a LinkedIn track for a strategy's best
   leads beside their emails), never to a lead enrolled later; `skipped` in the answer says who did
   not get it and why (`no_linkedin_account`: their sender has no LinkedIn account).
+- **One lead's plan, not everyone's** — a lead who asked to hear after a date, or whose next step no
+  longer fits: `bh step move <message-id>... --to <day>` (later steps follow it, `--only` leaves
+  them), `bh step skip <message-id>... --note "<why>"` (its plan goes on), `bh step reopen` to put
+  a skipped one back, `bh step add <enrollment-id>... --file <step.json>` for one more step after
+  the last. A `message-id` is the step's `id` in `bh lead show`; try `--dry-run` first; a person only.
+  For every lead of the strategy it is `bh plan step`, `plan add-step` and `plan remove`; to hold
+  all of a lead's steps, `bh lead pause`.
 - **A step too many in a frozen plan** — `bh plan remove <strategy-id> <step-id>` takes a step out
   (a person only, never the first): leads enrolled later do not get it and its unsent messages are
   cancelled. The last step's leads end there; a step in the middle moves the later steps back a

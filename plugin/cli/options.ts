@@ -1162,6 +1162,13 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   stand: {
     '*': ['contact', 'file', 'persona', 'project', 'reason', 'status'],
   },
+  step: {
+    '*': ['dry-run'],
+    add: ['file'],
+    move: ['file', 'note', 'only', 'to'],
+    reopen: ['file', 'note'],
+    skip: ['file', 'note'],
+  },
   strategies: {
     '*': ['project'],
   },
