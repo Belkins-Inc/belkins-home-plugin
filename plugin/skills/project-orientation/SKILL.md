@@ -80,7 +80,7 @@ pipeline below target → everything else.
 
 ## Where to look next
 
-`bh sql` reads anything (one `select`, read-only, 10 s, 200 rows unless `--limit`). It is not scoped
+`bh sql` reads anything (one `select`, read-only, 20 s, 200 rows unless `--limit`). It is not scoped
 to the project: filter with `@project`, which `bh sql` replaces with the current project's id, quoted —
 `bh sql "select … from threads where project_id = @project and status = 'open'"`. Double-quote the
 query for the shell and single-quote SQL strings inside it. Recipes for

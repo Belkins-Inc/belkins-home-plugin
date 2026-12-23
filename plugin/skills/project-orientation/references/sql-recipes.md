@@ -3,7 +3,7 @@
 `bh sql` is not scoped to the project. Every recipe filters with `@project`, which `bh sql` replaces
 with the current project's id (quoted); run them as `bh sql "<query>"` — double quotes for the shell,
 single quotes for SQL strings inside. One `select` per
-call, read-only, 10 s timeout, 200 rows by default (`--limit` up to 1000; `truncated: true` means
+call, read-only, 20 s timeout, 200 rows by default (`--limit` up to 1000; `truncated: true` means
 there were more). Money columns are `*_usd`.
 
 ## Inbox — `inbox_queue`

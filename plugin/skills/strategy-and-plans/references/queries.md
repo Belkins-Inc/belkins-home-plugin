@@ -1,6 +1,6 @@
 # Queries for a running strategy (`bh sql`, read-only)
 
-`bh sql` wraps the text as `select * from (<query>) q`: one select, no trailing semicolon, 10 s
+`bh sql` wraps the text as `select * from (<query>) q`: one select, no trailing semicolon, 20 s
 timeout, 200 rows unless `--limit`.
 
 ## Leads in flight vs target

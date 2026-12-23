@@ -1,6 +1,6 @@
 # Client report queries
 
-Every query is one `select` for `bh sql "…"` (read-only, 10 s timeout, 200 rows by default — pass
+Every query is one `select` for `bh sql "…"` (read-only, 20 s timeout, 200 rows by default — pass
 `--limit`). `bh sql` is not scoped to the project: every query filters with `@project`, which `bh sql` replaces
 with the current project's id. Replace `:from` and `:to` (inclusive `YYYY-MM-DD` days) before running; the period ends at
 `:to::date + 1` so the last day counts whole. Keep the exact text of each query you used — it goes

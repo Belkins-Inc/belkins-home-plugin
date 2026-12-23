@@ -27,6 +27,18 @@ export class BhError extends Error {
  */
 const NAMED_PROJECT_HEADER = 'x-bh-project'
 
+/**
+ * Tells the engine that bh waits and asks again by itself when told it is busy: the header's one
+ * definition is apps/engine/src/platform/http/busy.ts, WAITS_HEADER.
+ */
+const WAITS_HEADER = 'x-bh-waits'
+
+/**
+ * How many times bh asks again while the engine answers `engine_busy`: waiting 2, 4, 8, 15, 15 and
+ * 15 seconds, each up to half as long again so that many calls at once do not come back together.
+ */
+const BUSY_WAITS = [1, 2, 4, 7.5, 7.5, 7.5]
+
 /** How long bh waits before it asks a read again. */
 const RETRY_AFTER_MS = Number(process.env.BH_RETRY_AFTER_MS ?? 2000)
 
@@ -132,6 +144,8 @@ async function sendRead(
   try {
     const first = await send(url, init, what, timeoutMs)
     if (![500, 502, 503, 504].includes(first.status)) return first
+    // Told to come back: sendWhenFree waits for it.
+    if (first.status === 503 && (await first.clone().text()).includes('"engine_busy"')) return first
     await first.arrayBuffer().catch(() => {})
   } catch (error) {
     if (error instanceof BhError && (error.payload as { error?: string }).error === 'timeout')
@@ -140,6 +154,23 @@ async function sendRead(
   }
   await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS))
   return send(url, init, what, timeoutMs)
+}
+
+/**
+ * A request sent again while the engine is too busy to take it. It refuses such a request before
+ * anything of it runs (`engine_busy`), so a write is sent again as safely as a read.
+ */
+async function sendWhenFree(ask: () => Promise<Response>): Promise<Response> {
+  for (const times of BUSY_WAITS) {
+    const response = await ask()
+    if (response.status !== 503) return response
+    const text = await response.clone().text()
+    if (!text.includes('"engine_busy"')) return response
+    const wait = RETRY_AFTER_MS * times * (1 + Math.random() / 2)
+    process.stderr.write(`the engine is busy; asking again in ${Math.ceil(wait / 1000)} s\n`)
+    await new Promise((resolve) => setTimeout(resolve, wait))
+  }
+  return ask()
 }
 
 /**
@@ -188,7 +219,10 @@ export async function request(
   options: Options = {},
 ): Promise<Response> {
   const { api, token } = target(config, options.anonymous ?? false)
-  const headers: Record<string, string> = { accept: options.accept ?? 'application/json' }
+  const headers: Record<string, string> = {
+    accept: options.accept ?? 'application/json',
+    [WAITS_HEADER]: '1',
+  }
   if (token) headers.authorization = `Bearer ${token}`
   // The engine refuses an id of another project than the one the command named (#1153).
   if (config.project && !options.anonymous) headers[NAMED_PROJECT_HEADER] = config.project
@@ -204,17 +238,20 @@ export async function request(
   }
   // Joined as text, not new URL(path, api): an absolute path would drop a prefix such as the web
   // app's /api, and the request would land on its HTML instead of the engine.
-  const response = await sendRead(
-    `${api}${path}`,
-    {
-      method,
-      headers,
-      ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
-    },
-    what,
-    options.timeoutMs ?? timeoutFor(path),
-    onlyReads(method, path),
+  const response = await sendWhenFree(() =>
+    sendRead(
+      `${api}${path}`,
+      {
+        method,
+        headers,
+        ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
+      },
+      what,
+      options.timeoutMs ?? timeoutFor(path),
+      onlyReads(method, path),
+    ),
   )
+
   if (response.ok) return response
   throw refusal(what, response, await response.text().catch(() => ''))
 }
