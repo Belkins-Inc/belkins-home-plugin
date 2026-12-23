@@ -1892,7 +1892,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
   },
   warmup: {
     '*': 2,
-    browser: 3,
+    browser: 4,
     clients: 4,
     'gateway-trial': 3,
     'ladder-trial': 3,

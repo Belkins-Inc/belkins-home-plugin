@@ -1938,6 +1938,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          domain is federated to its own identity provider, and once a working day
                                          the console reports the notes in Junk Email of each seed that has any as
                                          not junk in Outlook on the web (platform admin)
+  warmup browser release <address>       a person signed in as the seed and answered Google's "Verify it's
+                                         you" (wantPerson in bh warmup browser): it is visited again
+                                         (platform admin)
   warmup ladder-trial                    trials of a gentler ladder for new domains: each arm's domains, outreach
                                          and warm-up a domain a day and first contacts in Google seeds' spam by
                                          domain week, the measure over days 21–41, and the leads' reply rate
@@ -9897,9 +9900,15 @@ async function main(argv: string[]): Promise<void> {
               o.share !== undefined ? { share: Number(o.share) } : {},
             ),
           )
+        if (arg === 'release') {
+          const seed = pos[3]
+          if (!seed)
+            throw new BhError('Which seed?', { hint: 'bh warmup browser release <address>' }, 2)
+          return out(await call(config, 'POST', '/warmup/browser/release', { seed }))
+        }
         throw new BhError(
           `bh warmup browser ${arg} is not a command`,
-          { hint: 'bh warmup browser [split|outlook]' },
+          { hint: 'bh warmup browser [split|outlook|release]' },
           2,
         )
       }
