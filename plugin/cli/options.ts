@@ -1319,7 +1319,6 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     '': ['project'],
     '*': [],
     browser: ['redraw', 'share'],
-    'cap-trial': ['cap', 'count', 'days', 'provider', 'reason'],
     clients: ['cancel', 'key', 'share', 'to'],
     'gateway-trial': ['reason'],
     grow: ['max-microsoft', 'max-orgs'],
@@ -1329,7 +1328,6 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     observers: ['days'],
     off: [],
     on: [],
-    'phase-out': ['per-day'],
     review: ['project', 'reason'],
     seeds: [
       'cert',
@@ -1344,8 +1342,6 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     ],
     'sending-seeds': ['project', 'redirect', 'senders'],
     status: ['project'],
-    trim: ['apply', 'count', 'domain', 'limit', 'staff'],
-    'trust-trial': ['days', 'reason'],
   },
   whoami: {
     '*': [],
@@ -1873,7 +1869,6 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
   warmup: {
     '*': 2,
     browser: 3,
-    'cap-trial': 3,
     clients: 4,
     'gateway-trial': 3,
     'ladder-trial': 3,
@@ -1882,7 +1877,6 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     review: null,
     seeds: 3,
     'sending-seeds': 5,
-    'trust-trial': 3,
   },
   whoami: 1,
   worked: 2,

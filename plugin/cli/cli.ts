@@ -1814,36 +1814,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          while under half the seeds and Google for the rest, at most ten a day
                                          and twenty being made at once, in the name of whoever set it; 0 stops
                                          it (an admin)
-  warmup phase-out [--per-day <n>]       Folderly's lent seed organisations leaving the pool: those whose seeds'
-                                         answers land in our spam most go first, n a day at most and only as our
-                                         new seeds make up for them (the pool's caps stay at the floor they had
-                                         when it started), in the name of whoever set it; 0 stops it. Without
-                                         --per-day: how far it is — the organisations left, today's share of
-                                         notes they took, when the last should leave (platform admin)
   warmup let-go <admin email> --reason <t>   lets one Google seed organisation of ours go from the warm-up: paused,
-                                         its seeds retired, its trust-trial pair out; its users stay in Google
-                                         until a person suspends it in Partner Sales Console (platform admin)
-  warmup trim [--count 4] [--domain <d>] [--limit 10] [--staff] [--apply]
-                                         cuts our Google seed organisations to that many users each, all seeds:
-                                         the ones that send kept first, then the oldest; the admin handed to the
-                                         oldest kept and admin@ deleted with the rest. Without --apply: what the
-                                         cut would be, nothing changed; with it, up to --limit organisations cut,
-                                         and how many are left. --staff: deletes the admin@ and console users
-                                         left where the admin is already a seed (--limit up to 300) (platform admin)
+                                         its seeds retired; its users stay in Google until a person suspends it in
+                                         Partner Sales Console (platform admin)
   warmup observers [--days 14]           the observer seeds, which never act on a note: how many each side has,
                                          and where their first-contact notes landed over the days, the share in
                                          spam by sending domain and by week of the domain's age (platform admin)
-  warmup cap-trial                       trials of a higher daily cap for our own seeds: each side's notes a seed
-                                         a day, answers in our spam, notes in the seeds' spam, failed seed
-                                         actions, seeds lost and organisations down, over the trial and the 14
-                                         days before it (platform admin)
-  warmup cap-trial start --cap <n> --count <n> [--days 14] [--provider google|microsoft]
-                                         the engine draws n of our own organisations 14 days old or more to take
-                                         the cap (16–40) a seed a day and n others as the control; it ends the
-                                         trial itself when its days are over, or early when the raised side
-                                         looks harmed beside the control (platform admin)
-  warmup cap-trial end [--provider google|microsoft] [--reason <text>]
-                                         ends the running trial: its organisations go back to 15 at once
   warmup clients                         the Google seed organisations' clients: WARMUP_SEED_KEY's and the new
                                          ones, each with the organisations it serves and those moving to it,
                                          the split and its read-out date, the moves not done and what holds
@@ -1906,8 +1882,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   warmup sending-seeds enable <domain> [--senders 4]
                                          makes a seed organisation a sending one: its seeds are kept when its
                                          domain sends, no mailbox on it writes to them, each answers at most 5
-                                         notes a day, and it leaves a running trust trial with its pair; the
-                                         engine then makes a mailbox on each of its oldest ready seeds (1 to 6),
+                                         notes a day; the engine then makes a mailbox on each of its oldest ready seeds (1 to 6),
                                          warming through the Gmail API until a project has them (a Microsoft
                                          tenant's through Graph, always)
   warmup sending-seeds disable <domain>  makes it a plain one again; refused while a mailbox of ours is on its
@@ -1922,16 +1897,6 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   warmup sending-seeds access [enable|disable <organisation>]
                                          the organisations whose projects may take sending seeds; switching
                                          one off leaves what its projects have
-  warmup trust-trial                     trials of seeds that live like a company: first contacts in each side's
-                                         spam (pooled and within each sending domain), the domains leaning on
-                                         each side with the control's strangers, the treated seeds' own mail,
-                                         over the trial and the 14 days before it (platform admin)
-  warmup trust-trial start [--days 42]   the engine pairs our Google seed organisations by age and treats one
-                                         of each pair at random: their seeds write to colleagues and partners
-                                         and answer each other; it ends the trial itself when its days are
-                                         over, or early when the treated side looks harmed (platform admin)
-  warmup trust-trial end [--reason <text>]
-                                         ends the running trial: its seeds stop writing to each other at once
   warmup seeds <admin email> --provider microsoft --name <n> --tenant-id <directory id> --client-id <app id>
       --key <private key PEM> --cert <certificate PEM> [--count <n>] [--egress <host name|none>]
       [--pax8-subscription <id|none>]
@@ -9479,26 +9444,6 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       }
-      // Our Google seed organisations cut to four users, the admin one of the seeds.
-      if (sub === 'trim')
-        return out(
-          await call(config, 'POST', '/warmup/seeds/trim', {
-            ...(o.count === undefined ? {} : { keep: Number(o.count) }),
-            ...(o.limit === undefined ? {} : { limit: Number(o.limit) }),
-            ...(o.domain === undefined ? {} : { domain: String(o.domain) }),
-            staff: Boolean(o.staff),
-            apply: Boolean(o.apply),
-          }),
-        )
-      // Folderly's lent seed organisations leaving the pool, step by step.
-      if (sub === 'phase-out')
-        return out(
-          o['per-day'] === undefined
-            ? await call(config, 'GET', '/warmup/phase-out')
-            : await call(config, 'PUT', '/warmup/phase-out', {
-                perDay: Number(o['per-day']),
-              }),
-        )
       // The seed organisations' clients: one OAuth client no longer acts in all of them.
       if (sub === 'clients') {
         if (!arg) return out(await call(config, 'GET', '/warmup/clients'))
@@ -9581,41 +9526,6 @@ async function main(argv: string[]): Promise<void> {
             `/warmup/observers${o.days !== undefined ? `?days=${encodeURIComponent(o.days)}` : ''}`,
           ),
         )
-      // A higher daily cap for our own seeds, tried on some organisations beside a control.
-      if (sub === 'cap-trial') {
-        const provider = o.provider ? { provider: o.provider } : {}
-        if (!arg) return out(await call(config, 'GET', '/warmup/cap-trials'))
-        if (arg === 'start') {
-          if (o.cap === undefined || o.count === undefined)
-            throw new BhError(
-              'How high a cap, and on how many organisations?',
-              {
-                hint: 'bh warmup cap-trial start --cap 25 --count 10 [--days 14]',
-              },
-              2,
-            )
-          return out(
-            await call(config, 'POST', '/warmup/cap-trials', {
-              cap: Number(o.cap),
-              count: Number(o.count),
-              ...(o.days !== undefined ? { days: Number(o.days) } : {}),
-              ...provider,
-            }),
-          )
-        }
-        if (arg === 'end')
-          return out(
-            await call(config, 'POST', '/warmup/cap-trials/end', {
-              ...provider,
-              ...(o.reason ? { reason: o.reason } : {}),
-            }),
-          )
-        throw new BhError(
-          `bh warmup cap-trial ${arg} is not a command`,
-          { hint: 'bh warmup cap-trial [start|end]' },
-          2,
-        )
-      }
       // Sending seeds (docs/decisions/sending-seeds.md): seed organisations whose domain also sends
       // for projects while their seeds stay seeds.
       if (sub === 'sending-seeds') {
@@ -9691,33 +9601,6 @@ async function main(argv: string[]): Promise<void> {
           {
             hint: 'bh warmup sending-seeds [enable|disable|assign|release] <domain>, or bh warmup sending-seeds access',
           },
-          2,
-        )
-      }
-      // Seeds that live like a company, tried on half our Google seed organisations beside the rest.
-      if (sub === 'trust-trial') {
-        if (!arg) return out(await call(config, 'GET', '/warmup/trust-trials'))
-        if (arg === 'start')
-          return out(
-            await call(
-              config,
-              'POST',
-              '/warmup/trust-trials',
-              o.days !== undefined ? { days: Number(o.days) } : {},
-            ),
-          )
-        if (arg === 'end')
-          return out(
-            await call(
-              config,
-              'POST',
-              '/warmup/trust-trials/end',
-              o.reason ? { reason: o.reason } : {},
-            ),
-          )
-        throw new BhError(
-          `bh warmup trust-trial ${arg} is not a command`,
-          { hint: 'bh warmup trust-trial [start|end]' },
           2,
         )
       }
