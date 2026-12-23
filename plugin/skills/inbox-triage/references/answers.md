@@ -39,6 +39,12 @@ stands.
   In a LinkedIn chat the same flag takes a PDF, a picture or a short MP4/.mov video, at most three
   and 15 MB together, to any lead in the chat.
   Say in a few words what the file is; never a message that is only the file.
+- **A message nobody asked for, to one person** (a note after a call, a word to a connection whose
+  plan ended, a fresh email beside an old thread, an invitation to someone in no plan): `bh message
+  send --contact <id> --channel email|linkedin|linkedin_invite --body-file <path>`, first with
+  `--dry-run`, and show the person from whom, to whom, when and what it says before it goes. It is
+  sent, not drafted, when a person's session runs it: `--draft` leaves it to approve. Several people:
+  `--file`, a text of each one's own.
 - **Do not say back what the thread already says**: their dates, their number, the time already
   agreed, what you are about to do anyway. Repeating it is the clearest sign nobody is typing.
 - **Do not recite figures** (percentages, multiples) unless the message you answer asked for them.

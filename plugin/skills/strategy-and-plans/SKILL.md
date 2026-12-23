@@ -235,7 +235,9 @@ Accepted values:
   emails, leaving the strategy's plan alone (a person only). It goes from the lead's LinkedIn
   account, else its sender's only one, else `--from <linkedin-account-id>`, within the account's
   limits; a reply stops the lead as usual. `--dry-run` names the account and its room today. For
-  several leads give their ids together, or `--file` with a text of each one's own.
+  several leads give their ids together, or `--file` with a text of each one's own. For someone in no
+  plan, or whose plan has ended, it is `bh message send --contact <id> --channel
+  linkedin_invite|linkedin`: never a strategy built for one message.
 - `guidance`: what this step says and how directly it asks — the copywriter's instruction. It may
   fix the exact question per persona ("Question, word for word: Want the no-show review for three clinics?"; the first email offers
   something free for a yes and the question asks for it); the writer then uses it word for word. Edits the person makes to the

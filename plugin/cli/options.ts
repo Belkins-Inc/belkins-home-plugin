@@ -748,6 +748,25 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   meetings: {
     '*': ['project', 'upcoming'],
   },
+  message: {
+    '*': [],
+    send: [
+      'at',
+      'body',
+      'body-file',
+      'channel',
+      'contact',
+      'draft',
+      'dry-run',
+      'file',
+      'from',
+      'new-thread',
+      'note',
+      'project',
+      'subject',
+      'to',
+    ],
+  },
   'microsoft-seeds': {
     '': [],
     '*': ['regrant', 'retry'],
@@ -1619,6 +1638,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     void: 3,
   },
   meetings: 1,
+  message: 2,
   'microsoft-seeds': {
     '*': 2,
     make: 3,

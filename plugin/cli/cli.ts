@@ -2499,6 +2499,21 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          them once it is sent, --slots replaces them ("" lets them go)
   reply rewrite <id> --ask <what to change>   your own Claude rewrites it on its next pass (bh answers) | reply versions <id>
   reply ask <thread-id> [--ask <what to say>]  your own Claude writes the answer on its next pass (a person only)
+  message send --contact <id> --channel email|linkedin|linkedin_invite --body <text> | --body-file <path>
+       [--from <mailbox address | LinkedIn account or sender id>] [--to <address>] [--subject <s>]
+       [--new-thread] [--at <iso>] [--note <for the approver>] [--draft] [--dry-run]
+                                         one message to a contact, outside any plan. It goes on in their own
+                                         conversation on that channel, from the mailbox or account it is on; with
+                                         none it opens one (an email then needs --subject). --new-thread: an email
+                                         under a subject of its own beside the conversation there is. linkedin_invite
+                                         invites them, the text its note (none: no note). A person's goes after the
+                                         undo minute, as an approved answer (bh reply unapprove takes it back);
+                                         --draft, and what a scheduled agent writes, waits for bh reply approve.
+                                         Someone who has not spoken with us is written to in their sending hours,
+                                         within the mailbox's or account's limits; their running plan goes on.
+                                         The same words to the same person go once in 30 days
+  message send --file <json|jsonl|-> [--draft] [--dry-run]   up to 200, each judged alone:
+                                         [{"contactId","channel","body","from"?,"to"?,"subject"?,"at"?,"newThread"?,"note"?}]
   reply-templates <strategy-id>          the fixed answers the engine sends on its own, by kind of reply
   reply-template approve <strategy-id> --class interested|meeting|question --body <text> | --body-file <path> [--cc a@x.com,b@y.com]
   reply-template approve <strategy-id> --class out_of_office|referral --subject <s> --body-file <path>
@@ -3430,6 +3445,7 @@ const FLAGS = {
   stuck: { type: 'boolean' },
   late: { type: 'boolean' },
   'new-thread': { type: 'boolean' },
+  draft: { type: 'boolean' },
   emailed: { type: 'boolean' },
   spread: { type: 'boolean' },
   summary: { type: 'string' },
@@ -7851,6 +7867,53 @@ async function main(argv: string[]): Promise<void> {
           `/projects/${p()}/replies?${new URLSearchParams(o.status ? { status: o.status } : {})}`,
         ),
       )
+    case 'message':
+      if (sub === 'send') {
+        const usage =
+          'bh message send --contact <id> --channel email|linkedin|linkedin_invite --body-file <path> [--dry-run]; or --file [{"contactId","channel","body"}]'
+        if (Boolean(o.file) === Boolean(o.contact))
+          throw new BhError(
+            o.file ? 'A contact or a file, not both' : 'To whom?',
+            { hint: usage },
+            2,
+          )
+        if (o.contact && !o.channel) throw new BhError('On which channel?', { hint: usage }, 2)
+        const body = o['body-file'] ? await readText(o['body-file']) : o.body
+        const one = {
+          ...(o.contact ? { contactId: o.contact } : {}),
+          ...(o.channel ? { channel: o.channel } : {}),
+          ...(body !== undefined ? { body } : {}),
+          ...(o.from ? { from: o.from } : {}),
+          ...(o.to ? { to: o.to } : {}),
+          ...(o.subject ? { subject: o.subject } : {}),
+          ...(o.at ? { at: o.at } : {}),
+          ...(o['new-thread'] ? { newThread: true } : {}),
+          ...(o.note ? { note: o.note } : {}),
+        }
+        // A file's row says all of its message: a flag beside it would be read by none of them.
+        if (o.file && Object.keys(one).length)
+          throw new BhError(
+            'With --file each row says its own message',
+            { hint: 'Beside --file go only --draft and --dry-run' },
+            2,
+          )
+        const rows = o.file ? await readRows(o.file) : [one]
+        // What the engine takes in one request (contracts/src/message-send.ts, MESSAGES_AT_ONCE).
+        if (rows.length > 200)
+          throw new BhError(
+            `${rows.length} messages; at most 200 at once`,
+            { hint: 'Split the file' },
+            2,
+          )
+        return out(
+          await call(config, 'POST', '/contacts/messages', {
+            rows,
+            draft: Boolean(o.draft),
+            dryRun: Boolean(o['dry-run']),
+          }),
+        )
+      }
+      break
     case 'reply':
       if (sub === 'draft' && o.contact) {
         // A first email to a lead we have no email thread with: it opens one.
