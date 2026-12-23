@@ -333,6 +333,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     agents: ['project'],
     archive: ['project'],
     country: ['project', 'queue'],
+    differences: ['limit', 'open', 'project', 'reason'],
     hold: ['project'],
     holds: ['project'],
     hours: ['project', 'queue'],

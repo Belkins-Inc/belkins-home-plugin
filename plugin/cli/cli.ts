@@ -370,6 +370,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          organization; an admin sees every workspace there (platform admin, a person)
   dialer people --project <p>           who is in the project's dialer workspace, and who works its queue (its organisation's admin)
   dialer holds --project <p>            who is off every dialer list while a meeting with them or their company is on, by meeting
+  dialer differences [--project <p>] [--reason <code>] [--open] [--limit <n>]   where the dialer and Home differ about
+                                         who may be called, as the nightly comparison found it: counts by reason and
+                                         kind; --open leaves out what is over, --limit adds the newest n rows. A
+                                         record only. Every project without --project (platform admin)
   dialer hold call-again|keep-off <meeting-id> --project <p>   after a meeting cancelled or missed: its person and their
                                          colleagues back on the dialer lists they were on, or kept off them (a person)
   dialer remove <email|user-id> --project <p>   takes someone out of the project's dialer workspace and its queues,
@@ -3333,6 +3337,7 @@ const FLAGS = {
   api: { type: 'string' },
   token: { type: 'string' },
   wait: { type: 'boolean' },
+  open: { type: 'boolean' },
   'no-browser': { type: 'boolean' },
   totp: { type: 'boolean' },
   image: { type: 'string' },
@@ -5202,6 +5207,16 @@ async function main(argv: string[]): Promise<void> {
         )
       }
       if (sub === 'holds') return out(await call(config, 'GET', `/projects/${p()}/dialer/holds`))
+      if (sub === 'differences') {
+        const query = {
+          ...(o.reason ? { reason: o.reason } : {}),
+          ...(o.open ? { open: 'true' } : {}),
+          ...(o.limit ? { limit: o.limit } : {}),
+        }
+        const asked = new URLSearchParams(query).toString()
+        const of = o.project ? `/projects/${encodeURIComponent(o.project)}` : ''
+        return out(await call(config, 'GET', `${of}/dialer/differences${asked ? `?${asked}` : ''}`))
+      }
       if (sub === 'hold') {
         const meeting = pos[3]
         if ((arg !== 'call-again' && arg !== 'keep-off') || !meeting)
