@@ -1317,6 +1317,25 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          replied positively and booked, in total and by channels, seniority,
                                          industry, size and country, beside the other agencies' rates, unnamed
                                          (an admin)
+  notice list [--project <slug>] [--strategy <id>] [--person <me|email>]   the engine's own notices (reply
+                                         cards, reminders, tasks, drafts, meetings, the weekly review):
+                                         whom each goes to and when, what a person may change of it, and
+                                         every change in force; with a project or a person, what each
+                                         comes to there
+  notice mute|unmute <notice>... [--project <slug,...>] [--channel <#name>] [--strategy <id,...>]
+             [--person <me|email,...>] [--reason <t>] [--dry-run]
+                                         whether it goes there at all; --channel: the projects whose team
+                                         channel it is; a person with a project: theirs in it alone. A
+                                         stopped mailbox, money and sign-in go though all is muted (a
+                                         person only, as every change here)
+  notice subscribe <notice>... --person <me|email,...> --project <slug,...>|--strategy <id,...> [--dry-run]
+                                         gets it too, beside whose it is: reply-card (mentioned on it and
+                                         its reminders), urgent-task (a copy in their messages); mute with
+                                         the same --person ends it
+  notice route <notice>... [--to <#channel|team|default>] [--after <30m,2h,6h,daily|none|default>]
+             [--hours <9-18|default>] [--project …] [--strategy …] [--person …] [--reason <t>] [--dry-run]
+                                         where it goes, how long to each reminder, and in which hours of
+                                         the person's day; default puts one back
   review subscribe <org> [--email <e>] [--timezone <tz>] [--reviews on|off] [--alerts on|off]
                                          hear the weekly review (Monday 09:00 in --timezone, Europe/Berlin by
                                          default) and alerts about your projects in Slack; an admin may add --email
@@ -2757,6 +2776,40 @@ function dncOverride(reason: string | undefined): string {
   return reason.trim()
 }
 
+/** `--after 30m,2h,6h,daily`: the wait before each reminder, and one a day after them. */
+function reminderWaits(said: string): { after: number[]; daily: boolean } | null {
+  if (said === 'default') return null
+  if (said === 'none') return { after: [], daily: false }
+  const words = list(said)
+  const unit = { m: 1, h: 60, d: 1440 }
+  const after = words
+    .filter((w) => w !== 'daily')
+    .map((w) => {
+      const [, n, u] = /^(\d+)([mhd])$/.exec(w) ?? []
+      if (!n)
+        throw new BhError(
+          `--after does not read ${JSON.stringify(w)}`,
+          { hint: '--after 30m,2h,6h,daily | none | default' },
+          2,
+        )
+      return Number(n) * unit[u as keyof typeof unit]
+    })
+  return { after, daily: words.includes('daily') }
+}
+
+/** `--hours 9-18`: the hours of the person's day a notice goes in. */
+function noticeHours(said: string): [number, number] | null {
+  if (said === 'default') return null
+  const [, from, until] = /^(\d{1,2})-(\d{1,2})$/.exec(said.trim()) ?? []
+  if (!from || !until)
+    throw new BhError(
+      `--hours does not read ${JSON.stringify(said)}`,
+      { hint: '--hours 9-18, whole hours in the zone of whoever it is for; or default' },
+      2,
+    )
+  return [Number(from), Number(until)]
+}
+
 /** `--slots <iso,iso> [--calendar <id>]`: the times a draft offers, held with it. */
 function offered(o: { slots?: string; calendar?: string }) {
   if (!o.slots) return {}
@@ -3431,6 +3484,7 @@ const FLAGS = {
   operation: { type: 'string' },
   from: { type: 'string' },
   to: { type: 'string' },
+  person: { type: 'string' },
   subject: { type: 'string' },
   position: { type: 'string' },
   angle: { type: 'string' },
@@ -9372,6 +9426,41 @@ async function main(argv: string[]): Promise<void> {
           hint: 'list, add, active, spare, retire, region, regions, quota or assign',
         },
         2,
+      )
+    }
+    case 'notice': {
+      // The engine's own notices: who gets each, where and when (docs/decisions/notices.md).
+      if (!sub || sub === 'list') {
+        const q = new URLSearchParams()
+        if (o.strategy) q.set('strategy', o.strategy)
+        else if (o.project || !o.person) {
+          if (current && !current.several) q.set('project', current.slug)
+        }
+        if (o.person) q.set('person', o.person)
+        return out(await call(config, 'GET', `/notices${q.size ? `?${q}` : ''}`))
+      }
+      if (!['mute', 'unmute', 'subscribe', 'route'].includes(sub)) break
+      const kinds = pos.slice(2)
+      const usage = `bh notice ${sub} <notice>... --project <slug,...> | --channel <#name> | --strategy <id,...> | --person <me|email>`
+      if (!kinds.length)
+        throw new BhError('Which notices?', { hint: `${usage}; bh notice list names them` }, 2)
+      const said = (v: string | undefined) => (v ? list(v) : [])
+      const named = Boolean(o.project || o.channel || o.strategy || o.person)
+      return out(
+        await call(config, 'POST', '/notices', {
+          kinds,
+          act: sub,
+          // The project worked in, where nothing else says what it is set for.
+          projects: named ? said(o.project) : [p()],
+          channels: said(o.channel),
+          strategies: said(o.strategy),
+          people: said(o.person),
+          ...(o.to === undefined ? {} : { to: o.to === 'default' ? null : o.to }),
+          ...(o.after === undefined ? {} : { after: reminderWaits(o.after) }),
+          ...(o.hours === undefined ? {} : { hours: noticeHours(o.hours) }),
+          ...(o.reason ? { reason: o.reason } : {}),
+          dryRun: Boolean(o['dry-run']),
+        }),
       )
     }
     case 'review': {

@@ -123,6 +123,22 @@ for what; `bh waive <guard> --for lead:<id>|company:<id>|domain:<name>|project:<
 --reason "<who asked and why>"`. Lift it for the narrowest thing and the shortest time that does the
 job, on the person's word alone. An unsubscribe, a complaint or a lead's own no is never lifted.
 
+## Who hears what, and when
+
+When someone wants fewer pings, other hours, another channel, or a colleague told too, look at
+`bh notice list --project <slug>` first: every notice the engine sends by itself, whom it goes to,
+what may be changed and what was. Then `bh notice mute|unmute|subscribe|route <notice>… --dry-run`,
+show the person what would change, and run it without:
+
+- no reply cards for a project: `bh notice mute reply-card --project <slug> --reason "<who asked>"`
+- a colleague mentioned on one strategy's replies, with a copy of its urgent tasks:
+  `bh notice subscribe reply-card urgent-task --strategy <id> --person <email>`
+- slower reminders: `bh notice route reply-reminder --after 6h,daily --project <slug>`
+- a person's own quiet hours: `bh notice route urgent-task task-digest --hours 10-18 --person me`
+
+A stopped mailbox, held sending, money and sign-ins go whatever is muted. Conditions ("only when
+interested") are not there: that is a wish (`bh issue report --kind wish`).
+
 ## Questions about how the system behaves
 
 Before answering any "what happens when …" question about the system — a teammate's or your own

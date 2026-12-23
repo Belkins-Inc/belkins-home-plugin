@@ -763,6 +763,11 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     add: ['body', 'body-file', 'kind', 'project', 'segment', 'strategy', 'supersedes', 'title'],
     list: ['all', 'kind', 'project'],
   },
+  notice: {
+    '': ['person', 'project', 'strategy'],
+    '*': ['after', 'channel', 'dry-run', 'hours', 'person', 'project', 'reason', 'strategy', 'to'],
+    list: ['person', 'project', 'strategy'],
+  },
   'oauth-client': {
     '*': [],
     add: ['auth', 'name', 'redirect'],
