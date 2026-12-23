@@ -1110,97 +1110,127 @@ export const strategyRoutes: Route[] = [
       return { dryRun, checked: stuck.length, moved: moves.length, moves }
     },
   ],
-  [
-    'POST',
-    '/enrollments/:id/stop',
-    (ctx) => {
-      const e = ownRow(
-        ctx,
-        ctx.state.enrollments.find((x) => x.id === ctx.params.id),
-        'That lead',
-      )
-      if (!live(e)) throw conflict('Only a scheduled, running or paused lead can be stopped')
-      e.status = 'stopped'
-      e.stopReason = 'manual'
-      for (const c of ctx.state.copies)
-        if (c.enrollmentId === e.id && c.status !== 'sent') c.status = 'cancelled'
-      return { id: e.id, status: 'stopped' }
-    },
-  ],
-  [
-    'POST',
-    '/enrollments/:id/pause',
-    (ctx) => {
-      const e = ownRow(
-        ctx,
-        ctx.state.enrollments.find((x) => x.id === ctx.params.id),
-        'That lead',
-      )
-      const until = str(ctx.body, 'until')
-      if (until !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(until))
-        throw invalid('until: Invalid input: expected a date, YYYY-MM-DD')
-      const resumeAt = until ? `${until}T00:00:00.000Z` : null
-      if (resumeAt && Date.parse(resumeAt) <= Date.parse(nowIso(ctx)))
-        throw invalid(
-          `${until} has begun already`,
-          'Name a later day, or leave --until out to hold the lead until a person lets it go on',
-        )
-      const away = e.status === 'paused' && e.pauseReason === 'out_of_office'
-      if (away && (!resumeAt || Date.parse(resumeAt) <= Date.parse(e.pausedUntil ?? '')))
-        throw conflict(
-          `The lead is held for an away note${e.pausedUntil ? ` until ${e.pausedUntil.slice(0, 10)}` : ''}`,
-          'Hold it longer with a later day (until) and a note saying why (note); it goes on by itself on its day otherwise',
-        )
-      const running = e.status === 'active' || e.status === 'scheduled'
-      if (!running && !(e.status === 'paused'))
-        throw conflict(
-          'Only a running or scheduled lead, one a person paused, or one held for an away note can be paused',
-        )
-      e.status = 'paused'
-      e.pauseReason = 'manual'
-      e.pausedUntil = resumeAt
-      e.pauseNote = str(ctx.body, 'note') ?? null
-      return { id: e.id, status: 'paused', pausedUntil: resumeAt }
-    },
-  ],
-  [
-    'POST',
-    '/enrollments/:id/unpause',
-    (ctx) => {
-      const e = ownRow(
-        ctx,
-        ctx.state.enrollments.find((x) => x.id === ctx.params.id),
-        'That lead',
-      )
-      if (e.status !== 'paused') throw conflict('Only a lead a person paused can be let go on here')
-      e.status = 'active'
-      e.pauseReason = null
-      e.pausedUntil = null
-      e.pauseNote = null
-      return { id: e.id, status: 'active' }
-    },
-  ],
-  [
-    'POST',
-    '/enrollments/:id/resume',
-    (ctx) => {
-      const e = ownRow(
-        ctx,
-        ctx.state.enrollments.find((x) => x.id === ctx.params.id),
-        'That lead',
-      )
-      if (e.status !== 'stopped' || e.stopReason !== 'replied')
-        throw conflict('Only a lead a reply stopped can be put back')
-      e.status = 'active'
-      e.stopReason = null
-      for (const c of ctx.state.copies)
-        if (c.enrollmentId === e.id && c.status === 'cancelled')
-          c.status = c.body ? 'ready' : 'needs_copy'
-      return { id: e.id, status: 'active' }
-    },
-  ],
+  ['POST', '/enrollments/:id/stop', stopLead],
+  ['POST', '/enrollments/stop', overLeads(stopLead)],
+  ['POST', '/enrollments/:id/pause', pauseLead],
+  ['POST', '/enrollments/pause', overLeads(pauseLead)],
+  ['POST', '/enrollments/:id/unpause', unpauseLead],
+  ['POST', '/enrollments/unpause', overLeads(unpauseLead)],
+  ['POST', '/enrollments/:id/resume', resumeLead],
+  ['POST', '/enrollments/resume', overLeads(resumeLead)],
   ['GET', '/projects/:slug/leads', leadsPage],
 ]
+
+function stopLead(ctx: Ctx) {
+  const e = ownRow(
+    ctx,
+    ctx.state.enrollments.find((x) => x.id === ctx.params.id),
+    'That lead',
+  )
+  if (!live(e)) throw conflict('Only a scheduled, running or paused lead can be stopped')
+  e.status = 'stopped'
+  e.stopReason = 'manual'
+  for (const c of ctx.state.copies)
+    if (c.enrollmentId === e.id && c.status !== 'sent') c.status = 'cancelled'
+  return { id: e.id, status: 'stopped' }
+}
+
+function pauseLead(ctx: Ctx) {
+  const e = ownRow(
+    ctx,
+    ctx.state.enrollments.find((x) => x.id === ctx.params.id),
+    'That lead',
+  )
+  const until = str(ctx.body, 'until')
+  if (until !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(until))
+    throw invalid('until: Invalid input: expected a date, YYYY-MM-DD')
+  const resumeAt = until ? `${until}T00:00:00.000Z` : null
+  if (resumeAt && Date.parse(resumeAt) <= Date.parse(nowIso(ctx)))
+    throw invalid(
+      `${until} has begun already`,
+      'Name a later day, or leave --until out to hold the lead until a person lets it go on',
+    )
+  const away = e.status === 'paused' && e.pauseReason === 'out_of_office'
+  if (away && (!resumeAt || Date.parse(resumeAt) <= Date.parse(e.pausedUntil ?? '')))
+    throw conflict(
+      `The lead is held for an away note${e.pausedUntil ? ` until ${e.pausedUntil.slice(0, 10)}` : ''}`,
+      'Hold it longer with a later day (until) and a note saying why (note); it goes on by itself on its day otherwise',
+    )
+  const running = e.status === 'active' || e.status === 'scheduled'
+  if (!running && !(e.status === 'paused'))
+    throw conflict(
+      'Only a running or scheduled lead, one a person paused, or one held for an away note can be paused',
+    )
+  e.status = 'paused'
+  e.pauseReason = 'manual'
+  e.pausedUntil = resumeAt
+  e.pauseNote = str(ctx.body, 'note') ?? null
+  return { id: e.id, status: 'paused', pausedUntil: resumeAt }
+}
+
+function unpauseLead(ctx: Ctx) {
+  const e = ownRow(
+    ctx,
+    ctx.state.enrollments.find((x) => x.id === ctx.params.id),
+    'That lead',
+  )
+  if (e.status !== 'paused') throw conflict('Only a lead a person paused can be let go on here')
+  e.status = 'active'
+  e.pauseReason = null
+  e.pausedUntil = null
+  e.pauseNote = null
+  return { id: e.id, status: 'active' }
+}
+
+function resumeLead(ctx: Ctx) {
+  const e = ownRow(
+    ctx,
+    ctx.state.enrollments.find((x) => x.id === ctx.params.id),
+    'That lead',
+  )
+  if (e.status !== 'stopped' || e.stopReason !== 'replied')
+    throw conflict('Only a lead a reply stopped can be put back')
+  e.status = 'active'
+  e.stopReason = null
+  for (const c of ctx.state.copies)
+    if (c.enrollmentId === e.id && c.status === 'cancelled')
+      c.status = c.body ? 'ready' : 'needs_copy'
+  return { id: e.id, status: 'active' }
+}
+
+/**
+ * An act over the leads a body names, each judged alone, as the engine answers it
+ * (platform/each-row.ts): a lead that is not there refuses the request, any other refusal its own
+ * row, and a dry run plays on a copy of the state.
+ */
+function overLeads(act: (ctx: Ctx) => object) {
+  return (ctx: Ctx) => {
+    const named = ctx.body.enrollmentIds
+    if (!Array.isArray(named) || !named.length)
+      throw invalid('enrollmentIds: Invalid input: expected array')
+    const ids = [...new Set(named.map(String))]
+    for (const lead of ids)
+      ownRow(
+        ctx,
+        ctx.state.enrollments.find((x) => x.id === lead),
+        'That lead',
+      )
+    const dryRun = ctx.body.dryRun === true
+    const state = dryRun ? structuredClone(ctx.state) : ctx.state
+    const results = ids.map((lead) => {
+      try {
+        return { ...act({ ...ctx, state, params: { id: lead } }), id: lead }
+      } catch (error) {
+        // What is wrong with the request itself is refused whole.
+        if (!(error instanceof Refusal) || error.status === 400) throw error
+        const { code, message, hint } = error
+        return { id: lead, refused: code, why: message, ...(hint ? { hint } : {}) }
+      }
+    })
+    const refused = results.filter((r) => 'refused' in r).length
+    return { dryRun, done: results.length - refused, refused, results }
+  }
+}
 
 const LEAD_STATES = ['all', 'in_plan', 'paused', 'stuck', 'replied', 'ended'] as const
 

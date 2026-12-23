@@ -35,6 +35,7 @@ import {
   readText,
   withImages,
 } from './input.ts'
+import { namedIds, namedRows } from './rows.ts'
 import { DEFAULT_API, openInBrowser, startLogin, waitForLogin } from './login.ts'
 import { ARGUMENTS, OPTIONS } from './options.ts'
 import { setup } from './setup.ts'
@@ -593,37 +594,54 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   leads [--q <text>] [--strategy <id>] [--state in_plan|paused|stuck|replied|ended] [--label <name>] [--limit <n>] [--offset <n>]
                                          --label: the lead or its company carries it
   lead show <enrollment-id>              one lead's plan step by step
-  lead resume <enrollment-id>            put back a lead a reply stopped when the reply needed nothing, or one stopped as
+                                         The writes below take many: ids as words, or --file <json|jsonl|-> of
+                                         ids, {"enrollmentId"} or {"id"} (bh leads --state paused | bh lead
+                                         unpause --file -); a step's as {"messageId"} or {"id"}. --dry-run says
+                                         what would happen to each and changes nothing. Each row is judged alone:
+                                         one refused stops no other, and says why beside its id; exit 1 when
+                                         every row was
+  lead resume <enrollment-id>... [--file <json|jsonl|->] [--dry-run]   put back a lead a reply stopped when the
+                                         reply needed nothing, or one stopped as
                                          the wrong person once they are known to be at the company, or one do-not-contact
                                          stopped once nothing on it blocks the person (a person only)
-  lead pause <enrollment-id> [--until <YYYY-MM-DD>] [--note <why>] | lead unpause <enrollment-id>   hold a lead by
+  lead pause <enrollment-id>... [--until <YYYY-MM-DD>] [--note <why>] [--file <json|jsonl|->] [--dry-run]
+  lead unpause <enrollment-id>... [--file <json|jsonl|->] [--dry-run]   hold a lead by
                                          hand, and let it go on (a person only; unpause also lets go one paused with
                                          thread pause-colleagues, one held for a new address its lead gave, or one
                                          held after a call, which pause also holds anew);
                                          with --until the engine lets it go on when that day
                                          begins (UTC), as after an out-of-office; pausing it again changes the date;
                                          a lead held for an away note is held longer with a later --until and --note
-  lead stop <enrollment-id> --reason <t> end a lead for good; frees the contact for another strategy (a person only)
-  lead send <message-id> [--checked]    send a LinkedIn message step of a lead's plan now, by hand: one skipped
+  lead stop <enrollment-id>... --reason <t> [--file <json|jsonl|->] [--dry-run]   end a lead for good; frees the
+                                         contact for another strategy (a person only)
+  lead send <message-id>... [--checked] [--file <json|jsonl|->] [--dry-run]   send a LinkedIn message step of a
+                                         lead's plan now, by hand: one skipped
                                          because the invitation was not accepted in time, once the lead accepted, or
                                          one that failed; within the account's limits and pace and the lead's send
                                          window, else refused with why. --checked: one cut off mid-send whose chat
-                                         you read and it is not there (a person only)
-  lead invited <message-id> [--at <ISO time>]   the lead's invitation step went by hand from its LinkedIn account
+                                         you read and it is not there. At most 50, one after the other: an account
+                                         keeps its pace, so of several from one account the later are refused for
+                                         now. --dry-run says what would go (step, text, account); the account's
+                                         limits and pace are judged only as it goes (a person only)
+  lead invited <message-id>... [--at <ISO time>] [--file <json|jsonl|->] [--dry-run]   the lead's invitation step
+                                         went by hand from its LinkedIn account
                                          (when, now unless --at): it counts as sent, the engine sends none and
                                          watches it for the acceptance as its own, so the messages after it follow;
                                          steps skipped for want of an invitation are put back; never withdrawn.
-                                         Takes one not sent yet, failed, or skipped as already invited by LinkedIn
+                                         Takes one not sent yet, failed, or skipped as already invited by LinkedIn;
+                                         --file: [{"messageId","at"?}], --at for those that give none
                                          (a person only)
-  lead linkedin <enrollment-id> invite [--note <text>] | lead linkedin <enrollment-id> message --text <text>
+  lead linkedin <enrollment-id>... invite [--note <text>] | lead linkedin <enrollment-id>... message --text <text>
                 [--from <linkedin-account-id>] [--dry-run]
+  lead linkedin invite --file <json|jsonl|-> | lead linkedin message --file <json|jsonl|->   [{"enrollmentId","text"?}]
                                          one LinkedIn touch for a lead whose plan has none left to send (an
                                          email-only plan): an invitation (with a note, or none) or a message, added
                                          to its own plan beside the emails; the engine sends it in the lead's send
                                          window within the account's limits and pace, and reads the acceptance and
                                          a reply (which stops the lead) as for any step. From the lead's own account,
                                          else the only active one of its sender, else --from; --dry-run says
-                                         which account and its room left today, adding nothing (a person only)
+                                         which account and its room left today, adding nothing. Several leads share
+                                         the note or text; a row's own text goes before it (a person only)
   lead restart <enrollment-id>... [--file <json|jsonl|->] [--dry-run]   send a lead already written to again from step 1
                                          as a new lead of its strategy, its copy kept: on its mailbox while that sends
                                          to it, else on the one of its sender's that would start it soonest; its first
@@ -3759,6 +3777,45 @@ function parsed(argv: string[]) {
     const hint = error instanceof ArgumentError ? error.hint : 'bh --help'
     throw new BhError((error as Error).message.split('\n')[0]!, { hint }, 2)
   }
+}
+
+type Rows = { file?: string; 'dry-run'?: boolean }
+
+/** One row named by its id alone: asked of by its own path, whose answer is the row's. */
+const isOne = (o: Rows, ids: string[]) => !o.file && !o['dry-run'] && ids.length < 2
+
+/** What became of each of many rows; the exit is non-zero when every one was refused. */
+function outRows(answer: unknown): void {
+  out(answer)
+  const { done, refused } = answer as { done: number; refused: number }
+  if (!refused) return
+  process.stderr.write(`refused: ${refused} ${refused === 1 ? 'row' : 'rows'}, see "refused"\n`)
+  if (!done) process.exitCode = 1
+}
+
+/** `bh lead pause|unpause|stop|resume`: one lead by its path, or many, each judged alone. */
+async function actOnLeads(
+  config: BhConfig,
+  o: Rows,
+  ids: string[],
+  act: 'pause' | 'unpause' | 'stop' | 'resume',
+  how: Record<string, unknown> = {},
+): Promise<void> {
+  if (isOne(o, ids))
+    return out(await call(config, 'POST', `/enrollments/${seg(ids[0])}/${act}`, how))
+  const enrollmentIds = await namedIds(
+    o.file,
+    ids,
+    'enrollmentId',
+    `bh lead ${act} <enrollment-id>..., or --file [{"enrollmentId"}]`,
+  )
+  outRows(
+    await call(config, 'POST', `/enrollments/${act}`, {
+      enrollmentIds,
+      ...how,
+      dryRun: Boolean(o['dry-run']),
+    }),
+  )
 }
 
 async function main(argv: string[]): Promise<void> {
@@ -8008,52 +8065,70 @@ async function main(argv: string[]): Promise<void> {
     }
     case 'lead':
       if (sub === 'show') return out(await call(config, 'GET', `/enrollments/${seg(arg)}`))
-      if (sub === 'resume')
-        return out(await call(config, 'POST', `/enrollments/${seg(arg)}/resume`, {}))
+      if (sub === 'resume') return actOnLeads(config, o, pos.slice(2), 'resume')
       if (sub === 'pause')
-        return out(
-          await call(config, 'POST', `/enrollments/${seg(arg)}/pause`, {
-            ...(o.until ? { until: o.until } : {}),
-            ...(o.note ? { note: o.note } : {}),
+        return actOnLeads(config, o, pos.slice(2), 'pause', {
+          ...(o.until ? { until: o.until } : {}),
+          ...(o.note ? { note: o.note } : {}),
+        })
+      if (sub === 'unpause') return actOnLeads(config, o, pos.slice(2), 'unpause')
+      if (sub === 'stop') return actOnLeads(config, o, pos.slice(2), 'stop', { reason: o.reason })
+      if (sub === 'send') {
+        const checked = Boolean(o.checked)
+        if (isOne(o, pos.slice(2)))
+          return out(await call(config, 'POST', `/messages/${seg(arg)}/send`, { checked }))
+        const messageIds = await namedIds(
+          o.file,
+          pos.slice(2),
+          'messageId',
+          'bh lead send <message-id>... [--checked], or --file [{"messageId"}]; bh lead show <enrollment-id> lists the steps with their ids',
+        )
+        return outRows(
+          await call(config, 'POST', '/messages/send', {
+            messageIds,
+            checked,
+            dryRun: Boolean(o['dry-run']),
           }),
         )
-      if (sub === 'unpause')
-        return out(await call(config, 'POST', `/enrollments/${seg(arg)}/unpause`, {}))
-      if (sub === 'stop')
-        return out(
-          await call(config, 'POST', `/enrollments/${seg(arg)}/stop`, {
-            reason: o.reason,
-          }),
-        )
-      if (sub === 'send')
-        return out(
-          await call(config, 'POST', `/messages/${seg(arg)}/send`, {
-            checked: Boolean(o.checked),
-          }),
-        )
+      }
       if (sub === 'invited') {
-        if (!arg)
-          throw new BhError(
-            'Which invitation step?',
-            { hint: 'bh lead show <enrollment-id> lists the steps with their ids' },
-            2,
-          )
-        return out(
-          await call(
-            config,
-            'POST',
-            `/messages/${seg(arg)}/invited-by-hand`,
-            o.at ? { at: new Date(String(o.at)).toISOString() } : {},
-          ),
+        const at = o.at ? { at: new Date(String(o.at)).toISOString() } : {}
+        if (isOne(o, pos.slice(2))) {
+          if (!arg)
+            throw new BhError(
+              'Which invitation step?',
+              { hint: 'bh lead show <enrollment-id> lists the steps with their ids' },
+              2,
+            )
+          return out(await call(config, 'POST', `/messages/${seg(arg)}/invited-by-hand`, at))
+        }
+        const steps = await namedRows(
+          o.file,
+          pos.slice(2),
+          'messageId',
+          'bh lead invited <message-id>... [--at <ISO time>], or --file [{"messageId","at"?}]; bh lead show <enrollment-id> lists the steps with their ids',
+        )
+        return outRows(
+          await call(config, 'POST', '/messages/invited-by-hand', {
+            rows: steps.map(({ id, row }) => ({
+              messageId: id,
+              ...at,
+              ...(row.at ? { at: row.at } : {}),
+            })),
+            dryRun: Boolean(o['dry-run']),
+          }),
         )
       }
       if (sub === 'linkedin') {
-        const kind = pos[3]
-        if (!arg || (kind !== 'invite' && kind !== 'message'))
+        const words = pos.slice(2)
+        // The leads, then what they get; with a file of them, what they get alone.
+        const kind = words.at(-1)
+        const ids = words.slice(0, -1)
+        if ((!ids.length && !o.file) || (kind !== 'invite' && kind !== 'message'))
           throw new BhError(
             'Which lead, and an invitation or a message?',
             {
-              hint: 'bh lead linkedin <enrollment-id> invite [--note <text>], or message --text <text>',
+              hint: 'bh lead linkedin <enrollment-id> invite [--note <text>], or message --text <text>; several ids share the text, or --file [{"enrollmentId","text"?}] in place of the ids',
             },
             2,
           )
@@ -8065,12 +8140,29 @@ async function main(argv: string[]): Promise<void> {
             {},
             2,
           )
-        return out(
-          await call(config, 'POST', `/enrollments/${seg(arg)}/linkedin-touch`, {
-            kind,
-            text: (kind === 'invite' ? o.note : o.text) ?? null,
-            linkedinAccountId: o.from ?? null,
-            dryRun: Boolean(o['dry-run']),
+        const touch = {
+          kind,
+          text: (kind === 'invite' ? o.note : o.text) ?? null,
+          linkedinAccountId: o.from ?? null,
+          dryRun: Boolean(o['dry-run']),
+        }
+        if (!o.file && ids.length === 1)
+          return out(
+            await call(config, 'POST', `/enrollments/${seg(ids[0])}/linkedin-touch`, touch),
+          )
+        const leads = await namedRows(
+          o.file,
+          ids,
+          'enrollmentId',
+          `bh lead linkedin <enrollment-id>... ${kind}, or bh lead linkedin ${kind} --file [{"enrollmentId","text"?}]`,
+        )
+        return outRows(
+          await call(config, 'POST', '/enrollments/linkedin-touch', {
+            ...touch,
+            rows: leads.map(({ id, row }) => ({
+              enrollmentId: id,
+              ...(row.text === undefined ? {} : { text: row.text }),
+            })),
           }),
         )
       }
@@ -8091,19 +8183,12 @@ async function main(argv: string[]): Promise<void> {
             }),
           )
         }
-        const ids = o.file
-          ? (await readRows(o.file)).map((r) =>
-              typeof r === 'string' ? r : (r as { enrollmentId?: unknown }).enrollmentId,
-            )
-          : pos.slice(2)
-        if (!ids.length)
-          throw new BhError(
-            'Which leads?',
-            {
-              hint: 'bh lead restart <enrollment-id>..., --file [{"enrollmentId"}], or --mailbox <mailbox-id>',
-            },
-            2,
-          )
+        const ids = await namedIds(
+          o.file,
+          pos.slice(2),
+          'enrollmentId',
+          'bh lead restart <enrollment-id>..., --file [{"enrollmentId"}], or --mailbox <mailbox-id>',
+        )
         return out(
           await call(config, 'POST', '/enrollments/restart', {
             enrollmentIds: ids,
@@ -8115,17 +8200,12 @@ async function main(argv: string[]): Promise<void> {
         const off = sub === 'channel-off'
         const known = ['email', 'linkedin', 'call', 'telegram']
         const usage = `bh lead ${sub} <enrollment-id>... --channel ${known.join('|')}${off ? ' --note <why>' : ''}`
-        const ids = o.file
-          ? (await readRows(o.file)).map((r) =>
-              typeof r === 'string' ? r : (r as { enrollmentId?: unknown }).enrollmentId,
-            )
-          : pos.slice(2)
-        if (!ids.length)
-          throw new BhError(
-            'Which leads?',
-            { hint: `${usage}; or --file [{"enrollmentId"}] in place of the ids` },
-            2,
-          )
+        const ids = await namedIds(
+          o.file,
+          pos.slice(2),
+          'enrollmentId',
+          `${usage}; or --file [{"enrollmentId"}] in place of the ids`,
+        )
         const channels = String(o.channel ?? '')
           .split(',')
           .map((c) => c.trim().toLowerCase())
@@ -8153,19 +8233,12 @@ async function main(argv: string[]): Promise<void> {
         )
       }
       if (sub === 'skip-invite') {
-        const ids = o.file
-          ? (await readRows(o.file)).map((r) =>
-              typeof r === 'string' ? r : (r as { enrollmentId?: unknown }).enrollmentId,
-            )
-          : pos.slice(2)
-        if (!ids.length)
-          throw new BhError(
-            'Which leads?',
-            {
-              hint: 'bh lead skip-invite <enrollment-id>... --note <why>, or --file [{"enrollmentId"}]',
-            },
-            2,
-          )
+        const ids = await namedIds(
+          o.file,
+          pos.slice(2),
+          'enrollmentId',
+          'bh lead skip-invite <enrollment-id>... --note <why>, or --file [{"enrollmentId"}]',
+        )
         if (!o.note || typeof o.note !== 'string' || !o.note.trim())
           throw new BhError(
             'Why is the invitation skipped?',

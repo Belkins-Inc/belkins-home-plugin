@@ -234,7 +234,8 @@ Accepted values:
   <text>` once connected, adds an invitation or a message to that lead's own plan, beside its
   emails, leaving the strategy's plan alone (a person only). It goes from the lead's LinkedIn
   account, else its sender's only one, else `--from <linkedin-account-id>`, within the account's
-  limits; a reply stops the lead as usual. `--dry-run` names the account and its room today.
+  limits; a reply stops the lead as usual. `--dry-run` names the account and its room today. For
+  several leads give their ids together, or `--file` with a text of each one's own.
 - `guidance`: what this step says and how directly it asks — the copywriter's instruction. It may
   fix the exact question per persona ("Question, word for word: Want the no-show review for three clinics?"; the first email offers
   something free for a yes and the question asks for it); the writer then uses it word for word. Edits the person makes to the
