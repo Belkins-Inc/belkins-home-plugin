@@ -481,6 +481,10 @@ people each on LinkedIn (enterprise accounts) and one or two each on email, set
 `"companyStaggerChannels": "email"` (a person): the stagger then holds only first emails, and the
 invitations go at the account's daily limit, not one person per company per stagger.
 
+Moving leads you name, emailed ones too (a person runs it; `--dry-run` first): `bh lead move <ids>
+--mailbox <id|address>`, `--sender <id>` or `--account <linkedin-account-id>`; an emailed lead goes on
+in a new thread, and each row's `needsCopy` says what to write again.
+
 Moving leads that have sent nothing (a person runs it; `--dry-run` first): `bh strategy
 repick-mailboxes <id>` moves them off mailboxes that would not send; `--even` also spreads them onto
 mailboxes connected after enrollment; `--to-provider google|microsoft`, `--only <ids>` and `--skip

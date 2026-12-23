@@ -614,6 +614,16 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          a lead held for an away note is held longer with a later --until and --note
   lead stop <enrollment-id>... --reason <t> [--file <json|jsonl|->] [--dry-run]   end a lead for good; frees the
                                          contact for another strategy (a person only)
+  lead move <enrollment-id>... --mailbox <id|address> | --sender <id> | --account <linkedin-account-id>
+                         [--note <why>] [--file <json|jsonl|->] [--dry-run]   the leads you name go on from another
+                                         mailbox of their sender, with another sender of their strategy, or from
+                                         another LinkedIn account that may carry them. One already emailed goes on in
+                                         a new thread, its next email to be written again. --sender takes the
+                                         mailbox and LinkedIn account of the new sender, and the copy that names the
+                                         old one is written again. Refused: one invited or written to on LinkedIn
+                                         (--sender, --account), a mailbox that would not send to it now, a step
+                                         being sent. Each row says from what to what, what becomes of the thread
+                                         ("goes_on", "starts_again") and which steps need copy (a person only)
   lead send <message-id>... [--checked] [--file <json|jsonl|->] [--dry-run]   send a LinkedIn message step of a
                                          lead's plan now, by hand: one skipped
                                          because the invitation was not accepted in time, once the lead accepted, or
@@ -3542,6 +3552,7 @@ const FLAGS = {
   offset: { type: 'string' },
   until: { type: 'string' },
   sender: { type: 'string' },
+  account: { type: 'string' },
   senders: { type: 'string' },
   recipients: { type: 'string' },
   intake: { type: 'string' },
@@ -8097,6 +8108,35 @@ async function main(argv: string[]): Promise<void> {
         })
       if (sub === 'unpause') return actOnLeads(config, o, pos.slice(2), 'unpause')
       if (sub === 'stop') return actOnLeads(config, o, pos.slice(2), 'stop', { reason: o.reason })
+      if (sub === 'move') {
+        const to = {
+          ...(o.mailbox ? { mailbox: o.mailbox } : {}),
+          ...(o.sender ? { senderId: o.sender } : {}),
+          ...(o.account ? { linkedinAccountId: o.account } : {}),
+        }
+        if (Object.keys(to).length !== 1)
+          throw new BhError(
+            'Name one place for the leads to go: --mailbox, --sender or --account',
+            {
+              hint: 'bh lead move <enrollment-id>... --mailbox <id|address>, --sender <id>, or --account <linkedin-account-id>',
+            },
+            2,
+          )
+        const enrollmentIds = await namedIds(
+          o.file,
+          pos.slice(2),
+          'enrollmentId',
+          'bh lead move <enrollment-id>... --mailbox <id|address>, or --file [{"enrollmentId"}] in place of the ids',
+        )
+        return outRows(
+          await call(config, 'POST', '/enrollments/move', {
+            enrollmentIds,
+            ...to,
+            ...(o.note ? { note: o.note } : {}),
+            dryRun: Boolean(o['dry-run']),
+          }),
+        )
+      }
       if (sub === 'send') {
         const checked = Boolean(o.checked)
         if (isOne(o, pos.slice(2)))
