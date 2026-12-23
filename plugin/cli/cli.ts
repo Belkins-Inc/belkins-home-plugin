@@ -375,9 +375,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          kind; --open leaves out what is over, --limit adds the newest n rows. A
                                          record only. Every project without --project (platform admin)
   dialer block <dialer-lead-id>... | --file <f|-> --project <p> [--dry-run]   blocks these leads in the dialer again (off
-                                         every list, do-not-call), each a person do-not-contact covers: whom
-                                         bh dialer differences names as rung_though_blocked. A row of the file is an
-                                         id or an object with "leadId"; sent within a minute (a person)
+                                         every list, do-not-call), each a person do-not-contact covers or whose
+                                         every number is on do-not-call: whom bh dialer differences names as
+                                         rung_though_blocked. The file is JSON: ids, or objects with "leadId";
+                                         sent within a minute (a person)
   dialer hold call-again|keep-off <meeting-id> --project <p>   after a meeting cancelled or missed: its person and their
                                          colleagues back on the dialer lists they were on, or kept off them (a person)
   dialer remove <email|user-id> --project <p>   takes someone out of the project's dialer workspace and its queues,
