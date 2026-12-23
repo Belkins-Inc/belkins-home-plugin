@@ -1,6 +1,7 @@
 import { BhError, call } from './client.ts'
 import type { BhConfig } from './config.ts'
 import { readRows } from './input.ts'
+import { POSITIVE } from './reply-classes.ts'
 import { withProjectId } from './sql.ts'
 
 // Match inbox/our-side.ts, including domain.ts's free mail exceptions. Historical
@@ -38,7 +39,7 @@ with recursive staff as (
          and exists (select 1 from staff where domain = dom))))
 ), positives as (
   select contact_id, sent_at as at, id, classification as reason, thread_id from inbound
-   where classification in ('interested','meeting','question','referral')
+   where classification in (${POSITIVE.map((c) => `'${c}'`).join(',')})
   union all
   select contact_id, placed_at, id, outcome, null::uuid from calls
    where project_id = @project and contact_id is not null

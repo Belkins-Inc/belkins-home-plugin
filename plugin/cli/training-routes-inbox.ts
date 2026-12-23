@@ -17,25 +17,12 @@ import {
 import { dncEntryFor } from './training-rules.ts'
 import type { CallList, Enrollment, Meeting, Message, Reply, Thread } from './training-state.ts'
 import { companyOf, contactName, live, meetingRow } from './training-view.ts'
+import { CLASSES, NO_ANSWER, WANTS_TO_TALK } from './reply-classes.ts'
 import { applyClass } from './training-world.ts'
 
 // Replies and what follows them: the inbox, threads, triage and its rules, answers to approve,
 // meetings, re-engagements and referrals, call lists and the dialer, and system mail
 // (apps/engine/src/modules/{inbox,enrollments/followups,meetings,calls,dialer,system-mail}).
-
-const CLASSES = [
-  'interested',
-  'meeting',
-  'question',
-  'not_now',
-  'referral',
-  'not_interested',
-  'unsubscribe',
-  'wrong_person',
-  'acknowledgement',
-  'out_of_office',
-  'other',
-]
 
 const LISTED = ['reply', 'auto_reply', 'bounce']
 
@@ -766,9 +753,6 @@ function callListShow(ctx: Ctx) {
   }
 }
 
-/** Classes the engine answers nothing to (apps/engine/src/modules/inbox/domain.ts, NO_ANSWER). */
-const NO_ANSWER = ['unsubscribe', 'out_of_office', 'not_interested', 'acknowledgement']
-
 /**
  * `bh answers`: the leads' replies waiting for our answer, across the run's projects, those who
  * want to talk first (apps/engine/src/modules/inbox/writing.ts). A reply is answered once anything
@@ -802,7 +786,7 @@ function answersWaiting(ctx: Ctx) {
           kind: 'reply' as const,
           project: p?.slug ?? '',
           projectName: p?.name ?? '',
-          urgent: ['interested', 'meeting', 'question'].includes(m.classification ?? ''),
+          urgent: WANTS_TO_TALK.includes(m.classification ?? ''),
           at: m.sentAt,
           threadId: t.id,
           messageId: m.id,

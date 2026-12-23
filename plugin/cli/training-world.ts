@@ -1,3 +1,4 @@
+import { SAYS_YES } from './reply-classes.ts'
 import { dateOf, dayOfIso, isoAt, nextWorkingDay, workingDay, ymdOf } from './training-ids.ts'
 import { companyOfPerson, personOfContact } from './training-providers.ts'
 import { dncEntryFor } from './training-rules.ts'
@@ -735,7 +736,7 @@ function play(day: Day, e: Enrollment, personKey: string, r: Reaction) {
   }
   // The classifier's class runs its rules at once (an unsubscribe is on do-not-contact, an away note pauses).
   applyClass(state, message, e, sentAt)
-  if (r.class === 'interested' || r.class === 'meeting')
+  if (SAYS_YES.includes(r.class ?? ''))
     state.tasks.push({
       id: mint(state),
       projectId: e.projectId,

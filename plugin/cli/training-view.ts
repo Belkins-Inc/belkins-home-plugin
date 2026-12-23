@@ -1,3 +1,4 @@
+import { POSITIVE } from './reply-classes.ts'
 import { idOf, isoAt, monthOf, ymdOf } from './training-ids.ts'
 import type { Scenario } from './training-scenario.ts'
 import type {
@@ -257,9 +258,6 @@ export function meetingRow(state: State, sc: Scenario, m: Meeting) {
 export const live = (e: Enrollment) =>
   e.status === 'active' || e.status === 'scheduled' || e.status === 'paused'
 
-/** A reply class that counts as positive, as the engine's enrollment_outcomes view counts one. */
-const POSITIVE = new Set(['interested', 'meeting', 'question', 'referral'])
-
 /**
  * What came of a set of leads, as the engine's enrollment_outcomes view counts it: a lead
  * contacted once a step went out, replied once a reply came in its thread, positive once that reply
@@ -278,7 +276,7 @@ export function outcomes(state: State, leads: Enrollment[]) {
     const lead = leadOfThread.get(m.threadId)
     if (!lead) continue
     replied.add(lead)
-    if (POSITIVE.has(m.classification ?? '')) positive.add(lead)
+    if (POSITIVE.includes(m.classification ?? '')) positive.add(lead)
   }
   const metContacts = new Set<string | null>()
   const metLeads = new Set<string>()
