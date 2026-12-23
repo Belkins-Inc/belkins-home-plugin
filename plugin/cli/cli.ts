@@ -374,6 +374,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          who may be called, as the nightly comparison found it: counts by reason and
                                          kind; --open leaves out what is over, --limit adds the newest n rows. A
                                          record only. Every project without --project (platform admin)
+  dialer block <dialer-lead-id>... | --file <f|-> --project <p> [--dry-run]   blocks these leads in the dialer again (off
+                                         every list, do-not-call), each a person do-not-contact covers: whom
+                                         bh dialer differences names as rung_though_blocked. A row of the file is an
+                                         id or an object with "leadId"; sent within a minute (a person)
   dialer hold call-again|keep-off <meeting-id> --project <p>   after a meeting cancelled or missed: its person and their
                                          colleagues back on the dialer lists they were on, or kept off them (a person)
   dialer remove <email|user-id> --project <p>   takes someone out of the project's dialer workspace and its queues,
@@ -5219,6 +5223,20 @@ async function main(argv: string[]): Promise<void> {
         const asked = new URLSearchParams(query).toString()
         const of = o.project ? `/projects/${encodeURIComponent(o.project)}` : ''
         return out(await call(config, 'GET', `${of}/dialer/differences${asked ? `?${asked}` : ''}`))
+      }
+      if (sub === 'block') {
+        const leadIds = await namedIds(
+          o.file,
+          pos.slice(2),
+          'leadId',
+          'bh dialer block <dialer-lead-id>... | --file <f> --project <project>',
+        )
+        return out(
+          await call(config, 'POST', `/projects/${p()}/dialer/leads/block`, {
+            leadIds,
+            dryRun: Boolean(o['dry-run']),
+          }),
+        )
       }
       if (sub === 'hold') {
         const meeting = pos[3]

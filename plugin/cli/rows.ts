@@ -1,13 +1,14 @@
 import { BhError } from './client.ts'
 import { readRows } from './input.ts'
 
-// The rows a write over many leads (or steps of their plans) is given: ids as words, or a `--file`
+// The rows a write over many leads (or steps of their plans, or leads of the dialer) is given: ids as words, or a `--file`
 // of them, read one way for every such command.
 
 /** What a command's ids name: the key a row holds one under, and how the question for them reads. */
 const NAMES = {
   enrollmentId: { which: 'Which leads?', one: 'lead' },
   messageId: { which: 'Which steps?', one: 'step' },
+  leadId: { which: 'Which leads of the dialer?', one: 'lead' },
 }
 
 export type NamedRow = { id: string; row: Record<string, unknown> }
