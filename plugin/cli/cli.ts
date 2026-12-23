@@ -1483,6 +1483,13 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   meeting cancel <id> [--reason <t>]     after 60 s, on the calendar too; the lead is told (a person only)
                                          one marked no_show by mistake: cancelled at once with --reason, nobody told
   meeting uncancel <id>                  keep it: within the 60 s after cancel
+  meeting settle <id>... held|no_show|cancelled|moved|unsettled --reason <t> [--dry-run]
+                                         what past meetings came to, put right from whatever they stand as
+                                         (--file [{"meetingId"}] for the ids); nobody outside is told; the figures,
+                                         open questions, stopped plans and paused colleagues follow; moved: to the
+                                         lead's later meeting already here; unsettled: what came of it is not known
+                                         after all; one still to come is refused: meeting cancel, meeting move
+                                         (a person only)
   meeting void <id> --reason <t>         a meeting recorded by mistake (the wrong project, never a meeting): off in our
                                          books and out of every count, nobody told, no calendar change; one whose
                                          invitation the lead holds for a time to come is cancelled instead (a person only)
@@ -8287,6 +8294,35 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'POST', `/meetings/${seg(arg)}/void`, {
             reason: o.reason,
+          }),
+        )
+      }
+      if (sub === 'settle') {
+        const words = ['held', 'no_show', 'cancelled', 'moved', 'unsettled']
+        const usage = `bh meeting settle <meeting-id>... ${words.join('|')} --reason <why>`
+        const said = pos.slice(2)
+        const is = said.pop()
+        if (!is || !words.includes(is))
+          throw new BhError('What did they come to?', { hint: `${usage} [--dry-run]` }, 2)
+        const ids = o.file
+          ? (await readRows(o.file)).map((r) =>
+              typeof r === 'string' ? r : (r as { meetingId?: unknown }).meetingId,
+            )
+          : said
+        if (!ids.length)
+          throw new BhError(
+            'Which meetings?',
+            { hint: `${usage}; or --file [{"meetingId"}] in place of the ids` },
+            2,
+          )
+        if (!o.reason)
+          throw new BhError('How is it known?', { hint: `--reason <t>: the meeting keeps it` }, 2)
+        return out(
+          await call(config, 'POST', '/meetings/settle', {
+            meetingIds: ids,
+            is,
+            reason: o.reason,
+            dryRun: Boolean(o['dry-run']),
           }),
         )
       }
