@@ -621,6 +621,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          with --until the engine lets it go on when that day
                                          begins (UTC), as after an out-of-office; pausing it again changes the date;
                                          a lead held for an away note is held longer with a later --until and --note
+                                         a row of --file may give its own "until" and "note" (for stop, "reason");
+                                         a field a command does not read from a row is refused
   lead stop <enrollment-id>... --reason <t> [--file <json|jsonl|->] [--dry-run]   end a lead for good; frees the
                                          contact for another strategy (a person only)
   lead move <enrollment-id>... --mailbox <id|address> | --sender <id> | --account <linkedin-account-id>
@@ -3871,20 +3873,37 @@ async function actOnLeads(
 ): Promise<void> {
   if (isOne(o, ids))
     return out(await call(config, 'POST', `/enrollments/${seg(ids[0])}/${act}`, how))
-  const enrollmentIds = await namedIds(
+  const reads = ROW_FIELDS[act]
+  const rows = await namedRows(
     o.file,
     ids,
     'enrollmentId',
-    `bh lead ${act} <enrollment-id>..., or --file [{"enrollmentId"}]`,
+    `bh lead ${act} <enrollment-id>..., or --file [{"enrollmentId"${reads.map((k) => `,"${k}"?`).join('')}}]`,
+    reads,
   )
+  // Rows with fields of their own go as rows; plain ids as ids.
+  const own = rows.map(({ id, row }) => ({
+    enrollmentId: id,
+    ...Object.fromEntries(reads.filter((k) => row[k] != null).map((k) => [k, row[k]])),
+  }))
   outRows(
     await call(config, 'POST', `/enrollments/${act}`, {
-      enrollmentIds,
+      ...(own.some((r) => Object.keys(r).length > 1)
+        ? { rows: own }
+        : { enrollmentIds: own.map((r) => r.enrollmentId) }),
       ...how,
       dryRun: Boolean(o['dry-run']),
     }),
   )
 }
+
+/** What a row of `--file` may say for its own lead, over the flag of that name. */
+const ROW_FIELDS = {
+  pause: ['until', 'note'],
+  stop: ['reason'],
+  unpause: [],
+  resume: [],
+} as const satisfies Record<string, readonly string[]>
 
 async function main(argv: string[]): Promise<void> {
   const { values: o, positionals: pos } = parsed(argv)
@@ -8275,6 +8294,7 @@ async function main(argv: string[]): Promise<void> {
           pos.slice(2),
           'messageId',
           'bh lead invited <message-id>... [--at <ISO time>], or --file [{"messageId","at"?}]; bh lead show <enrollment-id> lists the steps with their ids',
+          ['at'],
         )
         return outRows(
           await call(config, 'POST', '/messages/invited-by-hand', {
@@ -8323,6 +8343,7 @@ async function main(argv: string[]): Promise<void> {
           ids,
           'enrollmentId',
           `bh lead linkedin <enrollment-id>... ${kind}, or bh lead linkedin ${kind} --file [{"enrollmentId","text"?}]`,
+          ['text'],
         )
         return outRows(
           await call(config, 'POST', '/enrollments/linkedin-touch', {
@@ -8428,7 +8449,7 @@ async function main(argv: string[]): Promise<void> {
       if (sub === 'move') {
         const usage =
           'bh step move <message-id>... --to <YYYY-MM-DD>, or --file [{"messageId","to","note"?}]'
-        const steps = await namedRows(o.file, words, 'messageId', usage)
+        const steps = await namedRows(o.file, words, 'messageId', usage, ['to', 'note'])
         if (!o.to && !steps.every(({ row }) => row.to))
           throw new BhError('When do they go?', { hint: usage }, 2)
         const rows = steps.map(({ id, row }) => ({
@@ -8448,7 +8469,13 @@ async function main(argv: string[]): Promise<void> {
           sub === 'skip'
             ? 'bh step skip <message-id>... --note <why>, or --file [{"messageId","note"}]'
             : 'bh step reopen <message-id>..., or --file [{"messageId"}]'
-        const steps = await namedRows(o.file, words, 'messageId', usage)
+        const steps = await namedRows(
+          o.file,
+          words,
+          'messageId',
+          usage,
+          sub === 'skip' ? ['note'] : [],
+        )
         const note = o.note?.trim() ? { note: o.note } : {}
         if (sub === 'skip' && !note.note && !steps.every(({ row }) => row.note))
           throw new BhError('Why are they skipped?', { hint: usage }, 2)
@@ -8463,7 +8490,8 @@ async function main(argv: string[]): Promise<void> {
           'bh step add <enrollment-id>... --file {"channel":"email","delayDays":3}, or --file [{"enrollmentId","channel","delayDays"}]'
         if (!o.file) throw new BhError('Which step?', { hint: usage }, 2)
         if (!words.length) {
-          const leads = await namedRows(o.file, [], 'enrollmentId', usage)
+          // A row here is the step to add: the engine reads every field, and refuses one it does not know.
+          const leads = await namedRows(o.file, [], 'enrollmentId', usage, 'all')
           const rows = leads.map(({ id, row: { id: _, ...step } }) => ({
             ...step,
             enrollmentId: id,

@@ -11,18 +11,36 @@ const NAMES = {
   leadId: { which: 'Which leads of the dialer?', one: 'lead' },
 }
 
+/**
+ * What bh's own answers put on a lead or a step: `bh leads`, `bh lead show`, a dialer lead of
+ * `bh dialer differences`. They describe the row, so a page piped in goes in as it came; any other
+ * field a command does not read is an instruction it would drop, and is refused (BH issue 2012).
+ */
+const DESCRIBES = new Set(
+  (
+    'id enrollmentId messageId leadId status kind stopReason pauseReason pauseNote pausedUntil channelsOff ' +
+    'stuckReason stuckCode stuckStep stuckSince currentStep startsAt enrolledAt endedAt lastTouchAt strategyId ' +
+    'strategy project projectId contactId lead name firstName lastName title email phone linkedinUrl timezone esp ' +
+    'company companyId domain labels companyLabels segment steps nextChannel nextAt sentAt dueAt position channel ' +
+    'track subject body condition anchor delayDays delayHours notBefore acceptedAt variant resendOf skipCode ' +
+    'skipReason lastError bounceClass bounceText mailbox sender linkedinAccount'
+  ).split(' '),
+)
+
 export type NamedRow = { id: string; row: Record<string, unknown> }
 
 /**
  * The rows named: each word an id, or each row of the file one: the id itself, or an object that
  * holds it under `key` or as `id`, so what `bh leads` answers goes in as it came. `hint` says how
- * the command takes them. None, both, or a row that names nothing is a usage error.
+ * the command takes them, `reads` the fields of a row it takes beside the id. None, both, a row that
+ * names nothing or one with a field the command would drop is a usage error.
  */
 export async function namedRows(
   file: string | undefined,
   words: readonly string[],
   key: keyof typeof NAMES,
   hint: string,
+  reads: readonly string[] | 'all' = [],
 ): Promise<NamedRow[]> {
   const { which, one } = NAMES[key]
   if (file && words.length) throw new BhError('Name the ids or a file, not both', { hint }, 2)
@@ -35,6 +53,16 @@ export async function namedRows(
       throw new BhError(
         `Row ${i + 1} names no ${one}`,
         { hint: `A row is an id, or an object with "${key}" or "id"` },
+        2,
+      )
+    const dropped =
+      reads === 'all' ? [] : Object.keys(row).filter((k) => !reads.includes(k) && !DESCRIBES.has(k))
+    if (reads !== 'all' && dropped.length)
+      throw new BhError(
+        `Row ${i + 1} has ${dropped.map((k) => `"${k}"`).join(', ')}, which this command does not read from a row`,
+        {
+          hint: `${reads.length ? `Beside the id it reads ${reads.map((k) => `"${k}"`).join(', ')}` : 'It reads the id alone'}; say the rest with a flag, for every row, or take it out: ${hint}`,
+        },
         2,
       )
     return { id: id.trim(), row }

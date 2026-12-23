@@ -1205,7 +1205,13 @@ function resumeLead(ctx: Ctx) {
  */
 function overLeads(act: (ctx: Ctx) => object) {
   return (ctx: Ctx) => {
-    const named = ctx.body.enrollmentIds
+    // The leads by their ids, or as rows with a day, a note or a reason of their own.
+    const own = new Map(
+      (Array.isArray(ctx.body.rows) ? (ctx.body.rows as Record<string, unknown>[]) : []).map(
+        ({ enrollmentId, ...said }) => [String(enrollmentId), said],
+      ),
+    )
+    const named = own.size ? [...own.keys()] : ctx.body.enrollmentIds
     if (!Array.isArray(named) || !named.length)
       throw invalid('enrollmentIds: Invalid input: expected array')
     const ids = [...new Set(named.map(String))]
@@ -1219,7 +1225,10 @@ function overLeads(act: (ctx: Ctx) => object) {
     const state = dryRun ? structuredClone(ctx.state) : ctx.state
     const results = ids.map((lead) => {
       try {
-        return { ...act({ ...ctx, state, params: { id: lead } }), id: lead }
+        return {
+          ...act({ ...ctx, state, params: { id: lead }, body: { ...ctx.body, ...own.get(lead) } }),
+          id: lead,
+        }
       } catch (error) {
         // What is wrong with the request itself is refused whole.
         if (!(error instanceof Refusal) || error.status === 400) throw error
