@@ -1842,21 +1842,23 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          or cancels its pending move (platform admin)
   warmup browser                         seeds in a browser: the split's organisations on each side, how many
                                          sign in by single sign-on and what holds the rest, the last day's
-                                         visits, notes opened and rescued in Gmail and those done through the API
-                                         after all, and the domains on each side (platform admin)
+                                         visits, notes opened and rescued in the browser, those done through the
+                                         API after all, the notes in spam waiting for a visit (spamWaiting) and
+                                         the ones the API rescued instead (spamByApi), and the domains on each
+                                         side (platform admin)
   warmup browser split [--share 50] [--redraw]
                                          draws that share of our ready seed organisations for the browser (within
                                          each side of the clients' split), the rest kept on the API; the console
                                          grants each the SSO scope, the engine sets up its own identity provider,
-                                         and once a working day the console opens and rescues each seed's notes in
-                                         Gmail. Once 90% sign in by SSO, the domains that start warming draw a side
+                                         and once a working day the console rescues in Gmail the notes in spam of
+                                         each seed that has any. Once 90% sign in by SSO, the domains that start warming draw a side
                                          and write to Google seeds of that side only. --redraw draws it again
                                          while no seed has been visited (platform admin)
   warmup browser outlook [--share 50]    draws that share of the Microsoft 365 seed tenants not in the split yet
                                          for the browser, the rest kept on the API: each browser one's seeds'
                                          domain is federated to its own identity provider, and once a working day
-                                         the console opens each seed's notes in Outlook on the web and reports the
-                                         ones in Junk Email as not junk (platform admin)
+                                         the console reports the notes in Junk Email of each seed that has any as
+                                         not junk in Outlook on the web (platform admin)
   warmup ladder-trial                    trials of a gentler ladder for new domains: each arm's domains, outreach
                                          and warm-up a domain a day and first contacts in Google seeds' spam by
                                          domain week, the measure over days 21–41, and the leads' reply rate
