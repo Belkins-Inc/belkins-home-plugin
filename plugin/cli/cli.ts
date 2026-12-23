@@ -210,7 +210,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          off: back to the platform's 100, those above it brought down, guards on.
                                          --guards off: the providers' daily budgets no longer cap them (a young
                                          domain's for Microsoft leads too) and seed notes in spam no longer hold their outreach; the
-                                         domains may burn. Shared agency mailboxes are left alone; the warm-up
+                                         domains may burn (the guard domain-limits, which bh waive lifts for one
+                                         domain, or until a day). Shared agency mailboxes are left alone; the warm-up
                                          ladder still paces a mailbox not yet warmed (an admin or owner of the
                                          organisation; --guards off an owner alone)
   project remove <slug> [--dry-run]      delete a project that never worked for anyone, with its senders, mailboxes,
@@ -465,7 +466,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the same as bh setting set copy.allowed-terms
        [--seed-hold on|off]              on (default): outreach from its own mailboxes to Google or Microsoft stops
                                          by itself while their domain's seed notes there go to spam; off: it goes
-                                         on, the ladder only stops climbing, and holding is yours (bh placement)
+                                         on, the ladder only stops climbing, and holding is yours (bh placement);
+                                         the same as bh waive seed-hold, which also takes one domain, and a last day
        [--pairing-wait <days>|off]       send days a lead waits for its better mailboxes (an aged domain, the
                                          pairing table's first host) before the next ones take it: they fill to
                                          that many days and only the overflow goes on; gateway leads go to a
@@ -1223,6 +1225,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          bounce, an auto-reply or an away note ("replied before (thread <id>, <class>,
                                          <date>)"; --allow-replied, a person, to write to them again on purpose; a
                                          "not now" follows with bh reengage)
+                                         a lead one of these three guards skips carries guard and waive, the line that
+                                         lifts it for them until a day (bh waive); an --allow-… goes past it for the
+                                         whole batch, this once
                                          a contact who was written a whole sequence in the project before, in any
                                          strategy, and did not answer is enrolled, and named: completedBefore is
                                          that lead, and completedLately says when it ended if that was in the last
@@ -2442,6 +2447,17 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          only; on an organisation its admin, on the platform its admin)
   setting unset <key> [--on <what>,<what>] [--reason <why>] [--was <value>] [--dry-run]
                                          ends the one set there: the wider value, or the default, holds again
+  waive list [--guard <guard>] [--project <slug>]   the guards a person may lift, what each stops, and every waiver
+                                         that holds: for what, until when, by whom and why
+  waive <guard> --for <what>,<what> --until YYYY-MM-DD|none --reason <why> [--dry-run]
+                                         the guard lets them past through that day (UTC), then holds again by itself.
+                                         --for: lead:<contact or lead id>, company:<id>, domain:<name>, project:<slug>
+                                         (lead:a,b,c is three leads; --for - reads them from stdin, one a line); what a
+                                         guard is lifted for is in waive list, and a refusal prints the whole line. A
+                                         person only; domain-limits an owner of the organisation alone. Never lifted:
+                                         an unsubscribe, a spam complaint, an erasure, a lead's own no, the screening
+                                         of a call
+  waive end <guard> --for <what>,<what> [--reason <why>] [--dry-run]   the guard holds for them again
   limits                                 what each paid tool has left, how fast it goes, and which are low
   limits read                            read every balance now (an admin)
   limits set <tool> --below <n>|off      alert #home-alerts below this (an admin); limits reset <tool> to the default
@@ -3363,6 +3379,7 @@ const FLAGS = {
   reason: { type: 'string' },
   why: { type: 'string' },
   'approved-by': { type: 'string' },
+  guard: { type: 'string' },
   guards: { type: 'string' },
   contact: { type: 'string' },
   strategy: { type: 'string' },
@@ -6762,6 +6779,41 @@ async function main(argv: string[]): Promise<void> {
         )
       }
       break
+    }
+    case 'waive': {
+      if (!sub || sub === 'list') {
+        const query = new URLSearchParams()
+        if (o.guard) query.set('guard', o.guard)
+        if (o.project) query.set('project', o.project)
+        return out(await call(config, 'GET', `/waivers${query.size ? `?${query}` : ''}`))
+      }
+      const guard = sub === 'end' ? arg : sub
+      if (!guard || !o.for)
+        throw new BhError(
+          'Which guard, and for what?',
+          { hint: 'bh waive <guard> --for lead:<id> --until <yyyy-mm-dd> --reason "<why>"' },
+          2,
+        )
+      const places = await placesOf(o.for)
+      const rest = {
+        guard,
+        for: places,
+        ...(o.reason ? { reason: o.reason } : {}),
+        ...(o['dry-run'] ? { dryRun: true } : {}),
+      }
+      if (sub === 'end') return out(await call(config, 'POST', '/waivers/end', rest))
+      if (!o.until || !o.reason)
+        throw new BhError(
+          'Until which day, and why?',
+          { hint: '--until <yyyy-mm-dd> (or --until none, for good) --reason "<why>"' },
+          2,
+        )
+      return out(
+        await call(config, 'POST', '/waivers', {
+          ...rest,
+          until: o.until === 'none' ? null : o.until,
+        }),
+      )
     }
     case 'limits':
       if (sub === 'read') return out(await call(config, 'POST', '/limits/read', {}))

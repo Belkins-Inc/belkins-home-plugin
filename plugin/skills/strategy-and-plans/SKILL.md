@@ -452,7 +452,9 @@ enroll.max-live-per-company <n>|none`; a strategy whose own cap at the company i
 own) — so several strategies on one segment no longer need `bh strategy exclude` per company to
 hold a company to a few people; **likely the same person as contact X, live already** (the same
 first and last name at the company under another profile: look, then `bh contacts merge`, or
-`--allow-namesakes` when they are two people); no active mailbox among the senders; **already in a
+`bh waive namesakes --for lead:<id>` when they are two people); a lead skipped by a guard a
+person may lift carries `guard` and `waive`, the whole line: show the person why, and run it with
+their reason only on their word (`--allow-…` goes past it for the whole batch once); no active mailbox among the senders; **already in a
 live strategy** (one contact, one live strategy: the skip names that strategy, the lead and the
 channels its plan runs — `on email and LinkedIn at once` means both already go side by side in that
 one lead, so do not try a LinkedIn strategy beside it or read it as "the channels cannot run in

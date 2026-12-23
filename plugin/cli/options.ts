@@ -1310,6 +1310,12 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   users: {
     '*': [],
   },
+  waive: {
+    '': ['guard', 'project'],
+    '*': ['dry-run', 'for', 'reason', 'until'],
+    end: [],
+    list: ['guard', 'project'],
+  },
   wallet: {
     '*': ['limit', 'org', 'project'],
     credit: ['note', 'org', 'project'],
@@ -1861,6 +1867,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     set: 3,
   },
   users: 1,
+  waive: 3,
   wallet: {
     '*': 2,
     credit: 3,

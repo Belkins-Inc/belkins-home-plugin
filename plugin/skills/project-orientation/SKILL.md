@@ -117,6 +117,12 @@ comes from. Then `bh setting set <key> <value> --on project:<slug> --reason "<wh
 --dry-run`, show the person what would change, and run it without. `--until <day>` puts it back by
 itself. One the list does not have is a wish: `bh issue report --kind wish`.
 
+A guard that stops something the person wants all the same (a lead who answered before, a namesake,
+outreach held while seed notes go to spam) is lifted by name: `bh waive list` says which may be, and
+for what; `bh waive <guard> --for lead:<id>|company:<id>|domain:<name>|project:<slug> --until <day>
+--reason "<who asked and why>"`. Lift it for the narrowest thing and the shortest time that does the
+job, on the person's word alone. An unsubscribe, a complaint or a lead's own no is never lifted.
+
 ## Questions about how the system behaves
 
 Before answering any "what happens when …" question about the system — a teammate's or your own
