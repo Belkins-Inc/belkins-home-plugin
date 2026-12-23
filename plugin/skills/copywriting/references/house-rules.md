@@ -175,8 +175,8 @@ company called "Synergy ..." is named as it is.
 
 Allowed terms: a product or brand the copy quotes as its owner writes it ("seamless tubing", a
 brand with "Grey" in it) can break a word rule without being hype. Rather than rewriting the fact,
-list it on the project: `bh project update --copy-allow "seamless tubing,Grey Owl"` (whole
-words, any case; `""` clears). The hype, burned-phrase, sign-off and spelling checks then pass over
+list it on the project: `bh setting set copy.allowed-terms "seamless tubing,Grey Owl"`
+(whole words, any case; it replaces the list, `none` clears it). The hype, burned-phrase, sign-off and spelling checks then pass over
 those terms, and only those: "a seamless switch" elsewhere is still hype.
 
 Valedictions: "Best regards", "Kind regards", "Warm regards", "Warmest regards", "Sincerely",

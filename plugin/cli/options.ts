@@ -1099,6 +1099,13 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     '*': [],
     end: ['project', 'summary'],
   },
+  setting: {
+    '*': ['key', 'on', 'project'],
+    list: ['key', 'project'],
+    set: ['dry-run', 'reason', 'until', 'was'],
+    show: ['project'],
+    unset: ['dry-run', 'reason', 'until', 'was'],
+  },
   setup: {
     '*': ['dir'],
     skip: ['project', 'undo'],
@@ -1752,6 +1759,13 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
   },
   senders: 1,
   session: 2,
+  setting: {
+    '*': 2,
+    list: 3,
+    set: 4,
+    show: 3,
+    unset: 4,
+  },
   setup: {
     '*': 2,
     skip: 3,

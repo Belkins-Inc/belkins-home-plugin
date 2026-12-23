@@ -447,8 +447,8 @@ strategy; `rejected` for this strategy; catch-all
 held back; no usable email and no LinkedIn; no template fits; the company cap
 (`maxPerCompany`, counted over every enrollment in this strategy); the persona cap at the company;
 **the project's cap on people live at one company across all its strategies** (`the company
-already has N people live across the project's strategies`: 3 by default, `bh project update
---max-live-per-company <n>|off`; a strategy whose own cap at the company is larger still fills its
+already has N people live across the project's strategies`: 3 by default, `bh setting set
+enroll.max-live-per-company <n>|none`; a strategy whose own cap at the company is larger still fills its
 own) — so several strategies on one segment no longer need `bh strategy exclude` per company to
 hold a company to a few people; **likely the same person as contact X, live already** (the same
 first and last name at the company under another profile: look, then `bh contacts merge`, or
@@ -520,7 +520,7 @@ for the hold to lift), `young_gateway_domains` (>30% Microsoft/gateway leads wit
 >= 90d mailboxes), `mailbox_mix` (the senders' mailboxes sit on the wrong hosts for the leads: a
 fifth of the first emails would go from the host the pairing table puts second — `bh mailboxes plan
 --strategy <id>` says what to buy; a client who rules how long a lead may wait for its better
-mailboxes before the next ones take it sets that with `bh project update --pairing-wait <days>`,
+mailboxes before the next ones take it sets that with `bh setting set enroll.pairing-wait-days <days>`,
 `bh behaviour email-sending`), `queue_depth` (first-email queue exceeds 7 send days of clear mailbox capacity),
 `unverified_emails`, `copy_quality`, `linkedin` (no LinkedIn account for LinkedIn steps that sit
 beside email in a template), and `zones` (missing

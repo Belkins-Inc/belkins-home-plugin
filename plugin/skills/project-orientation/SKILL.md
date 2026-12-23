@@ -108,6 +108,15 @@ Other reads: `bh note list [--kind k] [--all]`, `bh questions --status all`,
 `bh strategies`, `bh strategy show <id>`, `bh segments`, `bh sources`, `bh personas`, `bh inbox`,
 `bh spend`.
 
+## Something set differently here
+
+When someone wants the engine to weigh something differently for this client (how long a lead waits
+for its better mailbox, how many people of one company may be live, for good or for a week), look at
+`bh setting list` first: each with what it does, what it takes, the value that holds and where it
+comes from. Then `bh setting set <key> <value> --on project:<slug> --reason "<who asked and why>"
+--dry-run`, show the person what would change, and run it without. `--until <day>` puts it back by
+itself. One the list does not have is a wish: `bh issue report --kind wish`.
+
 ## Questions about how the system behaves
 
 Before answering any "what happens when …" question about the system — a teammate's or your own

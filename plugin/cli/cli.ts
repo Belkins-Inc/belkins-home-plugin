@@ -83,6 +83,22 @@ type LabelAnswer = {
   unknown: { companies: string[]; contacts: string[] }
 }
 
+/**
+ * What --on names, comma separated or a line each from stdin (`-`): a name with no kind of its own
+ * takes the one before it, so `project:acme,globex` is both projects.
+ */
+async function placesOf(given: string) {
+  const places: string[] = []
+  let kind = ''
+  for (const name of (given === '-' ? await readText('-') : given).split(/[,\n]/)) {
+    const place = name.trim()
+    if (!place) continue
+    if (place.includes(':')) kind = place.slice(0, place.indexOf(':') + 1)
+    places.push(place.includes(':') || place === 'platform' ? place : `${kind}${place}`)
+  }
+  return places
+}
+
 /** What `bh label add|remove` names: --company and --contact lists, and the rows of --file. */
 async function labelTargets(o: { company?: string; contact?: string; file?: string }) {
   const list = (v: string | undefined) =>
@@ -438,12 +454,15 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
        [--reply-cc a@x.com]              every answer in its email threads copies them in the open, besides the
                                          lead's reply-all ("" for nobody); steps of a plan copy nobody
        [--lead-cost-alert <usd>|off]     a task opens while the last 30 days cost more than this per verified
-                                         enrolled lead (new projects: 0.05)
+                                         enrolled lead (default 0.05); the same as
+                                         bh setting set spend.lead-cost-alert-usd
        [--max-live-per-company <n>|off]  people of one company live at once across all its strategies (default 3);
                                          enroll skips the next one; a strategy whose own cap at the company is
-                                         larger fills its own; off: each strategy's own caps alone
+                                         larger fills its own; off: each strategy's own caps alone; the same as
+                                         bh setting set enroll.max-live-per-company
        [--copy-allow <term>,<term>]      products and brands its copy quotes as written ("seamless tubing"): bh
-                                         copy check's hype, phrase and spelling rules leave them alone ("" for none)
+                                         copy check's hype, phrase and spelling rules leave them alone ("" for none);
+                                         the same as bh setting set copy.allowed-terms
        [--seed-hold on|off]              on (default): outreach from its own mailboxes to Google or Microsoft stops
                                          by itself while their domain's seed notes there go to spam; off: it goes
                                          on, the ladder only stops climbing, and holding is yours (bh placement)
@@ -451,7 +470,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          pairing table's first host) before the next ones take it: they fill to
                                          that many days and only the overflow goes on; gateway leads go to a
                                          younger Google domain, never to Microsoft. off (default): the engine's
-                                         rule, the next ones only when they start it 3 send days sooner
+                                         rule, the next ones only when they start it 3 send days sooner; the same
+                                         as bh setting set enroll.pairing-wait-days
        [--agency-name <name>|off]        the agency its client is told works it (a white-label client): the
                                          client portal and its sign-in mail name it, never the organisation;
                                          off (default): the organisation's own name
@@ -2441,6 +2461,22 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   providers cap <provider> --usd <n>|default [--reason <text>]   the project's own daily cap on the provider
                                          (an admin or owner of its organisation), for a run they decided; the
                                          organisation's ceiling does not hold it; default goes back to the engine's
+  setting list [--on <what>]             every setting: what it does, what it takes, the value that holds on it and
+                                         where that comes from (default: nobody set it). --on: project:<slug>,
+                                         strategy:<id>, domain:<name>, mailbox:<address>, organisation:<slug> or
+                                         platform; the project worked on unless said. The narrowest value wins: a
+                                         mailbox's, its domain's, the strategy's, the project's, its organisation's,
+                                         the platform's, then the default
+  setting list --key <key>               everywhere one is set, by whom and why
+  setting show <key> [--on <what>]       one there: its value, and every value it had there
+  setting set <key> <value> [--on <what>,<what>] [--until YYYY-MM-DD] [--reason <why>] [--was <value>] [--dry-run]
+                                         sets it on all of them or on none (project:acme,globex is both projects;
+                                         --on - reads them from stdin, one a line). none takes a limit off; a list is
+                                         comma separated. --until: the last day it holds, UTC. --was: refused where
+                                         another value holds by now. --dry-run answers what would change (a person
+                                         only; on an organisation its admin, on the platform its admin)
+  setting unset <key> [--on <what>,<what>] [--reason <why>] [--was <value>] [--dry-run]
+                                         ends the one set there: the wider value, or the default, holds again
   limits                                 what each paid tool has left, how fast it goes, and which are low
   limits read                            read every balance now (an admin)
   limits set <tool> --below <n>|off      alert #home-alerts below this (an admin); limits reset <tool> to the default
@@ -3467,6 +3503,7 @@ const FLAGS = {
   'copy-allow': { type: 'string' },
   'seed-hold': { type: 'string' },
   'pairing-wait': { type: 'string' },
+  was: { type: 'string' },
   'agency-name': { type: 'string' },
   reviewer: { type: 'string' },
   'lead-cost-alert': { type: 'string' },
@@ -6721,6 +6758,46 @@ async function main(argv: string[]): Promise<void> {
         )
       }
       return out(await call(config, 'GET', '/providers'))
+    case 'setting': {
+      if (sub === 'list' && o.key) return out(await call(config, 'GET', `/settings/${seg(o.key)}`))
+      const on = o.on === undefined ? [`project:${p()}`] : await placesOf(o.on)
+      if (sub === 'list' || sub === 'show') {
+        if (on.length !== 1)
+          throw new BhError(
+            'One place at a time',
+            { hint: 'bh setting list --key <key> names everywhere it is set' },
+            2,
+          )
+        const query = `?on=${encodeURIComponent(on[0]!)}`
+        if (sub === 'list') return out(await call(config, 'GET', `/settings${query}`))
+        if (!arg)
+          throw new BhError('Which setting?', { hint: 'bh setting list names every one' }, 2)
+        return out(await call(config, 'GET', `/settings/${seg(arg)}${query}`))
+      }
+      if (sub === 'set' || sub === 'unset') {
+        const value = pos[3]
+        if (!arg || (sub === 'set') !== (value !== undefined))
+          throw new BhError(
+            sub === 'set' ? 'Which setting, and what value?' : 'Which setting, with no value?',
+            {
+              hint: `bh setting ${sub} <key>${sub === 'set' ? ' <value>' : ''} --on project:<slug>`,
+            },
+            2,
+          )
+        return out(
+          await call(config, 'POST', '/settings', {
+            key: arg,
+            ...(sub === 'set' ? { value } : { unset: true }),
+            on,
+            ...(o.until ? { until: o.until } : {}),
+            ...(o.reason ? { reason: o.reason } : {}),
+            ...(o.was !== undefined ? { was: o.was } : {}),
+            ...(o['dry-run'] ? { dryRun: true } : {}),
+          }),
+        )
+      }
+      break
+    }
     case 'limits':
       if (sub === 'read') return out(await call(config, 'POST', '/limits/read', {}))
       if (sub === 'set') {
