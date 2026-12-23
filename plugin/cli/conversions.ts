@@ -1,3 +1,4 @@
+import { POSITIVE_CALLS } from './call-outcomes.ts'
 import { BhError, call } from './client.ts'
 import type { BhConfig } from './config.ts'
 import { readRows } from './input.ts'
@@ -44,7 +45,7 @@ with recursive staff as (
   select contact_id, placed_at, id, outcome, null::uuid from calls
    where project_id = @project and contact_id is not null
      and end_reason is distinct from 'CANCELLED_SIBLING_WON'
-     and outcome in ('INTERESTED','MEETING_BOOKED')
+     and outcome in (${POSITIVE_CALLS.map((o) => `'${o}'`).join(',')})
 ), firsts as (
   select distinct on (contact_id) * from positives order by contact_id, at, id
 ), cohort as (
