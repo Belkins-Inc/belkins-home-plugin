@@ -9,6 +9,7 @@ const NAMES = {
   enrollmentId: { which: 'Which leads?', one: 'lead' },
   messageId: { which: 'Which steps?', one: 'step' },
   leadId: { which: 'Which leads of the dialer?', one: 'lead' },
+  callId: { which: 'Which calls?', one: 'call' },
 }
 
 /**

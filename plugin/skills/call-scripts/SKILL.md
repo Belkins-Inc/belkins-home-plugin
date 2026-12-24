@@ -194,6 +194,12 @@ read the file from disk wherever it was saved (`~/Downloads` included).
    over with `--call-anyway` (`bh behaviour dialer`, "Which list a queue dials first").
    A list that exists (a call-step list, one made earlier, scripts to fix):
    `bh calls briefs <list-id> --file rows.json`; `null` clears a field, a field left out stays.
+   The number someone is rung on changes the same way, with `"phone"` in their row (one of their
+   numbers in Home; a person only): the dialer rings it first from then on, and calls afresh on it
+   someone whose tries were spent. `bh phones set --rank 1` and `bh calls push` do not do it.
+   A call-back nobody should make is `bh calls call-back <call-id>... --cancel`; a caller who leaves
+   hands their whole queue over with `bh dialer agents <new-caller> --queue <id|name> --project <p>`.
+   All three take `--dry-run`.
 4. Read the answer's `dialer`: `scripts` and `briefs` sent, `held` (the dialer had them already),
    `skipped` (people the dialer left out of the list, so there is no lead to write to; `bh calls
    show` says why per person), `pending` (not sent yet: briefs go one at a time at the dialer's

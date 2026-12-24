@@ -162,9 +162,9 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     '': ['project'],
     '*': [],
     add: ['allow-backlog', 'allow-repeat', 'file', 'project'],
-    briefs: ['file', 'project'],
+    briefs: ['dry-run', 'file', 'project'],
     call: ['project', 'recording'],
-    'call-back': ['at', 'note', 'project'],
+    'call-back': ['at', 'cancel', 'dry-run', 'file', 'note'],
     claim: ['contact', 'project'],
     create: [
       'allow-backlog',
@@ -330,7 +330,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   },
   dialer: {
     '*': [],
-    agents: ['project'],
+    agents: ['dry-run', 'project', 'queue'],
     archive: ['project'],
     block: ['dry-run', 'file', 'project'],
     country: ['project', 'queue'],
@@ -1449,7 +1449,10 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     update: 3,
   },
   calendars: 1,
-  calls: 3,
+  calls: {
+    '*': 3,
+    'call-back': null,
+  },
   client: {
     '*': 2,
     handle: 3,

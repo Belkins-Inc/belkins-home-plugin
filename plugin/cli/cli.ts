@@ -388,7 +388,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the project's own (project: true), callers' own, any made on the dialer's desktop,
                                          each with the dialer's lists on it (listIds) and the project's call lists among them
   dialer numbers buy <1-10> [--country US|CA|DE|…] [--type local|mobile] [--region NY] [--area-code 212] [--city <c>] --project <p>   caller numbers for the project's workspace, a month of rent each from the dialer budget; outside the US and Canada only under a bundle the dialer's operator mapped (the project's owner or an admin of its organisation, a person)
-  dialer agents <email,…> --project <p>  who works the project's queue; replaces the set (its organisation's admin)
+  dialer agents <email,…> [--queue <id|name>] [--dry-run] --project <p>   who works the project's queue, or the one
+                                         named; replaces the set (its organisation's admin). A caller's own queue given to
+                                         another caller goes to them whole: its lists ("lists", from and to), the calls made
+                                         from it and the lists given to them later
   dialer orgs                           the dialer organizations our key can see, and the organisation linked to each (platform admin)
   dialer workspaces <dialer-org-id>     its workspaces and their queues, and the project linked to each (platform admin)
   dialer route <workspace-id> <queue-id> [none]   the calls dialed from a queue of a workspace linked to another
@@ -933,8 +936,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          follow-up no later call that reached them settled (a meeting, a no, the
                                          wrong person or another follow-up settles it), soonest first, with its kind
                                          (CALL, EMAIL, SEND_INFORMATION) and the calls since that reached nobody
-  calls call-back <call-id> --at <iso> [--note <t>]   sets or moves the call-back on that call in the dialer (its id
-                                         or the dialer's): for a follow-up on no Home list, which calls outcome cannot reach
+  calls call-back <call-id>... | --file <f|-> --at <iso> | --cancel [--note <t>] [--dry-run]   sets or moves the
+                                         call-back on those calls in the dialer (a call's id or the dialer's, as calls
+                                         follow-ups lists them), on no Home list as well; --cancel takes it off, so nobody
+                                         rings it: the follow-up is done with, its list's call_back cleared and its task
+                                         closed, and plansWaiting are the plans still paused for it (bh lead unpause)
   calls create --name <n> --file <json|jsonl|-> [--note <t>] [--allow-repeat] [--allow-backlog]   (a person only)
        [--attempts <1-10>] [--spacing <15-10080 minutes>] [--open-days <1-90>] [--caller <email> [--new-queue <name>]]
        [--only-list-number]
@@ -984,8 +990,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   calls remove <list-id>                take back a list nobody called from: off the dialer's queue and archived there,
                                          its people's leads on no other live list archived too (leadsArchived),
                                          then gone from Home with its people (a person only)
-  calls briefs <list-id> --file <json|jsonl|->   [{"contactId","reason","script"}] change what callers read for people
-                                         on the list; null clears one, a field left out stays; a list the dialer has gets it,
+  calls briefs <list-id> --file <json|jsonl|-> [--dry-run]   [{"contactId","phone","reason","script"}] change the number
+                                         people on the list are rung on, or what callers read for them; null clears a reason or
+                                         a script, a field left out stays; phone (a person only) is one of theirs: the dialer
+                                         rings it first from then on, on every list, and calls someone whose tries were spent
+                                         afresh on it ("closed" says who was closed and whether calledAgain); "dialer" says
+                                         numbers set, reopened and numbersRefused with why; a list the dialer has gets it all,
                                          spread over the dialer's rate: "dialer" says scripts and briefs sent, held (the dialer
                                          had them already), skipped (no lead there), pending (what the engine sends within
                                          minutes); anything the dialer has not taken goes again with the same file
@@ -1008,7 +1018,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   calls outcome <list-id> --contact <contact-id> --outcome no_answer|voicemail|wrong_number|not_interested|call_back|meeting|other|none [--note <t>]
                                          call_back --at <iso, with its zone> sets or moves the call-back on the person's
                                          latest call of the list in the dialer, which rings them then; their plans wait a
-                                         day past it; wrong_number marks dead the number their latest call from the list
+                                         day past it; none clears a wrong entry, and cancels a call-back in the dialer too;
+                                         wrong_number marks dead the number their latest call from the list
                                          rang (wrongNumber says which), the list's own when none was
   goals | goal set <YYYY-MM> --target <meetings> [--counts qualified|held|booked] | goal done <YYYY-MM> --done <n>   (a person only)
   goal remove <YYYY-MM>                  the month has no goal, as though none were set (a person only)
@@ -5117,14 +5128,24 @@ async function main(argv: string[]): Promise<void> {
           ),
         )
       if (sub === 'call-back') {
-        if (!arg)
-          throw new BhError('Which call?', { hint: 'bh calls follow-ups --project <project>' }, 2)
-        if (!o.at)
-          throw new BhError('When?', { hint: '--at 2026-12-19T15:00:00Z, with its zone' }, 2)
+        const callIds = await namedIds(
+          o.file,
+          pos.slice(2),
+          'callId',
+          'bh calls call-back <call-id>... | --file <f>, --at <iso> or --cancel; bh calls follow-ups lists them',
+        )
+        if (!o.at === !o.cancel)
+          throw new BhError(
+            o.at ? 'Set a time, or cancel?' : 'When?',
+            { hint: '--at 2026-12-19T15:00:00Z, with its zone, or --cancel' },
+            2,
+          )
         return out(
-          await call(config, 'PUT', `/calls/${seg(arg)}/call-back`, {
-            at: o.at,
+          await call(config, 'POST', '/calls/call-backs', {
+            callIds,
+            at: o.cancel ? null : o.at,
             ...(o.note ? { note: o.note } : {}),
+            dryRun: Boolean(o['dry-run']),
           }),
         )
       }
@@ -5175,6 +5196,7 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'PUT', `/call-lists/${seg(arg)}/briefs`, {
             contacts: await readRows(need(o.file)),
+            dryRun: Boolean(o['dry-run']),
           }),
         )
       if (sub === 'add')
@@ -5461,6 +5483,8 @@ async function main(argv: string[]): Promise<void> {
               .slice(2)
               .flatMap((a) => a.split(','))
               .filter(Boolean),
+            ...(o.queue ? { queue: o.queue } : {}),
+            dryRun: Boolean(o['dry-run']),
           }),
         )
       }
