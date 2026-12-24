@@ -99,9 +99,12 @@ there are many:
 4. **Answer if it needs one** (references/answers.md says which classes get none):
    `bh reply draft <threadId> --body-file <path> --note "<for the approver>" [--send-at <iso>]
    [--approve-by <iso>] [--sender <id>] [--cc <a,b>] [--bcc <c>] [--subject <s>]`. A draft that
-   answers with `doNotContact` cannot go as it is: an entry covers whom it goes to (the entry,
-   whom, and what to do are in it). Say so to the person and the project's owner now; the client
-   decides whether the entry stays. The answer
+   answers with `doNotContact` goes to someone on the list (the entry, whom, and what to do are in
+   it). `refuses: false`: it can go, since they wrote to us and the entry only keeps us from
+   writing first; leave the entry, and write a neutral answer the client would stand by.
+   `refuses: true` (they opted out or complained, the address is dead, or it goes to or copies
+   someone who did not write): it cannot go as it is. Say so to the person and the project's owner
+   now; the client decides whether the entry stays. The answer
    goes under "Re: " and the subject of the lead's last message (a lead who wrote a fresh email
    under a subject of their own is answered under it); `bh replies` and `bh thread` show the
    subject each draft goes under. `--subject` sends it under that one, exactly as written — use it
@@ -328,8 +331,9 @@ offer; re-engagements and referrals made or handed to whom; what to watch>"`.
   engine already sends nothing cold to anyone there while the meeting is on, and the lead's own
   thread stays open for the confirmation and their questions (references/answers.md, Meetings).
 - An unsubscribe from a different address than the one we wrote to: the engine blocks the address
-  that wrote; add the contact's own address too (`bh dnc add --kind email`), and the domain
-  (`--kind domain`) when they speak for the company ("remove all of us").
+  that wrote; add the contact's own address too (`bh dnc add --kind email --reason unsubscribed`),
+  and the domain (`--kind domain`) when they speak for the company ("remove all of us"). With any
+  other reason an answer to them could still go.
 - Answering a colleague of the lead as if the lead wrote: someone else at the lead's company who
   answers a forward lands in the lead's thread, and the answer goes to whoever wrote last (`to`), so
   greet them. Someone they point to gets `bh refer`; the engine does not write to them on its own.

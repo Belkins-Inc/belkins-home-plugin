@@ -1091,6 +1091,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the project's entries and the every-project ones, newest first: id, kind,
                                          value, reason, note, who added it; --q matches the value or the note
   dnc add --kind email|domain|phone|linkedin|person --value <v> --reason <r> [--note <t>] [--company <name>] [--every-project] | dnc remove <id> [--reason <why>]
+                                         someone who asked not to be written to: --reason unsubscribed, which stops
+                                         answers too; any other reason stops only what we would write first
                                          --company (a domain entry): the company it stands for, as the client named it;
                                          the entry then also blocks the project's company of that name at any other
                                          domain (constructor.io, Constructor: Constructor at constructor.com too);
