@@ -178,6 +178,10 @@ read the file from disk wherever it was saved (`~/Downloads` included).
    list first, so it is people already waiting who may go unheard. `bh calls add` says the same;
    `bh calls queue` (`--caller <email>` for that caller's own queue) shows the figures beforehand.
    Buying numbers for the list has a limit of its own (email-finding, section D).
+   Someone who said not interested, on a call here or in legacy BH, is refused by name: drop them.
+   Only when the person you work with asks for that one to be called all the same (they asked to
+   reschedule), put `"callAnyway":"<why>"` on that row and run it again; never on your own, and
+   never for all the refused at once. Someone who asked not to be called stays off.
    Several callers on one project share every list and its retries on the project's queue; to keep
    a list's people to one caller, add `--caller <their email>` (their own queue, made the first
    time; `bh behaviour dialer`, "A call list given to one caller"); every list given to them goes

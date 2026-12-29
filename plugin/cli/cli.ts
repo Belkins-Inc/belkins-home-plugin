@@ -960,7 +960,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          reason: why this person, now (≤2,000 characters; the dialer's brief for this list);
                                          script: what to say to them (≤10,000, line breaks kept; the dialer's calling script,
                                          shown first on the call); all or nothing: a contact on dnc, outside the project,
-                                         with no such number or already on a list is refused (--allow-repeat lets the last through)
+                                         with no such number or already on a list is refused (--allow-repeat lets the last through),
+                                         and one who said not interested, legacy BH's calls included: only when the person you
+                                         work with asks for that one by name, "callAnyway":"<why>" on their row, kept on
+                                         the list's event; one who asked not to be called is refused all the same
                                          In a project linked to the dialer a list of any size is made; its "backlog" warns
                                          (null: no need) when the people waiting on its dialer lists and these, at the pace
                                          of the last 14 days, would not all be dialled within the list's open days: tell the
