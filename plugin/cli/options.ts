@@ -625,7 +625,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'withdraw-after',
     ],
     verified: ['owner', 'undo'],
-    verifier: ['email', 'name', 'project', 'verifier'],
+    verifier: ['email', 'name', 'project', 'unlock', 'verifier'],
     warmup: [
       'comments-a-day',
       'invite-pause-below',
