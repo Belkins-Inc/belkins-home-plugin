@@ -727,7 +727,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          (a person only)
   strategy repick-mailboxes <id> [--dry-run]   give each lead that has sent nothing yet a mailbox of its sender
                                          that serves its provider (mailbox update --recipients), sends outreach
-                                         on its first day, sits on an aged domain (>=90d) for gateway and
+                                         on its first day, lands best by its test emails on the lead's side
+                                         (bh mail-health), sits on an aged domain (>=90d) for gateway and
                                          Microsoft leads when one does, and sits as high in the pairing table
                                          as one would (Gmail leads on Microsoft, every other lead on Google, a
                                          gateway's never on Microsoft; bh mailboxes plan): off held, badly
@@ -740,7 +741,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          warmed mailboxes, and mailboxes added after enrollment get their share;
                                          a restart is weighed by the follow-ups due on a mailbox over its outreach
                                          a day, as its first email waits with them; stayed: kept, soonest,
-                                         pairing, dedicated (only mailboxes dedicated to other strategies would
+                                         pairing, seeds (one would start it sooner but its test emails land
+                                         worse on the lead's side), dedicated (only mailboxes dedicated to other strategies would
                                          send it: name them on this one), nowhere
                  [--to-provider google|microsoft] [--only <mailbox-id,…>] [--skip <mailbox-id,…>]
                                          where leads may move to; where they come from is unchanged
