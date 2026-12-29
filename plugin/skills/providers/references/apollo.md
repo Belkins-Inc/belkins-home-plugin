@@ -45,6 +45,16 @@ from before 2026-12-05 is legacy's: enrich that domain again before judging on i
 same as one legacy answered whole is refused as a repeat: send those domains in a new batch, or with
 `--again`).
 
+**By name too.** Someone legacy knows by neither profile nor id is looked for by name at the
+`domain`: send `first_name` with every entry, and the surname whole (`last_name`) or as the people
+search's row masks it (`last_name_obfuscated`, copied as it is). When exactly one person legacy knew
+there fits, their address is checked and answers as above. For a search row's `id` this happens only
+where you have decided on the company or its Apollo record is kept: at a company still to be judged
+Apollo is asked, for the record its match brings. The engine keeps the masked name to itself, so it
+never changes whom Apollo matches. Such an answer says no title (take the row's) and no
+organisation, and its address is checked already (`legacy.verified_by`): write it with
+`"emailStatus":"valid","source":"legacy_bh"`, without a second check.
+
 **A pattern guess answers the rest.** A person nothing bought or legacy answers, asked with
 `first_name`, a full `last_name` and `domain`, has their address guessed before Apollo is paid: the
 name written in the domain's likeliest patterns (the organisation's valid addresses there, legacy's
@@ -293,7 +303,9 @@ first; 70% of one strategy's companies were disqualified afterwards.
    ladder with an address, one person a company (the match brings the profile both need). A plan of
    emails alone never pays for one: leave that company.
 5. **Match them with the domain beside the id**: `POST /people/bulk_match` with
-   `{"details":[{"id":"<row id>","domain":"acme.com"}, …]}`, 10 a call, one credit ($0.0075) a match:
+   `{"details":[{"id":"<row id>","domain":"acme.com","first_name":"Cynthia","last_name_obfuscated":"Wo***g"}, …]}`
+   (the names as the row has them: whom legacy BH knew is answered free), 10 a call, one credit
+   ($0.0075) a match:
    full name, `linkedin_url`, `email`, `email_status`, `email_domain_catchall`, and the organisation
    (`primary_domain`, `estimated_num_employees`, `industry`, `keywords`, `short_description`,
    `country`, `linkedin_url`). Never match a person with no domain: nobody looked at their company.
