@@ -239,6 +239,7 @@ export function meetingRow(state: State, sc: Scenario, m: Meeting) {
     leadTimezone: null,
     place: 'video',
     location: null,
+    placeTimezone: null,
     joinUrl: null,
     // Every meeting of the mock is booked elsewhere: no copy of an invitation for the rep.
     repInvite: null,

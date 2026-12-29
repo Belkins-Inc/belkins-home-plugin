@@ -1538,7 +1538,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          No file: paid is unknown. A missing receipt proves nothing. No writes.
   meetings [--upcoming]                  each with its joinUrl and leadTimezone (null when nobody knows the lead's zone)
   meeting book --calendar <id> --at <iso> --thread <id> [--contact <id>] | --contact <id> [--lead-timezone <iana>]
-               [--place video|in_person [--location <address>]]   (the calendar's place unless said)
+               [--place video|in_person [--location <address>] [--place-timezone <iana>] [--time-checked]]
+                                         (the calendar's place unless said; the zone and the check as
+                                         bh meeting place takes them)
                [--guest <contact id|address>]… [--description <t>]
                                          asks the calendar again, then writes the event with the guest invited;
                                          --thread alone: the guest is whoever wrote the thread's last reply (the lead,
@@ -1556,7 +1558,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          taken over, not counted twice (one already on a calendar of ours is refused)
   meeting record --thread <id> | --contact <id> --at <iso> --calendar <external id> | --through <where>
                  [--minutes <n>] [--sender <id>] [--notes <t>] [--pending] [--booked-at <iso>]
-                 [--channel email|linkedin|call] [--join-url <url>] [--place video|in_person [--location <address>]]
+                 [--channel email|linkedin|call] [--join-url <url>]
+                 [--place video|in_person [--location <address>] [--place-timezone <iana>] [--time-checked]]
                  [--lead-timezone <iana>]
                                          a meeting booked outside Home (an external calendar, the client's own
                                          link): counted, written to no calendar; --join-url: the call's link the
@@ -1591,8 +1594,15 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          books and out of every count, nobody told, no calendar change; one whose
                                          invitation the lead holds for a time to come is cancelled instead (a person only)
   meeting retry <id>                     write the event again after a calendar error (found, not doubled)
-  meeting place <id> video|in_person [--location <address>]   where a meeting to come is held; one
-                                         through the organizer gets its invitation again (a person only)
+  meeting place <id> video|in_person [--location <address>] [--place-timezone <iana>] [--time-checked]
+                                         where a meeting to come is held; one through the organizer gets its
+                                         invitation again (a person only); --place-timezone: the zone of the
+                                         place, which the lead is told the time in; while it is not said, or the
+                                         time is before 7:00 or after 21:00 there, or that clock is not the
+                                         lead's own, nothing goes to the lead: the answer's ask and hint say so,
+                                         and whoever has the meeting in hand gets a task; --time-checked: the
+                                         meeting's time is the one agreed, on the clock there, so it goes; if it
+                                         is not, bh meeting move <id> --at <iso>
   meeting reinvite <id> [--guest <contact id|address>]… | [--no-guests] [--description <t>]
                                          send the invitation again, the time unchanged, as things are now: the
                                          calendar's owner and salesperson, the project's recording (a person only);
@@ -1623,7 +1633,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                   [--feedback <client's words>] [--notes <t>] [--thread <id>] [--lead-timezone <iana>]
                   [--invite <uid>] [--join-url <url>] [--invite-sent [--at <iso>]] [--booked-at <iso>]
                   [--at <iso>] [--channel email|linkedin|call|none] [--minutes <n>] [--sender <id>]
-                  [--place video|in_person [--location <address>]]
+                  [--place video|in_person [--location <address>] [--place-timezone <iana>] [--time-checked]]
                                          (a person only)
                                          --missed-by: who missed a no_show: the lead, rep (the client's person did
                                          not come, the lead did) or both; alone, of one marked no_show already;
@@ -3688,6 +3698,8 @@ const FLAGS = {
   'in-reply-to': { type: 'string' },
   'send-at': { type: 'string' },
   'lead-timezone': { type: 'string' },
+  'place-timezone': { type: 'string' },
+  'time-checked': { type: 'boolean' },
   'missed-by': { type: 'string' },
   'sales-email': { type: 'string' },
   place: { type: 'string' },
@@ -8759,6 +8771,8 @@ async function main(argv: string[]): Promise<void> {
             ...(o['lead-timezone'] ? { leadTimezone: o['lead-timezone'] } : {}),
             ...(o.place ? { place: o.place } : {}),
             ...(o.location ? { location: o.location } : {}),
+            ...(o['place-timezone'] ? { placeTimezone: o['place-timezone'] } : {}),
+            ...(o['time-checked'] ? { timeChecked: true } : {}),
             ...(o.guest?.length ? { guests: o.guest } : {}),
             ...(o.description ? { description: o.description } : {}),
           }),
@@ -8789,6 +8803,8 @@ async function main(argv: string[]): Promise<void> {
             ...(o['lead-timezone'] ? { leadTimezone: o['lead-timezone'] } : {}),
             ...(o.place ? { place: o.place } : {}),
             ...(o.location ? { location: o.location } : {}),
+            ...(o['place-timezone'] ? { placeTimezone: o['place-timezone'] } : {}),
+            ...(o['time-checked'] ? { timeChecked: true } : {}),
             at: o.at,
           }),
         )
@@ -8836,6 +8852,8 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'PUT', `/meetings/${seg(arg)}/place`, {
             place,
             ...(o.location ? { location: o.location } : {}),
+            ...(o['place-timezone'] ? { placeTimezone: o['place-timezone'] } : {}),
+            ...(o['time-checked'] ? { timeChecked: true } : {}),
           }),
         )
       }
@@ -8905,6 +8923,8 @@ async function main(argv: string[]): Promise<void> {
             ...(o.sender ? { senderId: o.sender } : {}),
             ...(o.place ? { place: o.place } : {}),
             ...(o.location ? { location: o.location } : {}),
+            ...(o['place-timezone'] ? { placeTimezone: o['place-timezone'] } : {}),
+            ...(o['time-checked'] ? { timeChecked: true } : {}),
           }),
         )
       break

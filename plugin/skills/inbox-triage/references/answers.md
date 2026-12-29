@@ -155,7 +155,11 @@ Mark it handled with `bh triage` and say why in `--note`.
   their call, names with it ("11:30 am CT"); add `--lead-timezone <iana>` when they said one another
   way. An answer whose
   `confirmation.sendsAt` is null was not sent, nor the invitation: the zone was only a guess, and
-  its `hint` says how to set it and approve. Add `--contact <id>` to name another guest, still with
+  its `hint` says how to set it and approve. One held in person (`--place in_person --location
+  "<address>"`) needs the zone of the place too, `--place-timezone <iana>`: the lead is told the time
+  on the clock there. An answer whose `ask` is not null waits for a person: read them its `hint`, and
+  add `--time-checked` only when the conversation or the call names that very time at the place. Add
+  `--contact <id>` to name another guest, still with
   `--thread`. A meeting already booked without its thread is tied to it with
   `bh meeting update <id> --thread <id>` (a person), never a second `meeting record`.
 - When the lead sends their own invitation (a Teams or Zoom invite in the thread), the engine books
