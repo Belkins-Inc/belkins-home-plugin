@@ -1946,7 +1946,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          sign in by single sign-on and what holds the rest, the last day's
                                          visits, notes opened and rescued in the browser, those done through the
                                          API after all, the notes in spam waiting for a visit (spamWaiting) and
-                                         the ones the API rescued instead (spamByApi), and the domains on each
+                                         the ones the API rescued instead (spamByApi), why Gmail said those
+                                         found in spam over seven days were there (spamReasons: sender_reputation,
+                                         blatant_spam, and the words not classified yet), and the domains on each
                                          side (platform admin)
   warmup browser split [--share 50] [--redraw]
                                          draws that share of our ready seed organisations for the browser (within
