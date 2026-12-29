@@ -259,6 +259,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
        [--org <slug> | --project <slug>]
                                          given once for both providers, until a provider's tenant is made with them; the
                                          contact receives the providers' notices: not on a domain being bought (its admin).
+                                         --postal-code is left out for a country that has none (AE, HK, QA…).
                                          For a project: --legal-name, the address and --first/--last are asked; Pax8's
                                          --website and --phone once a Microsoft tenant is ordered; --email only where the
                                          organisation chose no owner for the mail (bh org tenant-contact)
@@ -5793,7 +5794,7 @@ async function main(argv: string[]): Promise<void> {
                 .filter(Boolean),
               city: o.city,
               ...(o.region ? { region: o.region } : {}),
-              postalCode: o['postal-code'],
+              ...(o['postal-code']?.trim() ? { postalCode: o['postal-code'] } : {}),
               country: o.country,
             },
             contact: {
@@ -11334,7 +11335,7 @@ function companyDetailsOf(values: Record<string, unknown>) {
         .filter(Boolean),
       city: o.city,
       ...(o.region ? { region: o.region } : {}),
-      postalCode: o['postal-code'],
+      ...(o['postal-code']?.trim() ? { postalCode: o['postal-code'] } : {}),
       country: o.country,
     },
     contact: {

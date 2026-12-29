@@ -35,7 +35,8 @@ client's company. When it is made, ask for four things and no more: the client's
 **address** (street, city, postal code, country) and the **first and last name** of a person there,
 and pass them to `bh project create <slug> --name … --legal-name … --address … --city …
 --postal-code … --country … --first … --last …` (or later `bh company-details set --project <slug>`).
-Never ask for the client's email: Google's and Microsoft's mail goes to the owner the organisation
+Leave `--postal-code` out for a country that has none (the Emirates, Hong Kong, Qatar); never make one
+up. Never ask for the client's email: Google's and Microsoft's mail goes to the owner the organisation
 chose (`bh org tenant-contact <org>`), not to the client. The website and phone Pax8 needs are asked
 by a task once a Microsoft tenant is ordered.
 

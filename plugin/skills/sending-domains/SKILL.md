@@ -60,7 +60,8 @@ years. It goes from lookalikes that 301-redirect to the client's site:
   `bh company-details --project <slug>` shows what is missing, and
   `bh company-details set --project <slug> --legal-name … --address … --city … --postal-code …
   --country … --first … --last …` gives it (Pax8 also wants `--website` and `--phone`, asked once a
-  Microsoft tenant is ordered). The contact is a person of the client, named only: never ask the
+  Microsoft tenant is ordered). Never make up a postal code: leave `--postal-code` out for a country
+  that has none, such as the Emirates or Hong Kong. The contact is a person of the client, named only: never ask the
   client for an email. Google's and Microsoft's mail (Google's alternate email, the Microsoft
   Customer Agreement's) goes to the owner the organisation chose, `bh org tenant-contact <org>`
   (`notices` in `bh company-details`); when it chose none, the order waits and its task asks an
