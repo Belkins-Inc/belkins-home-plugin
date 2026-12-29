@@ -1737,6 +1737,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          estimate — no registry answered, so taken as young)
   domain quote <name> [<name>…]          availability and price at the registrar (free), and its credit
                                          (balanceCents; null with balanceError when the registrar does not say),
+                                         cardHeld while its saved card is held (nothing is bought until it is fixed),
                                          and the mailboxes the project's leads need (mailboxPlan, as mailboxes plan)
   domain closeouts [--query <word>] [--age-min <years, 5>] [--price-max-cents <n>] [--tld <com>] [--limit <n, 20>]
        [--names any|company]
@@ -1750,7 +1751,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          closeouts (refused while paused, since 2026-11-15): claimed,
                                          in our account days later, then as below:
                                          the engine buys, dresses DNS and puts each in a Workspace tenant
-                                         (--tenant names it; default: the oldest in the default pool with room)
+                                         (--tenant names it; default: the oldest in the default pool with room);
+                                         cardHeld in the answer: they wait for the registrar's card to be fixed
   domain dkim <name> --record <TXT value> [--selector google]   publish the DKIM record minted in the
                                          Admin console (the task the engine opened says when), or
                                          another service's key under its selector, exactly as given

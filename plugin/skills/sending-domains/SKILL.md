@@ -73,7 +73,9 @@ bh domain quote getacme.com tryacme.com acmehq.com     # free; up to 10 names
 ```
 
 It answers each name's availability and price, and the registrar's credit (`balanceCents`; when
-the registrar does not give it, `null` with `balanceError` saying why — quote again). Drop
+the registrar does not give it, `null` with `balanceError` saying why — quote again). `cardHeld` in
+the answer means the registrar's saved card was declined and nothing is bought, whatever the credit:
+tell the person before they approve that the domains will wait until a platform admin fixes it. Drop
 the names that are taken or `premium`, and quote replacements. Show the person the list,
 the total, and the credit.
 
@@ -93,8 +95,10 @@ bh domain approve getacme.com tryacme.com --max-cents 1500 --redirect https://ac
   Do not retry it in a loop: it will not pass by itself.
 - "Porkbun's saved card was declined" means the card is held: after one decline the engine charges
   and buys nothing at Porkbun (each declined charge counts toward Porkbun flagging the account).
-  Tell a platform admin; once the card has room they run `bh registrar card-fixed`, and every
-  waiting domain is bought on the next pass by itself. Do not approve again meanwhile.
+  An approval on enough credit is still taken, with `cardHeld` in its answer: say that the domains
+  wait, never that they are being bought. A platform admin gets one urgent task per project listing
+  them; once the card has room they run `bh registrar card-fixed`, and every waiting domain is
+  bought on the next pass by itself. Do not approve again meanwhile.
 - A `buying` row whose `failure` names Porkbun's monthly API spending limit is held, not being
   bought: the limit caps every API purchase and top-up of a month, and nothing was charged. The
   domain keeps its name and its approval, a platform admin gets one urgent task per project listing
