@@ -538,7 +538,9 @@ fifth of the first emails would go from the host the pairing table puts second â
 --strategy <id>` says what to buy; a client who rules how long a lead may wait for its better
 mailboxes before the next ones take it sets that with `bh setting set enroll.pairing-wait-days <days>`,
 `bh behaviour email-sending`), `queue_depth` (first-email queue exceeds 7 send days of clear mailbox capacity),
-`unverified_emails`, `copy_quality`, `linkedin` (no LinkedIn account for LinkedIn steps that sit
+`unverified_emails`, `copy_quality`, `promised_file` (a LinkedIn message says "here's the video"
+and its step carries no file and the text no link: attach it with `bh plan files`, or change the
+text), `linkedin` (no LinkedIn account for LinkedIn steps that sit
 beside email in a template), and `zones` (missing
 contact/company time zones). Also check: client's DNC list received (`bh questions`), exclusions set
 (`bh exclusions`), and a few `bh preview <message-id>` read end to end.
