@@ -108,7 +108,17 @@ function threadListRow(ctx: Ctx, t: Thread) {
   }
 }
 
-function replyRow(r: Reply) {
+/** Whom an email answer in the thread goes to: whoever wrote last, else its lead; null on LinkedIn. */
+function answerGoesTo(ctx: Ctx, t: Thread): string | null {
+  if (t.channel !== 'email') return null
+  const last = ctx.state.messages.findLast(
+    (m) =>
+      m.threadId === t.id && m.direction === 'in' && m.kind !== 'booking' && m.kind !== 'bounce',
+  )
+  return last?.from ?? ctx.state.contacts.find((c) => c.id === t.contactId)?.email ?? null
+}
+
+function replyRow(r: Reply, to: string | null) {
   return {
     id: r.id,
     status: r.status,
@@ -116,7 +126,7 @@ function replyRow(r: Reply) {
     note: r.note,
     cc: [],
     bcc: [],
-    to: null,
+    to,
     inReplyTo: null,
     draftedVia: 'api',
     approvedAt: r.approvedAt,
@@ -217,6 +227,7 @@ function threadAnswer(ctx: Ctx, t: Thread) {
     stuckCode: e?.stuck ?? null,
     stuckStep: null,
     link: null,
+    replyTo: answerGoesTo(ctx, t),
     replyCc: [],
     replySubject: t.channel === 'email' ? answerSubject(lastInSubject, firstSubject) : null,
     colleagues,
@@ -249,7 +260,9 @@ function threadAnswer(ctx: Ctx, t: Thread) {
       triagedVia: m.triagedAt ? 'api' : null,
       named: null,
     })),
-    replies: ctx.state.replies.filter((r) => r.threadId === t.id).map(replyRow),
+    replies: ctx.state.replies
+      .filter((r) => r.threadId === t.id)
+      .map((r) => replyRow(r, answerGoesTo(ctx, t))),
   }
 }
 
@@ -329,7 +342,7 @@ function draftReply(ctx: Ctx) {
     bcc: [],
     previousId: previous?.id ?? null,
     reviewerId: null,
-    to: null,
+    to: answerGoesTo(ctx, t),
     inReplyTo: null,
     files: [],
     slots: [],
@@ -371,7 +384,7 @@ function approveReply(ctx: Ctx) {
     approvedAt: r.approvedAt,
     inReplyTo: null,
     from: t.mailbox,
-    to: t.channel === 'email' ? (contact?.email ?? null) : (contact?.linkedin ?? null),
+    to: t.channel === 'email' ? answerGoesTo(ctx, t) : (contact?.linkedin ?? null),
     subject: r.subject,
     sendsAt: nowIso(ctx, 1),
     link: null,

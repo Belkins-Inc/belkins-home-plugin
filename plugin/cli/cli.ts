@@ -2452,7 +2452,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
        [--to <address>] [--in-reply-to <message-id>]   whom it goes to, under which message of the thread (left
                                          out: whoever had written last as it was drafted, under their message,
                                          whoever writes after; a new version keeps the waiting draft's, and
-                                         must name one once someone else wrote since): someone a message there names — its writer, or whom it
+                                         must name one once someone else wrote since; a lead whose address was
+                                         replaced: their new one. to on the draft says it): someone a message there names — its writer, or whom it
                                          was written to or copied, such as a colleague the lead introduced in an
                                          email of its own. --to alone: under the newest message naming them;
                                          --in-reply-to alone: to whoever wrote it. Copies default to the rest of
@@ -2624,7 +2625,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   address checks <contact-id> | address collect      collect: Scrubby's answers for the project
   address replace <contact-id> --address <a> [--reason <why>]   a confirmed address: the bounced step goes again to it;
                                          without a bounce (a lead who named another address), the plan and the
-                                         answers in their thread go to it from now on; --reason is kept with the change;
+                                         answers in their thread go to it from now on (until they themself write from
+                                         another; to on a draft shows it); --reason is kept with the change;
                                          the new address the contact's own note gave (free mail too) needs no check, and a lead held
                                          for it goes on; an address a message gives as a colleague's (who took over
                                          from someone who left) is refused, someone_elses: bh refer makes them a
