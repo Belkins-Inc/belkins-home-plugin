@@ -2253,11 +2253,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          (an organisation admin) its network invitations: a few a day to people
                                          LinkedIn suggests on its My Network page, apart from its invitations to
                                          leads, from the day its warm-up starts; only through BH's browser. A
-                                         random 1 to --invites-a-day each weekday (default 5; 0: none; more than 5
-                                         only once its ID check is done and two weeks went well: 14 days since the
-                                         first, 40% accepted, nothing held back by LinkedIn;
-                                         then from 5 to it each weekday, never fewer), 0 to
-                                         --invites-weekend a Saturday or Sunday (2), for --invite-weeks (4); no
+                                         random 0 to --invites-a-day each weekday (default: 5, and 10 by itself once
+                                         its ID check is done and four weeks went well: 28 days since the first, 40%
+                                         accepted, nothing held back by LinkedIn in 14 days; a person may set more
+                                         than 5 only then; 0: none), 0 to --invites-weekend a Saturday or Sunday (2),
+                                         for --invite-weeks (default: no end); no
                                          more once its invitations of both kinds in 7 days reach --invites-a-week
                                          (80); one unanswered --invite-withdraw-days (21) withdrawn; stopped when
                                          fewer than --invite-pause-below percent (30) of the last 20 were
