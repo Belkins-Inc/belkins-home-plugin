@@ -727,7 +727,6 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   strategy respread <id> [--dry-run] [--spread]   count again the start dates of a launched strategy's leads that sent
                                          nothing, on its send days, colleagues companyStaggerDays apart: earlier as
                                          well as later; a sendDays or companyStaggerDays update does it by itself.
-                                         A start stamped after its day's window goes to that window's opening.
                                          --spread spreads them again as one batch from today over startSpreadDays
                                          send days (1: all start today), as a startSpreadDays update does by itself
                                          (a person only)
