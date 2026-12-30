@@ -389,7 +389,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          invitation; ownLists are lists given to them alone (its organisation's admin)
   dialer queues --project <p>           the queues of the project's dialer workspace a list can go on (calls push --queue):
                                          the project's own (project: true), callers' own, any made on the dialer's desktop,
-                                         each with the dialer's lists on it (listIds) and the project's call lists among them
+                                         each with the dialer's lists on it (listIds): the project's call lists (callLists, with
+                                         the people still to be called, waiting) and those made in the dialer (otherLists)
   dialer numbers buy <1-10> [--country US|CA|DE|…] [--type local|mobile] [--region NY] [--area-code 212] [--city <c>] --project <p>   caller numbers for the project's workspace, a month of rent each from the dialer budget; outside the US and Canada only under a bundle the dialer's operator mapped (the project's owner or an admin of its organisation, a person)
   dialer agents <email,…> [--queue <id|name>] [--dry-run] --project <p>   who works the project's queue, or the one
                                          named; replaces the set (its organisation's admin). A caller's own queue given to
@@ -727,6 +728,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   strategy respread <id> [--dry-run] [--spread]   count again the start dates of a launched strategy's leads that sent
                                          nothing, on its send days, colleagues companyStaggerDays apart: earlier as
                                          well as later; a sendDays or companyStaggerDays update does it by itself.
+                                         A start stamped after its day's window goes to that window's opening.
                                          --spread spreads them again as one batch from today over startSpreadDays
                                          send days (1: all start today), as a startSpreadDays update does by itself
                                          (a person only)
@@ -980,7 +982,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          "callPolicy", a call step's own list from the step's) for people still open, never
                                          reopening those whose tries were spent (calls restart does); --caller moves the list to
                                          that caller's own queue, --queue to any queue of the project's workspace (bh dialer
-                                         queues), it off the one before; either none: back on the project's, from any queue; --new-queue makes a
+                                         queues), it off every other queue that holds it; either none: back on the project's; naming none of these leaves
+                                         it where it is, and alsoOn names any other queue that holds it too; --new-queue makes a
                                          queue of that name for the list alone, its caller (--caller, else the list's) the
                                          only agent
   calls claim <list-id> [--contact <id,…>]   the people the dialer left off the list as IDENTITY_CONFLICT for a lead it
@@ -988,7 +991,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          e-mail, else the one with their number named as they are and no other
                                          contact's number, becomes theirs (re-keyed to the contact; its calls come to
                                          Home from then on) and the list is handed over again; who could not be claimed
-                                         is named with why (a person only)
+                                         is named with why (a person only). One whose only number is on a colleague's
+                                         lead (a main line) has nothing to claim: the answer names whose
   calls restart <list-id> [--outcomes <o,…>|all] [--call-anyway]   start the list over in the dialer: its people whose
                                          last outcome is one of --outcomes are called again, tries counted afresh and its
                                          open days from now (default: nobody reached them: never_called, no_outcome,
@@ -1109,8 +1113,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          each after the contact's last number, read as E.164 (+ country code; a national
                                          number reads with the contact's country); --dnc: it also goes on dnc, for the
                                          reason given (registry for a do-not-call registry; other when none is given).
-                                         A number is one contact's, save a company's main line: --kind company goes on
-                                         every colleague at that company too, each then callable through it.
+                                         A number is one contact's, save a company's main line: --kind company may go on
+                                         several colleagues at that company, a row for each you name (it is put on
+                                         nobody else by itself). The dialer keeps a number on one lead only, so from one
+                                         list it rings the line for the first of them; calls show says who was left off
                                          Apollo's delivered numbers go in by themselves; a call list the dialer has gets
                                          them at its next bh calls push or bh calls restart, not before
   phones set <phone-id> [--state active|invalid --reason <why>] [--rank <n>] [--kind <k>]
