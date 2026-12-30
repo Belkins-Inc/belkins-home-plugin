@@ -373,7 +373,17 @@ does that and judges the answer. A live answer is tagged `"source": "lead_by_lin
 the body is `url`, not `linkedin_url`, and the answer is `{ "amount": -1, "lead": { … } }` with no
 dollar figure (`amount` counts credits). The lead carries `full_name`, `job_title`, `company_name`,
 `company_website`, `linkedin_url`, `sales_id`, `headline`, `location` and `jobs`; a copy and a live
-read name a few other fields differently (`company_location_country` or `company_country`).
+read name a few other fields differently (`company_location_country` or `company_country`). A
+profile named by a member id (`/in/ACwAA…`, legacy BH's) is read like any other, and the answer
+carries its `/in/<name>` URL. `400 "Bad url"` for a well-formed link is a profile Generect cannot
+open: writing the link another way changes nothing, and nothing is charged.
+
+**What it says is what the person last wrote, not proof they are still there.** Of 40 people a
+filing, a press release or the company's own leadership page showed gone (2026-12-22), 32 still read
+in the old job, some gone since 2017 and two dead; read again with `up_to_the_second_fresh`, 7 of 10
+clear cases still did. Of 20 shown in the job, 18 read as current. For a person who matters, search
+the web too (`bh call firecrawl POST /search --contact <id>`, two credits, about $0.002): the same
+search called none of the 40 current, and proved 9 of the 20 stayers, leaving the rest unproven.
 
 `/enrich/database/lead/` and `/enrich/realtime/lead/` are refused: the stored index's profile can be
 any age, and live LinkedIn charged $0.03 a person.

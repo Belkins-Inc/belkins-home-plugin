@@ -293,7 +293,12 @@ company's `related_domains` count there too: a parent group's or a new name's si
 company reads a profile at it as current, and a check that reads a departed contact as current
 takes back the departure an earlier check set. The check's note ends with what it read: Generect's
 copy of the profile (up to two weeks old, so someone who left last week can still read as current)
-or LinkedIn itself, and the day. When it must be today's page (a refill of people who change jobs
+or LinkedIn itself, and the day. A `current` answer is what the person last wrote on their profile,
+not proof: whoever left and never updated it reads current too, a live read included (32 of 40 known
+leavers did on 2026-12-22, `bh behaviour enrollment-and-plans`). Where it matters (a post one person
+holds, a large deal), search the web for them (`bh call firecrawl POST /search`, about $0.002) and
+mark whoever it shows gone (`bh contacts depart`). A person's `--confirm` stands for 90 days: a read
+answers it without reading over it (`--live` shows LinkedIn beside it). When it must be today's page (a refill of people who change jobs
 at the year's end, a reply that hints they moved), `bh contacts employer <id> --live` reads
 LinkedIn itself ($0.03 a person against $0.0045: for the few whose answer must be today's). A profile that turns out to be a namesake's comes
 off with a person's `bh contacts employer <id> --unconfirm --clear-linkedin --note <why>`.
