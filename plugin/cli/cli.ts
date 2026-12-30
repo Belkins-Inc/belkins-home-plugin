@@ -8,7 +8,7 @@ import { parseArgs } from 'node:util'
 
 import { ArgumentError, argumentsOf } from './args.ts'
 import { attachmentPath, saveNew } from './attachment.ts'
-import { copyCheckParts, merge, refusedIn, sendRows, warnedIn } from './batch.ts'
+import { chunk, copyCheckParts, merge, refusedIn, sendRows, warnedIn } from './batch.ts'
 import { consoleLogin, meetbotLogin } from './console-login.ts'
 import { linkedinOpen } from './linkedin-chrome.ts'
 import { BhError, call, callFile, callText } from './client.ts'
@@ -608,7 +608,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          enroll skips its people; those already in a plan keep going ("live")
   leads [--q <text>] [--strategy <id>] [--state in_plan|paused|stuck|replied|ended] [--label <name>] [--limit <n>] [--offset <n>]
                                          --label: the lead or its company carries it
-  lead show <enrollment-id>              one lead's plan step by step
+  lead show <enrollment-id>... [--file <json|jsonl|->]   a lead's plan step by step; several (or a page of
+                                         bh leads): {"leads"}, read at once, never one by one in a loop
                                          The writes below take many: ids as words, or --file <json|jsonl|-> of
                                          ids, {"enrollmentId"} or {"id"} (bh leads --state paused | bh lead
                                          unpause --file -); a step's as {"messageId"} or {"id"}. --dry-run says
@@ -2409,6 +2410,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   thread <id>                            the whole conversation, with our replies; "colleagues": the company's
                                          other leads still in a plan (inThread / inDraft: the thread or our
                                          waiting answer copies them)
+  thread show <id>... [--file <json|jsonl|->]   the same for many (what bh inbox or bh threads answered, too):
+                                         {"threads"}, read at once, never one by one in a loop
   thread pause-colleagues <id> [--only <enrollment-id,…>]   pause those still running or scheduled, reason
                                          colleague_replied; lead unpause lets one go on (a person only)
   threads [--status open|waiting|closed] [--stage <stage>] [--from <address|domain>] [--lead none|any] [--since <date>] [--limit <n>]
@@ -3939,6 +3942,34 @@ function outRows(answer: unknown): void {
   if (!refused) return
   process.stderr.write(`refused: ${refused} ${refused === 1 ? 'row' : 'rows'}, see "refused"\n`)
   if (!done) process.exitCode = 1
+}
+
+/**
+ * What `bh lead show` and `bh thread show` read: one by its path, or many in one request each part. The
+ * parts are the most the engine reads at once (LEADS_A_READ in modules/enrollments/lead-read.ts,
+ * THREADS_A_READ in modules/inbox/thread-read.ts; bh imports nothing).
+ */
+const MANY = {
+  enrollmentId: { path: '/enrollments', part: 200 },
+  threadId: { path: '/threads', part: 50 },
+} as const
+
+/** One row as its own answer, or many (words or `--file`) in one list, in the order given. */
+async function readMany(
+  config: BhConfig,
+  file: string | undefined,
+  ids: string[],
+  key: keyof typeof MANY,
+  usage: string,
+): Promise<void> {
+  const { path, part } = MANY[key]
+  if (!file && ids.length === 1) return out(await call(config, 'GET', `${path}/${seg(ids[0])}`))
+  const hint = `${usage}, or --file [{"${key}"}]`
+  const named = [...new Set(await namedIds(file, ids, key, hint, 'all'))]
+  const answers: unknown[] = []
+  for (const some of chunk(named, part))
+    answers.push(await call(config, 'POST', `${path}/read`, { [`${key}s`]: some }))
+  out(merge(answers))
 }
 
 /** `bh lead pause|unpause|stop|resume`: one lead by its path, or many, each judged alone. */
@@ -7788,6 +7819,8 @@ async function main(argv: string[]): Promise<void> {
       return out(await call(config, 'GET', `/projects/${p()}/threads?${filters.toString()}`))
     }
     case 'thread':
+      if (sub === 'show')
+        return readMany(config, o.file, pos.slice(2), 'threadId', 'bh thread show <thread-id>...')
       if (sub === 'forward') {
         if (!arg || !o.to)
           throw new BhError(
@@ -8332,7 +8365,14 @@ async function main(argv: string[]): Promise<void> {
       return out(await call(config, 'GET', `/projects/${p()}/leads${query ? `?${query}` : ''}`))
     }
     case 'lead':
-      if (sub === 'show') return out(await call(config, 'GET', `/enrollments/${seg(arg)}`))
+      if (sub === 'show')
+        return readMany(
+          config,
+          o.file,
+          pos.slice(2),
+          'enrollmentId',
+          'bh lead show <enrollment-id>...',
+        )
       if (sub === 'resume') return actOnLeads(config, o, pos.slice(2), 'resume')
       if (sub === 'pause')
         return actOnLeads(config, o, pos.slice(2), 'pause', {

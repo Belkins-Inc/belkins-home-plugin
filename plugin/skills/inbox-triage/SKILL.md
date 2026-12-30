@@ -55,7 +55,7 @@ For each reply in `bh inbox`, oldest first; positives (`interested`, `meeting`) 
 there are many:
 
 1. **Read the thread** when the class is not obvious from the reply alone, and always before
-   drafting: `bh thread <threadId>`. It shows every message both ways and our replies in any state;
+   drafting: `bh thread <threadId>` (a whole queue at once: `bh thread show <threadId>…`). It shows every message both ways and our replies in any state;
    a draft may already exist. A message's `attachments` are the files it carried (a PDF, a signed
    form) and the pictures the lead pasted into their words (`inline: true`, a screenshot):
    `bh thread attachment <messageId> <n>` saves file `n` under `bh-attachments/` and prints

@@ -8,6 +8,7 @@ import { readRows } from './input.ts'
 const NAMES = {
   enrollmentId: { which: 'Which leads?', one: 'lead' },
   messageId: { which: 'Which steps?', one: 'step' },
+  threadId: { which: 'Which conversations?', one: 'conversation' },
   leadId: { which: 'Which leads of the dialer?', one: 'lead' },
   callId: { which: 'Which calls?', one: 'call' },
   domain: { which: 'Which seed organisations, by their domains?', one: 'seed organisation' },

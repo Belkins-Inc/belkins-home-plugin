@@ -89,6 +89,12 @@ the views — `inbox_queue`, `stalled_enrollments`, `goal_progress`, `strategy_s
 [references/sql-recipes.md](references/sql-recipes.md). `bh schema` lists every table and view `bh sql`
 reads, with its columns, checks (a status's values) and references; `bh schema <table>` one of them.
 
+Many leads' plans or whole conversations: `bh lead show <enrollment-id>…` and `bh thread show <id>…`
+take any number of ids, or `--file` with what `bh leads`, `bh inbox` or `bh threads` answered. Never
+read them one by one in a loop, nor from a script of your own: `POST /enrollments/read`
+(`{"enrollmentIds": […]}`, 200 at most) and `POST /threads/read` (`{"threadIds": […]}`, 50 at most)
+answer a page in one request.
+
 What a client ran in Reply.io before it was dropped (2026-12) — its sequences and their copy, who was
 emailed and when, how they answered, threads with every message, LinkedIn actions, calls — is in the
 Reply.io archive: `bh sql --reply-io "<select …>"` (read-only, 60 s, Belkins' people), and

@@ -859,6 +859,15 @@ export const inboxRoutes: Route[] = [
   ['GET', '/threads/:id', (ctx) => threadAnswer(ctx, threadOf(ctx, ctx.params.id!))],
   [
     'POST',
+    '/threads/read',
+    (ctx) => ({
+      threads: ((ctx.body.threadIds as string[] | undefined) ?? []).map((id) =>
+        threadAnswer(ctx, threadOf(ctx, id)),
+      ),
+    }),
+  ],
+  [
+    'POST',
     '/threads/:id/deal-stage',
     (ctx) => {
       // The deal stage is the lead's (the contact's), so every thread of theirs shows it.
