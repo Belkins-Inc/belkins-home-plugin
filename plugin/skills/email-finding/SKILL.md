@@ -350,9 +350,11 @@ Scrubby is off for now (the engine refuses its paid calls), so neither is settle
   it: that is a person's choice for the strategy, not yours. On 2026-12-03 every strategy of the
   agency organisations (Belkins, PPA, Revit, Rightmark, Folderly, Dylan's own) that was on `hold`
   was set to `send`, to measure over a week how catch-all sends bounce against valid ones; Dylan's
-  customers' strategies were left alone, and a new strategy still starts on `hold`. The mailbox
-  guard pauses a mailbox at 3% hard bounces over 7 days (30 sends or more), so a bad run stops by
-  itself.
+  customers' strategies were left alone, and a new strategy still starts on `hold`. Measured on
+  first emails of 14–22 December: 3.8% to catch-all addresses came back, 0.2% to valid ones. So a
+  mailbox starts only a few such leads a day (two, or a tenth of its day; `bh behaviour --search
+  "catch-all addresses"`), and a strategy with many of them needs more mailboxes or more days. The
+  mailbox guard pauses a mailbox at 3% hard bounces over 7 days (30 sends or more).
 - Checks submitted before Scrubby was switched off still come back: `bh address collect`, then
   `bh address checks <contact-id>`; a `valid` → upsert the contact with `emailStatus: "valid"`.
   A verifier's verdict on the contact's own address — `bh address check`, or `bh call
