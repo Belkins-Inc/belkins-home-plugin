@@ -21,7 +21,7 @@ makes of a leading `/`, and a path may also be written without it.
    balance last stated (`creditsHeard`, an answer's or a read's), less the credits calls booked
    since (`creditsSpentSince`) and what batches still running may take (`creditsInFlight`);
    `creditPool` names the kind of credit (Apollo's lead credits), and `creditsPerDay` what a day of
-   work takes from the account. A call's `bh_notice` says when what is left is under a day: send what
+   work takes from the account. A call's `notice` says when what is left is under a day: send what
    matters first and tell a platform admin.
 3. Look for earlier work before paying for it again:
 
@@ -61,13 +61,8 @@ bh call bettercontact POST / --body-file /tmp/<slug>-batch1.json
   query goes in the path. URL-encode values (`%20`, `%40`): a path with a space is refused.
 - **Body**: `--body '<json>'` or `--body-file <path|->`. JSON only — multipart uploads are not
   possible through `bh call`.
-- **stdout** is the provider's answer. Pipe it to a scratch file and read it with `jq`. When the
-  engine has something to say of it, it is there too, first, as **`bh_notice`**; nothing of the
-  provider's is changed. **A script reads `bh_notice` before it trusts the answer**: "catch-all, not
-  valid" beside QEV's `valid`, "bounced" beside any verdict, credits nearly out. An answer that is a
-  list, or no JSON, has no place for it: it is on stderr alone. An older `bh` prints it on stderr only.
-- **stderr** starts with `# <provider> <status> · $<cost> · <n> results · call <call-id>`; more lines
-  that start with `#` may follow (the notice, from the cache, the rest arrives later). Keep the
+- **stdout** is the provider's answer, untouched. Pipe it to a scratch file and read it with `jq`.
+- **stderr** is one line: `# <provider> <status> · $<cost> · <n> results · call <call-id>`. Keep the
   call id — `bh search record` needs it. Capture both:
   `bh call … > /tmp/<slug>-page1.json 2> /tmp/<slug>-page1.meta`.
 - **Every file's name carries the project's slug**, and what it is for when several agents work one
