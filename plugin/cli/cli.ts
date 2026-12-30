@@ -511,7 +511,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the topics, one topic's entries, or the entries with every word;
                                          read it before answering "what happens when …"
   sql "<select …>" [--limit <n>]        read anything, read-only; @project stands for the current project's id
-                                         where it stands on its own (inside quotes, as in 'a@projects.io', it is text)
+                                         where it stands on its own (inside quotes, as in 'a@projects.io', it is text).
+                                         It reads every project you see, not only the current one: a query that names
+                                         none is answered with "reads", the projects its rows may be of; add
+                                         project_id = @project for one client's rows
   sql --agencies "<select …>"           every project of every agency that reads the others (bh org agency-sql),
                                          no money but your own organisation's spend rows (its admins and owners);
                                          the answer names each organisation and yours: name a row's
@@ -950,6 +953,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          follow-ups lists them), on no Home list as well; --cancel takes it off, so nobody
                                          rings it: the follow-up is done with, its list's call_back cleared and its task
                                          closed, and plansWaiting are the plans still paused for it (bh lead unpause)
+  calls correct <call-id>... | --file <f|-> --outcome interested|not_interested|wrong_person|do_not_call
+        --note <what they said> [--dry-run]   (a person only) a call somebody talked on that the caller saved as
+                                         voicemail, no answer or nothing: what the person said becomes its outcome, in
+                                         the dialer and here, so it counts as a talk and does what that outcome does (a
+                                         no stops their plans). A call-back on such a call: calls call-back
   calls create --name <n> --file <json|jsonl|-> [--note <t>] [--allow-repeat] [--allow-backlog]   (a person only)
        [--attempts <1-10>] [--spacing <15-10080 minutes>] [--open-days <1-90>] [--caller <email> [--new-queue <name>]]
        [--only-list-number]
@@ -1030,6 +1038,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   calls rename <list-id> --name <n>     the list's name only, in the dialer too for a list it has (callers see the new
                                          name); the same name again sends it to the dialer once more
   calls outcome <list-id> --contact <contact-id> --outcome no_answer|voicemail|wrong_number|not_interested|call_back|meeting|other|none [--note <t>]
+                                         what a person says of someone on the list; the call itself keeps the outcome its
+                                         caller saved (calls correct changes that);
                                          call_back --at <iso, with its zone> sets or moves the call-back on the person's
                                          latest call of the list in the dialer, which rings them then; their plans wait a
                                          day past it; none clears a wrong entry, and cancels a call-back in the dialer too;
@@ -1680,6 +1690,13 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          its calendar event); --sender: the project's sender it is credited to;
                                          --place: where one to come is held, as bh meeting place sets it (its
                                          reminders not sent yet say it)
+  meeting update <id> --prepare "<a point a line>" | --prepare none
+                                         what to prepare for the call, in your words, or none: on the meeting's page,
+                                         and the brief already in Slack (the client's channel, or the team's) is
+                                         written again with it, in place; slackBrief says whether it was, and why not;
+                                         an email that went stays as it was; given alone; a project whose client wants
+                                         none in their channel: bh setting set brief.client-leaves-out prepare
+                                         (a person only)
   mailboxes                              each mailbox, with its ladder day, today's outreach and warm-up as the engine
                                          sends them (outreachBudget, warmupBudget: count capacity from these, not
                                          dailyLimit), domainAgeDays as a young domain's rules read it (from the
@@ -3743,6 +3760,7 @@ const FLAGS = {
   'in-reply-to': { type: 'string' },
   'send-at': { type: 'string' },
   'lead-timezone': { type: 'string' },
+  prepare: { type: 'string' },
   'place-timezone': { type: 'string' },
   'time-checked': { type: 'boolean' },
   'missed-by': { type: 'string' },
@@ -5261,6 +5279,29 @@ async function main(argv: string[]): Promise<void> {
             callIds,
             at: o.cancel ? null : o.at,
             ...(o.note ? { note: o.note } : {}),
+            dryRun: Boolean(o['dry-run']),
+          }),
+        )
+      }
+      if (sub === 'correct') {
+        const callIds = await namedIds(
+          o.file,
+          pos.slice(2),
+          'callId',
+          'bh calls correct <call-id>... | --file <f>, --outcome <o> --note <what they said>; bh calls show <list-id> lists them',
+        )
+        if (!o.outcome)
+          throw new BhError(
+            'What came of the call?',
+            { hint: '--outcome interested|not_interested|wrong_person|do_not_call' },
+            2,
+          )
+        if (!o.note) throw new BhError('What did they say?', { hint: '--note <t>' }, 2)
+        return out(
+          await call(config, 'POST', '/calls/corrections', {
+            callIds,
+            outcome: o.outcome,
+            note: o.note,
             dryRun: Boolean(o['dry-run']),
           }),
         )
@@ -9029,6 +9070,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.outcome ? { outcome: o.outcome } : {}),
             ...(o.feedback ? { feedback: o.feedback } : {}),
             ...(o.notes ? { notes: o.notes } : {}),
+            ...(o.prepare ? { prepare: o.prepare === 'none' ? null : o.prepare } : {}),
             ...(o.thread ? { threadId: o.thread } : {}),
             ...(o['lead-timezone'] ? { leadTimezone: o['lead-timezone'] } : {}),
             ...(o.invite ? { inviteUid: o.invite } : {}),

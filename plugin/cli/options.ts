@@ -166,6 +166,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     call: ['project', 'recording'],
     'call-back': ['at', 'cancel', 'dry-run', 'file', 'note'],
     claim: ['contact', 'project'],
+    correct: ['dry-run', 'file', 'note', 'outcome'],
     create: [
       'allow-backlog',
       'allow-repeat',
@@ -744,6 +745,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'outcome',
       'place',
       'place-timezone',
+      'prepare',
       'project',
       'sender',
       'status',
@@ -1472,6 +1474,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
   calls: {
     '*': 3,
     'call-back': null,
+    correct: null,
   },
   client: {
     '*': 2,
