@@ -1038,6 +1038,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          (Europe/Warsaw) — the lead's send window and meeting times go by them
                                          a contact already at a company stays there and the row is warned; add
                                          "moveCompany": true to move them (the answer says companyChanged)
+                                         "platformItself": true — companyDomain is a platform's and the company is that
+                                         platform: a person who works at Yelp, at yelp.com
                                          a row whose address is a contact's but whose name or profile is another
                                          person's is refused, the contact kept; "samePerson": true if it is them
                                          a phone number is not a fact: facts.phone is refused, numbers go in with bh phones add

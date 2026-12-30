@@ -229,7 +229,8 @@ bh call apollo POST /people/match --contact <contact-id> --body '{
 ## People search — free
 
 `POST /mixed_people/api_search` costs nothing (ten searches left the balance where it was,
-2026-10-07; Apollo's reference lists it at 0 credits). Send its filters **as query parameters with
+2026-10-07; Apollo's reference lists it at 0 credits) but the account has only so many a day, and a
+project has a share of them ("Limits and failures", below). Send its filters **as query parameters with
 `[]`** (`person_titles[]=…&q_organization_domains_list[]=acme.com&q_keywords=anna%20berg&per_page=25`):
 that is how Apollo documents them, and the engine keeps the query with the call so it can be traced.
 A JSON body was ignored on 2026-10-07 (the search became "anyone, anywhere") but was read on
@@ -404,6 +405,12 @@ bh call apollo POST "/mixed_companies/search?q_organization_job_titles[]=control
 # rows at organizations[] (and accounts[] for companies already saved in Apollo); pagination.total_entries
 ```
 
+**A row's `id` is the company's in both lists**, the one `organization_ids[]` of the people search
+takes. Apollo's own `id` on an `accounts[]` row is our account's record; the engine gives the company's
+(`organization_id`) as `id` and keeps the account's as `account_id`. Never pass an `account_id`, or an
+`id` saved from an `accounts[]` answer before 2026-12-31, as `organization_ids[]`: a people search by
+it answers **0 people with no error**, which reads as nobody there.
+
 **Where a company is: `organization_country`, `organization_state`, `organization_city` on an
 `accounts[]` row, and `organization.country` (never `account.country`) on a match.** An account is
 our own Apollo account's record of the company, and its `country`, `state` and `city` are a look-up
@@ -423,13 +430,19 @@ posts (`organization_job_postings[]`: `title`, `url`, `city`, `state`, `country`
 ## Limits and failures
 
 - Treat 429 / 5xx as "try later"; bulk_match allows about 200 calls a minute.
-- **The people search has two windows, per Apollo account — shared by every project**: 200 calls a
-  minute and 6,000 an hour (both seen in 429 answers, 2026-11-03; the hourly one looked soft — 7,611
-  calls went through in one hour). The 429 body names the window
-  (`"… is 200 times per minute"`, `error_details.context.window.value`): wait about a minute on the
-  minute window, several minutes on the hourly one, not seconds. Seven projects together ran 170 a
-  minute once, so one session's pacing cannot keep the account under it: pace batch checks well
-  below (one call every 1.2 s at most), back off on the first 429, and do not run several threads.
+- **The people search has three windows, per Apollo account — shared by every project**: 200 calls a
+  minute, 6,000 an hour and **50,000 a day** (the first two seen in 429 answers on 2026-11-03, the
+  hourly one soft — 7,611 calls went through in one hour; the day's on 2026-12-23, when it ran out at
+  05:51 UTC and stayed shut until 19:18). A window opens with its first call and ends a fixed time
+  after. The refusal says how long to wait (`wait <n>s`, and past 15 minutes the UTC time it opens
+  again): wait that long, not seconds; on the day's window **stop the run**, a loop that retries for
+  hours gets nothing. Seven projects together ran 170 a minute once, so one session's pacing cannot
+  keep the account under it: pace batch checks well below (one call every 1.2 s at most), back off on
+  the first 429, and do not run several threads.
+- **A project's share of the day is 10,000 people searches in 24 hours**; past it the engine refuses
+  with `409 apollo_search_share`, saying when the next one goes, so one project's run cannot close
+  the search for the others. Before a long run, work out the calls: about 25 domains a call, and a
+  company count or `q_organization_domains_list[]` beats one search per person or per company.
 - **A 422 can be Apollo's own failure**, not a wrong request: "Couldn't connect to server" or
   "[401] … unable to authenticate user … for REST request [/people/_search]" came back for a request
   that answered 200 a minute later. Treat a 422 whose message is about connecting or
