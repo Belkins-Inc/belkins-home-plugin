@@ -348,7 +348,9 @@ Scrubby is off for now (the engine refuses its paid calls), so neither is settle
   A verifier's verdict on the contact's own address — `bh address check`, or `bh call
   quickemailverification … --contact <id>` asking about the address the contact holds — updates
   `contacts.email_status` by itself (`valid`, `invalid`, `catch_all` when the domain accepts all
-  mail, `unknown`); a verdict on any other address does not. A `valid` check for a contact with no address sets it as its
+  mail, `unknown`); a verdict on any other address does not. What a check said is in
+  `bh address checks <contact-id>`; `email_verified_at` is only the day of the latest one, whatever it
+  said, so never read it as "valid". A `valid` check for a contact with no address sets it as its
   address. A better address for a contact that has one: check it, then
   `bh address replace <contact-id> --address <a>` — an upsert of the profile with the new address is
   refused, so the person is never saved twice.

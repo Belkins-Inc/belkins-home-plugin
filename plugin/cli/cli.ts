@@ -2548,6 +2548,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          outreach: five a day go from a mailbox at once, the rest take what is
                                          left of its day or wait for the next send day (waits says so; replies
                                          --status approved: waitsUntil and lastError, until when and why)
+       [--as-written]                     the brackets in it ("[first name]" in a sample shown to the lead) are
+                                         meant, not a gap left to fill in; without it such an answer is refused,
+                                         and one with braces ("{when}") always is
        [--allow-dnc --reason <why>]       it goes even to an address on do-not-contact: a compliance answer (a data-
                                          subject request, an erasure confirmed) to whoever wrote last in their own
                                          thread, copying nobody, no times; one per message of theirs; recorded, the
@@ -3822,6 +3825,8 @@ const FLAGS = {
   overdue: { type: 'boolean' },
   mode: { type: 'string' },
   'allow-dnc': { type: 'boolean' },
+  // bh reply approve: the brackets in the answer are meant for the lead.
+  'as-written': { type: 'boolean' },
   attempts: { type: 'string' },
   spacing: { type: 'string' },
   'open-days': { type: 'string' },
@@ -8208,6 +8213,7 @@ async function main(argv: string[]): Promise<void> {
             ...copies(o),
             ...(o.subject !== undefined ? { subject: o.subject } : {}),
             ...times(o),
+            ...(o['as-written'] ? { asWritten: true } : {}),
             ...(o['allow-dnc'] ? { allowDnc: dncOverride(o.reason) } : {}),
           }),
         )

@@ -210,6 +210,11 @@ there are many:
 - `bh reply approve <id> [--body "<final text>"] [--subject "<s>"]` sends it (at `send_at`, or
   now). Only a person's token can approve; read the thread, the note and the subject it goes under
   (`bh replies`) first, and edit the body or subject in the same call if it needs a change.
+- An answer with words in brackets is refused: a gap somebody left to fill in. Write what belongs
+  there. Curly ones (`{when}`) never go. Square or angle ones go only when the person says they are
+  meant for the lead (a sample email of ours, with gaps of its own):
+  `bh reply approve <id> --as-written`. A draft's `gap` says so as you write it: fill it then, or say
+  in the note that it is meant.
 - An email to a lead who never spoke with us (a missed-call note, a nudge beside the plan) is
   outreach, not an answer: the first five a day go from a mailbox at once, the rest take what is
   left of its day or wait for the next send day. `waits` in what `bh reply approve` answers says so;

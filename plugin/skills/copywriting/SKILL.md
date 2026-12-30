@@ -132,9 +132,11 @@ written as before, in the approved copy's words.
   open without "Thanks for connecting", as the lead is not connected); `telegram_message`: body 1–4 096 characters, no
   subject — "a Telegram message has no subject"; a LinkedIn or Telegram message with more than one
   question mark — "N questions; ask one".
-- any channel: "a placeholder was left in the copy" when body or subject contains `{{` or `}}`,
-  `[name]` / `[first name]` / `[last name]` / `[full name]`, `[company…]`, or **any square
-  brackets holding only letters and spaces** (case-insensitive, so `[see below]` is refused too).
+- any channel: "a placeholder was left in the copy (…)", naming it, for **any words in brackets** in
+  body or subject, curly, square or angle: `{when}`, `{{first_name}}`, `[Company]`, `<name>`, and
+  `[see below]` too. The brackets the lead's company writes in its own name pass, and so do a link
+  in angle brackets and brackets round figures alone. A batch made from a pattern is where one is
+  left: read one written message in full before you send the file.
 - any channel: "a dash (—, – or a spaced hyphen); write two sentences or use a comma" for an em
   or en dash, or a hyphen standing between words (`word - word`) or opening a line, in the body or
   the subject. Hyphens inside words stay. Copy a client approved with a dash cannot be written as

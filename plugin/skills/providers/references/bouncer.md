@@ -29,7 +29,9 @@ bh address check <contact-id> --address anna.berg@acme.com --reason new_contact
 ```
 
 `bh address check` stores the verdict in `address_checks` (`valid`, `invalid`, `risky`,
-`unknown`). When the address is the contact's own (already its `email`), it also sets the
+`unknown`), and so does `bh call … --contact <id>` about the address the contact holds: that is
+where a verdict stays once Bouncer's own answer is cleared after 30 days
+(`bh address checks <contact-id>`). When the address is the contact's own (already its `email`), it also sets the
 contact's `email_status`: `valid`, `invalid`, `catch_all` when Bouncer says `acceptAll: "yes"`,
 `unknown` for other risky. A `valid` address for a contact that has none becomes its address
 (`addressSet: true`). A better address for a contact that already has one (a catch-all on file,

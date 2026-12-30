@@ -792,8 +792,8 @@ function copyProblems(ctx: Ctx, c: Copy | undefined, row: Body): string[] {
   }
   if (step?.channel === 'linkedin_message' && subject)
     problems.push('a LinkedIn message has no subject')
-  if (/\{\{?[a-z_]+\}?\}|\[(first name|company|name)\]/i.test(body))
-    problems.push('a placeholder was left in the copy')
+  const gap = /\{\{?[a-z_ ]+\}?\}|\[[^[\]]*[a-z][^[\]]*\]|<[a-z][a-z ]*>/i.exec(body)?.[0]
+  if (gap) problems.push(`a placeholder was left in the copy (${gap})`)
   if (/[—–]| - /.test(body))
     problems.push('a dash (—, – or a spaced hyphen); write two sentences or use a comma')
   return problems

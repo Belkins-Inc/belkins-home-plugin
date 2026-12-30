@@ -1038,6 +1038,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     approve: [
       'allow-dnc',
       'approve-by',
+      'as-written',
       'bcc',
       'body',
       'cc',
