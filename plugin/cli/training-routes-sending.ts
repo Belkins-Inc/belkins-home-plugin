@@ -363,6 +363,8 @@ export function mailboxRow(ctx: Ctx, m: Mailbox) {
     warmed: true,
     sendingDays: Math.max(0, ctx.state.day - 3),
     placementState: 'unknown',
+    seedsGoogle: 'unknown',
+    seedsMicrosoft: 'unknown',
     outreachHeldAt: null,
     outreachHeldSides: [],
     outreachHeldWhy: null,
