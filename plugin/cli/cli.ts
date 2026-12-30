@@ -615,9 +615,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          every row was
   lead resume <enrollment-id>... [--file <json|jsonl|->] [--dry-run]   put back a lead a reply stopped when the
                                          reply needed nothing, or one stopped as
-                                         the wrong person once they are known to be at the company, one do-not-contact
-                                         stopped once nothing on it blocks the person, or one a do-not-call stopped
-                                         once its call is corrected to one that never reached them (a person only)
+                                         the wrong person once they are known to be at the company, or one do-not-contact
+                                         stopped once nothing on it blocks the person (a person only)
   lead pause <enrollment-id>... [--until <YYYY-MM-DD>] [--note <why>] [--file <json|jsonl|->] [--dry-run]
   lead unpause <enrollment-id>... [--file <json|jsonl|->] [--dry-run]   hold a lead by
                                          hand, and let it go on (a person only; unpause also lets go one paused with
@@ -1027,12 +1026,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          latest call of the list in the dialer, which rings them then; their plans wait a
                                          day past it; none clears a wrong entry, and cancels a call-back in the dialer too;
                                          wrong_number marks dead the number their latest call from the list
-                                         rang (wrongNumber says which), the list's own when none was; over a
-                                         do-not-call a caller saved on a call of the list, wrong_number, voicemail
-                                         or no_answer with --note <why> corrects that call, here and in the dialer:
-                                         it never reached the lead, who may be called again (doNotCall says what was
-                                         unblocked; a stranger's number stays blocked), and stillNo names a no on
-                                         another call that keeps them off (a person only; bh behaviour dialer)
+                                         rang (wrongNumber says which), the list's own when none was
   goals | goal set <YYYY-MM> --target <meetings> [--counts qualified|held|booked] | goal done <YYYY-MM> --done <n>   (a person only)
   goal remove <YYYY-MM>                  the month has no goal, as though none were set (a person only)
   commitment                             the project's commitment: meetings sold, months, from when, and how much
