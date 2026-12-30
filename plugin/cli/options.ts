@@ -1388,7 +1388,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'provider',
       'tenant-id',
     ],
-    'sending-seeds': ['project', 'redirect', 'senders'],
+    'sending-seeds': ['dry-run', 'file', 'org', 'project', 'redirect', 'senders'],
     status: ['project'],
   },
   whoami: {
@@ -1932,7 +1932,7 @@ export const ARGUMENTS: Record<string, number | Record<string, number | null>> =
     notes: 4,
     review: null,
     seeds: 3,
-    'sending-seeds': 5,
+    'sending-seeds': null,
   },
   whoami: 1,
   worked: 2,

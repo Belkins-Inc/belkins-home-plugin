@@ -10,6 +10,7 @@ const NAMES = {
   messageId: { which: 'Which steps?', one: 'step' },
   leadId: { which: 'Which leads of the dialer?', one: 'lead' },
   callId: { which: 'Which calls?', one: 'call' },
+  domain: { which: 'Which seed organisations, by their domains?', one: 'seed organisation' },
 }
 
 /**

@@ -2017,26 +2017,30 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          ends the running trial: its capped mailboxes write to them as ever
   warmup sending-seeds                   seed organisations of ours, on Google or Microsoft 365, whose domain
                                          also sends for projects while every seed of theirs stays a seed, each with its
-                                         mailboxes, what it waits for, the project it is on and where its
-                                         domain forwards (platform admin)
+                                         mailboxes, what it waits for, the organisation that holds it, the project
+                                         it is on and where its domain forwards: all of them for a platform admin,
+                                         an organisation's admin those it holds
   warmup sending-seeds enable <domain> [--senders 4]
                                          makes a seed organisation a sending one: its seeds are kept when its
                                          domain sends, no mailbox on it writes to them, each answers at most 5
                                          notes a day; the engine then makes a mailbox on each of its oldest ready seeds (1 to 6),
                                          warming through the Gmail API until a project has them (a Microsoft
                                          tenant's through Graph, always)
-  warmup sending-seeds disable <domain>  makes it a plain one again; refused while a mailbox of ours is on its
-                                         domain
+  warmup sending-seeds disable <domain>  makes it a plain one again; refused while an organisation holds it or a
+                                         mailbox of ours is on its domain
+  warmup sending-seeds give <domain>... --org <slug> [--file <json|jsonl|->] [--dry-run]
+                                         gives them to one organisation: its admins put them on its projects,
+                                         and no other organisation uses them (platform admin)
+  warmup sending-seeds take <domain>... [--file <json|jsonl|->] [--dry-run]
+                                         takes them back from their organisation; refused while one is on a
+                                         project (platform admin)
   warmup sending-seeds assign <domain> --project <slug> [--redirect <url>]
-                                         gives it to one project, whole: its senders write for the project,
-                                         its mailboxes leave through the project's egress, and its domain
-                                         forwards to --redirect, or where most of the project's domains
-                                         forward; only a project of an organisation switched on
-  warmup sending-seeds release <domain>  gives it back once none of its senders writes for the project; the
-                                         forward goes
-  warmup sending-seeds access [enable|disable <organisation>]
-                                         the organisations whose projects may take sending seeds; switching
-                                         one off leaves what its projects have
+                                         puts one on a project of the organisation that holds it, whole: its senders
+                                         write for the project, its mailboxes leave through the project's egress,
+                                         and its domain forwards to --redirect, or where most of the project's
+                                         domains forward (platform admin or an admin of that organisation)
+  warmup sending-seeds release <domain>  gives it back to the organisation once none of its senders writes for
+                                         the project; the forward goes
   warmup seeds <admin email> --provider microsoft --name <n> --tenant-id <directory id> --client-id <app id>
       --key <private key PEM> --cert <certificate PEM> [--count <n>] [--egress <host name|none>]
       [--pax8-subscription <id|none>]
@@ -2617,7 +2621,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   limits renews <tool> --day <n>|off    the day of the month its plan renews (an admin): not low when it renews first
   call <provider> <METHOD> <path?query> [--body <json> | --body-file <path|->] [--again] [--allow-backlog]
        [--strategy <id>] [--segment <id>] [--source <id>] [--search <id>] [--company <id>] [--contact <id>]
-                                         the provider's answer on stdout, untouched; cost and refusals on stderr
+                                         the provider's answer on stdout, with what the engine says of it added as
+                                         bh_notice (a "valid" that is catch-all); cost and refusals on stderr
                                          (a refusal's details.callId names the earlier call); a collect with no refs
                                          is tied to its submit's; the leading "/" may be left out (Git Bash rewrites it)
   call show <call-id>                    an earlier call with what the provider answered (use it again instead of paying again),
@@ -2787,6 +2792,18 @@ const out = (value: unknown): void => {
     if (link) process.stderr.write(`open: ${link}\n`)
   })
 }
+
+/**
+ * A provider's answer with what the engine says of it beside it, as `bh_notice`: a script reads
+ * stdout, and one read QuickEmailVerification's `valid` where the notice on stderr called the
+ * address catch-all (BH issue 2014). Nothing of the provider's is changed, the name is ours, and it
+ * is there only when there is a notice. An answer that is a list has no place for it: stderr alone
+ * says it.
+ */
+const withNotice = (body: unknown, notice: string | undefined): unknown =>
+  notice && body !== null && typeof body === 'object' && !Array.isArray(body)
+    ? { bh_notice: notice, ...body }
+    : body
 
 /** The web link an answer carries: its own, or the one its rows share (rows of their own, none). */
 function linkOf(value: unknown): string | null {
@@ -7497,7 +7514,7 @@ async function main(argv: string[]): Promise<void> {
       // JSON string of it.
       if (typeof answer.body === 'string')
         process.stdout.write(answer.body.endsWith('\n') ? answer.body : `${answer.body}\n`)
-      else out(answer.body)
+      else out(withNotice(answer.body, answer.notice))
       if (answer.status >= 400) process.exitCode = 1
       return
     }
@@ -10155,33 +10172,40 @@ async function main(argv: string[]): Promise<void> {
             ),
           )
         }
-        if (arg === 'access') {
-          const verb = pos[3]
-          if (!verb) return out(await call(config, 'GET', '/warmup/sending-seeds/access'))
-          const organisation = pos[4]
-          if ((verb !== 'enable' && verb !== 'disable') || !organisation)
-            throw new BhError(
-              verb === 'enable' || verb === 'disable'
-                ? 'Which organisation, by its slug?'
-                : `bh warmup sending-seeds access ${verb} is not a command`,
-              { hint: 'bh warmup sending-seeds access [enable|disable <organisation>]' },
-              2,
-            )
+        if (arg === 'give' || arg === 'take') {
+          const usage =
+            arg === 'give'
+              ? 'bh warmup sending-seeds give <domain>... --org <slug> [--file <json|jsonl|->] [--dry-run]'
+              : 'bh warmup sending-seeds take <domain>... [--file <json|jsonl|->] [--dry-run]'
+          if (arg === 'give' && !o.org)
+            throw new BhError('Which organisation, by its slug?', { hint: usage }, 2)
+          // A row of `bh warmup sending-seeds` goes in as it came: its domain is all that is read.
+          const domains = await namedIds(o.file, pos.slice(3), 'domain', usage, [
+            'provider',
+            'enabledAt',
+            'enabledBy',
+            'seeds',
+            'sendersWanted',
+            'mailboxes',
+            'madeAt',
+            'trouble',
+            'organisation',
+            'redirect',
+            'redirectSetAt',
+            'redirectTrouble',
+          ])
           return out(
-            await call(
-              config,
-              'POST',
-              verb === 'enable'
-                ? '/warmup/sending-seeds/access'
-                : '/warmup/sending-seeds/access/disable',
-              { organisation },
-            ),
+            await call(config, 'POST', `/warmup/sending-seeds/${arg}`, {
+              domains,
+              ...(arg === 'give' ? { organisation: o.org } : {}),
+              dryRun: Boolean(o['dry-run']),
+            }),
           )
         }
         throw new BhError(
           `bh warmup sending-seeds ${arg} is not a command`,
           {
-            hint: 'bh warmup sending-seeds [enable|disable|assign|release] <domain>, or bh warmup sending-seeds access',
+            hint: 'bh warmup sending-seeds [enable|disable|give|take|assign|release] <domain>',
           },
           2,
         )

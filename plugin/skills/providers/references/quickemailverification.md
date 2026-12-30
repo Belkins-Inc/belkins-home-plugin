@@ -45,8 +45,10 @@ address came back `valid`, `accept_all: "false"`, `safe_to_send: "true"`, where 
 catch-all). So before a `valid` is kept — `bh address check`, a call with `--contact`, a legacy
 address answered in place of Apollo — the engine asks QEV about a made-up address at the same domain
 (`zq-<12 hex>-nobody@<domain>`, the same one each time, so one paid call a domain, read again for 30
-days). Valid too: the address is catch-all, the check `risky`, and the call's `notice` says so.
-Refused: it is valid. Unknown: QEV's word stands. A call without `--contact` is not probed.
+days). Valid too: the address is catch-all, the check `risky`, and the answer carries `bh_notice`
+saying so (also on stderr). QEV's own `result` still reads `valid` there: never take it alone.
+Refused: it is valid. Unknown: QEV's word stands. A call without `--contact` is not probed; it
+carries the notice only where the domain was asked about before.
 
 A call with `--contact` on the contact's own address sets its `email_status`, and the
 organisation's own bounces outweigh the verdict: an address that bounced NoSuchUser stays `bounced`,

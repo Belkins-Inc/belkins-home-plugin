@@ -27,7 +27,7 @@ reputation, and strategy health opens a task at 3% hard bounces.
 | Status | Means | The engine at enrollment |
 | --- | --- | --- |
 | `valid` | Bouncer `deliverable`, or QEV `valid` on a domain that does not accept all mail | email steps go |
-| `catch_all` | the domain accepts every address (Bouncer `risky` with `domain.acceptAll: "yes"`, QEV `valid` with `accept_all: "true"`, or `valid` while a made-up address at the domain is valid too: the call's `notice` says so); this mailbox is unconfirmed | the strategy's `catch_all_policy`: `hold` (held when there is no LinkedIn), `linkedin_only`, or `send` |
+| `catch_all` | the domain accepts every address (Bouncer `risky` with `domain.acceptAll: "yes"`, QEV `valid` with `accept_all: "true"`, or `valid` while a made-up address at the domain is valid too: the answer's `bh_notice` says so); this mailbox is unconfirmed | the strategy's `catch_all_policy`: `hold` (held when there is no LinkedIn), `linkedin_only`, or `send` |
 | `unknown` | the check could not settle (greylisting, timeout, a low score) | no email; LinkedIn only if there is a profile |
 | `invalid` | Bouncer `undeliverable`, QEV `invalid` | no email; LinkedIn only if there is a profile |
 | none | never checked | no email; LinkedIn only if there is a profile — check it first (`bh address check`) |
@@ -116,12 +116,15 @@ or another employer's domain passes a check of the company's own domain.
    charged), verify the rest, that address included, with QEV:
    `bh call quickemailverification GET "/v1/verify?email=<urlencoded>" --contact <id>` ($0.0007, an
    `unknown` free; up to 10 calls at once, quickemailverification.md). Map QEV's answer: `valid` with
-   `accept_all: "false"` → `valid`, **unless the answer's `notice` says it is catch-all**; `valid`
+   `accept_all: "false"` → `valid`, **unless the answer's `bh_notice` says it is catch-all**; `valid`
    with `accept_all: "true"` → `catch_all`; `invalid` → `invalid`; `unknown` → `unknown`. At some
    domains that accept all mail QEV says `valid` with `accept_all: "false"` for any address (larue,
    2026-12-07), so with `--contact` the engine also asks about a made-up address at the domain
-   (one call a domain, reused for 30 days): valid too, the `notice` says the address is catch-all,
-   not valid. Never call a verifier without `--contact` to settle an address: that answer is its alone. When the address is the one the contact already holds, the
+   (one call a domain, reused for 30 days): valid too, `bh_notice` in the answer (and a `#` line on
+   stderr) says the address is catch-all, not valid, while `result` still reads `valid`. **A script
+   that reads only `result` marks catch-alls valid** (64 of 130 in one batch, BH issue 2014): read
+   `bh_notice` too, or run `bh address check` for each, whose `status` already counts it (`risky`).
+   Never call a verifier without `--contact` to settle an address: that answer is its alone. When the address is the one the contact already holds, the
    engine writes that status to `contacts.email_status` itself (as `bh address check <contact-id>
    --address <a> --reason new_contact` does). An Apollo candidate is not on the contact yet, so
    nothing is written for it: **only `valid` settles the contact** — write the address with
@@ -187,6 +190,8 @@ or another employer's domain passes a check of the company's own domain.
    list's own status column is no check (a quarter of such addresses were catch-all, and they
    bounced). Check it — `bh address check <contact-id> --address <a> --reason new_contact` — and
    the verdict becomes its status; nothing needs saving again.
+   A `valid` at a domain the organisation knows to accept all mail is saved `catch_all`, and the
+   row's answer warns why: leave it so, and do not send the row again as `valid`.
    Store `invalid` addresses too (with `emailStatus: "invalid"`) so nobody buys them again.
    The engine matches the URL by the profile it names (http or https, `www.`, a trailing slash or a
    query do not make another contact). A row whose address belongs to nobody but whose profile
@@ -502,7 +507,7 @@ and not "in case": a number bought for a list that is never made is paid for not
 - Reading a check's `risky` as invalid (it is catch-all, or a valid doubted at its domain) or
   Scrubby's `Risky` as valid.
 - Reading QEV's `valid` with `accept_all: "true"`, or Bouncer's `risky`, as valid: it is catch-all (or unknown). So is a `valid` whose
-  `notice` says a made-up address at its domain was valid too.
+  `bh_notice` says a made-up address at its domain was valid too.
 - Running more than 5 QEV calls at once: it refuses a burst with 429. The engine retries a few
   times; if a 429 still reaches you, wait 10 seconds and send it again.
 - Paying `--again` for an address the organisation checked within 30 days: `bh address check`
