@@ -81,7 +81,9 @@ wrote is refused with who wrote it and when: read theirs (`bh preview`), and rep
    before sending it; `bh copy check` takes any size, 2 000 at a time, and says when a file is over
    500). Split a larger batch by strategy, or at 500 keeping each lead's messages together. The
    batch is all or nothing: one refused message and nothing is written; the error lists every
-   problem per `messageId`. Fix and send the batch again. A written batch answers with the house
+   problem per `messageId`. Fix and send the batch again. No answer (a timeout): it may still be
+   being written, so wait a few minutes, read its first message with `bh preview`, and only then
+   send the same file again (written over, never doubled). A written batch answers with the house
    rules it breaks (`withProblems`, `messages`): written anyway, so fix them and write again.
    To take written copy back out (the client wants it rewritten from scratch, or it must not go as
    it is), a person runs `bh copy clear <message-id> …`: the message waits for copy again

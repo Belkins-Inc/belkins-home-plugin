@@ -3919,6 +3919,20 @@ function callUnanswered(error: BhError, callId: string): BhError {
   )
 }
 
+/** A file of copy whose write never answered: what to read before it is sent again (BH issue 2006). */
+function copyUnanswered(error: BhError, messages: readonly unknown[]): BhError {
+  const first = (messages[0] as { messageId?: string } | undefined)?.messageId ?? '<message-id>'
+  return new BhError(
+    error.message,
+    {
+      ...(error.payload as object),
+      hint: `The engine may still be writing the file, all of it or nothing: in a few minutes bh preview ${first} shows whether its first message carries this copy. If not, send the same file again: a message is written over, never doubled`,
+    },
+    error.exitCode,
+    { unsure: true },
+  )
+}
+
 /**
  * The flags as given. A flag bh does not know, or one missing its value, is a usage error (exit 2,
  * with a hint) like every other, not a crash.
@@ -6959,6 +6973,8 @@ async function main(argv: string[]): Promise<void> {
         const written = (await call(config, 'POST', '/copy', {
           messages,
           ...(o.replace ? { replace: true } : {}),
+        }).catch((error: unknown) => {
+          throw error instanceof BhError && error.unsure ? copyUnanswered(error, messages) : error
         })) as { withProblems?: number }
         out(written)
         if (written.withProblems)
