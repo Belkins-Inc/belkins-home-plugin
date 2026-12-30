@@ -44,8 +44,9 @@ makes of a leading `/`, and a path may also be written without it.
    (`# from the cache` on stderr, `meta.cached` in the answer, nothing charged); `--again` buys it
    anew when the data itself must be fresh. So are, from the data cache (any project's purchase):
    an Apollo `POST /people/match` by `linkedin_url` or `id` that asks for no personal email or phone
-   (a person matched in the last 30 days), an Apollo `GET /organizations/enrich?domain=…` (a company
-   enriched in the last 180 days, by `bulk_enrich` too), and a Firecrawl `POST /scrape` with exactly
+   (a person matched in the last 30 days; one matched in bulk only when their company's record is kept
+   too), an Apollo `GET /organizations/enrich?domain=…` (a company enriched in the last 180 days, by
+   `bulk_enrich` too, or one with no owner off a `people/match`), and a Firecrawl `POST /scrape` with exactly
    `{"url", "formats": ["markdown"], "onlyMainContent": true}` (a page read in the last 14 days).
 
 ## The call
@@ -165,7 +166,7 @@ Check it before a large order and mention it in `bh session end`.
 | Companies with bad (or good) Trustpilot reviews | Bright Data Trustpilot dataset, $2.50 / 1,000 rows | [brightdata](references/brightdata.md) |
 | Who reacted to, commented on or follows a company's LinkedIn page or posts | **not available** — no provider we hold returns the people, only counts; do not promise it to a client | [brightdata](references/brightdata.md#linkedin-post-engagement-not-available) |
 | Companies hiring for given roles now (a hiring signal), with the job posts | `bh hiring companies` first (free, our copy of Greenhouse, Lever, Ashby and Workable boards); then TheirStack company search with `job_filters`, $0.06/company, for Workday and job-site postings; or Apollo company search with job titles, one credit ($0.0075) a page | [segment-design hiring](../segment-design/references/hiring.md), [theirstack](references/theirstack.md), [apollo](references/apollo.md) |
-| People with given titles in a segment defined by industry, country and size | Apollo company search (a credit a page of 100), rows screened free, then the people search (free) inside the rest and one match each with its domain ($0.0075 a match), the company judged on the match | [apollo](references/apollo.md) |
+| People with given titles in a segment defined by industry, country and size | Apollo company search (a credit a page of 100), rows screened free, then the people search (free) inside the rest and one match each with its domain ($0.0075 a match), the company judged on the match: one at a time (`people/match`) where funding, the owner or a description decides, for `bulk_match` leaves those out | [apollo](references/apollo.md) |
 
 Rules that cut across providers:
 

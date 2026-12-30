@@ -76,7 +76,8 @@ the company's own site first (cheap), a web search only where the site cannot an
 Put its price in the proposal: the companies the source returns times the enrichment's price
 (Apollo's company enrichment is a credit, $0.0075, a company: 23,500 rows of one company search
 are about $153). Where it is Apollo's record the criterion needs, the source's rows are judged on
-what they show and the rest settled by matching one person with the company's domain, never by
-enriching every row (providers/references/apollo.md, "Sourcing a firmographic segment"); the
+what they show and the rest settled by matching one person with the company's domain, one at a time
+where the criterion is funding, the owner or what the company does (a bulk match leaves those out),
+never by enriching every row (providers/references/apollo.md, "Sourcing a firmographic segment"); the
 engine enriches at most 500 undecided companies a project a day (`enrich_undecided`). A Generect
 database source whose rows carry the industry and size needs no enrichment for those.

@@ -20,6 +20,14 @@ the day it holds, with `bh providers price apollo --usd <n> --from <date>`.
 Up to 10 people a call. Match by `linkedin_url` whenever the contact has one; add the name and
 employer either way.
 
+**A bulk match leaves out the company's funding, owner and description.** Its `organization` has the
+industry, keywords, size, country and domain, and no `total_funding`, `latest_funding_stage`,
+`owned_by_organization_id` or `short_description`: the fields are absent, which says nothing about
+the company, never "no funding" or "independent". A match of one person (`people/match`, below)
+brings them for the same credit. Read on 2026-12-30: none of 874 people matched in bulk had them,
+everyone matched alone did (BH issue 2031). One exception, the same in an enrichment: a company
+listed on a stock exchange (`publicly_traded_symbol`) has no funding fields.
+
 **Send everyone; the engine pays only for whom we do not know.** Each person a match names (by
 `linkedin_url` or `id`) who was matched in the last 30 days, or in the last 180 with an address at
 the `domain` you name, is answered from what was bought before, free, and only the rest go to
@@ -217,14 +225,19 @@ bh call apollo POST /people/match --contact <contact-id> --body '{
   with no link; median 0.3 s. Apollo is silent where it cannot answer — that is why it goes first.
 - A `person` with no `linkedin_url` is not a profile found (you have the person, not the key).
   Then, and only then, try Generect realtime leads (generect.md) and check the employer yourself.
-- Its `email` is a candidate like bulk_match's: verify it first. For many people, use bulk_match.
+- Its `email` is a candidate like bulk_match's: verify it first. For many people, use bulk_match,
+  unless a segment is judged on the company's funding, owner or description: only a match of one
+  person brings those. It takes ten times the calls (one after another, not in threads), and nobody
+  is answered from what legacy BH knew or by a pattern guess, as a bulk match would.
 - You can also match by `linkedin_url`. Vanity `/in/<slug>` and Sales Navigator `/sales/lead/<URN>`
   match; a URN in the `/in/` form (`/in/ACwAAA…`, starts with `AC` and 25+ more characters)
   answers empty — rewrite it to `/sales/lead/<URN>` first.
 - Both match calls are guarded against repeats (same body within 30 days → 409). A `people/match`
   by `linkedin_url` or `id` that asks for no personal email or phone is answered free from the data
   cache when anyone matched that person in the last 30 days (`# from the cache`); the person is
-  kept without personal emails or phones.
+  kept without personal emails or phones. A person matched in bulk answers it only when their
+  company's own record is kept too (180 days), so the answer is never short of funding, owner or
+  description; otherwise Apollo is asked, for a credit.
 
 ## People search — free
 
@@ -267,10 +280,10 @@ bh call apollo POST "/mixed_people/api_search?q_organization_domains_list[]=acme
 ### Sourcing a firmographic segment: companies first, screened on their row, then one match each
 
 A segment defined by industry, country and size. A match is a credit for one person, and it brings
-the company's whole record (industry, description, keywords, size), the same record an enrichment
-sells for the same credit. So the cheapest order is: find the companies almost free, drop what their
-search row shows plainly, read what we already hold, and spend the one credit only on the rest, as a
-match, judging the company on what the match brings.
+the company with them: matched one at a time, the record an enrichment sells for the same credit;
+matched ten a call, that record without funding, owner and description. So the cheapest order is:
+find the companies almost free, drop what their search row shows plainly, read what we already hold,
+and spend the one credit only on the rest, as a match, judging the company on what the match brings.
 
 Replayed on 507 companies of one strategy whose people were matched blind on 2026-12-09 (one
 person a company, 23% of the companies qualified): matching all of them took 507 credits for 119
@@ -308,8 +321,14 @@ first; 70% of one strategy's companies were disqualified afterwards.
    (the names as the row has them: whom legacy BH knew is answered free), 10 a call, one credit
    ($0.0075) a match:
    full name, `linkedin_url`, `email`, `email_status`, `email_domain_catchall`, and the organisation
-   (`primary_domain`, `estimated_num_employees`, `industry`, `keywords`, `short_description`,
-   `country`, `linkedin_url`). Never match a person with no domain: nobody looked at their company.
+   (`primary_domain`, `estimated_num_employees`, `industry`, `keywords`, `country`,
+   `linkedin_url`). Never match a person with no domain: nobody looked at their company.
+   **Where the segment decides on funding, the owner or what the company does, match one at a time
+   instead**: `POST /people/match` with the same fields as its body
+   (`{"id":"<row id>","domain":"acme.com"}`), the same credit, and `person.organization` carries
+   `total_funding`, `latest_funding_stage`, `funding_events`, `owned_by_organization_id` and
+   `short_description` too. Never match in bulk and enrich the same companies after: that pays
+   twice ($73.60 in one project on 2026-12-14, 9,867 companies).
 6. **Judge each company on the match** (`bh companies judge` with the search as its source) before its
    person stands, and add every person you matched at a company that qualifies (`bh contacts
    upsert`) in the same page, not at the end of the run: a person paid for and neither added nor
@@ -338,7 +357,10 @@ minutes. When half or more of the project's latest 300 people paid for (last 24 
 a match that would pay for new people is refused with `matches_unused` until they are; matching the
 ones already paid for again is free (the cache answers them), so add them from that. And a project
 enriches at most 500 companies a UTC day it has not decided on (no segment qualified them, no
-contact works there): past that, `enrich_undecided`. `bh brief` and `bh spend` show both per day
+contact works there): past that, `enrich_undecided`. That limit is on enrichment alone. Matches are
+held by the project's daily cap on Apollo ($500 a UTC day unless an owner set another; `bh providers
+caps`), about 67,000 of them, so agree the price with the person you work with before a run over more
+than a few hundred companies. `bh brief` and `bh spend` show both per day
 (`apolloPaid`). On 2026-12-10, 33% of the 48,000 people matched were never used (82% in one
 project), and one project enriched 10,491 companies it never kept.
 
@@ -354,7 +376,9 @@ Its traps:
 - **A person with no address, paid for like any other**: 12 of every 100 people matched off a search
   on 14–20 December 2026 came back without one, and `has_email: false` had said so for nearly all.
 - **Enrich only what a match cannot settle.** An enrichment costs the credit a match costs and brings
-  no person: enriching a company that then qualifies and matching its person pays twice.
+  no person: enriching a company that then qualifies and matching its person pays twice. What only an
+  enrichment says: the group's top parent (`ultimate_parent_organization`; a match names the direct
+  owner alone) and the head count by department.
 - **Do not resolve a people search row's employer elsewhere.** Its row names the organisation and
   nothing else: no domain, no LinkedIn page. A Generect name lookup is $0.007 a row, dearer than the
   match it was meant to save: on 2026-12-03 one project looked up 21,359 employers of search rows by
@@ -368,7 +392,8 @@ answers one as `organization`. **One credit ($0.0075) per company enriched**, no
 the engine books it by `unique_enriched_records` (the companies that came back). Both are guarded
 against repeats, and every company either brings back is kept: `GET /organizations/enrich?domain=`
 of a company anyone enriched in the last 180 days is answered free from the data cache
-(`# from the cache`; `--again` buys it anew).
+(`# from the cache`; `--again` buys it anew). So is a company with no owner whose person anyone
+matched alone (`"source": "people_match"`): the same record but for the head count by department.
 
 ```sh
 bh call apollo POST /organizations/bulk_enrich --segment <seg> --body '{"domains":["acme.com","globex.com"]}'
@@ -386,11 +411,11 @@ hundred companies.
 **Enrich what is decided, judge the rest on its row.** Enrichment is for a company the project has
 decided on (qualified in a segment, or the employer of a contact) whose record a step needs (sizes
 for copy, a parent for a group's exclusion). A company still in doubt is screened on its search row
-and settled by matching one person with its domain (the match brings the same record, with a
-person; "Sourcing a firmographic segment" above). The engine pays for at most 500 undecided
-companies a project a UTC day (`409 enrich_undecided`, the places in `details.refused`; decided
-companies always go). Before a run over a source's companies, count the undecided ones: past a
-few hundred, the recipe above is the way, not enrichment.
+and settled by matching one person with its domain (matched one at a time, the match brings the
+same record with a person; "Sourcing a firmographic segment" above). The engine pays for at most
+500 undecided companies a project a UTC day (`409 enrich_undecided`, the places in
+`details.refused`; decided companies always go). Before a run over a source's companies, count the
+undecided ones: past a few hundred, the recipe above is the way, not enrichment.
 
 ## Company search — one credit a page
 
