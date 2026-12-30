@@ -1118,6 +1118,14 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          you no longer stand by: their leads are held again, not re-read by the
                                          engine for 90 days; --clear-linkedin also takes the profile off (a
                                          namesake's), held until one is given (a person only)
+  contacts employer <id> [--confirm] --same-person | --linkedin <profile> | --confirm --clear-linkedin --note <how you know>
+                                         whose LinkedIn profile the contact has, when the check read it as
+                                         another person's: no LinkedIn step goes to it, and --confirm alone is
+                                         refused, until you say. --same-person: theirs, under another name (a
+                                         nickname, a surname), never asked again while they have it;
+                                         --linkedin: their own, in its place; --clear-linkedin: off, and only
+                                         emails go. The first two without --confirm read the profile as a
+                                         plain check does ($0.0045; a person only)
   labels                                 the project's own labels, with how many companies and contacts carry each
   label add <name> [--company <id|domain>,…] [--contact <id|email|linkedin-url>,…] [--file <json|jsonl|->]
                                          put it on (made if the project has none of that name, in any case);
@@ -3519,6 +3527,7 @@ const FLAGS = {
   unconfirm: { type: 'boolean' },
   live: { type: 'boolean' },
   'clear-linkedin': { type: 'boolean' },
+  'same-person': { type: 'boolean' },
   undo: { type: 'boolean' },
   refresh: { type: 'boolean' },
   unmatched: { type: 'boolean' },
@@ -6701,7 +6710,7 @@ async function main(argv: string[]): Promise<void> {
           throw new BhError(
             'Which contact?',
             {
-              hint: 'bh contacts employer <id> [--live] [--confirm --note <how you know>]',
+              hint: 'bh contacts employer <id> [--live] [--confirm --note <how you know>] [--same-person | --linkedin <their profile> | --clear-linkedin]',
             },
             2,
           )
@@ -6710,6 +6719,8 @@ async function main(argv: string[]): Promise<void> {
             ...(o.confirm ? { confirm: true } : {}),
             ...(o.unconfirm ? { unconfirm: true } : {}),
             ...(o['clear-linkedin'] ? { clearLinkedin: true } : {}),
+            ...(o['same-person'] ? { samePerson: true } : {}),
+            ...(o.linkedin ? { linkedinUrl: o.linkedin } : {}),
             ...(o.live ? { live: true } : {}),
             ...(o.note ? { note: o.note } : {}),
           }),

@@ -305,8 +305,18 @@ holds, a large deal), search the web for them (`bh call firecrawl POST /search`,
 mark whoever it shows gone (`bh contacts depart`). A person's `--confirm` stands for 90 days: a read
 answers it without reading over it (`--live` shows LinkedIn beside it). When it must be today's page (a refill of people who change jobs
 at the year's end, a reply that hints they moved), `bh contacts employer <id> --live` reads
-LinkedIn itself ($0.03 a person against $0.0045: for the few whose answer must be today's). A profile that turns out to be a namesake's comes
-off with a person's `bh contacts employer <id> --unconfirm --clear-linkedin --note <why>`.
+LinkedIn itself ($0.03 a person against $0.0045: for the few whose answer must be today's).
+
+When the check says the profile is under another person's name (`wrongProfile`), no LinkedIn step
+goes to it and `--confirm` alone is refused (`profile_of_another`): where they work and whose profile
+it is are two questions. Look at both names first, as most of these are one person under a short
+name or another surname; then a person says which it is, with `--note <how they know>`:
+`--confirm --same-person` (theirs), `--linkedin <their profile>` (somebody else's: their own takes
+its place, on the same contact) or `--confirm --clear-linkedin` (somebody else's and no other found:
+it comes off and emails alone go; not for a contact with no address). Never save the right profile
+as a new row for a contact with no address: it makes a second contact. A namesake's profile found
+any other way comes off with `--unconfirm --clear-linkedin --note <why>`
+(`bh behaviour enrollment-and-plans`).
 
 Why Apollo goes first and a verifier decides (measured 2026-10-07, with Bouncer, against what our
 sends delivered and bounced): Apollo agreed with 99 of 127 addresses BetterContact had found and we
