@@ -652,6 +652,8 @@ function phoneRow(ctx: Ctx, ph: Ctx['state']['phones'][number], rank: number) {
     lookup: null,
     registryHold: null,
     registryCheckedAt: null,
+    kindHold: null,
+    anyKind: null,
   }
 }
 

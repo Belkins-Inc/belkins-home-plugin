@@ -941,6 +941,14 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          say how it rings (bh dialer lines); phones is what a phone search meets across the
                                          project's lists, phones.room how many people numbers may still be bought for (0: the
                                          project does not call; null: not held back), past it bh call … --allow-backlog
+  calls numbers                         which of a person's numbers the project calls (any, mobile, mobile-or-direct,
+                                         office), and for each choice how many of its people with a number could be
+                                         called (callable of people), and who on its lists now would move to another
+                                         number of theirs (moving) or leave their list (leaving), list by list: read it,
+                                         and say what a choice drops, before bh setting set calls.numbers <choice>.
+                                         Within a minute of it every list, call step and the dialer follow; no number is
+                                         marked invalid, and changing it back puts people back. One person on any number
+                                         of theirs: bh waive number-kind --for lead:<contact-id>
   calls call <call-id> [--recording]    one call (its id or the dialer's, as calls show lists it): the number rung, how
                                          it went, its transcript (Rep: / Prospect: lines) and whether it was recorded;
                                          --recording mints a link that plays it, for a few minutes, from the first
@@ -1030,7 +1038,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          all or nothing, with the same "backlog" warning;
                                          a list the dialer has gets them at once ("dialer", as calls push answers); on a
                                          strategy's call-step list only someone the engine took off it for a UK number held
-                                         for TPS/CTPS, put back (a person only)
+                                         for TPS/CTPS, or for want of a number the project calls, put back (a person only)
   calls withdraw <list-id> --contact <contact-id,…> --reason <t>   takes people off the list, in the dialer's copy too
                                          (within a minute), with no do-not-call: any list, a call-step list included;
                                          each must be on it, or nothing is done; someone already off is alreadyOff. A lead
@@ -1118,7 +1126,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   label create <name>                    a label of the project's own, on nothing yet (refused when one has that name)
   label remove <name> [--company …] [--contact …] [--file …]   take it off; the label stays
   label rename <name> --name <new> | label delete <name>        delete takes it off everything that carries it
-  phones <contact-id>                    a contact's numbers in dial order: kind, source, confidence, state, on do-not-call
+  phones <contact-id>                    a contact's numbers in dial order: kind, source, confidence, state, on do-not-call;
+                                         kindHold: a live number the project does not call for its kind (calls numbers)
   phones add --file <json|jsonl|->       [{"contactId","number","kind":"mobile|direct|company|other","source","confidence":"high|medium|low","dnc","dncReason","dncNote"}]
   phones add <contact-id> --number <n> --source <s> [--kind <k>] [--confidence <c>] [--dnc] [--dnc-reason <r>] [--dnc-note <t>]
                                          each after the contact's last number, read as E.164 (+ country code; a national
@@ -1132,7 +1141,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          them at its next bh calls push or bh calls restart, not before
   phones set <phone-id> [--state active|invalid --reason <why>] [--rank <n>] [--kind <k>]
                                          a dead number (a caller's wrong number marks it by itself; it comes off the
-                                         person's dialer lead within a minute), the dial order
+                                         person's dialer lead within a minute), the dial order. Never to keep a kind of
+                                         number off the lists: bh setting set calls.numbers does, and keeps it live
   esp                                    how many companies and contacts are on each email provider (MX:
                                          google, microsoft, proofpoint, mimecast…; pending = not looked up yet)
   dnc [list] [--q <text>] [--kind email|domain|phone|linkedin|person] [--reason <r>]
@@ -5319,6 +5329,7 @@ async function main(argv: string[]): Promise<void> {
         if (o.recording) return out(await call(config, 'POST', `/calls/${seg(arg)}/recording`))
         return out(await call(config, 'GET', `/calls/${seg(arg)}`))
       }
+      if (sub === 'numbers') return out(await call(config, 'GET', `/projects/${p()}/call-numbers`))
       if (sub === 'queue')
         return out(
           await call(

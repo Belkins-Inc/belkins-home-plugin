@@ -182,6 +182,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'spacing',
     ],
     'follow-ups': ['caller', 'overdue', 'project'],
+    numbers: ['project'],
     outcome: ['at', 'contact', 'note', 'outcome', 'project'],
     push: ['attempts', 'caller', 'new-queue', 'open-days', 'project', 'queue', 'spacing'],
     queue: ['caller', 'open-days', 'project'],

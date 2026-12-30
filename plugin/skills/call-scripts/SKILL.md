@@ -214,11 +214,20 @@ read the file from disk wherever it was saved (`~/Downloads` included).
    `bh calls call <call-id>` reads one call's transcript (`Rep:` / `Prospect:` lines): write a
    recap or a follow-up from what was said, never from the outcome alone.
 
-A list of mobiles (or of any one kind of number) is made with `bh calls create --only-list-number`:
-the dialer then holds each person's listed number alone and never rings their main line. The
-dialer keeps a number on one lead only: of two colleagues listed through the same main line, the
-second is left off the dialer's list with `PHONE_TAKEN` until the dialer can share a line; ask
-reception for them in the first one's brief meanwhile.
+**When a project is to call one kind of number** (mobiles only, no switchboards, office lines only),
+it is a setting of the project, never a number marked invalid: a live line marked dead is lost to
+every project, and the next call step brings the same person back. Read `bh calls numbers` first
+and tell the person what the choice drops (how many people it leaves callable, who on the lists now
+would move or leave); on their yes, `bh setting set calls.numbers mobile|mobile-or-direct|office`.
+Lists, call steps and the dialer follow within a minute, and `any` puts people back. One person
+they ask for by name is called on any number of theirs with `bh waive number-kind --for
+lead:<contact-id> --until none --reason "<why>"`.
+
+One list alone of one number each is made with `bh calls create --only-list-number`: the dialer
+then holds each person's listed number alone and never rings their main line. The dialer keeps a
+number on one lead only: of two colleagues listed through the same main line, the second is left
+off the dialer's list with `PHONE_TAKEN` until the dialer can share a line; ask reception for them
+in the first one's brief meanwhile.
 
 A strategy's call-step list (`<strategy> (call steps)`) gains people as they reach the step, each
 with the step's guidance as their reason and the base, filled in, as their script. Find those
