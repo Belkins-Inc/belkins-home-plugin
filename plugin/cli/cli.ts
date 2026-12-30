@@ -1705,7 +1705,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          intakeLeft (emails new leads may still commit it to today: at 0 its new leads
                                          wait on mailbox_room), placement, the receiving sides its outreach
                                          is held on (outreachHeldSides: google, microsoft) since outreachHeldAt and why,
-                                         disconnectedReason, and a warning the provider gave ahead of a disconnect
+                                         disconnectedReason, tenantUser (its Google user is suspended, deleted or only an
+                                         alias of another: nobody can sign in to it), and a warning the provider gave
+                                         ahead of a disconnect
   mailboxes plan [--strategy <id>] [--per-day <n>]   the mailboxes the project's leads need under the pairing
                                          table (Gmail leads from Microsoft first; Outlook, gateway and other leads from
                                          Google first, gateways on domains >=90d): leads by side, waiting and never
@@ -1899,7 +1901,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          taken in, reach Gmail through our service account's delegation instead; each
                                          moves once Google gives its token and Gmail opens, a disconnected one comes
                                          back (paused if it was never connected here), and one another organisation's or Google refuses is skipped and said
-                                         why (an admin)
+                                         why, which stays on the mailbox (its reason, mailbox.delegation_refused) (an admin)
   tenant update <id> [--status active|paused] [--max-domains <n>] [--max-users <n>] [--default-pool yes|no]
                      [--role clients|network] [--admin-email <e>] [--key <file>] [--seat-usd <n>]   (an admin); --seat-usd is what
                                          a mailbox's seat costs a month, which Spend counts
