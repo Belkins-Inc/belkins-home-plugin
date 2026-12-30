@@ -2621,7 +2621,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   limits renews <tool> --day <n>|off    the day of the month its plan renews (an admin): not low when it renews first
   call <provider> <METHOD> <path?query> [--body <json> | --body-file <path|->] [--again] [--allow-backlog]
        [--strategy <id>] [--segment <id>] [--source <id>] [--search <id>] [--company <id>] [--contact <id>]
-                                         the provider's answer on stdout, untouched; cost and refusals on stderr
+                                         the provider's answer on stdout, with what the engine says of it added as
+                                         bh_notice (a "valid" that is catch-all); cost and refusals on stderr
                                          (a refusal's details.callId names the earlier call); a collect with no refs
                                          is tied to its submit's; the leading "/" may be left out (Git Bash rewrites it)
   call show <call-id>                    an earlier call with what the provider answered (use it again instead of paying again),
@@ -2791,6 +2792,18 @@ const out = (value: unknown): void => {
     if (link) process.stderr.write(`open: ${link}\n`)
   })
 }
+
+/**
+ * A provider's answer with what the engine says of it beside it, as `bh_notice`: a script reads
+ * stdout, and one read QuickEmailVerification's `valid` where the notice on stderr called the
+ * address catch-all (BH issue 2014). Nothing of the provider's is changed, the name is ours, and it
+ * is there only when there is a notice. An answer that is a list has no place for it: stderr alone
+ * says it.
+ */
+const withNotice = (body: unknown, notice: string | undefined): unknown =>
+  notice && body !== null && typeof body === 'object' && !Array.isArray(body)
+    ? { bh_notice: notice, ...body }
+    : body
 
 /** The web link an answer carries: its own, or the one its rows share (rows of their own, none). */
 function linkOf(value: unknown): string | null {
@@ -7501,7 +7514,7 @@ async function main(argv: string[]): Promise<void> {
       // JSON string of it.
       if (typeof answer.body === 'string')
         process.stdout.write(answer.body.endsWith('\n') ? answer.body : `${answer.body}\n`)
-      else out(answer.body)
+      else out(withNotice(answer.body, answer.notice))
       if (answer.status >= 400) process.exitCode = 1
       return
     }
