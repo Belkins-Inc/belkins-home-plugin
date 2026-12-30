@@ -181,7 +181,10 @@ Mark it handled with `bh triage` and say why in `--note`.
 - A meeting booked anywhere outside Home is recorded by a person so the goal counts it:
   `bh meeting record --thread <id> --at <iso> --calendar <external calendar id>` when the page is one
   of the project's external calendars, else `--through <where it was booked> [--minutes <n>]`.
-  Nothing is written to any calendar.
+  Nothing is written to any calendar. When a colleague of the lead wrote last there, it is refused
+  (`who_attends`) until `--contact <id|address>` says who attends: read the thread, and ask the
+  person when it does not say. One recorded for the wrong person is put right with
+  `bh meeting update <id> --contact <id|address>`, never voided and recorded again.
 - A meeting keeps the lead out of every plan and follow-up while it is on (as its lead or a guest,
   until a week after its time), and the lead's colleagues at the same company too: the engine stops
   or pauses their steps, `bh enroll`, `bh reengage`, `bh lead resume` and `bh lead restart` refuse

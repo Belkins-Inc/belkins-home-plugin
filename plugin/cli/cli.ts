@@ -1597,7 +1597,7 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          the invitation's text for this meeting, in place of bh meeting text; the
                                          same person's meeting booked on a call (by the dialer, on no calendar yet) is
                                          taken over, not counted twice (one already on a calendar of ours is refused)
-  meeting record --thread <id> | --contact <id> --at <iso> --calendar <external id> | --through <where>
+  meeting record --thread <id> and/or --contact <id|address> --at <iso> --calendar <external id> | --through <where>
                  [--minutes <n>] [--sender <id>] [--notes <t>] [--pending] [--booked-at <iso>]
                  [--channel email|linkedin|call] [--join-url <url>]
                  [--place video|in_person [--location <address>] [--place-timezone <iana>] [--time-checked]]
@@ -1606,7 +1606,11 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          link): counted, written to no calendar; --join-url: the call's link the
                                          page's confirmation gives; --place: a call or in person (at --location),
                                          as its reminders word it (unsaid: a call when it has a link, else just
-                                         "our meeting"); the sender defaults to the
+                                         "our meeting"); --contact: whom it is with (an address no contact
+                                         has yet is kept as a colleague of the --thread's lead); --thread
+                                         alone: its lead, refused when a colleague of theirs wrote last in it
+                                         until --contact says who attends, the colleague or the lead they set
+                                         the time for; the sender defaults to the
                                          calendar's, then the thread's (a person only); --pending: agreed, but the
                                          client counts it only once the prospect confirms it; --booked-at: when it
                                          was booked there, if before now (the client's figures count a meeting in
@@ -1671,13 +1675,18 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          and recording line follows it; --text "" takes it off (a person only)
   meeting update <id> [--status held|no_show|pending|scheduled] [--missed-by lead|rep|both]
                   [--outcome qualified|not_qualified|opportunity|won|lost]
-                  [--feedback <client's words>] [--notes <t>] [--thread <id>] [--lead-timezone <iana>]
+                  [--feedback <client's words>] [--notes <t>] [--contact <id|address>] [--thread <id>]
+                  [--lead-timezone <iana>]
                   [--invite <uid>] [--join-url <url>] [--invite-sent [--at <iso>]] [--booked-at <iso>]
                   [--at <iso>] [--channel email|linkedin|call|none] [--minutes <n>] [--sender <id>]
                   [--place video|in_person [--location <address>] [--place-timezone <iana>] [--time-checked]]
                                          (a person only)
                                          --missed-by: who missed a no_show: the lead, rep (the client's person did
                                          not come, the lead did) or both; alone, of one marked no_show already;
+                                         --contact: whom it is with, when it was recorded for somebody else (a
+                                         colleague comes in the lead's place): its reminders, the client's pages
+                                         and their CRM follow, and nobody is told; refused while the person holds
+                                         our invitation to it;
                                          --thread ties it to the thread it came from: it counts for that thread's
                                          plan, and takes its sender when it has none; --invite ties it to a calendar
                                          invitation's UID, so the invitation's moves and cancellation follow it (one
@@ -4060,6 +4069,12 @@ async function actOnLeads(
       dryRun: Boolean(o['dry-run']),
     }),
   )
+}
+
+/** Whom a meeting is with: a contact by its id, or anyone by their address (`--contact`). */
+const attendeeOf = (contact: string | undefined) => {
+  if (!contact) return {}
+  return contact.includes('@') ? { attendee: { email: contact } } : { contactId: contact }
 }
 
 /** What a row of `--file` may say for its own lead, over the flag of that name. */
@@ -8970,7 +8985,7 @@ async function main(argv: string[]): Promise<void> {
         return out(
           await call(config, 'POST', `/projects/${p()}/meetings/record`, {
             ...(o.thread ? { threadId: o.thread } : {}),
-            ...(o.contact ? { contactId: o.contact } : {}),
+            ...attendeeOf(o.contact),
             ...(o.sender ? { senderId: o.sender } : {}),
             ...(o.calendar ? { calendarId: o.calendar } : {}),
             ...(o.through ? { bookedThrough: o.through } : {}),
@@ -9090,6 +9105,7 @@ async function main(argv: string[]): Promise<void> {
             ...(o.outcome ? { outcome: o.outcome } : {}),
             ...(o.feedback ? { feedback: o.feedback } : {}),
             ...(o.notes ? { notes: o.notes } : {}),
+            ...attendeeOf(o.contact),
             ...(o.prepare ? { prepare: o.prepare === 'none' ? null : o.prepare } : {}),
             ...(o.thread ? { threadId: o.thread } : {}),
             ...(o['lead-timezone'] ? { leadTimezone: o['lead-timezone'] } : {}),

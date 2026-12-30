@@ -49,7 +49,9 @@ When the lead plainly confirms one of the offered times:
 5. Record it at once, at the instant the page confirmed:
    `bh meeting record --thread <thread id> --calendar <calendar id> --at <iso, UTC>`. The calendar
    gives the meeting its name, length and sender (`--minutes` / `--sender` only when the page
-   differed). The meeting then shows in `bh meetings` with the calendar and its `bookingUrl`, and the
+   differed). Add `--contact <id|address>` for whom you booked it: when a colleague of the lead wrote
+   last in the thread, a record without it is refused (`who_attends`) until you say who attends, the
+   colleague or the lead they set the time for. The meeting then shows in `bh meetings` with the calendar and its `bookingUrl`, and the
    lead's colleagues pause as for any meeting.
 6. Draft the confirmation: one line that the invite was sent and the time, as the lead reads it
    ("Great, I just sent over the invite for 1 pm. See you Monday!").

@@ -734,6 +734,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'at',
       'booked-at',
       'channel',
+      'contact',
       'feedback',
       'invite',
       'invite-sent',
