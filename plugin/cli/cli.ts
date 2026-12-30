@@ -366,8 +366,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   dialer key <dialer-org-id>            what our key opens there: scopes, writes, workspaces, expiry (platform admin)
   dialer read <dialer-org-id> <path[?query]>   reads what the dialer holds there, e.g. workspaces/<id>/numbers, coverage (platform admin)
   dialer invite <email,…> [--role operator|manager|admin] --project <p>   invites people to the project's dialer workspace
-                                         (its organisation's admin); someone already in or invited is added to it;
-                                         an admin joins the whole dialer organization (platform admin)
+                                         (its organisation's admin); someone already in or invited is added to it,
+                                         an admin of the dialer organization too, to be given lists; --role admin
+                                         makes a new one, for the whole organization (platform admin)
   dialer resend <email> --project <p>   sends the letter of their invitation to the project's workspace again
   dialer role <email> operator|manager|admin --project <p>   the role of someone already in the project's dialer
                                          organization; an admin sees every workspace there (platform admin, a person)
