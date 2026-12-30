@@ -176,6 +176,13 @@ there are many:
      already reaches (the lead copied them, or our waiting answer does) is refused with
      `in_thread`: answer them in the thread instead, and hold a lead of theirs made before with
      `bh thread pause-colleagues <thread-id> --only <enrollment-id>`.
+   - A task "Referral from a call with …": a caller was told who the right person is. Find their
+     address first (`email-finding` skill; the Apollo name search is free), then
+     `bh refer --call <call id> --email <e>`, as for a reply. When nobody finds an address or a
+     profile, or the provider is at its limit, their full name and number are enough to call them:
+     `bh refer --call <call id> --phone <number> --first-name <n> --last-name <n> --searched "<where
+     you looked and what came of it>"` saves them, then a call list (`bh calls create`). With only
+     a first or a last name, leave the task open: do-not-contact cannot be asked about half a name.
    - When the campaign has an approved `out_of_office` / `referral` first email
      (`bh reply-templates <strategy-id>`), the engine writes to the colleague a reply names by
      itself, once QuickEmailVerification calls the address valid; `named_colleagues` says where each stands

@@ -85,7 +85,8 @@ A site that does not resolve or will not load is a fact too: `"website":{"value"
 6. **Resolve**: an employer with no domain → your web search, or Generect realtime by name
    (generect.md; accept only the same firm). A named person → Apollo `people/match` with name and
    employer, Generect realtime leads only if Apollo has no link (apollo.md). Unresolved people are
-   not stored: a contact needs an email or a LinkedIn URL.
+   not stored: a contact needs an email or a LinkedIn URL (only a colleague named
+   on a call is saved by a number, `bh refer --call`).
 7. **Record the search**: `{"kind":"companies","sourceId":…,"provider":"firecrawl","query":{"pages":[…]},
    "results":<companies read>,"newRecords":…,"duplicates":…,"callIds":[map and scrape call ids],
    "note":"speakers 2026, pages 1–3"}`.

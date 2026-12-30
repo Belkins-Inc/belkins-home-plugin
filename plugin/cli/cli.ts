@@ -236,8 +236,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          own tenants, in place of the client's contact (an owner chooses one of its owners;
                                          off: the client's contact's address again, where a project gave one)
   org approve <slug>                    let an organisation that signed itself up send and buy (platform admin)
-  org erase <slug> [--email <e>] [--linkedin <url>] [--note <t>]   forget a person who asked, in every project of the
-                                         organisation; only hashes stay, so it never writes to them again (its admin; final).
+  org erase <slug> [--email <e>] [--linkedin <url>] [--phone <number>] [--contact <id>] [--note <t>]   forget a person who
+                                         asked, in every project of the organisation; only hashes stay, so it never writes
+                                         to them again (its admin; final). --phone finds the one person who holds a number
+                                         (one known by name and number alone); --contact says which, when several do.
                                          Confirm it in their thread first (bh reply approve <id> --allow-dnc --reason ...):
                                          it is refused while that answer has not gone, and nothing reaches them after
   org erasures <slug> [--limit <n>]     when people were erased and by whom, never who
@@ -2673,6 +2675,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
   refer --call <call-id> --email <e> [--first-name <n>] [--last-name <n>] [--title <t>] [--linkedin <url>]   the colleague named on a call
                                          (Home's id, as its "Referral from a call" task gives it, or the dialer's): as from a reply, the plan of the
                                          person called copied; the server agent only to the address the caller took down
+  refer --call <call-id> --phone <number> --first-name <n> --last-name <n> --searched "<where, and what came of it>" [--title <t>] [--kind company|direct|mobile] [--another-person]
+                                         a colleague whose address and profile a search did not find: kept as a contact
+                                         at the company of the person called, to go on a call list (bh calls create);
+                                         no strategy enrolls them until an address or a profile is found, which fills
+                                         the same contact. One held there under the name already is given the number;
+                                         a name like somebody's there is refused, naming them, unless --another-person
   token create --name <n> [--kind scheduled_agent] [--for <email>] | token list | token revoke <id> | token unrevoke <id>
   oauth-client add --name <n> --redirect <uri,...> [--auth basic|post]   a confidential client of Dylan's
                                          OAuth server, for an agent platform that asks for an id and a
@@ -3775,6 +3783,8 @@ const FLAGS = {
   window: { type: 'string' },
   outcome: { type: 'string' },
   'allow-repeat': { type: 'boolean' },
+  'another-person': { type: 'boolean' },
+  searched: { type: 'string' },
   'allow-backlog': { type: 'boolean' },
   'only-list-number': { type: 'boolean' },
   recording: { type: 'boolean' },
@@ -6009,12 +6019,14 @@ async function main(argv: string[]): Promise<void> {
         )
       if (sub === 'leaving') return out(await call(config, 'GET', `/orgs/${seg(arg)}/leave`))
       if (sub === 'erase') {
-        if (!o.email && !o.linkedin)
-          throw new BhError('erase needs --email or --linkedin (or both)', {}, 2)
+        if (!o.email && !o.linkedin && !o.phone && !o.contact)
+          throw new BhError('erase needs --email, --linkedin, --phone or --contact', {}, 2)
         return out(
           await call(config, 'POST', `/orgs/${seg(arg)}/erasures`, {
             ...(o.email ? { email: o.email } : {}),
             ...(o.linkedin ? { linkedinUrl: o.linkedin } : {}),
+            ...(o.phone ? { phone: o.phone } : {}),
+            ...(o.contact ? { contactId: o.contact } : {}),
             ...(o.note ? { note: o.note } : {}),
           }),
         )
@@ -7647,8 +7659,14 @@ async function main(argv: string[]): Promise<void> {
         ),
       )
     case 'refer': {
+      if (o.phone !== undefined && o.call === undefined)
+        throw new BhError(
+          'A colleague is kept by their number only from a call',
+          { hint: 'bh refer --call <call-id> --phone <number> --first-name <n> --last-name <n>' },
+          2,
+        )
       const body = {
-        email: o.email,
+        ...(o.email !== undefined ? { email: o.email } : {}),
         ...(o['first-name'] ? { firstName: o['first-name'] } : {}),
         ...(o['last-name'] ? { lastName: o['last-name'] } : {}),
         ...(o.title ? { title: o.title } : {}),
@@ -7661,6 +7679,17 @@ async function main(argv: string[]): Promise<void> {
             'Give a reply or a call, not both',
             { hint: 'bh refer <message-id> … or bh refer --call <call-id> …' },
             2,
+          )
+        // Nobody found an address (BH issue 1989): kept by their number, to be called.
+        if (o.phone !== undefined)
+          return out(
+            await call(config, 'POST', `/calls/${seg(o.call)}/refer`, {
+              ...body,
+              phone: o.phone,
+              ...(o.kind ? { phoneKind: o.kind } : {}),
+              ...(o.searched ? { searched: o.searched } : {}),
+              ...(o['another-person'] ? { anotherPerson: true } : {}),
+            }),
           )
         return out(await call(config, 'POST', `/calls/${seg(o.call)}/refer`, body))
       }
