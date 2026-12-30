@@ -452,7 +452,8 @@ caps), the note is kept on each lead, and `bh copy queue` shows it as `clientLis
 not from a company signal. Never use it to get past a segment for people we sourced ourselves.
 
 What the engine enforces (skip reasons you will see): contact not in the project; segment or
-persona not in the strategy; on the do-not-contact list; the company is excluded from this
+persona not in the strategy; on the do-not-contact list; they put our address on their own block
+list (no plan of the project takes them again); the company is excluded from this
 strategy; `rejected` for this strategy; catch-all
 held back; no usable email and no LinkedIn; no template fits; the company cap
 (`maxPerCompany`, counted over every enrollment in this strategy); the persona cap at the company;
