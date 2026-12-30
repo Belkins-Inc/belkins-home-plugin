@@ -106,10 +106,13 @@ Step guidance may fix the question word for word per persona; then use it word f
   `bh strategy show` and in each copy queue item): "Hey {first},", "Guten Tag {full}," (first and
   last name), "Добрий день, {name}!" (`{name}`: the name as the language writes it, a vocative or
   another script, which the check does not compare with the record). Copy in the lead's language
-  greets in it without a strategy greeting: "Hola Ana,", "Olá Ana," / "Oi Ana,", "Bonjour Ana,",
-  "Hallo Ana,", "Ciao Ana,", "Hej Ana,", "Cześć Ana,", "Dzień dobry, Panie Piotrze,", "Добрий
-  день, Юрію!". No first name, no greeting; never "Hi there". Not on LinkedIn. A space between
-  the greeting and the name: "HiJeffrey," is refused on write and taken back before sending.
+  greets in it without a strategy greeting, and any language will do: a short line of its own that
+  names the lead and ends in a comma, "!" or ":", with a blank line under it ("Hola Ana,", "Bonjour
+  Ana,", "Dobrý deň Peter,", "Dzień dobry, Panie Piotrze,", "Добрий день, Юрію!"). Write the name as
+  the language does, its ending and alphabet included. A warning that the greeting is in another
+  alphabet asks you to read that it names this lead; then leave it. No first name, no greeting;
+  never "Hi there". Not on LinkedIn. A space between the greeting and the name: "HiJeffrey," is
+  refused on write and taken back before sending.
 - **First sentence** (checked; under the greeting) is about them: it does not begin with "I" or
   "We". The reason-first opener "I'm writing to you because <company> <the reason>" passes: it
   is about them.

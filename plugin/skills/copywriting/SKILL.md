@@ -65,15 +65,18 @@ wrote is refused with who wrote it and when: read theirs (`bh preview`), and rep
    `?` is no question), a blank line ends a sentence, a sign-off line a client asks for ("Thanks,")
    under the question is the close, and hype and spelling are not looked for inside the lead's own
    names (their company's name and domain). It exits 1 while any message has a problem; `warnings`
-   (a lead with no signal) are for the reviewer, not errors. Fix and check again until
-   `withProblems` is 0. When several agents write one strategy, check the whole batch together:
-   colleagues are compared across the batch and against copy already written, in every strategy of
-   the project. A draft for a candidate the strategy has not enrolled is checked without borrowing
-   another lead's message: a row `{"contactId","strategyId","position","subject","body","angle"}`
-   in the file, or `bh copy check --strategy <id> --contact <id> --position <n> --body-file <f>
-   --subject <s> --angle <a>` for one step. It is read against the plan the strategy enrolled
-   that contact on, else the one they would get (`--plan email_only` or `"plan"` names another),
-   with their own greeting, signal and colleagues.
+   (a lead with no signal, a name in another alphabet to read) are for the reviewer, not errors. Fix
+   and check again until `withProblems` is 0. Never leave a lead out because the check complains:
+   where the copy is right and the check wrong, `bh copy write` still writes it (it refuses less than
+   the check reports), so keep the lead, tell the person and report it (`bh issue report`). When
+   several agents write one strategy, check the whole batch together: colleagues are compared across
+   the batch and against copy already written, in every strategy of the project. A draft for a
+   candidate the strategy has not enrolled is checked without borrowing another lead's message: a
+   row `{"contactId","strategyId","position","subject","body","angle"}` in the file, or `bh copy
+   check --strategy <id> --contact <id> --position <n> --body-file <f> --subject <s> --angle <a>`
+   for one step. It is read against the plan the strategy enrolled that contact on, else the one
+   they would get (`--plan email_only` or `"plan"` names another), with their own greeting, signal
+   and colleagues.
 7. `bh copy write --file copy.json`, **at most 500 messages a call** (bh refuses a larger file
    before sending it; `bh copy check` takes any size, 2 000 at a time, and says when a file is over
    500). Split a larger batch by strategy, or at 500 keeping each lead's messages together. The
@@ -197,7 +200,8 @@ goes under "Re: " and that subject anyway); `bh copy check` reports the ones a s
   the strategy's own greeting when it sets one (`greeting` on the strategy and on each copy queue
   item: "Hey {first},", "Guten Tag {full},", "Добрий день, {name}!" where `{name}` is the name as
   the language writes it). A person sets it with `bh strategy update <id> --file` and
-  `{"greeting": "Hey {first},"}` (`null` goes back to "Hi {first},"). No first
+  `{"greeting": "Hey {first},"}` (`null` goes back to "Hi {first},"). Copy in the lead's language
+  greets in that language, whichever it is ("Dobrý deň Peter,"). No first
   name → no greeting at all ("Hi there" is worse). The first sentence does not start with "I" or
   "We", except the reason-first opener "I'm writing to you because ...", which is about them.
 - **Short.** Aim for **40–60 words** on a first email (35–55 for Archetype A, 45–60 for Archetype
