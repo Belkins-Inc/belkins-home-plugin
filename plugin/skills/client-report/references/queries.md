@@ -8,7 +8,11 @@ into the report record (see SKILL.md, "Record").
 
 Definitions the queries share, and the report states:
 
-- **Contacted**: a person with at least one message sent in the period (any channel).
+- **Contacted**: a person with at least one message sent in the period (any channel), in legacy BH
+  too: a project moved from there holds what it sent in its imported conversations
+  (`thread_messages.imported_key`) and invitations (`imported_invitations`), and queries 1 and 2
+  count them as Results and the Dashboard in the client portal do. Our answers after the person's
+  reply are not sends, and a conversation left out of the outreach (`excluded_at`) counts nowhere.
 - **Replied**: a person with at least one inbound `kind = 'reply'` whose class is not
   `out_of_office`, `other` or null — a person counts once, however many times they wrote.
 - **Positive**: a person with a reply classed `interested` or `meeting`.
@@ -17,35 +21,79 @@ Definitions the queries share, and the report states:
 ## 1. Volume: sent, bounced, delivered, accepted
 
 ```sql
-select m.channel,
-       count(*) as sent,
-       count(*) filter (where m.bounced_at is not null) as bounced,
-       count(*) filter (where m.bounce_kind = 'hard') as hard_bounced,
-       count(*) filter (where m.bounced_at is null) as delivered,
-       count(*) filter (where m.accepted_at is not null) as invites_accepted
-  from messages m
-  join enrollments e on e.id = m.enrollment_id
-  join strategies s on s.id = e.strategy_id
- where s.project_id = @project and m.sent_at >= ':from' and m.sent_at < ':to'::date + 1
- group by m.channel order by m.channel
+with own as (
+  select m.channel, m.sent_at, m.bounced_at is not null as bounced, m.bounce_kind = 'hard' as hard,
+         m.accepted_at is not null as accepted, m.rfc_message_id
+    from messages m
+    join enrollments e on e.id = m.enrollment_id
+    join strategies s on s.id = e.strategy_id
+   where s.project_id = @project and m.sent_at >= ':from' and m.sent_at < ':to'::date + 1
+), sent as (
+  select channel, bounced, hard, accepted from own
+  union all
+  -- Sent in legacy BH. A lead carried over brought its steps: the same email is counted once.
+  select case t.channel when 'email' then 'email' else 'linkedin_message' end, b.bounced, b.bounced, false
+    from threads t
+    join thread_messages tm on tm.thread_id = t.id
+   cross join lateral (select exists (
+           select 1 from thread_messages b
+            where b.thread_id = t.id and b.kind = 'bounce' and b.sent_at >= tm.sent_at
+              and not exists (select 1 from thread_messages n
+                               where n.thread_id = t.id and n.direction = 'out'
+                                 and n.sent_at > tm.sent_at and n.sent_at <= b.sent_at)) as bounced) b
+   where t.project_id = @project and t.contact_id is not null and t.excluded_at is null
+     and t.channel in ('email', 'linkedin') and tm.imported_key is not null and tm.direction = 'out'
+     and tm.sent_at >= ':from' and tm.sent_at < ':to'::date + 1
+     and not exists (select 1 from own o where o.rfc_message_id = tm.rfc_message_id)
+     and not exists (select 1 from thread_messages r
+                      where r.thread_id = t.id and r.direction = 'in' and r.kind = 'reply'
+                        and r.sent_at < tm.sent_at)
+  union all
+  select 'linkedin_invite', false, false, i.accepted_at is not null
+    from imported_invitations i
+   where i.project_id = @project and i.sent_at >= ':from' and i.sent_at < ':to'::date + 1
+)
+select channel, count(*) as sent,
+       count(*) filter (where bounced) as bounced,
+       count(*) filter (where hard) as hard_bounced,
+       count(*) filter (where not bounced) as delivered,
+       count(*) filter (where accepted) as invites_accepted
+  from sent group by channel order by channel
 ```
 
 ## 2. The funnel: people contacted, replied, positive; companies reached
 
 ```sql
-with sent as (
-  select distinct e.contact_id, c.company_id
+with written as (
+  select e.contact_id
     from messages m
     join enrollments e on e.id = m.enrollment_id
     join strategies s on s.id = e.strategy_id
-    join contacts c on c.id = e.contact_id
    where s.project_id = @project and m.sent_at >= ':from' and m.sent_at < ':to'::date + 1
+  union
+  -- Written to in legacy BH, before the project moved.
+  select t.contact_id
+    from threads t
+    join thread_messages tm on tm.thread_id = t.id
+   where t.project_id = @project and t.contact_id is not null and t.excluded_at is null
+     and t.channel in ('email', 'linkedin') and tm.imported_key is not null and tm.direction = 'out'
+     and tm.sent_at >= ':from' and tm.sent_at < ':to'::date + 1
+     and not exists (select 1 from thread_messages r
+                      where r.thread_id = t.id and r.direction = 'in' and r.kind = 'reply'
+                        and r.sent_at < tm.sent_at)
+  union
+  select i.contact_id
+    from imported_invitations i
+   where i.project_id = @project and i.sent_at >= ':from' and i.sent_at < ':to'::date + 1
+), sent as (
+  select w.contact_id, c.company_id from written w join contacts c on c.id = w.contact_id
 ), answered as (
   select t.contact_id,
          bool_or(tm.classification in ('interested', 'meeting')) as positive
     from thread_messages tm
     join threads t on t.id = tm.thread_id
-   where t.project_id = @project and tm.direction = 'in' and tm.kind = 'reply'
+   where t.project_id = @project and t.excluded_at is null
+     and tm.direction = 'in' and tm.kind = 'reply'
      and tm.classification not in ('out_of_office', 'other')
      and tm.sent_at >= ':from' and tm.sent_at < ':to'::date + 1
    group by t.contact_id
@@ -115,6 +163,10 @@ select m.scheduled_at, m.lead_timezone, m.status, m.outcome, m.client_feedback,
 
 A `rescheduled` row is history (the meeting that replaced it has `rescheduled_from`); counting it
 double counts the meeting.
+
+Queries 5, 6 and 7 count the strategies' leads alone: what a moved project sent in legacy BH belongs
+to no strategy, segment, persona or step, so their people add up to fewer than query 2's. Say so in
+the report when the period reaches back before the move.
 
 ## 5. Per strategy and segment (since launch, not per period)
 
