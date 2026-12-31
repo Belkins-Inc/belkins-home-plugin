@@ -183,7 +183,7 @@ Rules that cut across providers:
   company judged on the record, within 30 minutes; a company is enriched once it is decided on, not
   to decide it. The engine refuses new people while half of the project's latest paid-for people are
   neither (`matches_unused`) and enrichment of more than 500 undecided companies a day
-  (`enrich_undecided`); `bh brief` → `apolloPaid` shows what went unused yesterday and today.
+  (`enrich_undecided`); `bh brief` → `apolloPaid` shows what went unused yesterday and today (counted anew every few minutes: people you just added may still be in it).
 - **An address is a candidate until a verifier (Bouncer, then QEV) calls it valid.** Apollo's `bulk_match` and
   BetterContact/FullEnrich give candidates; Generect's addresses and Apollo's search placeholders are
   ignored.
