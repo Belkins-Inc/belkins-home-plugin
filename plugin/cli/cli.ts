@@ -597,8 +597,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          ladder of a strategy that is not archived is taken off first
   strategies | strategy create --file <json> | strategy update <id> --file <json> | strategy show <id|first 8+ characters> [--project <slug>]
                                          "greeting": the line its emails open with, one name slot: "Hey {first},",
-                                         "Guten Tag {full},", "Добрий день, {name}!" ({name}: as the language writes it);
-                                         null: the house's "Hi {first},"
+                                         "Hi Dr. {last},", "Guten Tag {full},", "Добрий день, {name}!" ({name}: as the
+                                         language writes it, unchecked); null: the house's "Hi {first},"
                                          "callScript": the base of the calling script for its people (OPENER, WHY YOU,
                                          QUESTION, …, in the call's language, up to 10,000 characters); slots {first},
                                          {last}, {full}, {company}, {title} are filled per person when a call step

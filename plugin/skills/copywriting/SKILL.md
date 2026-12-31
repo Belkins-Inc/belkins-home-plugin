@@ -202,11 +202,13 @@ goes under "Re: " and that subject anyway); `bh copy check` reports the ones a s
   check` flags copy that names another client of the organisation, and step guidance that does.
 - **Email greets by first name on its own line** ("Hi Ada,"), the real name written in, or with
   the strategy's own greeting when it sets one (`greeting` on the strategy and on each copy queue
-  item: "Hey {first},", "Guten Tag {full},", "Добрий день, {name}!" where `{name}` is the name as
-  the language writes it). A person sets it with `bh strategy update <id> --file` and
-  `{"greeting": "Hey {first},"}` (`null` goes back to "Hi {first},"). Copy in the lead's language
-  greets in that language, whichever it is ("Dobrý deň Peter,"). No first
-  name → no greeting at all ("Hi there" is worse). The first sentence does not start with "I" or
+  item: "Hey {first},", "Hi Dr. {last},", "Guten Tag {full},", "Добрий день, {name}!" where
+  `{name}` is the name as the language writes it). A person sets it with `bh strategy update <id>
+  --file` and `{"greeting": "Hey {first},"}` (`null` goes back to "Hi {first},"). Copy in the lead's
+  language greets in that language, whichever it is ("Dobrý deň Peter,"). People addressed by title
+  (doctors, professors) are greeted by it and their surname on record: "Hi Dr. Smith,". Use a title
+  only when you know it is theirs: nothing on record says so. No first name → no greeting at all
+  ("Hi there" is worse). The first sentence does not start with "I" or
   "We", except the reason-first opener "I'm writing to you because ...", which is about them.
 - **Short.** Aim for **40–60 words** on a first email (35–55 for Archetype A, 45–60 for Archetype
   B) and **30–55 words** on follow-ups: the shape in "Written for Outlook" below, which every email
