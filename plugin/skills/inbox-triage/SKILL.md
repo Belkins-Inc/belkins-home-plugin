@@ -141,7 +141,9 @@ there are many:
    person only).
    Write the body to a file first; `--body` for one-liners. Set `--send-at` when the answer should
    land in the lead's working hours (their time zone, not ours) or when they asked for a moment
-   ("write me Monday"); leave it off otherwise and it goes as soon as it is approved. Set
+   ("write me Monday"); leave it off otherwise and it goes as soon as it is approved. A follow-up
+   written ahead for a later day gets that day as `--send-at` too, never in the note alone: Home
+   reads the day off the draft, and one without it is overdue a day after it was written. Set
    `--approve-by` when the draft goes stale (offered slots): approval is refused after it.
    `bh reply revise` and `bh reply approve` take `--send-at` and `--approve-by` too (`""` takes one
    off); `bh reply reschedule <id> --send-at <iso|now>` moves a draft or an approved reply without
