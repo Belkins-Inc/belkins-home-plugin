@@ -15,6 +15,8 @@ export type Project = {
   id: string
   slug: string
   name: string
+  /** What its leads read; none in a run begun before there was one: its name. */
+  clientName?: string
   timezone: string
   status: 'active' | 'archived'
   brief: string | null

@@ -40,6 +40,11 @@ up. Never ask for the client's email: Google's and Microsoft's mail goes to the 
 chose (`bh org tenant-contact <org>`), not to the client. The website and phone Pax8 needs are asked
 by a task once a Microsoft tenant is ordered.
 
+`--name` is the team's own name for the project; the project's leads read `--client-name` on a meeting's
+invitation. Give it whenever the two differ ("Acme buyers" for the client Acme): it is the name the
+client's senders sign with, not the legal name. Left out, leads read `--name`.
+`bh project update --client-name` corrects it.
+
 ## Procedure
 
 1. **Inventory the materials.** Label each by what it is: website, discovery call, agreement, sales

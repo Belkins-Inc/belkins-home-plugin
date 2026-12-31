@@ -70,7 +70,14 @@ function brief(ctx: Ctx) {
   ).size
   const leadIds = new Set(state.enrollments.filter((e) => e.projectId === p.id).map((e) => e.id))
   return {
-    project: { slug: p.slug, name: p.name, status: p.status, timezone: p.timezone, brief: p.brief },
+    project: {
+      slug: p.slug,
+      name: p.name,
+      clientName: p.clientName ?? p.name,
+      status: p.status,
+      timezone: p.timezone,
+      brief: p.brief,
+    },
     goal: goalProgress(state, sc, p.id, month),
     goalsAhead: state.goals
       .filter((g) => g.projectId === p.id && g.month > month)

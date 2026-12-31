@@ -947,6 +947,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     create: [
       'address',
       'city',
+      'client-name',
       'contact-phone',
       'country',
       'email',
@@ -974,6 +975,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'brief',
       'brief-file',
       'client-brief-file',
+      'client-name',
       'copy-allow',
       'domain-cap',
       'lead-cost-alert',

@@ -101,6 +101,7 @@ function createProject(ctx: Ctx) {
     id: id(ctx),
     slug,
     name,
+    clientName: str(ctx.body, 'clientName') ?? name,
     timezone: str(ctx.body, 'timezone') ?? 'UTC',
     status: 'active',
     brief: null,
@@ -116,6 +117,7 @@ function createProject(ctx: Ctx) {
     id: project.id,
     slug,
     name,
+    clientName: project.clientName,
     status: 'active',
     timezone: project.timezone,
     agentEnabled: false,
@@ -610,6 +612,7 @@ export const projectRoutes: Route[] = [
       const p = projectOf(ctx)
       if (typeof ctx.body.brief === 'string') p.brief = ctx.body.brief
       if (str(ctx.body, 'name')) p.name = str(ctx.body, 'name')!
+      if (str(ctx.body, 'clientName')) p.clientName = str(ctx.body, 'clientName')!
       if (str(ctx.body, 'timezone')) p.timezone = str(ctx.body, 'timezone')!
       if (Array.isArray(ctx.body.replyCc)) p.replyCc = (ctx.body.replyCc as string[])[0] ?? null
       return projectRow(ctx.state, p)

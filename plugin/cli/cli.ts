@@ -180,7 +180,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          word (bh brief acme, bh project update acme) is refused, never
                                          dropped for the pick
   whoami | health
-  projects [--org <slug>] [--all] | project create <slug> --name <name> [--timezone <tz>] [--org <slug>] [--owner <user-id>]
+  projects [--org <slug>] [--all] | project create <slug> --name <name> [--client-name <name>] [--timezone <tz>] [--org <slug>] [--owner <user-id>]
+                                         --name is the team's; --client-name the client's company, which its leads
+                                         read on a meeting's invitation: the name unless given
        [--legal-name <n> --address … --city … --postal-code … --country … --first <n> --last <n>]
                                          with its client's company, as company-details set takes it (the website, phone and
                                          --email are optional for a project): a new project sends from a Google organisation
@@ -464,7 +466,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          calls_made call_meetings
   positions set <org> <position-id> [--name <n>] [--kpis <k,k>] [--target <kpi=n|none,…>] [--from YYYY-MM]
                                          change it; targets apply from --from (this month by default) on
-  project update [--name <n>] [--timezone <tz>] [--domain-cap <n>] [--brief <text> | --brief-file <path>]   (a person only)
+  project update [--name <n>] [--client-name <name>] [--timezone <tz>] [--domain-cap <n>] [--brief <text> | --brief-file <path>]   (a person only)
+       [--client-name <name>]            the client's company, as its leads read it: a meeting's invitation, an
+                                         email the engine opens about one, the booking page. --name is the team's
+                                         own and no lead reads it; a new --name leaves this as it is
        [--client-brief-file <path>]      with the brief: what the client reads of it (bh client-brief says how it is
                                          written). The project's first goes live to the client at once, and a first
                                          brief is refused without it; a later one is a draft
@@ -3765,6 +3770,7 @@ const FLAGS = {
   'pairing-wait': { type: 'string' },
   was: { type: 'string' },
   'agency-name': { type: 'string' },
+  'client-name': { type: 'string' },
   reviewer: { type: 'string' },
   'lead-cost-alert': { type: 'string' },
   'max-live-per-company': { type: 'string' },
@@ -4325,6 +4331,7 @@ async function main(argv: string[]): Promise<void> {
           await call(config, 'POST', '/projects', {
             slug: arg,
             name: o.name,
+            ...(o['client-name'] ? { clientName: o['client-name'] } : {}),
             ...(o.timezone ? { timezone: o.timezone } : {}),
             ...(o.org ? { org: o.org } : {}),
             ...(o.owner ? { ownerId: o.owner } : {}),
@@ -4436,6 +4443,8 @@ async function main(argv: string[]): Promise<void> {
               ? { clientBrief: await readText(o['client-brief-file']) }
               : {}),
             ...(o.name ? { name: o.name } : {}),
+            // Never dropped when empty: a project always has a client, and the engine says so.
+            ...(o['client-name'] !== undefined ? { clientName: o['client-name'] } : {}),
             ...(o.timezone ? { timezone: o.timezone } : {}),
             ...(o['domain-cap'] ? { dailyDomainCap: Number(o['domain-cap']) } : {}),
             ...(o['reply-bcc'] !== undefined ? { replyBcc: addresses(o['reply-bcc']) } : {}),
