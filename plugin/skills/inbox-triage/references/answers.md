@@ -32,9 +32,10 @@ stands.
 - **Add nothing they did not ask about.** No second offer, no audit, no attachment, no suggestion
   held in reserve. A turn that needs only an acknowledgement gets one.
 - **A file only when they asked for one** (a deck, a one-pager, a filled form): `bh reply draft
-  <threadId> --attach <file>`. A PDF is best; at most three files, 2 MB together, no macros,
-  scripts or passwords, and only in an email thread where they wrote to us, or, attached by a
-  person, to a lead who met us or talked to us on a call (`bh reply draft --contact <id> --attach`
+  <threadId> --attach <file>`. A PDF is best; at most three files, together 10 MB from a Google
+  mailbox or one on our own mail server and 2 MB from a Microsoft or other SMTP one (larger: a link
+  in the text), no macros, scripts or passwords, and only in an email thread where they wrote to us,
+  or, attached by a person, to a lead who met us or talked to us on a call (`bh reply draft --contact <id> --attach`
   for the email after a call); never in an email plan step (`bh reply draft` says why it refuses one; a LinkedIn message step takes files with `bh plan files`).
   In a LinkedIn chat the same flag takes a PDF, a picture or a short MP4/.mov video, at most three
   and 15 MB together, to any lead in the chat.

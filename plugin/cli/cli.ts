@@ -2527,9 +2527,10 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
        [--attach <file>]…                 a file to send with it (repeat for more). Email: only in an answer to a
                                          lead who wrote in this thread (or, attached by a person, who met us,
                                          talked to us on a call or replied in another thread); never in an email
-                                         plan step; PDF, PNG, JPEG, .docx, .xlsx or .pptx, at most 3 and 2 MB
-                                         together. LinkedIn: PDF, PNG, JPEG, MP4 or .mov, at most 3 and 15 MB
-                                         together. No macros, scripts or passwords
+                                         plan step; PDF, PNG, JPEG, .docx, .xlsx or .pptx, at most 3, together
+                                         10 MB from a Google mailbox or one on our own mail server, 2 MB from
+                                         a Microsoft or other SMTP one. LinkedIn: PDF, PNG, JPEG, MP4 or
+                                         .mov, at most 3 and 15 MB together. No macros, scripts or passwords
        [--slots <iso,iso> [--calendar <id>]]   the times it offers (from bh slots, or the thread's own): held with
                                          it while it waits and for 72 h once it is sent; dropped, they are let go
        [--to <address>] [--in-reply-to <message-id>]   whom it goes to, under which message of the thread (left
