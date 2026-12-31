@@ -26,16 +26,14 @@ makes of a leading `/`, and a path may also be written without it.
 3. Look for earlier work before paying for it again:
 
    ```sh
-   bh sql "select c.at, c.provider, c.endpoint, c.params->'body' as body, c.results
-           from provider_calls c
-           where c.project_id = @project and c.provider = 'generect' and c.at > now() - interval '30 days'
-           order by c.at desc" --limit 50
+   bh call list --provider generect --limit 50          # what each call asked, and whether its answer is kept
+   bh call list --source <source-id>                    # the calls one source was bought with
    bh sql "select ran_at, provider, query, cursor, results, new_records
            from searches where source_id = '<source-id>' order by ran_at desc"
    ```
 
    `bh sql` is not scoped to a project: filter by `@project` (replaced with the current project's id)
-   or by an id. What a call or a search cost (`cost_usd`) and the project's spend (`bh spend`) are read by the people on the project's team and the organisation's admins and owners (docs/decisions/agency-access.md; an admin reads every project's spend with `bh spend --project <slug>` and the organisation's with `bh org spend`): add `cost_usd` to the queries above to see what a batch cost. A server run reads no money, and `bh sql` refuses it a cost column; that is why the queries above name none. What a call will cost is in `bh providers`.
+   or by an id. What a call or a search cost (`cost_usd`) and the project's spend (`bh spend`) are read by the people on the project's team and the organisation's admins and owners (docs/decisions/agency-access.md; an admin reads every project's spend with `bh spend --project <slug>` and the organisation's with `bh org spend`): `bh call list` shows them each call's `costUsd`, and `cost_usd` added to the query above a search's. A server run reads no money, and `bh sql` refuses it a cost column; that is why the query above names none. What a call will cost is in `bh providers`.
 
    LinkedIn people and companies bought by **any** project are kept and free to read:
    `bh cache person <linkedin-url>`, `bh cache company <linkedin-url>` (or `--domain <d>`),
@@ -116,6 +114,11 @@ Like every refusal it is printed on **stderr** (stdout stays empty, a non-zero e
 answer, so read stderr too. Use what the earlier call produced — it should already be in
 `companies` / `contacts` / `searches`, and `bh call show <callId>` prints the provider's answer
 again for free. Add `--again` (and pay again) only when the data itself must be fresh.
+
+The guard knows only the same request, so before asking the same thing another way, look for what the
+project bought already: `bh call list --provider apollo --path /mixed_companies/search` (`--source`,
+`--from`, `--to`, `--limit`; free). `bh call show <call-id>` reads each whose `answer` is `kept`.
+
 `bh address check` needs none of this: a repeated check takes the earlier verdict as this
 contact's by itself (`reusedCall` in its answer).
 
@@ -203,7 +206,8 @@ Rules that cut across providers:
 
 ## Common mistakes
 
-- Paying again with `--again` for an answer `bh call show <call-id>` still has.
+- Paying again with `--again` for an answer `bh call show <call-id>` still has (`bh call list` finds
+  its id).
 - Re-running page 1 of a query in a new session instead of reading `searches.cursor`.
 - Sending Apollo search filters as a JSON body — it has been ignored before (the search became
   "everybody"); send them in the query string (apollo.md).

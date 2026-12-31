@@ -2692,6 +2692,9 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          bh_notice (a "valid" that is catch-all); cost and refusals on stderr
                                          (a refusal's details.callId names the earlier call); a collect with no refs
                                          is tied to its submit's; the leading "/" may be left out (Git Bash rewrites it)
+  call list [--source <id>] [--provider <p> [--path <path>]] [--from <date>] [--to <date>] [--limit <n>] [--cursor <c>]
+                                         the project's earlier calls, newest first: what each asked, its cost, and
+                                         whether the answer is still kept (kept|cleared) for call show to read, free
   call show <call-id>                    an earlier call with what the provider answered (use it again instead of paying again),
                                          and what it delivered later (Apollo's phones) under deliveries
   cache person <linkedin-url>            what was bought about a person, any project, free; a Generect enrichment by URL
@@ -3667,6 +3670,7 @@ const FLAGS = {
   segment: { type: 'string' },
   persona: { type: 'string' },
   source: { type: 'string' },
+  path: { type: 'string' },
   search: { type: 'string' },
   company: { type: 'string' },
   again: { type: 'boolean' },
@@ -7588,16 +7592,54 @@ async function main(argv: string[]): Promise<void> {
       break
     }
     case 'call': {
-      const [, name, method, path] = pos
-      if (name === 'show') return out(await call(config, 'GET', `/provider-calls/${seg(method)}`))
-      if (!name || !method || path === undefined)
-        throw new BhError(
+      const which = () =>
+        new BhError(
           'Which call?',
-          {
-            hint: "bh call generect POST /search/database/companies/ --body '{…}'",
-          },
+          { hint: "bh call generect POST /search/database/companies/ --body '{…}'" },
           2,
         )
+      if (!sub) throw which()
+      if (sub === 'list') {
+        // What else a call is made with finds none: no index holds it. Dropped, it would list calls
+        // of every company as this one's, so it is refused.
+        const other = Object.entries({
+          strategy: o.strategy,
+          segment: o.segment,
+          search: o.search,
+          company: o.company,
+          contact: o.contact,
+        }).find(([, v]) => v !== undefined)
+        if (other)
+          throw new BhError(
+            `bh call list does not take --${other[0]}`,
+            {
+              hint: 'It takes --source, --provider, --path, --from, --to, --limit and --cursor; each call listed names its strategyId, segmentId, sourceId and searchId',
+            },
+            2,
+          )
+        const found = (await call(
+          config,
+          'GET',
+          `/projects/${p()}/provider-calls?${new URLSearchParams({
+            ...(o.source ? { source: o.source } : {}),
+            ...(o.provider ? { provider: o.provider } : {}),
+            ...(o.path ? { path: providerPath(o.path) } : {}),
+            ...(o.from ? { from: o.from } : {}),
+            ...(o.to ? { to: o.to } : {}),
+            ...(o.limit ? { limit: o.limit } : {}),
+            ...(o.cursor ? { cursor: o.cursor } : {}),
+          })}`,
+        )) as { calls: unknown[]; nextCursor: string | null }
+        out(found)
+        if (found.nextCursor)
+          process.stderr.write(
+            `# more, older: the same command with --cursor ${found.nextCursor}\n`,
+          )
+        return
+      }
+      const [, name, method, path] = pos
+      if (name === 'show') return out(await call(config, 'GET', `/provider-calls/${seg(method)}`))
+      if (!name || !method || path === undefined) throw which()
       const raw = o['body-file']
         ? await readInput(o['body-file'])
         : o.body

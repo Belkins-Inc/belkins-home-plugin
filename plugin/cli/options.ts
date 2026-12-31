@@ -144,6 +144,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     '*': ['project'],
   },
   call: {
+    '': [],
     '*': [
       'again',
       'allow-backlog',
@@ -156,6 +157,21 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
       'segment',
       'source',
       'strategy',
+    ],
+    list: [
+      'company',
+      'contact',
+      'cursor',
+      'from',
+      'limit',
+      'path',
+      'project',
+      'provider',
+      'search',
+      'segment',
+      'source',
+      'strategy',
+      'to',
     ],
   },
   calls: {

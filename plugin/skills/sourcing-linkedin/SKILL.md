@@ -292,7 +292,8 @@ Say which of these it was; a missing title is a persona change for a person to a
 - One source = one query. A different query is a new source (or `bh source add` with the same name
   to update its query); what the source bought under the old query is still left out.
 - Every paid search is recorded with its call ids. A search not recorded is money nobody can see.
-- A page paid for but lost from the scratch file: `bh call show <call-id>`, not the same call again.
+- A page paid for but lost from the scratch file: `bh call show <call-id>`, not the same call again;
+  `bh call list --source <id>` finds the id.
 - Never invent a company, a person, a domain or a title. A row without a domain is dropped.
 - Company `country` is ISO-2 and drives send windows and the holidays skipped; a US or Canadian company's
   timezone comes from its state or city, not from the project's: write the state as

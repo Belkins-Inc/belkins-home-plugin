@@ -973,6 +973,44 @@ export const sourcingRoutes: Route[] = [
   ['POST', '/providers/:name/call', callProvider],
   [
     'GET',
+    '/projects/:slug/provider-calls',
+    (ctx) => {
+      const p = projectOf(ctx)
+      const provider = ctx.query.get('provider')
+      const path = ctx.query.get('path')?.replace(/^\/+|\/+$/g, '')
+      const calls = ctx.state.providerCalls
+        .filter(
+          (c) =>
+            c.projectId === p.id &&
+            (!provider || c.provider === provider) &&
+            (path === undefined || c.endpoint.replace(/^\/+|\/+$/g, '') === path),
+        )
+        .toReversed()
+        .slice(0, Number(ctx.query.get('limit') ?? 50))
+      return {
+        calls: calls.map((c) => ({
+          id: c.id,
+          at: c.createdAt,
+          provider: c.provider,
+          method: c.method,
+          endpoint: c.endpoint,
+          status: c.status,
+          results: c.results,
+          costUsd: c.costUsd.toFixed(6),
+          credits: c.credits === null ? null : String(c.credits),
+          strategyId: null,
+          segmentId: null,
+          sourceId: null,
+          searchId: null,
+          asked: JSON.stringify(c.params).slice(0, 400),
+          answer: 'kept',
+        })),
+        nextCursor: null,
+      }
+    },
+  ],
+  [
+    'GET',
     '/provider-calls/:id',
     (ctx) => {
       const c = ownRow(
