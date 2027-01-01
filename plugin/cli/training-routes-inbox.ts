@@ -626,6 +626,7 @@ function callListRow(ctx: Ctx, l: CallList) {
     dialerListId: l.pushedAt ? `dl-${l.id.slice(0, 8)}` : null,
     dialerPushedAt: l.pushedAt,
     dialerError: null,
+    offQueueSince: null,
     caller: null,
     attempts: null,
     stepId: null,

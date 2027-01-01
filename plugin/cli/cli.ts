@@ -1005,7 +1005,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          reopening those whose tries were spent (calls restart does); --caller moves the list to
                                          that caller's own queue, --queue to any queue of the project's workspace (bh dialer
                                          queues), it off every other queue that holds it; either none: back on the project's; naming none of these leaves
-                                         it where it is, and alsoOn names any other queue that holds it too; --new-queue makes a
+                                         it where it is, and alsoOn names any other queue that holds it too; a list whose strategy is
+                                         paused goes on its queue once it runs again (held); --new-queue makes a
                                          queue of that name for the list alone, its caller (--caller, else the list's) the
                                          only agent
   calls claim <list-id> [--contact <id,…>]   the people the dialer left off the list as IDENTITY_CONFLICT for a lead it
