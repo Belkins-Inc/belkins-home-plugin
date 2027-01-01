@@ -348,6 +348,8 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     samples: ['project'],
     test: ['project', 'to'],
     unlock: ['project', 'why'],
+    version: ['dry-run', 'file', 'project'],
+    versions: ['project'],
     write: ['file', 'project', 'replace'],
   },
   crm: {

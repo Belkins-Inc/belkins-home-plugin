@@ -1415,6 +1415,12 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          placement tests carry them before launch, or when we send through another
                                          platform; --replace takes the earlier ones out
   copy samples <strategy-id> | copy sample-remove <strategy-id> <sample-id>
+  copy versions                          the project's short versions of first emails that land in spam: asked for,
+                                         being tried on our seeds, and how each read, with the text in spam
+  copy version --file <json|jsonl|-> [--dry-run]   [{"id","subject","body"}]
+                                         writes versions that were asked for (25 to 60 words, no link, another text
+                                         than the one in spam), all or none; they go to our seeds, never to a lead;
+                                         not bh copy sample, which stays in warm-up and is not read against the text
   copy test <message-id> --to <email>   send one written email step, as the lead would get it (their mailbox and
                                          sender), to your own address before launch; a person only, 10 a mailbox a day
   preview <message-id>                   html is null for a plan step: steps go as plain text
@@ -7148,6 +7154,15 @@ async function main(argv: string[]): Promise<void> {
           }),
         )
       }
+      if (sub === 'versions')
+        return out(await call(config, 'GET', `/projects/${p()}/copy-versions`))
+      if (sub === 'version')
+        return out(
+          await call(config, 'POST', `/projects/${p()}/copy-versions`, {
+            versions: await readRows(need(o.file)),
+            dryRun: Boolean(o['dry-run']),
+          }),
+        )
       if (sub === 'sample-remove') {
         if (!arg || !pos[3])
           throw new BhError(

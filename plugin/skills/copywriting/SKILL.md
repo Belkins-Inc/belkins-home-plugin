@@ -277,7 +277,25 @@ The question, under ten words?
 
 To check a message before it goes out, `bh preview <message-id>` shows it as sent (signature
 included); count its lines. A "Rewrite step <n> of <strategy>: strangers file it in spam" task that
-names Microsoft is rewritten to this shape first.
+names Microsoft is rewritten to this shape first. One that says "held from Microsoft leads" has first
+emails waiting: rewrite the waiting leads' first emails (another text, not the same with words
+swapped) and each goes by itself within ten minutes.
+
+### A short version to try
+
+When half of a first email's notes land in spam, the engine asks for one short version and tries it on
+our own seeds before the step is rewritten. No lead gets it. `bh copy versions` lists what was asked
+for (`state` asked) with the text in spam; write yours with `bh copy version --file <json>`
+(`[{"id","subject","body"}]`, `--dry-run` first):
+
+- the same offer and the same reader, in 40 to 55 words: one observation, one question;
+- no link, no web address, no list, no figures in a row, no "free", "guarantee" or discount;
+- written as to one made-up reader (a first name, no placeholder), since no lead reads it;
+- another text, not the long one with sentences cut out.
+
+The task then says how it landed. When it passed and the person approves it, rewrite the waiting
+leads' first emails from it, each for its own lead. When it failed too, change the offer or the
+words, not the length.
 
 ## Follow-ups and threads
 
