@@ -1554,7 +1554,8 @@ history. A --file of JSON takes a path, - for stdin, or the JSON itself ('{"catc
                                          access to the tool (7 days; the first link used closes the rest);
                                          --organize: they sign in with Microsoft and let us write their
                                          Outlook calendar, so each meeting is their own event with a Teams
-                                         link, the invitation from them
+                                         link, the invitation from them; with Google too, their own Meet,
+                                         where the setting meeting.google-rep-organizes is on
   calendar add-external --url <booking link> [--sender <id>] [--name <t>] [--minutes <n>] [--timezone <iana>]
                                          a booking page Home has no integration with (a client's Calendly): Claude
                                          reads its free times and books it in a browser, then records the meeting
